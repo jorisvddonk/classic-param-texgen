@@ -298,7 +298,8 @@
     lastPaint = null;
     const bits = paintBits;
     if (!bits || !shapePath) return;
-    setValue([...shapePath, "rects"], maskToRects(bits, meta.width, meta.height));
+    setValue([...shapePath, "rects"],
+             maskToRects(bits, meta.width, meta.height));
   }
 
   function clearMask() {
@@ -946,7 +947,8 @@
 
     <div class="stage" onwheel={(e) => { e.preventDefault(); onWheel(e); }}>
       {#if selected && rendered[selected]}
-        <div class="canvas" style={`width:${meta.width * zoom}px;height:${meta.height * zoom}px`}>
+        <div class="canvas" class:painting={paintMode && isMask}
+             style={`width:${meta.width * zoom}px;height:${meta.height * zoom}px`}>
           <TextureCanvas rendered={rendered[selected]} {table} {frame} {zoom} />
           {#if paintMode && isMask}
             <canvas bind:this={paintCanvas} class="paintlayer"
@@ -1209,7 +1211,8 @@
   }
   .canvas { position: relative; box-shadow: 0 0 0 1px #2a3340; }
   .paintlayer { position: absolute; inset: 0; image-rendering: pixelated;
-                cursor: crosshair; touch-action: none; }
+                cursor: crosshair; touch-action: none; z-index: 2; }
+  .canvas.painting .overlay { pointer-events: none; opacity: .45; }
   .brush { display: flex; align-items: center; gap: 4px; font-size: 11px; }
   .brush input { width: 80px; }
   .overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
