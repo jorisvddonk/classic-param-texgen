@@ -26,3 +26,46 @@ export const FILLS = ["flat", "profile", "brushed", "none"];
 export const CONTENT = ["none", "text", "glyphs", "wave", "bars", "chart",
   "keys", "fire", "static", "broken", "crest", "window", "camera"];
 export const STYLES = ["raised", "inset", "none"];
+
+// Human labels for manifest keys. The raw key stays in the tooltip so the
+// mapping to documentation is obvious.
+export const LABELS = {
+  frames: "frames",
+  seed: "seed",
+  width: "width",
+  height: "height",
+  alpha_index: "transparent index",
+  guides: "guide lines",
+  kind: "type",
+  colour: "colour",
+  stops: "gradient",
+  brushed: "grain",
+  ink: "screen colour",
+  ink2: "text colour",
+  lines: "lines",
+  speed: "speed",
+  rows: "line count",
+  decay: "decay to static",
+  strength: "strength",
+  clamp: "max shift",
+  gap: "ignore jumps over",
+  amount: "amount",
+  clean_above: "keep bright above",
+  shade: "shade",
+  shade_dark: "shade on dark",
+  index: "index",
+  rects: "rectangles",
+  points: "points",
+  rect: "rectangle",
+  corner: "corner cut",
+  radius: "radius",
+  inset: "inset",
+  style: "style",
+  highlight: "highlight",
+  shadow: "shadow",
+  clip: "clip"
+};
+
+export function pretty(label) {
+  return LABELS[label] ?? label;
+}

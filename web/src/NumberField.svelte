@@ -71,7 +71,7 @@
 <div class="num" class:dragging>
   <span class="label"
         onpointerdown={begin}
-        title="drag to change (shift = fine, alt = coarse)">{label}</span>
+        title={`${label} — drag to change (shift = fine, alt = coarse)`}>{label}</span>
   <div class="controls">
     <input type="range" {min} {max} {step} value={live}
            oninput={fromSlider} onchange={commitSlider} aria-label={label} />

@@ -470,14 +470,16 @@
 
   // ---- canvas manipulation --------------------------------------------
   function startDrag(event, mode, handle) {
-    if (!shapeRect) return;
+    if (!shapeRect && !activeBox) return;
     event.preventDefault();
     event.stopPropagation();
     const box = document.querySelector(".canvas").getBoundingClientRect();
     const startX = (event.clientX - box.left) / box.width * 64;
     const startY = (event.clientY - box.top) / box.height * 64;
-    drag = { mode, handle, start: [startX, startY], rect: [...shapeRect] };
-    previewRect = [...shapeRect];
+    const base = shapeRect ?? activeBox;
+    drag = { mode: shapeRect ? mode : "translate", handle,
+             start: [startX, startY], rect: [...base] };
+    previewRect = [...base];
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", endDrag);
   }
@@ -490,7 +492,7 @@
     const dx = Math.round(x - drag.start[0]);
     const dy = Math.round(y - drag.start[1]);
     let [x0, y0, x1, y1] = drag.rect;
-    if (drag.mode === "move") {
+    if (drag.mode === "move" || drag.mode === "translate") {
       x0 += dx; x1 += dx; y0 += dy; y1 += dy;
       if (x0 < 0) { x1 -= x0; x0 = 0; }
       if (y0 < 0) { y1 -= y0; y0 = 0; }
@@ -513,7 +515,24 @@
     drag = null;
     previewRect = null;
     if (!rect || !before || !shapePath) return;
-    if (rect.some((v, i) => v !== before[i])) setValue([...shapePath, "rect"], rect);
+    if (rect.every((v, i) => v === before[i])) return;
+    if (shapeRect) {
+      setValue([...shapePath, "rect"], rect);
+      return;
+    }
+    // polygons and masks: translate their geometry by the dragged offset
+    const dx = Math.round(rect[0] - before[0]);
+    const dy = Math.round(rect[1] - before[1]);
+    const shape = activeBody?.shape;
+    if (!shape || (!dx && !dy)) return;
+    if (Array.isArray(shape.points) && shape.points.length) {
+      const moved = shape.points.map(([x, y]) => [x + dx, y + dy]);
+      setValue([...shapePath, "points"], moved);
+    } else if (Array.isArray(shape.rects) && shape.rects.length) {
+      const moved = shape.rects.map(([x0, y0, x1, y1]) =>
+        [x0 + dx, y0 + dy, x1 + dx, y1 + dy]);
+      setValue([...shapePath, "rects"], moved);
+    }
   }
 
   // ---- validation ------------------------------------------------------
@@ -639,7 +658,7 @@
               <rect class="shape" class:static={!shapeRect}
                     x={rect[0]} y={rect[1]}
                     width={rect[2] - rect[0]} height={rect[3] - rect[1]}
-                    onpointerdown={(e) => shapeRect && startDrag(e, "move")} />
+                    onpointerdown={(e) => startDrag(e, "move")} />
               {#if shapeRect}
               {#each ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as handle}
                 {@const hx = handle.includes("w") ? rect[0] : handle.includes("e") ? rect[2] : (rect[0] + rect[2]) / 2}
@@ -656,7 +675,7 @@
             {@const rect = previewRect ?? shapeRect ?? activeBox}
             {rect[0]},{rect[1]} → {rect[2]},{rect[3]}
             ({rect[2] - rect[0]}×{rect[3] - rect[1]})
-            {#if !shapeRect}<span class="muted">· outline only</span>{/if}
+            {#if !shapeRect}<span class="muted">· drag to move</span>{/if}
           {:else}
             no shape on this op
           {/if}

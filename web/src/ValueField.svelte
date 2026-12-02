@@ -1,5 +1,5 @@
 <script>
-  import { CONTENT, FILLS, SHAPES, STYLES, css, nearest } from "./fields.js";
+  import { CONTENT, FILLS, SHAPES, STYLES, css, nearest, pretty } from "./fields.js";
   import ValueField from "./ValueField.svelte";
   import NumberField from "./NumberField.svelte";
   import LinesField from "./LinesField.svelte";
@@ -11,6 +11,7 @@
   export let setValue;
   export let palette;
 
+  $: shown = pretty(label);
   $: type = value === null || value === undefined ? "null"
     : Array.isArray(value) ? "array"
     : typeof value === "object" ? "object"
@@ -117,7 +118,7 @@
 
 {#if type === "null"}
   <div class="row">
-    <label>{label}</label>
+    <label title={label}>{shown}</label>
     <div class="blank">
       <span class="muted">{label === "rows" ? "auto" : "unset"}</span>
       <button onclick={setBlank}>set</button>
@@ -134,7 +135,7 @@
 {:else if Array.isArray(value) && value.length === 4
       && value.every(v => typeof v === "number") && label === "rect"}
   <div class="rect">
-    <span class="muted">{label}</span>
+    <span class="muted" title={label}>{shown}</span>
     <div class="quartet">
       {#each value as component, index}
         <NumberField label={["x0", "y0", "x1", "y1"][index]}
@@ -151,7 +152,7 @@
 {:else if colour}
   {@const info = paletteInfo(value)}
   <div class="row">
-    <label>{label}</label>
+    <label title={label}>{shown}</label>
     <div class="colour">
       <input type="color" value={hex(value)}
              oninput={(e) => setValue(childPath, fromHex(e.target.value))} />
@@ -168,7 +169,7 @@
 {:else if type === "number"}
   {@const range = rangeFor(label, value)}
   <div class="number-row">
-    <NumberField {label} value={value} min={range.min} max={range.max}
+    <NumberField label={shown} value={value} min={range.min} max={range.max}
                  step={range.step} integer={range.integer}
                  onchange={(next) => setValue(childPath, next)} />
     {#if label === "rows"}
@@ -179,14 +180,14 @@
 
 {:else if type === "boolean"}
   <div class="row">
-    <label>{label}</label>
+    <label title={label}>{shown}</label>
     <input type="checkbox" checked={value}
            onchange={(e) => setValue(childPath, e.target.checked)} />
   </div>
 
 {:else if type === "string"}
   <div class="row">
-    <label>{label}</label>
+    <label title={label}>{shown}</label>
     {#if options}
       <select value={value} onchange={(e) => setValue(childPath, e.target.value)}>
         {#each options as option}<option value={option}>{option}</option>{/each}
@@ -200,7 +201,7 @@
 {:else if type === "object"}
   <div class="group">
     <button class="head" onclick={toggle}>
-      <span>{expanded ? "▾" : "▸"}</span>{label}
+      <span>{expanded ? "▾" : "▸"}</span><span title={label}>{shown}</span>
     </button>
     {#if expanded}
       <div class="body">
@@ -214,7 +215,7 @@
 
 {:else}
   <div class="row">
-    <label>{label}</label>
+    <label title={label}>{shown}</label>
     <textarea rows="2" bind:value={raw}
               onchange={() => commitRaw(raw)}></textarea>
   </div>

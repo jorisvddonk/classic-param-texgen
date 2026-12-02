@@ -87,7 +87,11 @@ No JSON, no escaping.
 - op rows carry a colour chip and the content kind, so `paint · polygon · text`
   is distinguishable from eight `paint · mask` rows
 - selecting an op outlines its shape on the canvas (dashed when the shape is
-  not a draggable rectangle), and the HUD names its box
+  not a rectangle), and the HUD names its box
+- rectangles drag and resize by their handles; polygons and masks drag by
+  their dashed outline (the geometry is translated, not resampled)
+- field labels are human ("transparent index", "screen colour"), with the raw
+  manifest key in the tooltip
 
 ## 9. Undo everything, save nothing
 
