@@ -1,0 +1,86 @@
+"""Manifest -> frames. Deterministic: same manifest and seed, same bytes."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field as dataclass_field
+
+from . import borders, content, effects, fills, shapes
+from .field import Field, seed_of
+from .model import (AlphaOp, BevelOp, GrainOp, LinesOp, Manifest, PaintOp,
+                    Texture)
+from .palette import ColourTable
+
+
+@dataclass
+class Rendered:
+    name: str
+    width: int
+    height: int
+    frames: list[bytes] = dataclass_field(default_factory=list)
+    alpha_index: int | None = None
+
+    def png(self, frame: int = 0, table: ColourTable | None = None) -> bytes:
+        from .preview import frames_to_png
+        return frames_to_png(self, frame, table)
+
+
+def quantise(field: Field, table: ColourTable, exclude: int | None = None) -> bytes:
+    out = bytearray(field.width * field.height)
+    for index, rgb in enumerate(field.rgb):
+        out[index] = table.nearest(rgb, exclude=exclude)
+    return bytes(out)
+
+
+def render_texture(texture: Texture, table: ColourTable) -> Rendered:
+    width = texture.width or 64
+    height = texture.height or 64
+    seed = seed_of(texture.seed or texture.name)
+    result = Rendered(name=texture.name, width=width, height=height,
+                      alpha_index=texture.alpha_index)
+    for frame in range(texture.frames):
+        field = Field(width, height)
+        alpha_spec = None
+        for op in texture.ops:
+            if isinstance(op, PaintOp):
+                paint = op.paint
+                mask = shapes.mask_of(width, height, paint.shape)
+                box = None
+                if paint.clip is not None:
+                    clip = shapes.mask_of(width, height, paint.clip)
+                    mask = bytearray(a if b else 0 for a, b in zip(mask, clip))
+                    # a clip is also the box content is laid out in, so text
+                    # centres on the declared rectangle, not on the mask bbox
+                    box = shapes.bbox(clip, width, height)
+                if box is None:
+                    box = shapes.bbox(mask, width, height)
+                if box[2] <= box[0]:
+                    continue
+                fills.paint(field, mask, paint.fill, box, seed)
+                if paint.border is not None:
+                    borders.paint(field, mask, paint.border, box)
+                if paint.content is not None and paint.content.kind != "none":
+                    with field.clipped(mask):
+                        content.paint(field, paint.content, box, frame,
+                                      texture.frames, seed)
+            elif isinstance(op, BevelOp):
+                effects.bevel(field, op.bevel)
+            elif isinstance(op, LinesOp):
+                effects.lines(field, op.lines, texture.guides)
+            elif isinstance(op, GrainOp):
+                effects.grain(field, op.grain, seed)
+            elif isinstance(op, AlphaOp):
+                alpha_spec = op.alpha
+        exclude = texture.alpha_index
+        if alpha_spec is not None:
+            exclude = alpha_spec.index
+        indices = bytearray(quantise(field, table, exclude))
+        if alpha_spec is not None:
+            effects.alpha(indices, alpha_spec, width)
+        result.frames.append(bytes(indices))
+    return result
+
+
+def render(manifest: Manifest, table: ColourTable | None = None) -> dict[str, Rendered]:
+    table = table or ColourTable([(0, 0, 0)] * 256)
+    return {name: render_texture(texture, table)
+            for name, texture in manifest.textures.items()}

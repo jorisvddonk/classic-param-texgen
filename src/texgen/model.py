@@ -1,0 +1,199 @@
+"""Manifest models.
+
+The manifest is the source of truth: a JSON5 document describing a palette and
+a set of textures, each an ordered list of *ops*. An op either paints (shape +
+fill, optionally a border and generated content) or applies an effect to the
+whole canvas (bevel, lines, grain, alpha).
+
+These models double as the JSON Schema the editor builds its forms from, so new
+content kinds or fill kinds get UI for free.
+"""
+
+from __future__ import annotations
+
+from typing import Annotated, Literal, Union
+
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+RGB = tuple[int, int, int]
+Rect = tuple[int, int, int, int]
+Point = tuple[float, float]
+
+
+def _clamp(value: float) -> int:
+    return 0 if value < 0 else 255 if value > 255 else int(round(value))
+
+
+class Shape(BaseModel):
+    """A pixel mask. Coordinates are in texture pixels."""
+
+    kind: Literal["whole", "rect", "chamfer", "round", "polygon", "mask"] = "whole"
+    rect: Rect | None = None
+    corner: int = 0
+    radius: int = 0
+    points: list[Point] = Field(default_factory=list)
+    rects: list[Rect] = Field(default_factory=list)
+    inset: int = 0
+
+    @model_validator(mode="after")
+    def _needs_geometry(self) -> "Shape":
+        if self.kind in ("rect", "chamfer", "round") and self.rect is None:
+            raise ValueError(f"shape {self.kind!r} needs rect")
+        if self.kind == "polygon" and len(self.points) < 3:
+            raise ValueError("polygon shape needs at least 3 points")
+        if self.kind == "mask" and not self.rects:
+            raise ValueError("mask shape needs rects")
+        return self
+
+
+class Fill(BaseModel):
+    kind: Literal["flat", "profile", "brushed", "none"] = "flat"
+    colour: RGB = (0, 0, 0)
+    # profile: [[position 0..1, rgb], ...] interpolated down the shape's box
+    stops: list[tuple[float, RGB]] = Field(default_factory=list)
+    # brushed: per-pixel brightness jitter on top of the colour/profile
+    brushed: float = 0.0
+    seed: int = 0
+
+
+class Border(BaseModel):
+    width: int = 2
+    style: Literal["raised", "inset", "none"] = "raised"
+    colour: RGB = (26, 26, 24)
+    highlight: RGB = (92, 92, 84)
+    shadow: RGB = (6, 6, 6)
+    clip: Rect | None = None
+
+
+class Content(BaseModel):
+    kind: Literal[
+        "none", "text", "glyphs", "wave", "bars", "chart", "keys",
+        "fire", "static", "broken", "crest", "window", "camera",
+    ] = "none"
+    ink: RGB = (200, 200, 200)
+    ink2: RGB = (40, 190, 70)
+    lines: list[str] = Field(default_factory=list)
+    speed: float = 1.0
+    rows: int | None = None
+    decay: bool = False
+    darken: float = 0.70
+
+
+class Paint(BaseModel):
+    shape: Shape
+    fill: Fill = Field(default_factory=Fill)
+    border: Border | None = None
+    content: Content | None = None
+    clip: Shape | None = None
+
+
+class Bevel(BaseModel):
+    strength: float = 0.06
+    clamp: float = 10.0
+    gap: float = 110.0
+
+
+class Lines(BaseModel):
+    width: int = 1
+    shade: float = -22.0
+    shade_dark: float = -14.0
+
+
+class Grain(BaseModel):
+    amount: float = 0.0
+    clean_above: float = 232.0
+
+
+class Alpha(BaseModel):
+    index: int = 255
+    rects: list[Rect] = Field(default_factory=list)
+
+
+class PaintOp(BaseModel):
+    paint: Paint
+
+
+class BevelOp(BaseModel):
+    bevel: Bevel
+
+
+class LinesOp(BaseModel):
+    lines: Lines
+
+
+class GrainOp(BaseModel):
+    grain: Grain
+
+
+class AlphaOp(BaseModel):
+    alpha: Alpha
+
+
+Op = Annotated[
+    Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp],
+    Field(discriminator=None),
+]
+
+# pydantic needs a discriminator key or a smart union; the keys are unique, so
+# a left-to-right union is fine but we make it explicit for error messages.
+OpUnion = Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp]
+
+
+class DetectedLine(BaseModel):
+    points: tuple[float, float, float, float]
+    shade: float = -22.0
+
+
+class Texture(BaseModel):
+    """One named texture: frames sharing the same op list and seed."""
+
+    name: str = ""
+    frames: int = 1
+    seed: str | None = None
+    width: int | None = None
+    height: int | None = None
+    alpha_index: int | None = None
+    # guide segments for the `lines` effect: [[x0,y0,x1,y1], ...]
+    guides: list[tuple[float, float, float, float]] = Field(default_factory=list)
+    ops: list[OpUnion] = Field(default_factory=list)
+
+    @field_validator("frames")
+    @classmethod
+    def _frames(cls, value: int) -> int:
+        return max(1, value)
+
+
+class Palette(BaseModel):
+    file: str | None = None
+    bits: int = 6
+    colours: list[RGB] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _source(self) -> "Palette":
+        if not self.file and not self.colours:
+            raise ValueError("palette needs a file or inline colours")
+        return self
+
+
+class Canvas(BaseModel):
+    width: int = 64
+    height: int = 64
+
+
+class Manifest(BaseModel):
+    version: int = 1
+    name: str = "untitled"
+    canvas: Canvas = Field(default_factory=Canvas)
+    palette: Palette
+    textures: dict[str, Texture] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _names(self) -> "Manifest":
+        for key, texture in self.textures.items():
+            if not texture.name:
+                texture.name = key
+            if texture.width is None:
+                texture.width = self.canvas.width
+            if texture.height is None:
+                texture.height = self.canvas.height
+        return self

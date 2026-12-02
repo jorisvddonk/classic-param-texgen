@@ -1,0 +1,111 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+from texgen.model import Manifest
+from texgen.palette import ColourTable
+from texgen.render import render
+
+
+def table() -> ColourTable:
+    colours = []
+    for i in range(256):
+        colours.append((i % 64, (i * 3) % 64, (i * 7) % 64))
+    return ColourTable(colours, bits=6)
+
+
+def manifest(ops, frames=1, alpha=None) -> Manifest:
+    return Manifest.model_validate({
+        "version": 1,
+        "canvas": {"width": 16, "height": 16},
+        "palette": {"colours": [[0, 0, 0]] * 256, "bits": 6},
+        "textures": {"t": {"frames": frames, "alpha_index": alpha,
+                           "ops": ops}},
+    })
+
+
+def solid(colour):
+    return {"paint": {"shape": {"kind": "whole"},
+                      "fill": {"kind": "flat", "colour": colour}}}
+
+
+def test_flat_fill_is_deterministic():
+    m = manifest([solid([200, 40, 40])])
+    first = render(m, table())["t"].frames[0]
+    second = render(m, table())["t"].frames[0]
+    assert first == second
+    assert len(set(first)) == 1
+
+
+def test_shape_clips_fill():
+    m = manifest([
+        solid([0, 0, 0]),
+        {"paint": {"shape": {"kind": "rect", "rect": [4, 4, 12, 12]},
+                   "fill": {"kind": "flat", "colour": [250, 250, 250]}}},
+    ])
+    frame = render(m, table())["t"].frames[0]
+    assert frame[0] != frame[5 * 16 + 5]      # outside vs inside
+    assert frame[8 * 16 + 8] == frame[5 * 16 + 5]
+
+
+def test_alpha_index_is_forced_and_excluded():
+    m = manifest([
+        solid([255, 255, 255]),
+        {"alpha": {"index": 255, "rects": [[0, 0, 16, 4]]}},
+    ], alpha=255)
+    frame = render(m, table())["t"].frames[0]
+    assert all(value == 255 for value in frame[:16 * 4])
+    assert all(value != 255 for value in frame[16 * 8:16 * 9])
+
+
+def test_content_kinds_render():
+    kinds = ["text", "glyphs", "wave", "bars", "chart", "keys", "fire",
+             "static", "broken", "crest", "window", "camera"]
+    for kind in kinds:
+        content = {"kind": kind, "ink": [200, 200, 200], "lines": ["AB", "CD"]}
+        m = manifest([
+            solid([0, 0, 0]),
+            {"paint": {"shape": {"kind": "rect", "rect": [2, 2, 14, 14]},
+                       "fill": {"kind": "flat", "colour": [8, 8, 10]},
+                       "content": content}},
+        ], frames=3)
+        frames = render(m, table())["t"].frames
+        assert len(frames) == 3
+        assert any(value != frames[0][0] for value in frames[0]), kind
+
+
+def test_border_follows_shape():
+    m = manifest([
+        solid([0, 0, 0]),
+        {"paint": {"shape": {"kind": "chamfer", "rect": [4, 4, 12, 12], "corner": 3},
+                   "fill": {"kind": "flat", "colour": [40, 40, 40]},
+                   "border": {"width": 2, "style": "raised",
+                              "colour": [90, 90, 90],
+                              "highlight": [200, 200, 200],
+                              "shadow": [5, 5, 5]}}},
+    ])
+    frame = render(m, table())["t"].frames[0]
+    inside = frame[8 * 16 + 8]
+    ring = frame[8 * 16 + 3]
+    background = frame[0]
+    assert inside not in (background, ring)
+    assert ring not in (background, inside)
+
+
+def test_ops_order_matters():
+    first = manifest([
+        solid([0, 0, 0]),
+        {"paint": {"shape": {"kind": "rect", "rect": [4, 4, 12, 12]},
+                   "fill": {"kind": "flat", "colour": [200, 0, 0]}}},
+        {"paint": {"shape": {"kind": "rect", "rect": [8, 8, 12, 12]},
+                   "fill": {"kind": "flat", "colour": [0, 0, 200]}}},
+    ])
+    second = manifest([
+        solid([0, 0, 0]),
+        {"paint": {"shape": {"kind": "rect", "rect": [8, 8, 12, 12]},
+                   "fill": {"kind": "flat", "colour": [0, 0, 200]}}},
+        {"paint": {"shape": {"kind": "rect", "rect": [4, 4, 12, 12]},
+                   "fill": {"kind": "flat", "colour": [200, 0, 0]}}},
+    ])
+    assert (render(first, table())["t"].frames[0]
+            != render(second, table())["t"].frames[0])

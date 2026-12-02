@@ -1,0 +1,47 @@
+// Two textures, no game knowledge: a panel with a chart, and a ribbed lamp.
+{
+  version: 1,
+  name: "example",
+  canvas: { width: 64, height: 64 },
+  palette: { file: "example-palette.256", bits: 6 },
+  textures: {
+    panel: {
+      frames: 6,
+      seed: "panel",
+      alpha_index: 255,
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [4, 4, 5] } } },
+        { paint: { shape: { kind: "chamfer", rect: [2, 2, 62, 62], corner: 10 },
+                   fill: { kind: "brushed", colour: [26, 28, 24], brushed: 0.08 } } },
+        { bevel: { strength: 0.06, clamp: 10, gap: 110 } },
+        { paint: {
+            shape: { kind: "chamfer", rect: [10, 10, 54, 54], corner: 6 },
+            fill: { kind: "flat", colour: [6, 7, 8] },
+            border: { width: 2, style: "raised", colour: [34, 36, 30],
+                      highlight: [120, 124, 110], shadow: [4, 4, 4] },
+            content: { kind: "chart", ink: [150, 120, 210], ink2: [50, 200, 90],
+                       speed: 1.0 },
+          } },
+        { grain: { amount: 0.01 } },
+        { alpha: { index: 255, rects: [[0, 0, 3, 64], [61, 0, 64, 64],
+                                       [0, 0, 64, 3], [0, 61, 64, 64]] } },
+      ],
+    },
+    lamp: {
+      frames: 2,
+      seed: "lamp",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [250, 250, 245] } } },
+        { paint: { shape: { kind: "round", rect: [20, 4, 44, 60], radius: 11 },
+                   fill: { kind: "profile", stops: [
+                     [0.05, [250, 240, 240]],
+                     [0.30, [255, 210, 210]],
+                     [0.55, [255, 180, 180]],
+                     [0.85, [250, 220, 220]],
+                   ] } } },
+      ],
+    },
+  },
+}

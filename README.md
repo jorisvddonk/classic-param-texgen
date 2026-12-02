@@ -1,0 +1,75 @@
+# classic-param-texgen
+
+Parameterised generation of classic, palette-indexed game textures.
+
+A manifest (JSON5) describes a palette and a set of textures as ordered ops —
+shapes + fills, borders, generated screen content, and whole-canvas effects
+(bevel, guide lines, grain, alpha). The output is palette **indices** with an
+explicit transparent index, so the same data can be previewed as RGBA and
+loaded by an engine.
+
+No detection, no engine formats: manifests come from wherever you like, and
+adapters (PIG/HOG/whatever) live in the consuming project.
+
+```sh
+texgen render manifests/example.json5 --out out --png
+texgen check manifests/example.json5
+texgen schema > schema.json      # feeds the editor UI
+```
+
+Status: core library and CLI are in place and tested; the editor UI
+(Svelte + Vite) is next.
+
+## What works
+
+- Manifest (JSON5) with a pydantic model that also generates the JSON Schema.
+- Ops: `paint` (shape + fill + optional border/content/clip), `bevel`,
+  `lines`, `grain`, `alpha`, applied in order.
+- Shapes: whole / rect / chamfer / round / polygon / mask, with insets.
+- Fills: flat, sampled profile (row stops), brushed.
+- Border: drawn by dilating the shape, so it follows any silhouette.
+- Content: text, glyphs, wave, bars, chart, keys, fire, static, broken, crest,
+  window, camera.
+- Indexed output with an explicit transparent index; palette quantisation is
+  part of rendering, not an export step.
+- Deterministic: same manifest and seed, same bytes.
+- `manifests/misc-slots.json5` reproduces upstream project's metal `misc*` set
+  (64 textures, 228 frames) from its measured geometry — no detection here.
+
+## Parity with the painter this was extracted from
+
+`tools/compare_golden.py` compares against frames produced by the original
+upstream project painter. Current port: **5.6% of pixels differ, all by one
+palette step** (near-identical palette entries, rounding in profiles/bevel).
+Exact parity is a follow-up, not a blocker: the layouts, shapes, content and
+alpha match.
+
+## Manifest at a glance
+
+```json5
+{
+  version: 1,
+  canvas: { width: 64, height: 64 },
+  palette: { file: "pal.256", bits: 6 },
+  textures: {
+    panel: {
+      frames: 1,
+      seed: "panel",
+      alpha_index: 255,
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [12, 13, 10] } } },
+        { paint: { shape: { kind: "chamfer", rect: [2, 2, 62, 62], corner: 10 },
+                   fill: { kind: "brushed", colour: [12, 13, 10] } } },
+        { bevel: { strength: 0.06, clamp: 10, gap: 110 } },
+        { paint: { shape: { kind: "rect", rect: [10, 10, 54, 40] },
+                   fill: { kind: "flat", colour: [7, 8, 9] },
+                   border: { width: 2, style: "raised" },
+                   content: { kind: "chart", ink: [150, 110, 210] } } },
+        { grain: { amount: 0.01 } },
+        { alpha: { index: 255, rects: [[0, 0, 64, 6]] } },
+      ],
+    },
+  },
+}
+```

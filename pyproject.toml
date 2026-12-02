@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "classic-param-texgen"
+version = "0.1.0"
+description = "Parameterised generation of classic, palette-indexed game textures"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+  "numpy>=1.26",
+  "pydantic>=2.6",
+  "json5>=0.9",
+]
+
+[project.optional-dependencies]
+# PNG previews and the served web UI
+preview = ["pillow>=10.0"]
+dev = ["pytest>=8", "pillow>=10.0"]
+
+[project.scripts]
+texgen = "texgen.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/texgen"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
