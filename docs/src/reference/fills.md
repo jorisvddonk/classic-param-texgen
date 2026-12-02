@@ -18,8 +18,11 @@ A fill paints inside a shape mask. It never changes the shape.
 | `colour2` | `[r,g,b]` | `[0,0,0]` | `plasma` second colour |
 | `scale` | float | `1.0` | `plasma` frequency |
 | `speed` | float | `1.0` | `plasma` animation speed |
+| `cells` | int | `8` | pattern cell size for the extended fills |
+| `angle` | degrees | `0` | stripes / gradient direction |
+| `contrast` | float | `1.6` | noise/camo contrast |
 
-## Four fills, live
+## All 25 fills, live
 
 <div class="texgen-gallery" data-gallery="fills"></div>
 
@@ -67,7 +70,16 @@ animation. With one frame it renders a still; with several it moves.
   scale: 1.2, speed: 0.8 }
 ```
 
-<div class="texgen-playground" data-texture="profile">
+### Extended fills
+
+`checker`, `stripes`, `dots`, `grid`, `rings`, `radial`, `swirl`, `noise`,
+`scanlines`, `carbon`, `hex`, `bricks`, `gradient`, `diamonds`, `waves`,
+`voronoi`, `circuit`, `halftone`, `camo`, `hologram`.
+
+Most are `colour` → `colour2` with `cells` for scale; `angle` rotates stripes and
+gradients, and `contrast` pushes noise/camo thresholds.
+
+<div class="texgen-playground" data-samples="fills" data-texture="profile">
 <script type="text/plain" class="texgen-source">
 {
   canvas: { width: 64, height: 64 },

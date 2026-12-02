@@ -11,7 +11,10 @@
     "validate:edits": "node tools/validate_edits.mjs",
     "docs:playground": "node tools/build_docs_playground.mjs",
     "docs:check": "node tools/check_docs.mjs",
-    "docs": "npm run docs:playground && mdbook build ../docs"
+    "docs": "npm run docs:playground && mdbook build ../docs",
+    "validate:shapes": "node tools/validate.mjs ../manifests/shapes.json5 ../manifests/shapes.golden.json",
+    "validate:fills": "node tools/validate.mjs ../manifests/fills.json5 ../manifests/fills.golden.json",
+    "validate:content": "node tools/validate.mjs ../manifests/content.json5 ../manifests/content.golden.json"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.0",

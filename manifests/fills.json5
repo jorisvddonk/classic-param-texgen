@@ -1,0 +1,675 @@
+{
+  "version": 1,
+  "name": "fills",
+  "canvas": {
+    "width": 64,
+    "height": 64
+  },
+  "palette": {
+    "file": "example-palette.256",
+    "bits": 6
+  },
+  "textures": {
+    "fill_checker": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "checker",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 9
+            }
+          }
+        }
+      ]
+    },
+    "fill_stripes": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "stripes",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 7,
+              "angle": 35
+            }
+          }
+        }
+      ]
+    },
+    "fill_dots": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "dots",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 9
+            }
+          }
+        }
+      ]
+    },
+    "fill_grid": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "grid",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 10
+            }
+          }
+        }
+      ]
+    },
+    "fill_rings": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "rings",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 6
+            }
+          }
+        }
+      ]
+    },
+    "fill_radial": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "radial",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "fill_swirl": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "swirl",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 5
+            }
+          }
+        }
+      ]
+    },
+    "fill_noise": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "noise",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 5,
+              "contrast": 2.2
+            }
+          }
+        }
+      ]
+    },
+    "fill_scanlines": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "scanlines",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 6
+            }
+          }
+        }
+      ]
+    },
+    "fill_carbon": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "carbon",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 8
+            }
+          }
+        }
+      ]
+    },
+    "fill_hex": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "hex",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 10
+            }
+          }
+        }
+      ]
+    },
+    "fill_bricks": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "bricks",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 8
+            }
+          }
+        }
+      ]
+    },
+    "fill_gradient": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "gradient",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "angle": 60
+            }
+          }
+        }
+      ]
+    },
+    "fill_diamonds": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "diamonds",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 10
+            }
+          }
+        }
+      ]
+    },
+    "fill_waves": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "waves",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 4
+            }
+          }
+        }
+      ]
+    },
+    "fill_voronoi": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "voronoi",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 12
+            }
+          }
+        }
+      ]
+    },
+    "fill_circuit": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "circuit",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 9
+            }
+          }
+        }
+      ]
+    },
+    "fill_halftone": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "halftone",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 8
+            }
+          }
+        }
+      ]
+    },
+    "fill_camo": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "camo",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 10
+            }
+          }
+        }
+      ]
+    },
+    "fill_hologram": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                6,
+                6,
+                58,
+                58
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "hologram",
+              "colour": [
+                24,
+                52,
+                86
+              ],
+              "colour2": [
+                220,
+                150,
+                60
+              ],
+              "cells": 6
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -191,6 +191,7 @@ def paint(field: Field, content: Content, box: Rect, frame: int, frames: int,
     t = frame / (frames - 1) if frames > 1 else 0.5
     speed = max(0.0, content.speed)
     ink: RGB = content.ink
+    ink2: RGB = content.ink2
 
     if kind == "text":
         field.rect(x0, y0, x1, y1, (10, 10, 9))
@@ -352,4 +353,462 @@ def paint(field: Field, content: Content, box: Rect, frame: int, frames: int,
         ex = 3 * math.cos(angle)
         for side in (-1, 1):
             field.disc(cx + ex + side * 2.5, cy + 1, 1.4, (250, 230, 180))
+        return
+
+    # ------------------------------------------------------------- animations
+    ink_dim = mix(ink, (0, 0, 0), 0.62)
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+
+    if kind == "rain":
+        field.rect(x0, y0, x1, y1, (5, 7, 10))
+        for col in range(x0 + 2, x1, 6):
+            phase = (t * speed * (0.6 + rnd(seed, col) * 1.4)
+                     + rnd(seed, col + 1)) % 1.0
+            head = y0 + int(phase * (h + 10)) - 5
+            for k in range(7):
+                y = head - k * 3
+                if y0 <= y < y1:
+                    field.set(col, y, ink if k == 0 else ink_dim)
+        return
+
+    if kind == "warp":
+        field.rect(x0, y0, x1, y1, (4, 6, 12))
+        maxr = min(w, h) * 0.55
+        for i in range(80):
+            a = 6.283185307179586 * rnd(seed, i)
+            r = ((rnd(seed, i + 100) + t * speed * (0.3 + rnd(seed, i + 200)))
+                 * maxr) % maxr
+            for k in range(3):
+                rr = r - k * 2
+                if rr > 0:
+                    field.set(int(cx + math.cos(a) * rr),
+                              int(cy + math.sin(a) * rr),
+                              ink if k == 0 else ink_dim)
+        return
+
+    if kind == "orbit":
+        field.rect(x0, y0, x1, y1, (6, 8, 10))
+        for i in range(7):
+            a = t * 6.283185307179586 * speed + i * 6.283185307179586 / 7
+            radius = min(w, h) * (0.12 + 0.18 * ((i % 3) + 1) / 3)
+            field.disc(cx + math.cos(a) * radius, cy + math.sin(a) * radius,
+                       1.8 if i % 2 else 2.6, ink if i % 2 else ink2)
+        return
+
+    if kind == "pulse":
+        field.rect(x0, y0, x1, y1, (6, 8, 10))
+        for i in range(3):
+            phase = (t * speed + i / 3) % 1.0
+            radius = phase * min(w, h) * 0.55
+            for a in range(0, 360, 8):
+                field.set(int(cx + math.cos(math.radians(a)) * radius),
+                          int(cy + math.sin(math.radians(a)) * radius),
+                          mix(ink2, ink, (i / 3 + phase) % 1.0))
+        return
+
+    if kind == "heartbeat":
+        field.rect(x0, y0, x1, y1, (6, 8, 10))
+        for x in range(x0, x1):
+            u = ((x - x0) / w + t * speed) % 1.0
+            if u < 0.02:
+                v = -0.35
+            elif u < 0.06:
+                v = 0.15
+            elif u < 0.09:
+                v = -0.55
+            elif u < 0.12:
+                v = 0.30
+            else:
+                v = 0.02 * math.sin(u * 100)
+            y = int(cy - v * h)
+            field.set(x, y, ink)
+            field.set(x, y + 1, ink2)
+        return
+
+    if kind == "equalizer":
+        field.rect(x0, y0, x1, y1, (6, 8, 10))
+        n = max(4, content.rows or 9)
+        slot = w / n
+        for i in range(n):
+            level = 0.18 + 0.72 * abs(math.sin(i * 1.7 + t * speed * 4 + seed % 5))
+            top = int(y1 - level * h)
+            bx0 = int(x0 + i * slot)
+            bx1 = max(bx0 + 1, int(x0 + (i + 1) * slot) - 1)
+            field.rect(bx0, top, bx1, y1, ink)
+            field.rect(bx0, top, bx1, top + 2, ink2)
+        return
+
+    if kind == "matrix":
+        field.rect(x0, y0, x1, y1, (4, 8, 6))
+        for col in range(x0 + 1, x1, 5):
+            head = y0 + int(((t * speed * 0.8 + rnd(seed, col)) * (h + 20)) % (h + 20)) - 10
+            for k in range(12):
+                y = head - k * 4
+                if y0 <= y < y1:
+                    field.set(col, y, ink if k < 2 else ink_dim)
+        return
+
+    if kind == "tunnel":
+        field.rect(x0, y0, x1, y1, (6, 8, 12))
+        for i in range(5):
+            phase = (t * speed + i / 5) % 1.0
+            inset = int(phase * min(w, h) * 0.45)
+            col = mix(ink2, ink, phase)
+            field.rect(x0 + inset, y0 + inset, x1 - inset, y0 + inset + 1, col)
+            field.rect(x0 + inset, y1 - inset - 1, x1 - inset, y1 - inset, col)
+            field.rect(x0 + inset, y0 + inset, x0 + inset + 1, y1 - inset, col)
+            field.rect(x1 - inset - 1, y0 + inset, x1 - inset, y1 - inset, col)
+        return
+
+    if kind == "ripple":
+        field.rect(x0, y0, x1, y1, (6, 8, 10))
+        for i in range(6):
+            phase = (t * speed + i / 6) % 1.0
+            radius = phase * min(w, h) * 0.6
+            col = mix(ink, ink2, 1.0 - phase)
+            for a in range(0, 360, 10):
+                field.set(int(cx + math.cos(math.radians(a)) * radius),
+                          int(cy + math.sin(math.radians(a)) * radius), col)
+        return
+
+    if kind == "sparkle":
+        field.rect(x0, y0, x1, y1, (6, 8, 10))
+        for i in range(60):
+            px = x0 + int(rnd(seed, i) * w)
+            py = y0 + int(rnd(seed, i + 100) * h)
+            spark = 0.5 + 0.5 * math.sin(t * 6.283185307179586 * 2 + i * 1.3)
+            if spark > 0.78:
+                field.disc(px, py, 0.8, ink)
+            elif spark > 0.52:
+                field.set(px, py, ink_dim)
+        return
+
+    if kind == "comet":
+        field.rect(x0, y0, x1, y1, (5, 7, 12))
+        phase = (t * speed) % 1.0
+        hx = x0 + int(phase * w)
+        hy = int(cy + math.sin(phase * 6.283185307179586) * h * 0.2)
+        for k in range(12):
+            field.set(hx - k * 2, hy - k // 3,
+                      mix(ink2, ink, k / 12.0))
+        field.disc(hx, hy, 1.8, ink2)
+        return
+
+    if kind == "bounce":
+        field.rect(x0, y0, x1, y1, (6, 8, 10))
+        px = x0 + int((t * speed % 1.0) * w)
+        py = y1 - int(abs(math.sin(t * speed * 6.283185307179586 * 2)) * h * 0.8) - 2
+        for k in range(6):
+            field.set(px - k * 2, py, mix(ink2, ink, k / 6.0))
+        field.disc(px, py, 2.0, ink)
+        return
+
+    if kind == "spin":
+        field.rect(x0, y0, x1, y1, (6, 8, 10))
+        radius = min(w, h) * 0.5
+        for i in range(10):
+            a = t * 6.283185307179586 * speed + i * 6.283185307179586 / 10
+            field.line(int(cx), int(cy), int(cx + math.cos(a) * radius),
+                       int(cy + math.sin(a) * radius), ink if i % 2 else ink2)
+        field.disc(cx, cy, 2.4, ink2)
+        return
+
+    if kind == "marquee":
+        field.rect(x0, y0, x1, y1, (6, 8, 10))
+        message = " ".join(content.lines) if content.lines else "TEXGEN LIVE"
+        width = len(message) * 6
+        offset = int((t * speed % 1.0) * width)
+        text(field, x0 - offset, int(cy) - 3, message, ink, clip=box)
+        text(field, x0 - offset + width, int(cy) - 3, message, ink, clip=box)
+        return
+
+    if kind == "glitch":
+        field.rect(x0, y0, x1, y1, (5, 7, 10))
+        for band in range(y0, y1, 4):
+            shift = int((rnd(seed + band, frame) - 0.5) * w * 0.3)
+            field.rect(x0, band, x1, min(y1, band + 2),
+                       mix(ink, ink2, rnd(seed + band, frame + 1)))
+            for k in range(x0, x1, 7):
+                if rnd(seed + band + k, frame) > 0.55:
+                    field.rect(k + shift, band, k + shift + 3, min(y1, band + 2), ink)
+        return
+
+    if kind == "vortex":
+        field.rect(x0, y0, x1, y1, (5, 7, 12))
+        for i in range(100):
+            a = i * 0.25 + t * 6.283185307179586 * speed
+            r = i / 100.0 * min(w, h) * 0.55
+            field.set(int(cx + math.cos(a) * r), int(cy + math.sin(a) * r),
+                      mix(ink, ink2, i / 100.0))
+        return
+
+    if kind == "wavebars":
+        field.rect(x0, y0, x1, y1, (6, 8, 10))
+        rows = max(2, content.rows or 5)
+        for r in range(rows):
+            base = y0 + int((r + 0.5) * h / rows)
+            for x in range(x0, x1):
+                y = base + int(math.sin((x - x0) / w * 6.283185307179586 * 2
+                                        + t * 6.283185307179586 * speed + r)
+                               * h / rows * 0.22)
+                field.set(x, y, ink if r % 2 == 0 else ink2)
+        return
+
+    if kind == "waterfall":
+        field.rect(x0, y0, x1, y1, (5, 7, 10))
+        for x in range(x0, x1, 2):
+            phase = (rnd(seed, x) + t * speed) % 1.0
+            for k in range(8):
+                y = y0 + int((phase * h + k * 3) % h)
+                field.set(x, y, ink if k < 2 else ink_dim)
+        return
+
+    if kind == "radar":
+        field.rect(x0, y0, x1, y1, (4, 8, 6))
+        for ring in (0.2, 0.35, 0.5):
+            radius = min(w, h) * ring
+            for a in range(0, 360, 15):
+                field.set(int(cx + math.cos(math.radians(a)) * radius),
+                          int(cy + math.sin(math.radians(a)) * radius), ink_dim)
+        angle = t * 6.283185307179586 * speed
+        for k in range(12):
+            a = angle - k * 0.06
+            field.line(int(cx), int(cy),
+                       int(cx + math.cos(a) * min(w, h) * 0.5),
+                       int(cy + math.sin(a) * min(w, h) * 0.5),
+                       mix(ink2, ink, k / 12.0))
+        for i in range(6):
+            field.disc(cx + (rnd(seed, i) - 0.5) * w * 0.8,
+                       cy + (rnd(seed, i + 10) - 0.5) * h * 0.8, 0.8, ink2)
+        return
+
+    if kind == "fireflies":
+        field.rect(x0, y0, x1, y1, (4, 6, 8))
+        for i in range(14):
+            px = x0 + int((rnd(seed, i) + 0.25 * math.sin(t * 6.283185307179586 + i)) * w) % w
+            py = y0 + int((rnd(seed, i + 20) + 0.25 * math.cos(t * 6.283185307179586 + i)) * h) % h
+            field.disc(px, py, 0.9, ink if i % 2 else ink2)
+        return
+
+    # ---------------------------------------------------------------- screens
+    if kind == "terminal":
+        field.rect(x0, y0, x1, y1, (5, 7, 9))
+        shown = content.lines or ["READY"]
+        for i, line in enumerate(shown[:8]):
+            text(field, x0 + 2, y0 + 3 + i * 9, line, ink, clip=box)
+        if frame % 2 == 0:
+            cursor_y = y0 + 3 + min(7, len(shown)) * 9
+            field.rect(x0 + 2, cursor_y, x0 + 5, cursor_y + 5, ink2)
+        return
+
+    if kind == "dashboard":
+        field.rect(x0, y0, x1, y1, (6, 8, 12))
+        for i in range(4):
+            bx = x0 + 2 + (i % 2) * (w // 2)
+            by = y0 + 2 + (i // 2) * (h // 2)
+            bw, bh = w // 2 - 4, h // 2 - 4
+            field.rect(bx, by, bx + bw, by + 1, ink_dim)
+            field.rect(bx, by, bx + 1, by + bh, ink_dim)
+            level = 0.25 + 0.65 * rnd(seed, i)
+            field.rect(bx + 2, by + bh - int(level * (bh - 3)), bx + bw - 2, by + bh - 1, ink2)
+            text(field, bx + 3, by + 2, str(int(level * 99)), ink, clip=box)
+        return
+
+    if kind == "map":
+        field.rect(x0, y0, x1, y1, (5, 8, 10))
+        for gx in range(x0, x1, 8):
+            field.rect(gx, y0, gx + 1, y1, ink_dim)
+        for gy in range(y0, y1, 8):
+            field.rect(x0, gy, x1, gy + 1, ink_dim)
+        for i in range(9):
+            bx = x0 + int(rnd(seed, i) * (w - 6))
+            by = y0 + int(rnd(seed, i + 10) * (h - 6))
+            field.rect(bx, by, bx + 5, by + 4, ink if i % 2 else ink2)
+        mx = x0 + int((0.5 + 0.18 * math.sin(t * 6.283185307179586 * speed)) * w)
+        my = y0 + int((0.5 + 0.18 * math.cos(t * 6.283185307179586 * speed)) * h)
+        field.disc(mx, my, 2.2, ink2)
+        return
+
+    if kind == "menu":
+        field.rect(x0, y0, x1, y1, (6, 8, 11))
+        items = content.lines or ["START", "LOAD", "OPTIONS", "QUIT"]
+        selected = int(t * speed * len(items)) % len(items)
+        for i, item in enumerate(items[:8]):
+            y = y0 + 3 + i * 9
+            if i == selected:
+                field.rect(x0 + 1, y - 1, x1 - 1, y + 7, ink2)
+            text(field, x0 + 3, y, item, ink, clip=box)
+        return
+
+    if kind == "login":
+        field.rect(x0, y0, x1, y1, (6, 8, 12))
+        text(field, x0 + 3, y0 + 3, "USER", ink2, clip=box)
+        field.rect(x0 + 3, y0 + 12, x1 - 3, y0 + 20, ink_dim)
+        text(field, x0 + 5, y0 + 14, "ADMIN", ink, clip=box)
+        text(field, x0 + 3, y0 + 25, "PASS", ink2, clip=box)
+        field.rect(x0 + 3, y0 + 34, x1 - 3, y0 + 42, ink_dim)
+        for i in range(4):
+            field.disc(x0 + 6 + i * 3, y0 + 38, 0.8, ink)
+        field.rect(x0 + 3, y1 - 12, x1 - 3, y1 - 5, ink2)
+        text(field, x0 + 9, y1 - 10, "LOGIN", ink, clip=box)
+        return
+
+    if kind == "barcode":
+        field.rect(x0, y0, x1, y1, (8, 10, 12))
+        cursor = x0 + 2
+        i = 0
+        while cursor < x1 - 2:
+            width = 1 + int(rnd(seed, i) * 3)
+            if rnd(seed, i + 50) > 0.35:
+                field.rect(cursor, y0 + 6, cursor + width, y1 - 6, ink)
+            cursor += width + 1
+            i += 1
+        return
+
+    if kind == "gauge":
+        field.rect(x0, y0, x1, y1, (6, 8, 11))
+        radius = min(w, h) * 0.4
+        gx, gy = cx, y1 - max(3, h * 0.14)
+        for a in range(180, 361, 6):
+            field.set(int(gx + math.cos(math.radians(a)) * radius),
+                      int(gy + math.sin(math.radians(a)) * radius), ink_dim)
+        angle = math.pi + (0.1 + 0.8 * abs(math.sin(t * speed * 3))) * math.pi
+        field.line(int(gx), int(gy), int(gx + math.cos(angle) * radius * 0.85),
+                   int(gy + math.sin(angle) * radius * 0.85), ink)
+        field.disc(gx, gy, 1.8, ink2)
+        text(field, x0 + 3, y0 + 3, str(int(abs(math.sin(t * speed * 3)) * 99)), ink2, clip=box)
+        return
+
+    if kind == "score":
+        field.rect(x0, y0, x1, y1, (6, 8, 11))
+        value = content.lines[0] if content.lines else "1337"
+        text_centre(field, int(cx), int(cy) - 6, value, ink2, 2, clip=box)
+        text_centre(field, int(cx), y1 - 12, "SCORE", ink, 1, clip=box)
+        return
+
+    if kind == "compass":
+        field.rect(x0, y0, x1, y1, (5, 8, 10))
+        radius = min(w, h) * 0.42
+        for a in range(0, 360, 10):
+            field.set(int(cx + math.cos(math.radians(a)) * radius),
+                      int(cy + math.sin(math.radians(a)) * radius), ink_dim)
+        field.rect(int(cx - radius), int(cy), int(cx + radius) + 1, int(cy) + 1, ink_dim)
+        field.rect(int(cx), int(cy - radius), int(cx) + 1, int(cy + radius) + 1, ink_dim)
+        angle = t * 6.283185307179586 * speed
+        field.line(int(cx), int(cy), int(cx + math.cos(angle) * radius * 0.85),
+                   int(cy + math.sin(angle) * radius * 0.85), ink2)
+        field.disc(cx, cy, 1.8, ink)
+        return
+
+    if kind == "scope":
+        field.rect(x0, y0, x1, y1, (4, 7, 8))
+        for gx in range(x0, x1, 8):
+            field.rect(gx, y0, gx + 1, y1, ink_dim)
+        for gy in range(y0, y1, 8):
+            field.rect(x0, gy, x1, gy + 1, ink_dim)
+        for x in range(x0, x1):
+            y = cy + math.sin((x - x0) / w * 6.283185307179586 * 3 + t * speed * 6.283185307179586) * h * 0.3
+            field.set(x, int(y), ink)
+            field.set(x, int(y) + 1, ink2)
+        return
+
+    if kind == "telemetry":
+        field.rect(x0, y0, x1, y1, (5, 8, 8))
+        for col in range(3):
+            for row in range(6):
+                value = int(rnd(seed + col, row + frame) * 99)
+                text(field, x0 + 2 + col * (w // 3), y0 + 3 + row * 8,
+                     str(value).rjust(2, "0"), ink if col != 1 else ink2, clip=box)
+        return
+
+    if kind == "mail":
+        field.rect(x0, y0, x1, y1, (7, 9, 12))
+        field.rect(x0, y0, x1, y0 + 9, ink_dim)
+        text(field, x0 + 3, y0 + 2, (content.lines[0] if content.lines else "INBOX"), ink2, clip=box)
+        for i in range(5):
+            field.rect(x0 + 3, y0 + 14 + i * 6, x0 + 3 + int(rnd(seed, i) * (w - 10)),
+                       y0 + 16 + i * 6, ink)
+        return
+
+    if kind == "chat":
+        field.rect(x0, y0, x1, y1, (7, 9, 12))
+        for i in range(5):
+            left = i % 2 == 0
+            bx = x0 + 3 if left else x1 - 3 - w // 2
+            by = y0 + 3 + i * 10
+            field.rect(bx, by, bx + w // 2, by + 7, ink_dim)
+            field.rect(bx + 1, by + 1, bx + 1 + int(rnd(seed, i) * (w // 2 - 4)),
+                       by + 3, ink if left else ink2)
+        return
+
+    if kind == "sheet":
+        field.rect(x0, y0, x1, y1, (8, 10, 10))
+        cell = max(4, w // 8)
+        for gx in range(x0, x1, cell):
+            field.rect(gx, y0, gx + 1, y1, ink_dim)
+        for gy in range(y0, y1, cell // 2):
+            field.rect(x0, gy, x1, gy + 1, ink_dim)
+        for i in range(10):
+            bx = x0 + (int(rnd(seed, i) * 7) + 1) * cell
+            by = y0 + (int(rnd(seed, i + 9) * 9) + 1) * (cell // 2)
+            field.rect(bx + 1, by + 1, bx + cell - 1, by + cell // 2 - 1, ink2)
+        return
+
+    if kind == "media":
+        field.rect(x0, y0, x1, y1, (6, 8, 12))
+        text(field, x0 + 4, int(cy) - 6, ">", ink2, 2, clip=box)
+        field.rect(x0 + 3, y1 - 12, x1 - 3, y1 - 9, ink_dim)
+        field.rect(x0 + 3, y1 - 12, x0 + 3 + int((0.2 + 0.6 * abs(math.sin(t * speed * 2))) * (w - 6)),
+                   y1 - 9, ink2)
+        for i in range(16):
+            level = 0.2 + 0.7 * abs(math.sin(i * 1.3 + t * speed * 4))
+            bx = x0 + 3 + int(i * (w - 6) / 16)
+            field.rect(bx, y1 - 9 - int(level * 8), bx + 2, y1 - 9, ink)
+        return
+
+    if kind == "settings":
+        field.rect(x0, y0, x1, y1, (6, 8, 11))
+        for i in range(4):
+            y = y0 + 4 + i * 10
+            text(field, x0 + 3, y, ["AUDIO", "VIDEO", "INPUT", "NET"][i], ink, clip=box)
+            on = i % 2 == 0
+            field.rect(x1 - 18, y, x1 - 5, y + 6, ink2 if on else ink_dim)
+            field.disc(x1 - 9 if on else x1 - 14, y + 3, 2.2, ink)
+        return
+
+    if kind == "status":
+        field.rect(x0, y0, x1, y1, (5, 8, 9))
+        for i in range(4):
+            y = y0 + 4 + i * 10
+            on = rnd(seed, i + frame) > 0.3
+            field.disc(x0 + 5, y + 2, 2.0, ink2 if on else ink_dim)
+            text(field, x0 + 10, y, ["POWER", "LINK", "CORE", "ARM"][i], ink, clip=box)
+        return
+
+    if kind == "countdown":
+        field.rect(x0, y0, x1, y1, (6, 8, 12))
+        value = content.lines[0] if content.lines else str(max(0, 9 - int(t * speed * 10)))
+        text_centre(field, int(cx), int(cy) - 9, value, ink2, 3, clip=box)
+        text_centre(field, int(cx), y1 - 11, "T-MINUS", ink, clip=box)
+        return
+
+    if kind == "progress":
+        field.rect(x0, y0, x1, y1, (6, 8, 11))
+        for i in range(3):
+            y = y0 + 5 + i * 11
+            text(field, x0 + 2, y - 1, ["CPU", "MEM", "DSK"][i], ink, clip=box)
+            field.rect(x0 + 16, y, x1 - 3, y + 4, ink_dim)
+            level = 0.15 + 0.8 * abs(math.sin(seed + i + t * speed * 3))
+            field.rect(x0 + 16, y, x0 + 16 + int(level * (w - 20)), y + 4, ink2)
+        return
+
+    if kind == "keypad":
+        field.rect(x0, y0, x1, y1, (7, 9, 12))
+        keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]
+        for i, key in enumerate(keys):
+            col, row = i % 3, i // 3
+            bx = x0 + 2 + col * (w // 3)
+            by = y0 + 2 + row * (h // 4)
+            field.rect(bx, by, bx + w // 3 - 2, by + h // 4 - 2, ink_dim)
+            text(field, bx + 3, by + 2, key, ink, clip=box)
         return

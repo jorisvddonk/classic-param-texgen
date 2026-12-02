@@ -7,12 +7,13 @@ the same geometry model.
 { kind: "chamfer", rect: [2, 2, 62, 62], corner: 10, inset: 0 }
 ```
 
-## All six kinds, rendered live
+## All 26 kinds, rendered live
 
 <div class="texgen-gallery" data-gallery="shapes"></div>
 
-Hover a tile for its geometry. Every silhouette above is a byte mask from the
-same rasteriser used by the CLI.
+Hover a tile for its geometry; click one to load the exact manifest into the
+playground below. Every silhouette is a byte mask from the same rasteriser used
+by the CLI.
 
 ## Fields
 
@@ -41,7 +42,31 @@ pixels and may exceed the canvas; drawing is clipped.
 - `mask` — the union of the `rects`. Intended for pixel-exact data exported from
   another tool, not for hand authoring.
 
-<div class="texgen-playground" data-texture="round">
+### Extended family
+
+Twenty more kinds share the same `rect` box and rasteriser:
+
+| group | kinds |
+| --- | --- |
+| curves | `ellipse`, `ring`, `capsule`, `arch`, `blob` |
+| regular polygons | `regular`, `diamond`, `triangle`, `hexagon`, `octagon` |
+| decorated | `star`, `gear`, `cross`, `arrow`, `chevron` |
+| patterns | `frame`, `grid`, `stripes`, `checker`, `waveplate` |
+
+| field | type | default | used by |
+| --- | --- | --- | --- |
+| `sides` | int | `0` (auto) | regular, star, gear |
+| `teeth` | int | `0` (auto) | star, gear |
+| `depth` | int 0..100 | `45` | star, gear: inner radius % |
+| `thickness` | int | `40` | ring, cross, frame, grid, stripes, arrow, chevron |
+| `spacing` | int | `8` | grid, stripes, checker |
+| `waves` | int | `3` | waveplate |
+| `amplitude` | int | `3` | waveplate |
+| `angle` | degrees | `0` | regular, star, gear, stripes |
+| `power` | float | `2.0` | blob: superellipse exponent |
+| `direction` | `up`/`down`/`left`/`right` | `right` | arrow, chevron |
+
+<div class="texgen-playground" data-samples="shapes" data-texture="round">
 <script type="text/plain" class="texgen-source">
 {
   canvas: { width: 64, height: 64 },

@@ -46,6 +46,9 @@ uv run pytest -q
 # TypeScript engine vs the same golden, in Node
 cd web && npm run validate
 npm run validate:example
+npm run validate:shapes    # 20 extended shapes
+npm run validate:fills     # 20 extended fills
+npm run validate:content   # 20 animations + 20 screens
 ```
 
 A pass prints:
@@ -97,6 +100,7 @@ PASS — 228 frames, 64 textures, 155 ms
 ```sh
 uv run pytest -q
 (cd web && npm ci && node tools/validate.mjs)
+(cd web && npm run validate:shapes && npm run validate:fills && npm run validate:content)
 (cd web && npm run docs:playground && npm run docs:check)
 mdbook build docs
 ```

@@ -4,10 +4,11 @@ Parameterised generation of classic, palette-indexed game textures.
 
 ![The texture editor: gallery, live canvas and inspector](docs/src/images/editor-overview.png)
 
-> **Live docs:** the mdBook in `docs/` ships interactive playgrounds and
-> galleries that render with the real TypeScript engine in your browser.
-> Run `npm --prefix web run docs:playground`, then `mdbook serve docs`, and open
-> the **Texture lab**. Edit JSON, scrub frames, hover pixels.
+> **Live docs:** the mdBook in `docs/` ships interactive playgrounds,
+> syntax-highlighted JSON, maximize buttons and galleries that render with the
+> real TypeScript engine in your browser. Run `npm --prefix web run
+> docs:playground`, then `mdbook serve docs`, and open the **Texture lab** or
+> the **500 ideas** vault. Edit JSON, scrub frames, hover pixels, click a card.
 
 A manifest (JSON5) describes a palette and a set of textures as ordered ops —
 shapes + fills, borders, layered edge trims, generated screen content, and
@@ -55,6 +56,10 @@ Parity details that matter for byte-identical output:
 ```sh
 uv run tools/render_hashes.py manifests/misc-slots.json5 manifests/misc-slots.golden.json
 cd web && npm run validate          # TypeScript engine vs golden, all frames
+npm run validate:shapes             # 20 extended shapes
+npm run validate:fills              # 20 extended fills
+npm run validate:content            # 20 animations + 20 screens
+npm run docs:check                  # every docs chapter has a live visual
 ```
 
 The golden file holds SHA-256 per frame and per texture. Current state:
@@ -147,24 +152,25 @@ GET /api/render/{name}/{frame}.json    both, base64, with metadata
 - Manifest (JSON5) with a pydantic model that also generates the JSON Schema.
 - Ops: `paint` (shape + fill + optional border/content/clip), `bevel`,
   `lines`, `grain`, `alpha`, applied in order.
-- Shapes: whole / rect / chamfer / round / polygon / mask, with insets.
-- Fills: flat, sampled profile (row stops), brushed.
-- Border: drawn by dilating the shape, so it follows any silhouette.
-- Content: text, glyphs, wave, bars, chart, keys, fire, static, broken, crest,
-  window, camera.
+- Shapes: 26 kinds — whole / rect / chamfer / round / polygon / mask plus
+  ellipse, ring, regular, star, gear, cross, capsule, arch, diamond, triangle,
+  hexagon, octagon, frame, grid, stripes, checker, waveplate, arrow, blob,
+  chevron — with insets.
+- Fills: 25 kinds — flat, sampled profile, brushed, plasma, plus checker,
+  stripes, dots, grid, rings, radial, swirl, noise, scanlines, carbon, hex,
+  bricks, gradient, diamonds, waves, voronoi, circuit, halftone, camo,
+  hologram.
+- Border: drawn by dilating the shape, so it follows any silhouette. Layered
+  `trim` bands add multi-colour inner/outer edges.
+- Content: 53 kinds — text, glyphs, wave, bars, chart, keys, fire, static,
+  broken, crest, window, camera, plasma, 20 animations and 20 screens.
 - Indexed output with an explicit transparent index; palette quantisation is
   part of rendering, not an export step.
 - Deterministic: same manifest and seed, same bytes.
-- `manifests/misc-slots.json5` reproduces upstream project's metal `misc*` set
-  (64 textures, 228 frames) from its measured geometry — no detection here.
-
-## Parity with the painter this was extracted from
-
-`tools/compare_golden.py` compares against frames produced by the original
-upstream project painter. Current port: **5.6% of pixels differ, all by one
-palette step** (near-identical palette entries, rounding in profiles/bevel).
-Exact parity is a follow-up, not a blocker: the layouts, shapes, content and
-alpha match.
+- `manifests/misc-slots.json5` is a 64-texture reference set (228 frames) used
+  for parity, performance and editor stress tests.
+- `manifests/shapes.json5`, `fills.json5` and `content.json5` exercise every
+  extended kind against committed golden hashes.
 
 ## Manifest at a glance
 

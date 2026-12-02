@@ -59,6 +59,12 @@ def poly_mask(width: int, height: int, points: list[Point]) -> bytearray:
 
 
 def mask_of(width: int, height: int, shape: Shape) -> bytearray:
+    extended = _extended_mask(width, height, shape)
+    if extended is not None:
+        mask = extended
+        if shape.inset > 0:
+            mask = erode(mask, width, height, shape.inset)
+        return mask
     if shape.kind == "whole":
         mask = bytearray(b"\x01") * (width * height)
     elif shape.kind == "mask":
@@ -100,3 +106,285 @@ def grow(mask: bytearray, width: int, height: int, steps: int) -> bytearray:
 
 def shrink(mask: bytearray, width: int, height: int, steps: int) -> bytearray:
     return erode(mask, width, height, steps)
+
+
+# ---------------------------------------------------------------------------
+# Extended geometry family. Everything below still returns a byte mask.
+
+_UNIT = 6.283185307179586
+
+
+def _ellipse_mask(width: int, height: int, rect: Rect) -> bytearray:
+    x0, y0, x1, y1 = rect
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    rx, ry = max(0.5, (x1 - x0) / 2.0), max(0.5, (y1 - y0) / 2.0)
+    mask = bytearray(width * height)
+    for y in range(max(0, y0), min(height, y1)):
+        dy = (y + 0.5 - cy) / ry
+        base = y * width
+        for x in range(max(0, x0), min(width, x1)):
+            dx = (x + 0.5 - cx) / rx
+            if dx * dx + dy * dy <= 1.0:
+                mask[base + x] = 1
+    return mask
+
+
+def _poly_points(rect: Rect, count: int, angle: float = 0.0,
+                 inner: float = 1.0, teeth: int = 0) -> list[Point]:
+    import math
+
+    x0, y0, x1, y1 = rect
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    rx, ry = (x1 - x0) / 2.0, (y1 - y0) / 2.0
+    points: list[Point] = []
+    total = teeth * 2 if teeth > 0 else count
+    for index in range(max(3, total)):
+        if teeth > 0:
+            radius = 1.0 if index % 2 == 0 else max(0.05, inner)
+        else:
+            radius = 1.0
+        theta = math.radians(angle) + _UNIT * index / max(1, total)
+        points.append((cx + rx * radius * math.cos(theta),
+                       cy + ry * radius * math.sin(theta)))
+    return points
+
+
+def _ring_mask(width: int, height: int, rect: Rect, thickness: int) -> bytearray:
+    outer = _ellipse_mask(width, height, rect)
+    x0, y0, x1, y1 = rect
+    inset = max(0, thickness)
+    inner = (x0 + inset, y0 + inset, x1 - inset, y1 - inset)
+    hole = _ellipse_mask(width, height, inner) if inset else bytearray(width * height)
+    return bytearray(a and not b for a, b in zip(outer, hole))
+
+
+def _frame_mask(width: int, height: int, rect: Rect, thickness: int) -> bytearray:
+    x0, y0, x1, y1 = rect
+    outer = bytearray(width * height)
+    for y in range(max(0, y0), min(height, y1)):
+        base = y * width
+        for x in range(max(0, x0), min(width, x1)):
+            if (x < x0 + thickness or x >= x1 - thickness
+                    or y < y0 + thickness or y >= y1 - thickness):
+                outer[base + x] = 1
+    return outer
+
+
+def _grid_mask(width: int, height: int, rect: Rect, spacing: int,
+               thickness: int) -> bytearray:
+    x0, y0, x1, y1 = rect
+    step = max(2, spacing)
+    mask = bytearray(width * height)
+    for y in range(max(0, y0), min(height, y1)):
+        base = y * width
+        for x in range(max(0, x0), min(width, x1)):
+            if (x - x0) % step < max(1, thickness) or (y - y0) % step < max(1, thickness):
+                mask[base + x] = 1
+    return mask
+
+
+def _stripes_mask(width: int, height: int, rect: Rect, spacing: int,
+                  thickness: int, angle: float) -> bytearray:
+    import math
+
+    x0, y0, x1, y1 = rect
+    step = max(2, spacing)
+    cos_a, sin_a = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    mask = bytearray(width * height)
+    for y in range(max(0, y0), min(height, y1)):
+        base = y * width
+        for x in range(max(0, x0), min(width, x1)):
+            u = x * cos_a + y * sin_a
+            if u % step < max(1, thickness):
+                mask[base + x] = 1
+    return mask
+
+
+def _checker_mask(width: int, height: int, rect: Rect, spacing: int) -> bytearray:
+    x0, y0, x1, y1 = rect
+    step = max(2, spacing)
+    mask = bytearray(width * height)
+    for y in range(max(0, y0), min(height, y1)):
+        base = y * width
+        for x in range(max(0, x0), min(width, x1)):
+            if ((x - x0) // step + (y - y0) // step) % 2 == 0:
+                mask[base + x] = 1
+    return mask
+
+
+def _cross_mask(width: int, height: int, rect: Rect, thickness: int) -> bytearray:
+    x0, y0, x1, y1 = rect
+    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+    arm_x = max(1, (y1 - y0) * max(1, thickness) // 200)
+    arm_y = max(1, (x1 - x0) * max(1, thickness) // 200)
+    mask = bytearray(width * height)
+    for y in range(max(0, y0), min(height, y1)):
+        base = y * width
+        for x in range(max(0, x0), min(width, x1)):
+            if abs(x - cx) < arm_y or abs(y - cy) < arm_x:
+                mask[base + x] = 1
+    return mask
+
+
+def _arch_mask(width: int, height: int, rect: Rect) -> bytearray:
+    x0, y0, x1, y1 = rect
+    cy = (y0 + y1) // 2
+    top = _ellipse_mask(width, height, (x0, y0, x1, cy + 1))
+    mask = bytearray(width * height)
+    for y in range(max(0, y0), min(height, y1)):
+        base = y * width
+        for x in range(max(0, x0), min(width, x1)):
+            if (y >= cy and x0 <= x < x1) or top[base + x]:
+                mask[base + x] = 1
+    return mask
+
+
+def _waveplate_mask(width: int, height: int, rect: Rect, waves: int,
+                    amplitude: int) -> bytearray:
+    import math
+
+    x0, y0, x1, y1 = rect
+    span = max(1, x1 - x0)
+    mask = bytearray(width * height)
+    for y in range(max(0, y0), min(height, y1)):
+        base = y * width
+        for x in range(max(0, x0), min(width, x1)):
+            phase = _UNIT * max(1, waves) * (x - x0) / span
+            offset = int(round(amplitude * (0.5 + 0.5 * math.sin(phase))))
+            if y0 + offset <= y < y1 - offset:
+                mask[base + x] = 1
+    return mask
+
+
+def _arrow_points(rect: Rect, thickness: int, direction: str) -> list[Point]:
+    x0, y0, x1, y1 = rect
+    w, h = x1 - x0, y1 - y0
+    shaft = max(1.0, min(w, h) * max(1, thickness) / 200.0)
+    head = min(w, h) * 0.38
+    if direction in ("left", "right"):
+        cy = y0 + h / 2.0
+        if direction == "right":
+            return [(x0, cy - shaft), (x1 - head, cy - shaft), (x1 - head, y0),
+                    (x1, cy), (x1 - head, y1), (x1 - head, cy + shaft),
+                    (x0, cy + shaft)]
+        return [(x1, cy - shaft), (x0 + head, cy - shaft), (x0 + head, y0),
+                (x0, cy), (x0 + head, y1), (x0 + head, cy + shaft),
+                (x1, cy + shaft)]
+    cx = x0 + w / 2.0
+    if direction == "down":
+        return [(cx - shaft, y0), (cx - shaft, y1 - head), (x0, y1 - head),
+                (cx, y1), (x1, y1 - head), (cx + shaft, y1 - head),
+                (cx + shaft, y0)]
+    return [(cx - shaft, y1), (cx - shaft, y0 + head), (x0, y0 + head),
+            (cx, y0), (x1, y0 + head), (cx + shaft, y0 + head),
+            (cx + shaft, y1)]
+
+
+def _segment_distance(px: float, py: float, ax: float, ay: float,
+                      bx: float, by: float) -> float:
+    import math
+
+    dx, dy = bx - ax, by - ay
+    length = dx * dx + dy * dy
+    t = 0.0 if length == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / length))
+    qx, qy = ax + t * dx, ay + t * dy
+    return math.hypot(px - qx, py - qy)
+
+
+def _chevron_mask(width: int, height: int, rect: Rect, thickness: int,
+                  direction: str) -> bytearray:
+    x0, y0, x1, y1 = rect
+    cx = (x0 + x1) / 2.0
+    down = direction in ("down", "right")
+    ay = y0 if down else y1
+    by = y1 if down else y0
+    half = max(0.5, thickness / 2.0)
+    mask = bytearray(width * height)
+    for y in range(max(0, y0), min(height, y1)):
+        base = y * width
+        for x in range(max(0, x0), min(width, x1)):
+            px, py = x + 0.5, y + 0.5
+            if (_segment_distance(px, py, x0, ay, cx, by) <= half
+                    or _segment_distance(px, py, cx, by, x1, ay) <= half):
+                mask[base + x] = 1
+    return mask
+
+
+def _blob_mask(width: int, height: int, rect: Rect, power: float) -> bytearray:
+    x0, y0, x1, y1 = rect
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    rx, ry = max(0.5, (x1 - x0) / 2.0), max(0.5, (y1 - y0) / 2.0)
+    exponent = max(0.12, power)
+    mask = bytearray(width * height)
+    for y in range(max(0, y0), min(height, y1)):
+        dy = abs((y + 0.5 - cy) / ry)
+        base = y * width
+        for x in range(max(0, x0), min(width, x1)):
+            dx = abs((x + 0.5 - cx) / rx)
+            if dx ** exponent + dy ** exponent <= 1.0:
+                mask[base + x] = 1
+    return mask
+
+
+def _extended_mask(width: int, height: int, shape: Shape) -> bytearray | None:
+    kind = shape.kind
+    rect = shape.rect
+    if kind == "ellipse":
+        return _ellipse_mask(width, height, rect)
+    if kind == "ring":
+        return _ring_mask(width, height, rect, shape.thickness)
+    if kind == "regular":
+        return poly_mask(width, height,
+                         _poly_points(rect, max(3, shape.sides), shape.angle))
+    if kind == "star":
+        teeth = shape.teeth or max(3, shape.sides or 5)
+        return poly_mask(width, height,
+                         _poly_points(rect, teeth * 2, shape.angle,
+                                      shape.depth / 100.0, teeth))
+    if kind == "gear":
+        teeth = shape.teeth or max(3, shape.sides or 8)
+        gear = poly_mask(width, height,
+                         _poly_points(rect, teeth * 2, shape.angle,
+                                      shape.depth / 100.0, teeth))
+        x0, y0, x1, y1 = rect
+        cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+        hole_r = max(1, min(x1 - x0, y1 - y0) * max(5, 100 - shape.depth) // 400)
+        hole = _ellipse_mask(width, height,
+                             (cx - hole_r, cy - hole_r, cx + hole_r, cy + hole_r))
+        return bytearray(a and not b for a, b in zip(gear, hole))
+    if kind == "cross":
+        return _cross_mask(width, height, rect, shape.thickness)
+    if kind == "capsule":
+        x0, y0, x1, y1 = rect
+        return rect_mask(width, height, rect,
+                         radius=min(x1 - x0, y1 - y0) // 2)
+    if kind == "arch":
+        return _arch_mask(width, height, rect)
+    if kind == "diamond":
+        return poly_mask(width, height, _poly_points(rect, 4, shape.angle - 90))
+    if kind == "triangle":
+        return poly_mask(width, height, _poly_points(rect, 3, shape.angle - 90))
+    if kind == "hexagon":
+        return poly_mask(width, height, _poly_points(rect, 6, shape.angle))
+    if kind == "octagon":
+        return poly_mask(width, height, _poly_points(rect, 8, shape.angle + 22.5))
+    if kind == "frame":
+        return _frame_mask(width, height, rect, max(1, shape.thickness // 4))
+    if kind == "grid":
+        return _grid_mask(width, height, rect, shape.spacing, max(1, shape.thickness // 10))
+    if kind == "stripes":
+        return _stripes_mask(width, height, rect, shape.spacing,
+                             max(1, shape.thickness // 10), shape.angle)
+    if kind == "checker":
+        return _checker_mask(width, height, rect, shape.spacing)
+    if kind == "waveplate":
+        return _waveplate_mask(width, height, rect, shape.waves, shape.amplitude)
+    if kind == "arrow":
+        return poly_mask(width, height,
+                         _arrow_points(rect, shape.thickness, shape.direction))
+    if kind == "blob":
+        return _blob_mask(width, height, rect, shape.power)
+    if kind == "chevron":
+        return _chevron_mask(width, height, rect, max(2, shape.thickness // 5),
+                             shape.direction)
+    return None

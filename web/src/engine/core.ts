@@ -269,8 +269,315 @@ export function erode(mask: Uint8Array, width: number, height: number, steps: nu
   return out;
 }
 
+// -------------------------------------------------- extended shape family ----
+
+const TAU = 6.283185307179586;
+
+function ellipseMask(width: number, height: number, rect: Rect): Uint8Array {
+  const [x0, y0, x1, y1] = rect;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const rx = Math.max(0.5, (x1 - x0) / 2), ry = Math.max(0.5, (y1 - y0) / 2);
+  const mask = new Uint8Array(width * height);
+  for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+    const dy = (y + 0.5 - cy) / ry;
+    const base = y * width;
+    for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+      const dx = (x + 0.5 - cx) / rx;
+      if (dx * dx + dy * dy <= 1) mask[base + x] = 1;
+    }
+  }
+  return mask;
+}
+
+function polyPoints(rect: Rect, count: number, angle = 0, inner = 1,
+                    teeth = 0): [number, number][] {
+  const [x0, y0, x1, y1] = rect;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const rx = (x1 - x0) / 2, ry = (y1 - y0) / 2;
+  const points: [number, number][] = [];
+  const total = teeth > 0 ? teeth * 2 : count;
+  for (let index = 0; index < Math.max(3, total); index++) {
+    const radius = teeth > 0
+      ? (index % 2 === 0 ? 1 : Math.max(0.05, inner)) : 1;
+    const theta = (angle * Math.PI) / 180 + (TAU * index) / Math.max(1, total);
+    points.push([cx + rx * radius * Math.cos(theta),
+                 cy + ry * radius * Math.sin(theta)]);
+  }
+  return points;
+}
+
+function ringMask(width: number, height: number, rect: Rect, thickness: number): Uint8Array {
+  const outer = ellipseMask(width, height, rect);
+  const [x0, y0, x1, y1] = rect;
+  const inset = Math.max(0, thickness);
+  const hole = inset
+    ? ellipseMask(width, height, [x0 + inset, y0 + inset, x1 - inset, y1 - inset])
+    : new Uint8Array(width * height);
+  const out = new Uint8Array(width * height);
+  for (let i = 0; i < out.length; i++) out[i] = outer[i] && !hole[i] ? 1 : 0;
+  return out;
+}
+
+function frameMask(width: number, height: number, rect: Rect, thickness: number): Uint8Array {
+  const [x0, y0, x1, y1] = rect;
+  const mask = new Uint8Array(width * height);
+  for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+    const base = y * width;
+    for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+      if (x < x0 + thickness || x >= x1 - thickness
+          || y < y0 + thickness || y >= y1 - thickness) mask[base + x] = 1;
+    }
+  }
+  return mask;
+}
+
+function gridMask(width: number, height: number, rect: Rect, spacing: number,
+                  thickness: number): Uint8Array {
+  const [x0, y0, x1, y1] = rect;
+  const step = Math.max(2, spacing);
+  const mask = new Uint8Array(width * height);
+  for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+    const base = y * width;
+    for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+      if ((x - x0) % step < Math.max(1, thickness)
+          || (y - y0) % step < Math.max(1, thickness)) mask[base + x] = 1;
+    }
+  }
+  return mask;
+}
+
+function stripesMask(width: number, height: number, rect: Rect, spacing: number,
+                     thickness: number, angle: number): Uint8Array {
+  const [x0, y0, x1, y1] = rect;
+  const step = Math.max(2, spacing);
+  const cos = Math.cos((angle * Math.PI) / 180);
+  const sin = Math.sin((angle * Math.PI) / 180);
+  const mask = new Uint8Array(width * height);
+  for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+    const base = y * width;
+    for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+      const u = x * cos + y * sin;
+      let m = u % step;
+      if (m < 0) m += step;
+      if (m < Math.max(1, thickness)) mask[base + x] = 1;
+    }
+  }
+  return mask;
+}
+
+function checkerMask(width: number, height: number, rect: Rect, spacing: number): Uint8Array {
+  const [x0, y0, x1, y1] = rect;
+  const step = Math.max(2, spacing);
+  const mask = new Uint8Array(width * height);
+  for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+    const base = y * width;
+    for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+      if ((Math.floor((x - x0) / step) + Math.floor((y - y0) / step)) % 2 === 0) {
+        mask[base + x] = 1;
+      }
+    }
+  }
+  return mask;
+}
+
+function crossMask(width: number, height: number, rect: Rect, thickness: number): Uint8Array {
+  const [x0, y0, x1, y1] = rect;
+  const cx = Math.floor((x0 + x1) / 2), cy = Math.floor((y0 + y1) / 2);
+  const armX = Math.max(1, Math.floor((y1 - y0) * Math.max(1, thickness) / 200));
+  const armY = Math.max(1, Math.floor((x1 - x0) * Math.max(1, thickness) / 200));
+  const mask = new Uint8Array(width * height);
+  for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+    const base = y * width;
+    for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+      if (Math.abs(x - cx) < armY || Math.abs(y - cy) < armX) mask[base + x] = 1;
+    }
+  }
+  return mask;
+}
+
+function archMask(width: number, height: number, rect: Rect): Uint8Array {
+  const [x0, y0, x1, y1] = rect;
+  const cy = Math.floor((y0 + y1) / 2);
+  const top = ellipseMask(width, height, [x0, y0, x1, cy + 1]);
+  const mask = new Uint8Array(width * height);
+  for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+    const base = y * width;
+    for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+      if ((y >= cy && x0 <= x && x < x1) || top[base + x]) mask[base + x] = 1;
+    }
+  }
+  return mask;
+}
+
+function waveplateMask(width: number, height: number, rect: Rect, waves: number,
+                       amplitude: number): Uint8Array {
+  const [x0, y0, x1, y1] = rect;
+  const span = Math.max(1, x1 - x0);
+  const mask = new Uint8Array(width * height);
+  for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+    const base = y * width;
+    for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+      const phase = (TAU * Math.max(1, waves) * (x - x0)) / span;
+      const offset = pyRound(amplitude * (0.5 + 0.5 * Math.sin(phase)));
+      if (y0 + offset <= y && y < y1 - offset) mask[base + x] = 1;
+    }
+  }
+  return mask;
+}
+
+function arrowPoints(rect: Rect, thickness: number,
+                     direction: string): [number, number][] {
+  const [x0, y0, x1, y1] = rect;
+  const w = x1 - x0, h = y1 - y0;
+  const shaft = Math.max(1, (Math.min(w, h) * Math.max(1, thickness)) / 200);
+  const head = Math.min(w, h) * 0.38;
+  if (direction === "left" || direction === "right") {
+    const cy = y0 + h / 2;
+    if (direction === "right") {
+      return [[x0, cy - shaft], [x1 - head, cy - shaft], [x1 - head, y0],
+              [x1, cy], [x1 - head, y1], [x1 - head, cy + shaft],
+              [x0, cy + shaft]];
+    }
+    return [[x1, cy - shaft], [x0 + head, cy - shaft], [x0 + head, y0],
+            [x0, cy], [x0 + head, y1], [x0 + head, cy + shaft],
+            [x1, cy + shaft]];
+  }
+  const cx = x0 + w / 2;
+  if (direction === "down") {
+    return [[cx - shaft, y0], [cx - shaft, y1 - head], [x0, y1 - head],
+            [cx, y1], [x1, y1 - head], [cx + shaft, y1 - head],
+            [cx + shaft, y0]];
+  }
+  return [[cx - shaft, y1], [cx - shaft, y0 + head], [x0, y0 + head],
+          [cx, y0], [x1, y0 + head], [cx + shaft, y0 + head],
+          [cx + shaft, y1]];
+}
+
+function segmentDistance(px: number, py: number, ax: number, ay: number,
+                         bx: number, by: number): number {
+  const dx = bx - ax, dy = by - ay;
+  const length = dx * dx + dy * dy;
+  const t = length === 0 ? 0
+    : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / length));
+  const qx = ax + t * dx, qy = ay + t * dy;
+  return Math.hypot(px - qx, py - qy);
+}
+
+function chevronMask(width: number, height: number, rect: Rect, thickness: number,
+                     direction: string): Uint8Array {
+  const [x0, y0, x1, y1] = rect;
+  const cx = (x0 + x1) / 2;
+  const down = direction === "down" || direction === "right";
+  const ay = down ? y0 : y1;
+  const by = down ? y1 : y0;
+  const half = Math.max(0.5, thickness / 2);
+  const mask = new Uint8Array(width * height);
+  for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+    const base = y * width;
+    for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+      const px = x + 0.5, py = y + 0.5;
+      if (segmentDistance(px, py, x0, ay, cx, by) <= half
+          || segmentDistance(px, py, cx, by, x1, ay) <= half) mask[base + x] = 1;
+    }
+  }
+  return mask;
+}
+
+function blobMask(width: number, height: number, rect: Rect, power: number): Uint8Array {
+  const [x0, y0, x1, y1] = rect;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const rx = Math.max(0.5, (x1 - x0) / 2), ry = Math.max(0.5, (y1 - y0) / 2);
+  const exponent = Math.max(0.12, power);
+  const mask = new Uint8Array(width * height);
+  for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+    const dy = Math.abs((y + 0.5 - cy) / ry);
+    const base = y * width;
+    for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+      const dx = Math.abs((x + 0.5 - cx) / rx);
+      if (Math.pow(dx, exponent) + Math.pow(dy, exponent) <= 1) mask[base + x] = 1;
+    }
+  }
+  return mask;
+}
+
+function extendedShapeMask(width: number, height: number, shape: Shape): Uint8Array | null {
+  const rect = shape.rect as Rect;
+  switch (shape.kind) {
+    case "ellipse": return ellipseMask(width, height, rect);
+    case "ring": return ringMask(width, height, rect, shape.thickness ?? 40);
+    case "regular":
+      return polyMask(width, height,
+        polyPoints(rect, Math.max(3, shape.sides ?? 0), shape.angle ?? 0));
+    case "star": {
+      const teeth = shape.teeth || Math.max(3, shape.sides || 5);
+      return polyMask(width, height,
+        polyPoints(rect, teeth * 2, shape.angle ?? 0,
+                   (shape.depth ?? 45) / 100, teeth));
+    }
+    case "gear": {
+      const teeth = shape.teeth || Math.max(3, shape.sides || 8);
+      const gear = polyMask(width, height,
+        polyPoints(rect, teeth * 2, shape.angle ?? 0,
+                   (shape.depth ?? 45) / 100, teeth));
+      const [x0, y0, x1, y1] = rect;
+      const cx = Math.floor((x0 + x1) / 2), cy = Math.floor((y0 + y1) / 2);
+      const holeR = Math.max(1,
+        Math.floor(Math.min(x1 - x0, y1 - y0) * Math.max(5, 100 - (shape.depth ?? 45)) / 400));
+      const hole = ellipseMask(width, height,
+        [cx - holeR, cy - holeR, cx + holeR, cy + holeR]);
+      const out = new Uint8Array(width * height);
+      for (let i = 0; i < out.length; i++) out[i] = gear[i] && !hole[i] ? 1 : 0;
+      return out;
+    }
+    case "cross": return crossMask(width, height, rect, shape.thickness ?? 40);
+    case "capsule": {
+      const [x0, y0, x1, y1] = rect;
+      return rectMask(width, height, rect, 0,
+        Math.floor(Math.min(x1 - x0, y1 - y0) / 2));
+    }
+    case "arch": return archMask(width, height, rect);
+    case "diamond":
+      return polyMask(width, height, polyPoints(rect, 4, (shape.angle ?? 0) - 90));
+    case "triangle":
+      return polyMask(width, height, polyPoints(rect, 3, (shape.angle ?? 0) - 90));
+    case "hexagon":
+      return polyMask(width, height, polyPoints(rect, 6, shape.angle ?? 0));
+    case "octagon":
+      return polyMask(width, height, polyPoints(rect, 8, (shape.angle ?? 0) + 22.5));
+    case "frame":
+      return frameMask(width, height, rect, Math.max(1, Math.floor((shape.thickness ?? 40) / 4)));
+    case "grid":
+      return gridMask(width, height, rect, shape.spacing ?? 8,
+                      Math.max(1, Math.floor((shape.thickness ?? 40) / 10)));
+    case "stripes":
+      return stripesMask(width, height, rect, shape.spacing ?? 8,
+                         Math.max(1, Math.floor((shape.thickness ?? 40) / 10)),
+                         shape.angle ?? 0);
+    case "checker":
+      return checkerMask(width, height, rect, shape.spacing ?? 8);
+    case "waveplate":
+      return waveplateMask(width, height, rect, shape.waves ?? 3, shape.amplitude ?? 3);
+    case "arrow":
+      return polyMask(width, height,
+        arrowPoints(rect, shape.thickness ?? 40, shape.direction ?? "right"));
+    case "blob": return blobMask(width, height, rect, shape.power ?? 2);
+    case "chevron":
+      return chevronMask(width, height, rect,
+        Math.max(2, Math.floor((shape.thickness ?? 40) / 5)),
+        shape.direction ?? "right");
+    default: return null;
+  }
+}
+
 export function shapeMask(width: number, height: number, shape: Shape): Uint8Array {
   let mask: Uint8Array;
+  const extended = extendedShapeMask(width, height, shape);
+  if (extended !== null) {
+    mask = extended;
+    const inset = shape.inset ?? 0;
+    if (inset > 0) mask = erode(mask, width, height, inset);
+    return mask;
+  }
   if (shape.kind === "whole") {
     mask = new Uint8Array(width * height).fill(1);
   } else if (shape.kind === "mask") {
@@ -337,6 +644,14 @@ export function plasmaColour(u: number, v: number, t: number, speed: number): nu
   return (value / 4 + 1) / 2;
 }
 
+function positiveMod(value: number, step: number): number {
+  return value - Math.floor(value / step) * step;
+}
+
+function hash01(seed: number, a: number, b = 0): number {
+  return rnd(seed + a * 7919, b * 104729);
+}
+
 export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
                           box: Rect, seed: number,
                           frame = 0, frames = 1): void {
@@ -347,7 +662,9 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
   const w = Math.max(1, x1 - x0);
   const h = Math.max(1, y1 - y0);
   const colour = fill.colour ?? [0, 0, 0];
+  const colour2 = fill.colour2 ?? [0, 0, 0];
   const brushed = fill.brushed ?? 0;
+  const progress = frames > 1 ? frame / (frames - 1) : 0.5;
 
   for (let y = Math.max(0, y0); y < Math.min(field.height, y1); y++) {
     const base = y * field.width;
@@ -360,6 +677,134 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         const v = ((y - y0) / h) * Math.PI * 2 * Math.max(0.01, fill.scale ?? 1);
         rgb = mix(fill.colour ?? [0, 0, 0], fill.colour2 ?? [0, 0, 0],
                   plasmaColour(u, v, t, fill.speed ?? 1));
+      } else if (kind === "checker") {
+        const cell = Math.max(1, fill.cells ?? 8);
+        rgb = (Math.floor((x - x0) / cell) + Math.floor((y - y0) / cell)) % 2
+          ? colour2 : colour;
+      } else if (kind === "stripes") {
+        const angle = fill.angle ?? 0;
+        const cos = Math.cos((angle * Math.PI) / 180);
+        const sin = Math.sin((angle * Math.PI) / 180);
+        const u = (x - x0) * cos + (y - y0) * sin;
+        const step = Math.max(1, fill.cells ?? 8);
+        rgb = Math.floor(u / step) % 2 ? colour2 : colour;
+      } else if (kind === "dots") {
+        const cell = Math.max(2, fill.cells ?? 8);
+        const dx = positiveMod(x - x0 + 0.5, cell) - cell / 2;
+        const dy = positiveMod(y - y0 + 0.5, cell) - cell / 2;
+        const radius = cell * (0.18 + 0.22 * (1 - (y - y0) / h));
+        rgb = dx * dx + dy * dy <= radius * radius ? colour2 : colour;
+      } else if (kind === "grid") {
+        const cell = Math.max(2, fill.cells ?? 8);
+        const line = Math.max(1, Math.floor(cell / 4));
+        rgb = ((x - x0) % cell < line || (y - y0) % cell < line) ? colour2 : colour;
+      } else if (kind === "rings") {
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        const radius = Math.hypot(x - cx, y - cy) / Math.max(1, Math.min(w, h) / 2);
+        const wave = 0.5 + 0.5 * Math.sin(radius * Math.max(1, fill.cells ?? 8) * Math.PI
+          - progress * (fill.speed ?? 1) * TAU);
+        rgb = mix(colour, colour2, wave);
+      } else if (kind === "radial") {
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        const radius = Math.min(1, Math.hypot(x - cx, y - cy)
+          / Math.max(1, Math.hypot(w, h) / 2));
+        rgb = mix(colour, colour2, radius * Math.max(0.01, fill.scale ?? 1));
+      } else if (kind === "swirl") {
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        const dx = x - cx, dy = y - cy;
+        const radius = Math.hypot(dx, dy) / Math.max(1, Math.min(w, h) / 2);
+        const angle = Math.atan2(dy, dx) + radius * Math.max(1, fill.cells ?? 8) * 0.35;
+        const wave = 0.5 + 0.5 * Math.sin(angle * 3 + radius * 7
+          + progress * (fill.speed ?? 1) * TAU);
+        rgb = mix(colour, colour2, wave);
+      } else if (kind === "noise") {
+        const cell = Math.max(1, fill.cells ?? 8);
+        const gx = Math.floor((x - x0) / cell), gy = Math.floor((y - y0) / cell);
+        let n = hash01(seed, gx, gy) * 0.6
+          + hash01(seed + 17, gx * 3 + 1, gy * 5 + 2) * 0.4;
+        n = Math.min(1, Math.max(0, (n - 0.5) * (fill.contrast ?? 1.6) + 0.5));
+        rgb = mix(colour, colour2, n);
+      } else if (kind === "scanlines") {
+        const cell = Math.max(2, fill.cells ?? 8);
+        const band = (y - y0) % cell < Math.max(1, Math.floor(cell / 2)) ? 0 : 1;
+        const f = (x - x0) / w;
+        rgb = mix(colour, colour2, (band === 0 ? 0.2 : 0.7) + f * 0.1);
+      } else if (kind === "carbon") {
+        const cell = Math.max(2, fill.cells ?? 8);
+        const a = Math.floor((x - x0) / cell) + Math.floor((y - y0) / cell);
+        const b = Math.floor((x - x0 - y + y0) / cell);
+        rgb = (a + b) % 2 ? colour2 : colour;
+      } else if (kind === "hex") {
+        const cell = Math.max(3, fill.cells ?? 8);
+        const row = Math.floor((y - y0) / cell);
+        const offset = row % 2 ? Math.floor(cell / 2) : 0;
+        const col = Math.floor((x - x0 + offset) / cell);
+        const cx = x0 + col * cell - offset + cell / 2;
+        const cy = y0 + row * cell + cell / 2;
+        const radius = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+        rgb = radius > cell * 0.36 ? colour2 : colour;
+      } else if (kind === "bricks") {
+        const cell = Math.max(2, fill.cells ?? 8);
+        const row = Math.floor((y - y0) / cell);
+        const offset = row % 2 ? Math.floor(cell / 2) : 0;
+        const mort = ((x - x0 + offset) % (cell * 2) < 1 || (y - y0) % cell < 1);
+        rgb = mort ? colour2 : colour;
+      } else if (kind === "gradient") {
+        const angle = fill.angle ?? 0;
+        const u = ((x - x0) / w) * Math.cos((angle * Math.PI) / 180)
+          + ((y - y0) / h) * Math.sin((angle * Math.PI) / 180);
+        const v = Math.min(1, Math.max(0, (u + 1) / 2));
+        rgb = mix(colour, colour2, v * Math.max(0.01, fill.scale ?? 1));
+      } else if (kind === "diamonds") {
+        const cell = Math.max(2, fill.cells ?? 8);
+        const dx = Math.abs((x - x0) % cell - cell / 2);
+        const dy = Math.abs((y - y0) % cell - cell / 2);
+        rgb = dx + dy < cell * 0.5 ? colour2 : colour;
+      } else if (kind === "waves") {
+        const phase = progress * (fill.speed ?? 1) * TAU;
+        const u = (x - x0) / w * Math.PI * 2 * Math.max(1, fill.cells ?? 8);
+        const v = (y - y0) / h * Math.PI * 2;
+        rgb = mix(colour, colour2, 0.5 + 0.5 * Math.sin(u + v + phase));
+      } else if (kind === "voronoi") {
+        const cell = Math.max(3, fill.cells ?? 8);
+        const gx = Math.floor((x - x0) / cell), gy = Math.floor((y - y0) / cell);
+        let best = 1e9, bestId = 0;
+        for (let oy = -1; oy <= 1; oy++) {
+          for (let ox = -1; ox <= 1; ox++) {
+            const px = x0 + (gx + ox) * cell + hash01(seed, gx + ox, gy + oy) * cell;
+            const py = y0 + (gy + oy) * cell + hash01(seed + 3, gx + ox, gy + oy) * cell;
+            const d = (x - px) ** 2 + (y - py) ** 2;
+            if (d < best) { best = d; bestId = (gx + ox) * 31 + (gy + oy) * 17; }
+          }
+        }
+        rgb = mix(colour, colour2, hash01(seed + 9, bestId, 1));
+      } else if (kind === "circuit") {
+        const cell = Math.max(2, fill.cells ?? 8);
+        const gx = Math.floor((x - x0) / cell), gy = Math.floor((y - y0) / cell);
+        const trace = hash01(seed, gx, gy);
+        const onLine = (x - x0) % cell < 1 || (y - y0) % cell < 1;
+        const spark = trace > 0.86 && ((x - x0) % cell < 3 || (y - y0) % cell < 3);
+        rgb = onLine || spark ? colour2 : colour;
+      } else if (kind === "halftone") {
+        const cell = Math.max(2, fill.cells ?? 8);
+        const dx = Math.abs((x - x0) % cell - cell / 2);
+        const dy = Math.abs((y - y0) % cell - cell / 2);
+        const radius = cell * (0.10 + 0.40 * (1 - (y - y0) / h));
+        rgb = dx * dx + dy * dy <= radius * radius ? colour2 : colour;
+      } else if (kind === "camo") {
+        const cell = Math.max(1, fill.cells ?? 8);
+        const gx = Math.floor((x - x0) / cell), gy = Math.floor((y - y0) / cell);
+        const n = hash01(seed, gx, gy) * 0.55
+          + hash01(seed + 5, gx * 2, gy * 3) * 0.30
+          + hash01(seed + 11, gx * 5, gy * 7) * 0.15;
+        rgb = mix(colour, colour2, n > 0.58 ? 1 : 0);
+      } else if (kind === "hologram") {
+        const cell = Math.max(2, fill.cells ?? 8);
+        const scan = (y - y0) % cell < Math.max(1, Math.floor(cell / 2)) ? 0.25 : 0.5;
+        const shimmer = 0.5 + 0.5 * Math.sin(
+          (x - x0) / w * 12 + (y - y0) / h * 5
+          + progress * (fill.speed ?? 1) * TAU);
+        rgb = mix(colour, colour2, Math.min(1, scan + shimmer * 0.35));
       } else if (kind === "profile") {
         rgb = profileColour(fill.stops ?? [], y, field.height);
       } else if (kind === "brushed") {

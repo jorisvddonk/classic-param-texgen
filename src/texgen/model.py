@@ -27,17 +27,40 @@ def _clamp(value: float) -> int:
 class Shape(BaseModel):
     """A pixel mask. Coordinates are in texture pixels."""
 
-    kind: Literal["whole", "rect", "chamfer", "round", "polygon", "mask"] = "whole"
+    kind: Literal[
+        "whole", "rect", "chamfer", "round", "polygon", "mask",
+        # extended geometry family
+        "ellipse", "ring", "regular", "star", "gear", "cross", "capsule",
+        "arch", "diamond", "triangle", "hexagon", "octagon", "frame", "grid",
+        "stripes", "checker", "waveplate", "arrow", "blob", "chevron",
+    ] = "whole"
     rect: Rect | None = None
     corner: int = 0
     radius: int = 0
     points: list[Point] = Field(default_factory=list)
     rects: list[Rect] = Field(default_factory=list)
     inset: int = 0
+    # parameters for the extended shape family
+    sides: int = 0
+    teeth: int = 0
+    depth: int = 45
+    thickness: int = 40
+    spacing: int = 8
+    waves: int = 3
+    amplitude: int = 3
+    angle: float = 0.0
+    power: float = 2.0
+    direction: Literal["up", "down", "left", "right"] = "right"
 
     @model_validator(mode="after")
     def _needs_geometry(self) -> "Shape":
-        if self.kind in ("rect", "chamfer", "round") and self.rect is None:
+        rect_kinds = {
+            "rect", "chamfer", "round", "ellipse", "ring", "regular", "star",
+            "gear", "cross", "capsule", "arch", "diamond", "triangle",
+            "hexagon", "octagon", "frame", "grid", "stripes", "checker",
+            "waveplate", "arrow", "blob", "chevron",
+        }
+        if self.kind in rect_kinds and self.rect is None:
             raise ValueError(f"shape {self.kind!r} needs rect")
         if self.kind == "polygon" and len(self.points) < 3:
             raise ValueError("polygon shape needs at least 3 points")
@@ -47,7 +70,14 @@ class Shape(BaseModel):
 
 
 class Fill(BaseModel):
-    kind: Literal["flat", "profile", "brushed", "plasma", "none"] = "flat"
+    kind: Literal[
+        "flat", "profile", "brushed", "plasma", "none",
+        # extended fills
+        "checker", "stripes", "dots", "grid", "rings", "radial", "swirl",
+        "noise", "scanlines", "carbon", "hex", "bricks", "gradient",
+        "diamonds", "waves", "voronoi", "circuit", "halftone", "camo",
+        "hologram",
+    ] = "flat"
     colour: RGB = (0, 0, 0)
     colour2: RGB = (0, 0, 0)
     # profile: [[position 0..1, rgb], ...] interpolated down the shape's box
@@ -56,6 +86,9 @@ class Fill(BaseModel):
     brushed: float = 0.0
     scale: float = 1.0
     speed: float = 1.0
+    cells: int = 8
+    angle: float = 0.0
+    contrast: float = 1.6
     seed: int = 0
 
 
@@ -83,6 +116,14 @@ class Content(BaseModel):
     kind: Literal[
         "none", "text", "glyphs", "wave", "bars", "chart", "keys",
         "fire", "static", "broken", "crest", "window", "camera", "plasma",
+        # animations
+        "rain", "warp", "orbit", "pulse", "heartbeat", "equalizer", "matrix",
+        "tunnel", "ripple", "sparkle", "comet", "bounce", "spin", "marquee",
+        "glitch", "vortex", "wavebars", "waterfall", "radar", "fireflies",
+        # screens
+        "terminal", "dashboard", "map", "menu", "login", "barcode", "gauge",
+        "score", "compass", "scope", "telemetry", "mail", "chat", "sheet",
+        "media", "settings", "status", "countdown", "progress", "keypad",
     ] = "none"
     ink: RGB = (200, 200, 200)
     ink2: RGB = (40, 190, 70)

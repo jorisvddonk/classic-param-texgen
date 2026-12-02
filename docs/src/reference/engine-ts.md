@@ -39,7 +39,7 @@ import {
 
 ## Try it
 
-<div class="texgen-playground" data-texture="lab">
+<div class="texgen-playground" data-samples="general" data-texture="lab">
 <script type="text/plain" class="texgen-source">
 {
   canvas: { width: 64, height: 64 },

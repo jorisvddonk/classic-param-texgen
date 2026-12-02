@@ -92,8 +92,8 @@ environment flags. Two runs, two languages, two platforms: same bytes.
 
 ## Where the data comes from
 
-Anything that can write JSON5. In practice a measurement pipeline exports
-geometry (colours, rectangles, polygons) and a small overrides file supplies the
-semantic bits a measurement cannot know (what a screen shows). See
-[upstream project](material-offender.md).
+Anything that can write JSON5. A measurement pipeline can export geometry
+(colours, rectangles, polygons) and a small overrides file can supply the
+semantic bits a measurement cannot know (what a screen shows). The editor and
+the examples page are equally valid sources.
 

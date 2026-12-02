@@ -44,7 +44,7 @@ black/red/blue example. The last tile is a raised inner rim.
 
 ## Play with the stack
 
-<div class="texgen-playground" data-texture="stack">
+<div class="texgen-playground" data-samples="trims" data-texture="stack">
 <script type="text/plain" class="texgen-source">
 {
   canvas: { width: 64, height: 64 },

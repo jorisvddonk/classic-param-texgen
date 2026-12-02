@@ -1,5 +1,6 @@
 <script>
-  import { CONTENT, FILLS, SHAPES, STYLES, css, nearest, pretty } from "./fields.js";
+  import { CONTENT, DIRECTIONS, FILLS, SHAPES, STYLES, css, nearest,
+           pretty } from "./fields.js";
   import ValueField from "./ValueField.svelte";
   import NumberField from "./NumberField.svelte";
   import LinesField from "./LinesField.svelte";
@@ -34,6 +35,21 @@
           inserts.push([parent, key, value]);
         }
       };
+      const RECT_KINDS = new Set([
+        "rect", "chamfer", "round", "ellipse", "ring", "regular", "star",
+        "gear", "cross", "capsule", "arch", "diamond", "triangle", "hexagon",
+        "octagon", "frame", "grid", "stripes", "checker", "waveplate", "arrow",
+        "blob", "chevron",
+      ]);
+      if (RECT_KINDS.has(next) && !sibling.rect) {
+        ensure("rect", [8, 8, 56, 56]);
+      }
+      if (next === "polygon" && !(sibling.points?.length >= 3)) {
+        ensure("points", [[32, 6], [58, 32], [32, 58], [6, 32]]);
+      }
+      if (next === "mask" && !(sibling.rects?.length)) {
+        ensure("rects", [[24, 8, 40, 56], [8, 24, 56, 40]]);
+      }
       if (next === "round" && !(sibling.radius > 0)) {
         ensure("radius", Math.max(1, sibling.corner ?? 6));
       }
@@ -60,6 +76,7 @@
     if (typeof value !== "string") return null;
     const text = path.join(".");
     if (path[path.length - 1] === "style") return STYLES;
+    if (path[path.length - 1] === "direction") return DIRECTIONS;
     if (text.includes(".content.kind") || /\.kind$/.test(text) && text.includes("content"))
       return CONTENT;
     if (text.includes(".shape.") || /shape\.kind$/.test(text)) {
@@ -106,6 +123,17 @@
     shade_dark: [-64, 0, 1, true],
     brushed: [0, 0.4, 0.01, false],
     size: [0, 512, 1, true],
+    sides: [3, 24, 1, true],
+    teeth: [3, 32, 1, true],
+    depth: [5, 100, 1, true],
+    thickness: [0, 200, 1, true],
+    spacing: [2, 64, 1, true],
+    waves: [1, 24, 1, true],
+    amplitude: [0, 24, 1, true],
+    angle: [-360, 360, 1, false],
+    power: [0.1, 8, 0.05, false],
+    cells: [2, 64, 1, true],
+    contrast: [0, 8, 0.1, false],
     seed: [0, 99999, 1, true],
   };
 

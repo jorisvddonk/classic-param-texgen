@@ -5,12 +5,32 @@ export type RGB = [number, number, number];
 export type Rect = [number, number, number, number];
 export type Point = [number, number];
 
-export type ShapeKind = "whole" | "rect" | "chamfer" | "round" | "polygon" | "mask";
-export type FillKind = "flat" | "profile" | "brushed" | "plasma" | "none";
+export type ShapeKind =
+  | "whole" | "rect" | "chamfer" | "round" | "polygon" | "mask"
+  | "ellipse" | "ring" | "regular" | "star" | "gear" | "cross" | "capsule"
+  | "arch" | "diamond" | "triangle" | "hexagon" | "octagon" | "frame"
+  | "grid" | "stripes" | "checker" | "waveplate" | "arrow" | "blob"
+  | "chevron";
+export type FillKind =
+  | "flat" | "profile" | "brushed" | "plasma" | "none"
+  | "checker" | "stripes" | "dots" | "grid" | "rings" | "radial" | "swirl"
+  | "noise" | "scanlines" | "carbon" | "hex" | "bricks" | "gradient"
+  | "diamonds" | "waves" | "voronoi" | "circuit" | "halftone" | "camo"
+  | "hologram";
 export type BorderStyle = "raised" | "inset" | "none";
 export type ContentKind =
   | "none" | "text" | "glyphs" | "wave" | "bars" | "chart" | "keys"
-  | "fire" | "static" | "broken" | "crest" | "window" | "camera" | "plasma";
+  | "fire" | "static" | "broken" | "crest" | "window" | "camera" | "plasma"
+  // animations
+  | "rain" | "warp" | "orbit" | "pulse" | "heartbeat" | "equalizer"
+  | "matrix" | "tunnel" | "ripple" | "sparkle" | "comet" | "bounce"
+  | "spin" | "marquee" | "glitch" | "vortex" | "wavebars" | "waterfall"
+  | "radar" | "fireflies"
+  // screens
+  | "terminal" | "dashboard" | "map" | "menu" | "login" | "barcode"
+  | "gauge" | "score" | "compass" | "scope" | "telemetry" | "mail"
+  | "chat" | "sheet" | "media" | "settings" | "status" | "countdown"
+  | "progress" | "keypad";
 
 export interface Shape {
   kind: ShapeKind;
@@ -20,6 +40,16 @@ export interface Shape {
   points?: Point[];
   rects?: Rect[];
   inset?: number;
+  sides?: number;
+  teeth?: number;
+  depth?: number;
+  thickness?: number;
+  spacing?: number;
+  waves?: number;
+  amplitude?: number;
+  angle?: number;
+  power?: number;
+  direction?: "up" | "down" | "left" | "right";
 }
 
 export interface Fill {
@@ -30,6 +60,9 @@ export interface Fill {
   brushed?: number;
   scale?: number;
   speed?: number;
+  cells?: number;
+  angle?: number;
+  contrast?: number;
   seed?: number;
 }
 

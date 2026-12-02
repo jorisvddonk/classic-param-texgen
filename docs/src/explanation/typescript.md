@@ -5,7 +5,7 @@ implies the renderer has to run there.
 
 ## Try the result
 
-<div class="texgen-playground" data-texture="plasma">
+<div class="texgen-playground" data-samples="fills" data-texture="plasma">
 <script type="text/plain" class="texgen-source">
 {
   canvas: { width: 64, height: 64 },

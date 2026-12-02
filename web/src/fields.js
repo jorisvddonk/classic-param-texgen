@@ -21,11 +21,30 @@ export function css(rgb) {
   return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
 }
 
-export const SHAPES = ["whole", "rect", "chamfer", "round", "polygon", "mask"];
-export const FILLS = ["flat", "profile", "brushed", "plasma", "none"];
-export const CONTENT = ["none", "text", "glyphs", "wave", "bars", "chart",
-  "keys", "fire", "static", "broken", "crest", "window", "camera", "plasma"];
+export const SHAPES = [
+  "whole", "rect", "chamfer", "round", "polygon", "mask",
+  "ellipse", "ring", "regular", "star", "gear", "cross", "capsule", "arch",
+  "diamond", "triangle", "hexagon", "octagon", "frame", "grid", "stripes",
+  "checker", "waveplate", "arrow", "blob", "chevron",
+];
+export const FILLS = [
+  "flat", "profile", "brushed", "plasma", "none",
+  "checker", "stripes", "dots", "grid", "rings", "radial", "swirl", "noise",
+  "scanlines", "carbon", "hex", "bricks", "gradient", "diamonds", "waves",
+  "voronoi", "circuit", "halftone", "camo", "hologram",
+];
+export const CONTENT = [
+  "none", "text", "glyphs", "wave", "bars", "chart", "keys", "fire",
+  "static", "broken", "crest", "window", "camera", "plasma",
+  "rain", "warp", "orbit", "pulse", "heartbeat", "equalizer", "matrix",
+  "tunnel", "ripple", "sparkle", "comet", "bounce", "spin", "marquee",
+  "glitch", "vortex", "wavebars", "waterfall", "radar", "fireflies",
+  "terminal", "dashboard", "map", "menu", "login", "barcode", "gauge",
+  "score", "compass", "scope", "telemetry", "mail", "chat", "sheet",
+  "media", "settings", "status", "countdown", "progress", "keypad",
+];
 export const STYLES = ["raised", "inset", "none"];
+export const DIRECTIONS = ["right", "left", "up", "down"];
 
 // Human labels for manifest keys. The raw key stays in the tooltip so the
 // mapping to documentation is obvious.

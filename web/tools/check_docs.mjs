@@ -14,8 +14,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..", "..");
 const src = join(root, "docs", "src");
 
-const GALLERIES = new Set(["shapes", "fills", "borders", "trims", "content", "ops", "palette"]);
-const VISUAL = /texgen-gallery|texgen-playground|tg-diagram|tg-terminal|tg-shot|tg-hero/;
+const GALLERIES = new Set(["shapes", "fills", "borders", "trims", "content",
+  "animations", "screens", "ops", "palette"]);
+const VISUAL = /texgen-gallery|texgen-playground|texgen-examples|tg-diagram|tg-terminal|tg-shot|tg-hero/;
 
 async function markdown(dir) {
   const out = [];
@@ -47,11 +48,24 @@ for (const path of files) {
   }
   const playgroundCount = (text.match(/class="texgen-playground"/g) ?? []).length;
   const sourceCount = (text.match(/class="texgen-source"/g) ?? []).length;
+  const sampleCount = (text.match(/data-samples="[^"]+"/g) ?? []).length;
   playgrounds += playgroundCount;
   if (sourceCount < playgroundCount) {
     failures.push(`${rel}: ${playgroundCount} playground(s) but ${sourceCount} source block(s)`);
   }
+  if (sampleCount < playgroundCount) {
+    failures.push(`${rel}: ${playgroundCount} playground(s) but ${sampleCount} sample set(s)`);
+  }
   diagrams += (text.match(/class="tg-diagram"/g) ?? []).length;
+}
+
+const examples = join(src, "examples.md");
+try {
+  const text = await readFile(examples, "utf8");
+  if (!text.includes("texgen-examples")) failures.push("examples.md has no 500-idea container");
+  if (!text.includes("500")) failures.push("examples.md does not advertise 500 ideas");
+} catch {
+  failures.push("examples.md is missing");
 }
 
 const bundle = join(src, "playground.js");

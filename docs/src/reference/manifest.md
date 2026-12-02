@@ -140,7 +140,7 @@ Three frames from one texture: frame 0 uses `ops`, frame 1 patches op 1 through
 `frame_patches`, frame 2 replaces the whole list with `frame_ops`. Scrub the
 frame slider.
 
-<div class="texgen-playground" data-texture="local">
+<div class="texgen-playground" data-samples="frames" data-texture="local">
 <script type="text/plain" class="texgen-source">
 {
   canvas: { width: 64, height: 64 },

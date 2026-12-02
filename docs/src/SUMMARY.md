@@ -2,6 +2,7 @@
 
 [Introduction](index.md)
 - [Texture lab](playground.md)
+- [500 ideas](examples.md)
 
 # Tutorials
 
@@ -39,4 +40,3 @@
 - [Why palette indices first](explanation/palette-first.md)
 - [How parity is guaranteed](explanation/parity.md)
 - [Why TypeScript in the browser](explanation/typescript.md)
-- [Relationship to upstream project](explanation/material-offender.md)

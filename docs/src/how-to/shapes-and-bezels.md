@@ -26,6 +26,12 @@ generated from numbers.
 | `polygon` | `points` (≥3) | measured or arbitrary silhouettes |
 | `mask` | `rects` | pixel-exact areas exported from elsewhere |
 
+There are **26 kinds** in total: the table shows the core six, and the other 20
+(`ellipse`, `ring`, `regular`, `star`, `gear`, `cross`, `capsule`, `arch`,
+`diamond`, `triangle`, `hexagon`, `octagon`, `frame`, `grid`, `stripes`,
+`checker`, `waveplate`, `arrow`, `blob`, `chevron`) are documented with live
+tiles in [Shapes](../reference/shapes.md).
+
 `rect` and `points` use texture pixels; `rect` is `[x0, y0, x1, y1]` with `x1`
 and `y1` exclusive. `inset: n` shrinks the shape by `n` pixels after
 rasterising.

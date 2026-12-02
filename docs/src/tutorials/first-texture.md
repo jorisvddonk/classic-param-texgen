@@ -82,7 +82,7 @@ dark screen, a bar chart with a droplet, and a line of alien glyphs.
 Or just look at it here — this is the same manifest, rendered by the browser
 engine:
 
-<div class="texgen-playground" data-texture="panel">
+<div class="texgen-playground" data-samples="frames" data-texture="panel">
 <script type="text/plain" class="texgen-source">
 {
   canvas: { width: 64, height: 64 },

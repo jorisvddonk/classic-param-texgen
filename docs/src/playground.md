@@ -7,7 +7,15 @@
 <div class="tg-chips"><span class="tg-chip">real TypeScript engine</span><span class="tg-chip">JSON5</span><span class="tg-chip">no server round-trip</span></div>
 </div>
 
-<div class="texgen-playground" data-texture="panel">
+## Lab controls
+
+- **⛶ maximize** fills the window; `Esc` restores
+- **samples…** loads one of the built-in examples for this page
+- syntax highlighting follows JSON5 as you type
+- **render ⌘↵**, reset, copy and download
+- scrub frames, play, switch textures, hover a pixel for index + hex
+
+<div class="texgen-playground" data-samples="general" data-texture="panel">
 <script type="text/plain" class="texgen-source">
 {
   canvas: { width: 64, height: 64 },
@@ -77,6 +85,14 @@ screenshot.
 ### Screen content
 
 <div class="texgen-gallery" data-gallery="content"></div>
+
+### Animations
+
+<div class="texgen-gallery" data-gallery="animations"></div>
+
+### Screens
+
+<div class="texgen-gallery" data-gallery="screens"></div>
 
 ### Ops
 

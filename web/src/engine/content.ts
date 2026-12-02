@@ -201,6 +201,7 @@ export function paintContent(field: Field, content: Content, box: Rect,
   const speed = Math.max(0, content.speed ?? 1);
   const ink: Tri = content.ink ?? [200, 200, 200];
   const ink2: Tri = content.ink2 ?? [40, 190, 70];
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
 
   switch (kind) {
     case "plasma": {
@@ -379,6 +380,517 @@ export function paintContent(field: Field, content: Content, box: Rect,
       for (const side of [-1, 1]) {
         field.disc(cx + ex + side * 2.5, cy + 1, 1.4, [250, 230, 180]);
       }
+      return;
+    }
+    case "rain": {
+      field.rect(x0, y0, x1, y1, [5, 7, 10]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      for (let col = x0 + 2; col < x1; col += 6) {
+        const phase = (t * speed * (0.6 + rnd(seed, col) * 1.4)
+          + rnd(seed, col + 1)) % 1;
+        const head = y0 + Math.trunc(phase * (h + 10)) - 5;
+        for (let k = 0; k < 7; k++) {
+          const y = head - k * 3;
+          if (y >= y0 && y < y1) field.set(col, y, k === 0 ? ink : dim);
+        }
+      }
+      return;
+    }
+    case "warp": {
+      field.rect(x0, y0, x1, y1, [4, 6, 12]);
+      const maxr = Math.min(w, h) * 0.55;
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      for (let i = 0; i < 80; i++) {
+        const a = 6.283185307179586 * rnd(seed, i);
+        const r = ((rnd(seed, i + 100) + t * speed * (0.3 + rnd(seed, i + 200)))
+          * maxr) % maxr;
+        for (let k = 0; k < 3; k++) {
+          const rr = r - k * 2;
+          if (rr > 0) {
+            field.set(Math.trunc(cx + Math.cos(a) * rr),
+                      Math.trunc(cy + Math.sin(a) * rr), k === 0 ? ink : dim);
+          }
+        }
+      }
+      return;
+    }
+    case "orbit": {
+      field.rect(x0, y0, x1, y1, [6, 8, 10]);
+      for (let i = 0; i < 7; i++) {
+        const a = t * 6.283185307179586 * speed + i * 6.283185307179586 / 7;
+        const radius = Math.min(w, h) * (0.12 + 0.18 * ((i % 3) + 1) / 3);
+        field.disc(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius,
+          i % 2 ? 1.8 : 2.6, i % 2 ? ink : ink2);
+      }
+      return;
+    }
+    case "pulse": {
+      field.rect(x0, y0, x1, y1, [6, 8, 10]);
+      for (let i = 0; i < 3; i++) {
+        const phase = (t * speed + i / 3) % 1;
+        const radius = phase * Math.min(w, h) * 0.55;
+        for (let a = 0; a < 360; a += 8) {
+          field.set(Math.trunc(cx + Math.cos((a * Math.PI) / 180) * radius),
+                    Math.trunc(cy + Math.sin((a * Math.PI) / 180) * radius),
+                    mix(ink2, ink, (i / 3 + phase) % 1));
+        }
+      }
+      return;
+    }
+    case "heartbeat": {
+      field.rect(x0, y0, x1, y1, [6, 8, 10]);
+      for (let x = x0; x < x1; x++) {
+        const u = ((x - x0) / w + t * speed) % 1;
+        let v: number;
+        if (u < 0.02) v = -0.35;
+        else if (u < 0.06) v = 0.15;
+        else if (u < 0.09) v = -0.55;
+        else if (u < 0.12) v = 0.30;
+        else v = 0.02 * Math.sin(u * 100);
+        const y = Math.trunc(cy - v * h);
+        field.set(x, y, ink);
+        field.set(x, y + 1, ink2);
+      }
+      return;
+    }
+    case "equalizer": {
+      field.rect(x0, y0, x1, y1, [6, 8, 10]);
+      const n = Math.max(4, content.rows ?? 9);
+      const slot = w / n;
+      for (let i = 0; i < n; i++) {
+        const level = 0.18 + 0.72 * Math.abs(Math.sin(i * 1.7 + t * speed * 4 + seed % 5));
+        const top = Math.trunc(y1 - level * h);
+        const bx0 = Math.trunc(x0 + i * slot);
+        const bx1 = Math.max(bx0 + 1, Math.trunc(x0 + (i + 1) * slot) - 1);
+        field.rect(bx0, top, bx1, y1, ink);
+        field.rect(bx0, top, bx1, top + 2, ink2);
+      }
+      return;
+    }
+    case "matrix": {
+      field.rect(x0, y0, x1, y1, [4, 8, 6]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      for (let col = x0 + 1; col < x1; col += 5) {
+        const head = y0 + Math.trunc(((t * speed * 0.8 + rnd(seed, col)) * (h + 20)) % (h + 20)) - 10;
+        for (let k = 0; k < 12; k++) {
+          const y = head - k * 4;
+          if (y >= y0 && y < y1) field.set(col, y, k < 2 ? ink : dim);
+        }
+      }
+      return;
+    }
+    case "tunnel": {
+      field.rect(x0, y0, x1, y1, [6, 8, 12]);
+      for (let i = 0; i < 5; i++) {
+        const phase = (t * speed + i / 5) % 1;
+        const inset = Math.trunc(phase * Math.min(w, h) * 0.45);
+        const col = mix(ink2, ink, phase);
+        field.rect(x0 + inset, y0 + inset, x1 - inset, y0 + inset + 1, col);
+        field.rect(x0 + inset, y1 - inset - 1, x1 - inset, y1 - inset, col);
+        field.rect(x0 + inset, y0 + inset, x0 + inset + 1, y1 - inset, col);
+        field.rect(x1 - inset - 1, y0 + inset, x1 - inset, y1 - inset, col);
+      }
+      return;
+    }
+    case "ripple": {
+      field.rect(x0, y0, x1, y1, [6, 8, 10]);
+      for (let i = 0; i < 6; i++) {
+        const phase = (t * speed + i / 6) % 1;
+        const radius = phase * Math.min(w, h) * 0.6;
+        const col = mix(ink, ink2, 1 - phase);
+        for (let a = 0; a < 360; a += 10) {
+          field.set(Math.trunc(cx + Math.cos((a * Math.PI) / 180) * radius),
+                    Math.trunc(cy + Math.sin((a * Math.PI) / 180) * radius), col);
+        }
+      }
+      return;
+    }
+    case "sparkle": {
+      field.rect(x0, y0, x1, y1, [6, 8, 10]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      for (let i = 0; i < 60; i++) {
+        const px = x0 + Math.trunc(rnd(seed, i) * w);
+        const py = y0 + Math.trunc(rnd(seed, i + 100) * h);
+        const spark = 0.5 + 0.5 * Math.sin(t * 6.283185307179586 * 2 + i * 1.3);
+        if (spark > 0.78) field.disc(px, py, 0.8, ink);
+        else if (spark > 0.52) field.set(px, py, dim);
+      }
+      return;
+    }
+    case "comet": {
+      field.rect(x0, y0, x1, y1, [5, 7, 12]);
+      const phase = (t * speed) % 1;
+      const hx = x0 + Math.trunc(phase * w);
+      const hy = Math.trunc(cy + Math.sin(phase * 6.283185307179586) * h * 0.2);
+      for (let k = 0; k < 12; k++) {
+        field.set(hx - k * 2, hy - Math.trunc(k / 3), mix(ink2, ink, k / 12));
+      }
+      field.disc(hx, hy, 1.8, ink2);
+      return;
+    }
+    case "bounce": {
+      field.rect(x0, y0, x1, y1, [6, 8, 10]);
+      const px = x0 + Math.trunc((t * speed % 1) * w);
+      const py = y1 - Math.trunc(Math.abs(Math.sin(t * speed * 6.283185307179586 * 2)) * h * 0.8) - 2;
+      for (let k = 0; k < 6; k++) field.set(px - k * 2, py, mix(ink2, ink, k / 6));
+      field.disc(px, py, 2, ink);
+      return;
+    }
+    case "spin": {
+      field.rect(x0, y0, x1, y1, [6, 8, 10]);
+      const radius = Math.min(w, h) * 0.5;
+      for (let i = 0; i < 10; i++) {
+        const a = t * 6.283185307179586 * speed + i * 6.283185307179586 / 10;
+        field.line(Math.trunc(cx), Math.trunc(cy),
+          Math.trunc(cx + Math.cos(a) * radius),
+          Math.trunc(cy + Math.sin(a) * radius), i % 2 ? ink : ink2);
+      }
+      field.disc(cx, cy, 2.4, ink2);
+      return;
+    }
+    case "marquee": {
+      field.rect(x0, y0, x1, y1, [6, 8, 10]);
+      const message = (content.lines ?? []).length ? content.lines!.join(" ") : "TEXGEN LIVE";
+      const width = message.length * 6;
+      const offset = Math.trunc((t * speed % 1) * width);
+      text(field, x0 - offset, Math.trunc(cy) - 3, message, ink, 1, box);
+      text(field, x0 - offset + width, Math.trunc(cy) - 3, message, ink, 1, box);
+      return;
+    }
+    case "glitch": {
+      field.rect(x0, y0, x1, y1, [5, 7, 10]);
+      for (let band = y0; band < y1; band += 4) {
+        const shift = Math.trunc((rnd(seed + band, frame) - 0.5) * w * 0.3);
+        field.rect(x0, band, x1, Math.min(y1, band + 2),
+          mix(ink, ink2, rnd(seed + band, frame + 1)));
+        for (let k = x0; k < x1; k += 7) {
+          if (rnd(seed + band + k, frame) > 0.55) {
+            field.rect(k + shift, band, k + shift + 3, Math.min(y1, band + 2), ink);
+          }
+        }
+      }
+      return;
+    }
+    case "vortex": {
+      field.rect(x0, y0, x1, y1, [5, 7, 12]);
+      for (let i = 0; i < 100; i++) {
+        const a = i * 0.25 + t * 6.283185307179586 * speed;
+        const r = i / 100 * Math.min(w, h) * 0.55;
+        field.set(Math.trunc(cx + Math.cos(a) * r),
+                  Math.trunc(cy + Math.sin(a) * r), mix(ink, ink2, i / 100));
+      }
+      return;
+    }
+    case "wavebars": {
+      field.rect(x0, y0, x1, y1, [6, 8, 10]);
+      const rows = Math.max(2, content.rows ?? 5);
+      for (let r = 0; r < rows; r++) {
+        const base = y0 + Math.trunc((r + 0.5) * h / rows);
+        for (let x = x0; x < x1; x++) {
+          const y = base + Math.trunc(Math.sin((x - x0) / w * 6.283185307179586 * 2
+            + t * 6.283185307179586 * speed + r) * h / rows * 0.22);
+          field.set(x, y, r % 2 === 0 ? ink : ink2);
+        }
+      }
+      return;
+    }
+    case "waterfall": {
+      field.rect(x0, y0, x1, y1, [5, 7, 10]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      for (let x = x0; x < x1; x += 2) {
+        const phase = (rnd(seed, x) + t * speed) % 1;
+        for (let k = 0; k < 8; k++) {
+          const y = y0 + Math.trunc((phase * h + k * 3) % h);
+          field.set(x, y, k < 2 ? ink : dim);
+        }
+      }
+      return;
+    }
+    case "radar": {
+      field.rect(x0, y0, x1, y1, [4, 8, 6]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      for (const ring of [0.2, 0.35, 0.5]) {
+        const radius = Math.min(w, h) * ring;
+        for (let a = 0; a < 360; a += 15) {
+          field.set(Math.trunc(cx + Math.cos((a * Math.PI) / 180) * radius),
+                    Math.trunc(cy + Math.sin((a * Math.PI) / 180) * radius), dim);
+        }
+      }
+      const angle = t * 6.283185307179586 * speed;
+      for (let k = 0; k < 12; k++) {
+        const a = angle - k * 0.06;
+        field.line(Math.trunc(cx), Math.trunc(cy),
+          Math.trunc(cx + Math.cos(a) * Math.min(w, h) * 0.5),
+          Math.trunc(cy + Math.sin(a) * Math.min(w, h) * 0.5),
+          mix(ink2, ink, k / 12));
+      }
+      for (let i = 0; i < 6; i++) {
+        field.disc(cx + (rnd(seed, i) - 0.5) * w * 0.8,
+                   cy + (rnd(seed, i + 10) - 0.5) * h * 0.8, 0.8, ink2);
+      }
+      return;
+    }
+    case "fireflies": {
+      field.rect(x0, y0, x1, y1, [4, 6, 8]);
+      for (let i = 0; i < 14; i++) {
+        const px = x0 + ((Math.trunc((rnd(seed, i) + 0.25 * Math.sin(t * 6.283185307179586 + i)) * w) % w) + w) % w;
+        const py = y0 + ((Math.trunc((rnd(seed, i + 20) + 0.25 * Math.cos(t * 6.283185307179586 + i)) * h) % h) + h) % h;
+        field.disc(px, py, 0.9, i % 2 ? ink : ink2);
+      }
+      return;
+    }
+    case "terminal": {
+      field.rect(x0, y0, x1, y1, [5, 7, 9]);
+      const shown = (content.lines ?? []).length ? content.lines! : ["READY"];
+      shown.slice(0, 8).forEach((line, i) =>
+        text(field, x0 + 2, y0 + 3 + i * 9, line, ink, 1, box));
+      if (frame % 2 === 0) {
+        const cursorY = y0 + 3 + Math.min(7, shown.length) * 9;
+        field.rect(x0 + 2, cursorY, x0 + 5, cursorY + 5, ink2);
+      }
+      return;
+    }
+    case "dashboard": {
+      field.rect(x0, y0, x1, y1, [6, 8, 12]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      for (let i = 0; i < 4; i++) {
+        const bx = x0 + 2 + (i % 2) * Math.trunc(w / 2);
+        const by = y0 + 2 + Math.trunc(i / 2) * Math.trunc(h / 2);
+        const bw = Math.trunc(w / 2) - 4, bh = Math.trunc(h / 2) - 4;
+        field.rect(bx, by, bx + bw, by + 1, dim);
+        field.rect(bx, by, bx + 1, by + bh, dim);
+        const level = 0.25 + 0.65 * rnd(seed, i);
+        field.rect(bx + 2, by + bh - Math.trunc(level * (bh - 3)), bx + bw - 2, by + bh - 1, ink2);
+        text(field, bx + 3, by + 2, String(Math.trunc(level * 99)), ink, 1, box);
+      }
+      return;
+    }
+    case "map": {
+      field.rect(x0, y0, x1, y1, [5, 8, 10]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      for (let gx = x0; gx < x1; gx += 8) field.rect(gx, y0, gx + 1, y1, dim);
+      for (let gy = y0; gy < y1; gy += 8) field.rect(x0, gy, x1, gy + 1, dim);
+      for (let i = 0; i < 9; i++) {
+        const bx = x0 + Math.trunc(rnd(seed, i) * (w - 6));
+        const by = y0 + Math.trunc(rnd(seed, i + 10) * (h - 6));
+        field.rect(bx, by, bx + 5, by + 4, i % 2 ? ink : ink2);
+      }
+      const mx = x0 + Math.trunc((0.5 + 0.18 * Math.sin(t * 6.283185307179586 * speed)) * w);
+      const my = y0 + Math.trunc((0.5 + 0.18 * Math.cos(t * 6.283185307179586 * speed)) * h);
+      field.disc(mx, my, 2.2, ink2);
+      return;
+    }
+    case "menu": {
+      field.rect(x0, y0, x1, y1, [6, 8, 11]);
+      const items = (content.lines ?? []).length ? content.lines! : ["START", "LOAD", "OPTIONS", "QUIT"];
+      const selected = Math.trunc(t * speed * items.length) % items.length;
+      items.slice(0, 8).forEach((item, i) => {
+        const y = y0 + 3 + i * 9;
+        if (i === selected) field.rect(x0 + 1, y - 1, x1 - 1, y + 7, ink2);
+        text(field, x0 + 3, y, item, ink, 1, box);
+      });
+      return;
+    }
+    case "login": {
+      field.rect(x0, y0, x1, y1, [6, 8, 12]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      text(field, x0 + 3, y0 + 3, "USER", ink2, 1, box);
+      field.rect(x0 + 3, y0 + 12, x1 - 3, y0 + 20, dim);
+      text(field, x0 + 5, y0 + 14, "ADMIN", ink, 1, box);
+      text(field, x0 + 3, y0 + 25, "PASS", ink2, 1, box);
+      field.rect(x0 + 3, y0 + 34, x1 - 3, y0 + 42, dim);
+      for (let i = 0; i < 4; i++) field.disc(x0 + 6 + i * 3, y0 + 38, 0.8, ink);
+      field.rect(x0 + 3, y1 - 12, x1 - 3, y1 - 5, ink2);
+      text(field, x0 + 9, y1 - 10, "LOGIN", ink, 1, box);
+      return;
+    }
+    case "barcode": {
+      field.rect(x0, y0, x1, y1, [8, 10, 12]);
+      let cursor = x0 + 2;
+      let i = 0;
+      while (cursor < x1 - 2) {
+        const width = 1 + Math.trunc(rnd(seed, i) * 3);
+        if (rnd(seed, i + 50) > 0.35) field.rect(cursor, y0 + 6, cursor + width, y1 - 6, ink);
+        cursor += width + 1;
+        i++;
+      }
+      return;
+    }
+    case "gauge": {
+      field.rect(x0, y0, x1, y1, [6, 8, 11]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      const radius = Math.min(w, h) * 0.4;
+      const gx = cx, gy = y1 - Math.max(3, h * 0.14);
+      for (let a = 180; a <= 360; a += 6) {
+        field.set(Math.trunc(gx + Math.cos((a * Math.PI) / 180) * radius),
+                  Math.trunc(gy + Math.sin((a * Math.PI) / 180) * radius), dim);
+      }
+      const angle = Math.PI + (0.1 + 0.8 * Math.abs(Math.sin(t * speed * 3))) * Math.PI;
+      field.line(Math.trunc(gx), Math.trunc(gy),
+        Math.trunc(gx + Math.cos(angle) * radius * 0.85),
+        Math.trunc(gy + Math.sin(angle) * radius * 0.85), ink);
+      field.disc(gx, gy, 1.8, ink2);
+      text(field, x0 + 3, y0 + 3, String(Math.trunc(Math.abs(Math.sin(t * speed * 3)) * 99)), ink2, 1, box);
+      return;
+    }
+    case "score": {
+      field.rect(x0, y0, x1, y1, [6, 8, 11]);
+      const value = (content.lines ?? []).length ? content.lines![0] : "1337";
+      textCentre(field, Math.trunc(cx), Math.trunc(cy) - 6, value, ink2, 2, box);
+      textCentre(field, Math.trunc(cx), y1 - 12, "SCORE", ink, 1, box);
+      return;
+    }
+    case "compass": {
+      field.rect(x0, y0, x1, y1, [5, 8, 10]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      const radius = Math.min(w, h) * 0.42;
+      for (let a = 0; a < 360; a += 10) {
+        field.set(Math.trunc(cx + Math.cos((a * Math.PI) / 180) * radius),
+                  Math.trunc(cy + Math.sin((a * Math.PI) / 180) * radius), dim);
+      }
+      field.rect(Math.trunc(cx - radius), Math.trunc(cy), Math.trunc(cx + radius) + 1, Math.trunc(cy) + 1, dim);
+      field.rect(Math.trunc(cx), Math.trunc(cy - radius), Math.trunc(cx) + 1, Math.trunc(cy + radius) + 1, dim);
+      const angle = t * 6.283185307179586 * speed;
+      field.line(Math.trunc(cx), Math.trunc(cy),
+        Math.trunc(cx + Math.cos(angle) * radius * 0.85),
+        Math.trunc(cy + Math.sin(angle) * radius * 0.85), ink2);
+      field.disc(cx, cy, 1.8, ink);
+      return;
+    }
+    case "scope": {
+      field.rect(x0, y0, x1, y1, [4, 7, 8]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      for (let gx = x0; gx < x1; gx += 8) field.rect(gx, y0, gx + 1, y1, dim);
+      for (let gy = y0; gy < y1; gy += 8) field.rect(x0, gy, x1, gy + 1, dim);
+      for (let x = x0; x < x1; x++) {
+        const y = cy + Math.sin((x - x0) / w * 6.283185307179586 * 3
+          + t * speed * 6.283185307179586) * h * 0.3;
+        field.set(x, Math.trunc(y), ink);
+        field.set(x, Math.trunc(y) + 1, ink2);
+      }
+      return;
+    }
+    case "telemetry": {
+      field.rect(x0, y0, x1, y1, [5, 8, 8]);
+      for (let col = 0; col < 3; col++) {
+        for (let row = 0; row < 6; row++) {
+          const value = Math.trunc(rnd(seed + col, row + frame) * 99);
+          text(field, x0 + 2 + col * Math.trunc(w / 3), y0 + 3 + row * 8,
+            String(value).padStart(2, "0"), col !== 1 ? ink : ink2, 1, box);
+        }
+      }
+      return;
+    }
+    case "mail": {
+      field.rect(x0, y0, x1, y1, [7, 9, 12]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      field.rect(x0, y0, x1, y0 + 9, dim);
+      text(field, x0 + 3, y0 + 2, (content.lines ?? []).length ? content.lines![0] : "INBOX", ink2, 1, box);
+      for (let i = 0; i < 5; i++) {
+        field.rect(x0 + 3, y0 + 14 + i * 6,
+          x0 + 3 + Math.trunc(rnd(seed, i) * (w - 10)), y0 + 16 + i * 6, ink);
+      }
+      return;
+    }
+    case "chat": {
+      field.rect(x0, y0, x1, y1, [7, 9, 12]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      for (let i = 0; i < 5; i++) {
+        const left = i % 2 === 0;
+        const bx = left ? x0 + 3 : x1 - 3 - Math.trunc(w / 2);
+        const by = y0 + 3 + i * 10;
+        field.rect(bx, by, bx + Math.trunc(w / 2), by + 7, dim);
+        field.rect(bx + 1, by + 1,
+          bx + 1 + Math.trunc(rnd(seed, i) * (Math.trunc(w / 2) - 4)),
+          by + 3, left ? ink : ink2);
+      }
+      return;
+    }
+    case "sheet": {
+      field.rect(x0, y0, x1, y1, [8, 10, 10]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      const cell = Math.max(4, Math.trunc(w / 8));
+      for (let gx = x0; gx < x1; gx += cell) field.rect(gx, y0, gx + 1, y1, dim);
+      for (let gy = y0; gy < y1; gy += Math.trunc(cell / 2)) field.rect(x0, gy, x1, gy + 1, dim);
+      for (let i = 0; i < 10; i++) {
+        const bx = x0 + (Math.trunc(rnd(seed, i) * 7) + 1) * cell;
+        const by = y0 + (Math.trunc(rnd(seed, i + 9) * 9) + 1) * Math.trunc(cell / 2);
+        field.rect(bx + 1, by + 1, bx + cell - 1, by + Math.trunc(cell / 2) - 1, ink2);
+      }
+      return;
+    }
+    case "media": {
+      field.rect(x0, y0, x1, y1, [6, 8, 12]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      text(field, x0 + 4, Math.trunc(cy) - 6, ">", ink2, 2, box);
+      field.rect(x0 + 3, y1 - 12, x1 - 3, y1 - 9, dim);
+      field.rect(x0 + 3, y1 - 12,
+        x0 + 3 + Math.trunc((0.2 + 0.6 * Math.abs(Math.sin(t * speed * 2))) * (w - 6)),
+        y1 - 9, ink2);
+      for (let i = 0; i < 16; i++) {
+        const level = 0.2 + 0.7 * Math.abs(Math.sin(i * 1.3 + t * speed * 4));
+        const bx = x0 + 3 + Math.trunc(i * (w - 6) / 16);
+        field.rect(bx, y1 - 9 - Math.trunc(level * 8), bx + 2, y1 - 9, ink);
+      }
+      return;
+    }
+    case "settings": {
+      field.rect(x0, y0, x1, y1, [6, 8, 11]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      const labels = ["AUDIO", "VIDEO", "INPUT", "NET"];
+      for (let i = 0; i < 4; i++) {
+        const y = y0 + 4 + i * 10;
+        text(field, x0 + 3, y, labels[i], ink, 1, box);
+        const on = i % 2 === 0;
+        field.rect(x1 - 18, y, x1 - 5, y + 6, on ? ink2 : dim);
+        field.disc(on ? x1 - 9 : x1 - 14, y + 3, 2.2, ink);
+      }
+      return;
+    }
+    case "status": {
+      field.rect(x0, y0, x1, y1, [5, 8, 9]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      const labels = ["POWER", "LINK", "CORE", "ARM"];
+      for (let i = 0; i < 4; i++) {
+        const y = y0 + 4 + i * 10;
+        const on = rnd(seed, i + frame) > 0.3;
+        field.disc(x0 + 5, y + 2, 2, on ? ink2 : dim);
+        text(field, x0 + 10, y, labels[i], ink, 1, box);
+      }
+      return;
+    }
+    case "countdown": {
+      field.rect(x0, y0, x1, y1, [6, 8, 12]);
+      const value = (content.lines ?? []).length ? content.lines![0]
+        : String(Math.max(0, 9 - Math.trunc(t * speed * 10)));
+      textCentre(field, Math.trunc(cx), Math.trunc(cy) - 9, value, ink2, 3, box);
+      textCentre(field, Math.trunc(cx), y1 - 11, "T-MINUS", ink, 1, box);
+      return;
+    }
+    case "progress": {
+      field.rect(x0, y0, x1, y1, [6, 8, 11]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      const labels = ["CPU", "MEM", "DSK"];
+      for (let i = 0; i < 3; i++) {
+        const y = y0 + 5 + i * 11;
+        text(field, x0 + 2, y - 1, labels[i], ink, 1, box);
+        field.rect(x0 + 16, y, x1 - 3, y + 4, dim);
+        const level = 0.15 + 0.8 * Math.abs(Math.sin(seed + i + t * speed * 3));
+        field.rect(x0 + 16, y, x0 + 16 + Math.trunc(level * (w - 20)), y + 4, ink2);
+      }
+      return;
+    }
+    case "keypad": {
+      field.rect(x0, y0, x1, y1, [7, 9, 12]);
+      const dim = mix(ink, [0, 0, 0], 0.62);
+      const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"];
+      keys.forEach((key, i) => {
+        const col = i % 3, row = Math.trunc(i / 3);
+        const bx = x0 + 2 + col * Math.trunc(w / 3);
+        const by = y0 + 2 + row * Math.trunc(h / 4);
+        field.rect(bx, by, bx + Math.trunc(w / 3) - 2, by + Math.trunc(h / 4) - 2, dim);
+        text(field, bx + 3, by + 2, key, ink, 1, box);
+      });
       return;
     }
     default:

@@ -27,6 +27,22 @@ box).
 
 Tiles with a moving picture are running the animation loop in your browser.
 
+## 20 animations
+
+<div class="texgen-gallery" data-gallery="animations"></div>
+
+`rain`, `warp`, `orbit`, `pulse`, `heartbeat`, `equalizer`, `matrix`, `tunnel`,
+`ripple`, `sparkle`, `comet`, `bounce`, `spin`, `marquee`, `glitch`, `vortex`,
+`wavebars`, `waterfall`, `radar`, `fireflies`.
+
+## 20 screens
+
+<div class="texgen-gallery" data-gallery="screens"></div>
+
+`terminal`, `dashboard`, `map`, `menu`, `login`, `barcode`, `gauge`, `score`,
+`compass`, `scope`, `telemetry`, `mail`, `chat`, `sheet`, `media`, `settings`,
+`status`, `countdown`, `progress`, `keypad`.
+
 Frame time is `t = frame / (frames - 1)` for multi-frame textures, else `0.5`.
 
 ## Kinds
@@ -103,7 +119,7 @@ it replaces the whole box.
 { kind: "plasma", ink: [16, 8, 40], ink2: [110, 30, 120], scale: 1.2 }
 ```
 
-<div class="texgen-playground" data-texture="text">
+<div class="texgen-playground" data-samples="content" data-texture="text">
 <script type="text/plain" class="texgen-source">
 {
   canvas: { width: 64, height: 64 },
@@ -145,4 +161,6 @@ it replaces the whole box.
 | non-screen machinery | `window` |
 | surveillance | `camera` |
 | a full-screen plasma | `plasma` |
+| motion graphics | the 20 `animations` above |
+| dashboards / interfaces | the 20 `screens` above |
 

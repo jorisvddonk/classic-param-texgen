@@ -11,7 +11,17 @@ t = 0.5                       // a single frame
 
 Everything that moves uses `t` (or `frame` directly for noise/static).
 
+Twenty ready-made animations ship in the engine: `rain`, `warp`, `orbit`,
+`pulse`, `heartbeat`, `equalizer`, `matrix`, `tunnel`, `ripple`, `sparkle`,
+`comet`, `bounce`, `spin`, `marquee`, `glitch`, `vortex`, `wavebars`,
+`waterfall`, `radar`, `fireflies`. They are all in the gallery below and in the
+[screen content reference](../reference/content.md).
+
 ## Animation, live
+
+<div class="texgen-gallery" data-gallery="animations"></div>
+
+Then the older content gallery:
 
 <div class="texgen-gallery" data-gallery="content"></div>
 
@@ -36,7 +46,7 @@ ls out/png/panel.*.png
 
 ## Scrub the frames yourself
 
-<div class="texgen-playground" data-texture="wave">
+<div class="texgen-playground" data-samples="animations" data-texture="wave">
 <script type="text/plain" class="texgen-source">
 {
   canvas: { width: 64, height: 64 },

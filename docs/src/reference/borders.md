@@ -50,7 +50,7 @@ you want. If the plate is tight, pass a clip rectangle.
 Because it is derived from the mask, a border on a `round` shape is curved
 without any special casing.
 
-<div class="texgen-playground" data-texture="raised">
+<div class="texgen-playground" data-samples="borders" data-texture="raised">
 <script type="text/plain" class="texgen-source">
 {
   canvas: { width: 64, height: 64 },
