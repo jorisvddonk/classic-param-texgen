@@ -38,6 +38,8 @@ def apply(text: str, batch: dict) -> str:
         text = json5edit.insert_key(text, tuple(path), key, value)
     for path, new_key in batch.get("renames", []):
         text = json5edit.rename_key(text, tuple(path), new_key)
+    for path in batch.get("deleteKeys", []):
+        text = json5edit.delete_key(text, tuple(path))
     return text
 
 

@@ -154,7 +154,22 @@ texture without any op editor.
 - polygons and masks drag by their dashed outline and resize by the eight
   handles, like rectangles
 
-## 14. Verify every frame
+## 14. Give one frame its own ops
+
+Frames normally share a single op list; animation comes from the frame number.
+That means painting a mask edits what every frame renders. To make a frame
+independent, select it and press **make frame local** next to the frame slider:
+
+- the toolbar shows a green **frame N · local** badge
+- the op list and every edit now operate on that frame's copy
+- other frames keep using the shared list and are unchanged
+- **revert to shared** deletes the copy (if it was the last local frame the
+  whole `frame_ops` object goes away, leaving the file byte-identical)
+
+The manifest records this as `frame_ops: { "N": [ ...ops ] }`. Make several
+frames local independently; each keeps its own list.
+
+## 15. Verify every frame
 
 The **verify** tab renders every texture and compares SHA-256 per frame with
 the golden file. Edits change the output, so an edited manifest fails until you

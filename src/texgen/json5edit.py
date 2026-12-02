@@ -287,6 +287,25 @@ def set_values(source: str, updates: list[tuple[tuple, object]]) -> str:
     return source
 
 
+def delete_key(source: str, path: tuple) -> str:
+    """Remove an object key (and its value), keeping the rest byte-identical."""
+    parsed = parse(source)
+    key_span = parsed.key_spans.get(tuple(path))
+    value_span = parsed.spans.get(tuple(path))
+    if key_span is None or value_span is None:
+        raise JSON5Error(f"no key at {path}")
+    start, value_end = key_span[0], value_span[1]
+    tail = source[value_end:]
+    comma = re.match(r"\s*,", tail)
+    if comma:
+        return source[:start] + source[value_end + comma.end():]
+    head = source[:start]
+    previous = re.search(r",\s*$", head)
+    if previous:
+        return source[:previous.start()] + source[value_end:]
+    return source[:start] + source[value_end:]
+
+
 def rename_key(source: str, path: tuple, new_key: str) -> str:
     """Rename an object key, leaving the value text (and comments) in place."""
     parsed = parse(source)

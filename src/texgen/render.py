@@ -40,7 +40,8 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
     for frame in range(texture.frames):
         field = Field(width, height)
         alpha_spec = None
-        for op in texture.ops:
+        ops = texture.frame_ops.get(frame, texture.ops)
+        for op in ops:
             if isinstance(op, PaintOp):
                 paint = op.paint
                 mask = shapes.mask_of(width, height, paint.shape)
@@ -55,7 +56,8 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
                     box = shapes.bbox(mask, width, height)
                 if box[2] <= box[0]:
                     continue
-                fills.paint(field, mask, paint.fill, box, seed)
+                fills.paint(field, mask, paint.fill, box, seed, frame,
+                            texture.frames)
                 if paint.border is not None:
                     borders.paint(field, mask, paint.border, box)
                 if paint.content is not None and paint.content.kind != "none":

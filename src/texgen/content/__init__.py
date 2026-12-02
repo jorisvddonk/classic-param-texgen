@@ -303,6 +303,18 @@ def paint(field: Field, content: Content, box: Rect, frame: int, frames: int,
         text_centre(field, int(cx), int(cy) - 7, "--", ink, 2, clip=box)
         return
 
+    if kind == "plasma":
+        from ..fills import plasma_colour
+
+        t = frame / (frames - 1) if frames > 1 else 0.5
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                u = (x - x0) / w * 6.28 * max(0.01, content.scale)
+                v = (y - y0) / h * 6.28 * max(0.01, content.scale)
+                field.set(x, y, mix(content.ink, content.ink2,
+                                    plasma_colour(u, v, t, content.speed)))
+        return
+
     if kind == "window":
         field.rect(x0, y0, x1, y1, (8, 10, 18))
         cx = (x0 + x1) / 2

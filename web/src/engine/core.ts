@@ -327,8 +327,19 @@ export function profileColour(stops: [number, Tri][], y: number, height: number)
   return stops[stops.length - 1][1];
 }
 
+export function plasmaColour(u: number, v: number, t: number, speed: number): number {
+  // classic demoscene plasma: summed sines normalised to 0..1
+  const phase = t * speed * Math.PI * 2;
+  const value = Math.sin(u + phase)
+    + Math.sin(v * 1.3 - phase * 0.8)
+    + Math.sin((u + v) * 0.7 + phase * 1.4)
+    + Math.sin(Math.hypot(u - 4, v - 4) * 1.2 - phase);
+  return (value / 4 + 1) / 2;
+}
+
 export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
-                          box: Rect, seed: number): void {
+                          box: Rect, seed: number,
+                          frame = 0, frames = 1): void {
   const kind = fill.kind ?? "flat";
   if (kind === "none") return;
   if (fill.seed) seed = fill.seed;
@@ -343,7 +354,13 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
     for (let x = Math.max(0, x0); x < Math.min(field.width, x1); x++) {
       if (!mask[base + x]) continue;
       let rgb: ArrayLike<number>;
-      if (kind === "profile") {
+      if (kind === "plasma") {
+        const t = frames > 1 ? frame / (frames - 1) : 0.5;
+        const u = ((x - x0) / w) * Math.PI * 2 * Math.max(0.01, fill.scale ?? 1);
+        const v = ((y - y0) / h) * Math.PI * 2 * Math.max(0.01, fill.scale ?? 1);
+        rgb = mix(fill.colour ?? [0, 0, 0], fill.colour2 ?? [0, 0, 0],
+                  plasmaColour(u, v, t, fill.speed ?? 1));
+      } else if (kind === "profile") {
         rgb = profileColour(fill.stops ?? [], y, field.height);
       } else if (kind === "brushed") {
         let f = 0.8 + 0.34 * (1 - (y - y0) / h);

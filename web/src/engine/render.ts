@@ -23,7 +23,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
   let alphaRects: Rect[] | null = null;
   let alphaIndex: number | null = texture.alpha_index ?? null;
 
-  for (const op of texture.ops ?? []) {
+  const ops = texture.frame_ops?.[String(frame)] ?? texture.ops ?? [];
+  for (const op of ops) {
     if ("paint" in op) {
       const paint = op.paint;
       let mask = shapeMask(width, height, paint.shape);
@@ -37,7 +38,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       }
       if (!box) box = bbox(mask, width, height);
       if (box[2] <= box[0]) continue;
-      paintFill(field, mask, paint.fill ?? { kind: "flat" }, box, seed);
+      paintFill(field, mask, paint.fill ?? { kind: "flat" }, box, seed,
+                frame, Math.max(1, texture.frames ?? 1));
       if (paint.border) paintBorder(field, mask, paint.border, box);
       if (paint.content && paint.content.kind !== "none") {
         field.withMask(mask, () => {

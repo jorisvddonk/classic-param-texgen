@@ -278,6 +278,22 @@ export function setValues(source: string, updates: [Path, any][]): string {
   return source;
 }
 
+export function deleteKey(source: string, path: Path): string {
+  const parsed = parse(source);
+  const keySpan = parsed.keySpans.get(pathKey(path));
+  const valueSpan = parsed.spans.get(pathKey(path));
+  if (!keySpan || !valueSpan) throw new JSON5Error(`no key at ${JSON.stringify(path)}`);
+  const start = keySpan[0];
+  const valueEnd = valueSpan[1];
+  const tail = source.slice(valueEnd);
+  const comma = tail.match(/^\s*,/);
+  if (comma) return source.slice(0, start) + source.slice(valueEnd + comma[0].length);
+  const head = source.slice(0, start);
+  const previous = head.match(/,\s*$/);
+  if (previous) return source.slice(0, previous.index) + source.slice(valueEnd);
+  return source.slice(0, start) + source.slice(valueEnd);
+}
+
 export function renameKey(source: string, path: Path, newKey: string): string {
   const parsed = parse(source);
   const span = parsed.keySpans.get(pathKey(path));

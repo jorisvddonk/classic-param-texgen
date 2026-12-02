@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from .field import Field, clamp, luma, mix, rnd
 from .model import Fill, Rect
 
@@ -20,7 +22,18 @@ def profile_colour(stops: list[tuple[float, tuple[int, int, int]]], y: float,
     return tuple(stops[-1][1])
 
 
-def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int) -> None:
+def plasma_colour(u: float, v: float, t: float, speed: float) -> float:
+    """Classic demoscene plasma: summed sines, normalised to 0..1."""
+    phase = t * speed * 6.283185307179586
+    value = (math.sin(u + phase)
+             + math.sin(v * 1.3 - phase * 0.8)
+             + math.sin((u + v) * 0.7 + phase * 1.4)
+             + math.sin(math.hypot(u - 4.0, v - 4.0) * 1.2 - phase))
+    return (value / 4.0 + 1.0) / 2.0
+
+
+def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
+          frame: int = 0, frames: int = 1) -> None:
     if fill.kind == "none":
         return
     if fill.seed:
@@ -44,7 +57,13 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int) -> No
         for x in range(max(0, x0), min(field.width, x1)):
             if not mask[base + x]:
                 continue
-            if fill.kind == "profile":
+            if fill.kind == "plasma":
+                t = frame / (frames - 1) if frames > 1 else 0.5
+                u = (x - x0) / w * 6.283185307179586 * max(0.01, fill.scale)
+                v = (y - y0) / h * 6.283185307179586 * max(0.01, fill.scale)
+                colour = mix(fill.colour, fill.colour2,
+                             plasma_colour(u, v, t, fill.speed))
+            elif fill.kind == "profile":
                 # stop positions are fractions of the canvas height, so a
                 # profile stays registered even when the shape is a sub-rect
                 colour = profile_colour(fill.stops, y, field.height)

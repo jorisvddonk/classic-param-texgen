@@ -4,8 +4,8 @@
  "manifest": "manifests/example.json5",
  "engine": "python",
  "counts": {
-  "textures": 2,
-  "frames": 8
+  "textures": 3,
+  "frames": 14
  },
  "textures": {
   "panel": {
@@ -31,6 +31,20 @@
     "0eb0f74f45d48a666375757160d7cf3e54625d59141e46341ef43b4d6438854d"
    ],
    "sha256": "fa3fdca4af52c1c710a0d3501d0caf4588b7e888dcfae4a6abdea1956ca13d52"
+  },
+  "plasma": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "77a3e93d9ac56496e31548b7eb3f99b7866199da07e002394f0fe03678a55aec",
+    "ecc09ccb701e57b3448c51562b78891a999de1b2dea4306d588d48a68f57ea27",
+    "df25e34126c240dce60693af8038d9467aa85e0aab6b467748e313cec1fc81f4",
+    "5a6513195b06d5ca5d733d8d1c984ba16be1ff365f92466a40663aa929d5497c",
+    "24fb66f4972ef884d0d2fad9dd3baaaa2321b114fcb3e5341ddd3c9149cdc645",
+    "5b5988423bf6baf89ed33b80ae69ae3edb9ddce88bfca7e4dd1ff3a014e1d508"
+   ],
+   "sha256": "e580e153297a06c7372b46fdcf5b985554f997ea0037b7338923807355b6bd13"
   }
  }
 }

@@ -143,3 +143,65 @@ def test_round_and_chamfer_differ():
                                              "radius": 3},
                                    "fill": {"kind": "flat", "colour": [200, 0, 0]}}}])
     assert render(chamfer, table())["t"].frames[0] != render(rounded, table())["t"].frames[0]
+
+
+RAMP = [[i % 64, (i * 3) % 64, (i * 7) % 64] for i in range(256)]
+
+
+def plasma_manifest(context=None):
+    ops = [{"paint": {"shape": {"kind": "whole"},
+                      "fill": {"kind": "plasma", "colour": [0, 0, 0],
+                               "colour2": [63, 40, 10], "scale": 1.4}}}]
+    if context:
+        ops[0]["paint"]["content"] = context
+    return Manifest.model_validate({
+        "version": 1,
+        "canvas": {"width": 24, "height": 24},
+        "palette": {"colours": RAMP, "bits": 6},
+        "textures": {"t": {"frames": 4, "ops": ops}},
+    })
+
+
+def test_plasma_fill_animates():
+    from texgen.palette import ColourTable
+
+    table = ColourTable(RAMP, 6)
+    frames = render(plasma_manifest(), table)["t"].frames
+    assert len(frames) == 4
+    assert len(set(frames)) == 4
+
+
+def test_plasma_content_animates():
+    from texgen.palette import ColourTable
+
+    table = ColourTable(RAMP, 6)
+    m = plasma_manifest({"kind": "plasma", "ink": [0, 0, 0],
+                         "ink2": [63, 40, 10], "scale": 1.2})
+    frames = render(m, table)["t"].frames
+    assert len(set(frames)) == 4
+
+
+def frame_local_manifest():
+    return Manifest.model_validate({
+        "version": 1,
+        "canvas": {"width": 16, "height": 16},
+        "palette": {"colours": [[0, 0, 0]] * 256, "bits": 6},
+        "textures": {"t": {
+            "frames": 3,
+            "ops": [solid([10, 20, 30])],
+            "frame_ops": {"1": [solid([200, 40, 40])]},
+        }},
+    })
+
+
+def test_frame_ops_override_only_that_frame():
+    frames = render(frame_local_manifest(), table())["t"].frames
+    assert frames[0] == frames[2]        # shared ops
+    assert frames[1] != frames[0]        # local ops
+
+
+def test_frame_ops_absent_changes_nothing():
+    plain = manifest([solid([10, 20, 30])], frames=2)
+    local = frame_local_manifest()
+    # frame 0 is not overridden, so it must be byte-identical to the plain one
+    assert render(local, table())["t"].frames[0] == render(plain, table())["t"].frames[0]

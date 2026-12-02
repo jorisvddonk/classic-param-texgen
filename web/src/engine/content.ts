@@ -1,6 +1,6 @@
 // Content generators, ported 1:1 from src/texgen/content/__init__.py.
 
-import { Field, clamp, luma, mix, rnd, type Tri } from "./core";
+import { Field, clamp, luma, mix, rnd, plasmaColour, type Tri } from "./core";
 import type { Content, Rect } from "./types";
 
 const FONT: Record<string, string> = {
@@ -203,6 +203,17 @@ export function paintContent(field: Field, content: Content, box: Rect,
   const ink2: Tri = content.ink2 ?? [40, 190, 70];
 
   switch (kind) {
+    case "plasma": {
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const u = ((x - x0) / w) * Math.PI * 2 * Math.max(0.01, content.scale ?? 1);
+          const v = ((y - y0) / h) * Math.PI * 2 * Math.max(0.01, content.scale ?? 1);
+          field.set(x, y, mix(ink, ink2,
+            plasmaColour(u, v, t, content.speed ?? 1)));
+        }
+      }
+      return;
+    }
     case "text": {
       field.rect(x0, y0, x1, y1, [10, 10, 9]);
       const lines = content.lines ?? [];

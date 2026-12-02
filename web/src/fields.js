@@ -22,9 +22,9 @@ export function css(rgb) {
 }
 
 export const SHAPES = ["whole", "rect", "chamfer", "round", "polygon", "mask"];
-export const FILLS = ["flat", "profile", "brushed", "none"];
+export const FILLS = ["flat", "profile", "brushed", "plasma", "none"];
 export const CONTENT = ["none", "text", "glyphs", "wave", "bars", "chart",
-  "keys", "fire", "static", "broken", "crest", "window", "camera"];
+  "keys", "fire", "static", "broken", "crest", "window", "camera", "plasma"];
 export const STYLES = ["raised", "inset", "none"];
 
 // Human labels for manifest keys. The raw key stays in the tooltip so the

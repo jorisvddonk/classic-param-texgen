@@ -39,6 +39,7 @@ function apply(text, batch) {
   for (const [path, from, to] of batch.moves ?? []) text = edit.moveValue(text, path, from, to);
   for (const [path, key, value] of batch.insertKeys ?? []) text = edit.insertKey(text, path, key, value);
   for (const [path, newKey] of batch.renames ?? []) text = edit.renameKey(text, path, newKey);
+  for (const path of batch.deleteKeys ?? []) text = edit.deleteKey(text, path);
   return text;
 }
 

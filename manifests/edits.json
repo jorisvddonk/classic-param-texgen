@@ -154,6 +154,55 @@
             }
           ]
         ]
+      },
+      {
+        "insertKeys": [
+          [
+            [
+              "textures",
+              "panel"
+            ],
+            "frame_ops",
+            {
+              "2": [
+                {
+                  "paint": {
+                    "shape": {
+                      "kind": "whole"
+                    },
+                    "fill": {
+                      "kind": "flat",
+                      "colour": [
+                        12,
+                        34,
+                        56
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        ]
+      },
+      {
+        "deleteKeys": [
+          [
+            "textures",
+            "panel",
+            "frame_ops",
+            "2"
+          ]
+        ]
+      },
+      {
+        "deleteKeys": [
+          [
+            "textures",
+            "panel",
+            "frame_ops"
+          ]
+        ]
       }
     ],
     "manifests/misc-slots.json5": [

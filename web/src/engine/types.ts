@@ -6,11 +6,11 @@ export type Rect = [number, number, number, number];
 export type Point = [number, number];
 
 export type ShapeKind = "whole" | "rect" | "chamfer" | "round" | "polygon" | "mask";
-export type FillKind = "flat" | "profile" | "brushed" | "none";
+export type FillKind = "flat" | "profile" | "brushed" | "plasma" | "none";
 export type BorderStyle = "raised" | "inset" | "none";
 export type ContentKind =
   | "none" | "text" | "glyphs" | "wave" | "bars" | "chart" | "keys"
-  | "fire" | "static" | "broken" | "crest" | "window" | "camera";
+  | "fire" | "static" | "broken" | "crest" | "window" | "camera" | "plasma";
 
 export interface Shape {
   kind: ShapeKind;
@@ -25,8 +25,11 @@ export interface Shape {
 export interface Fill {
   kind: FillKind;
   colour?: RGB;
+  colour2?: RGB;
   stops?: [number, RGB][];
   brushed?: number;
+  scale?: number;
+  speed?: number;
   seed?: number;
 }
 
@@ -45,6 +48,7 @@ export interface Content {
   ink2?: RGB;
   lines?: string[];
   speed?: number;
+  scale?: number;
   rows?: number | null;
   decay?: boolean;
   darken?: number;
@@ -74,6 +78,9 @@ export interface Texture {
   alpha_index?: number | null;
   guides?: [number, number, number, number][];
   ops?: Op[];
+  // per-frame override op lists: a frame present here renders from its own
+  // list instead of `ops` (copy-on-write; absent = fully procedural)
+  frame_ops?: Record<string, Op[]>;
 }
 
 export interface Manifest {

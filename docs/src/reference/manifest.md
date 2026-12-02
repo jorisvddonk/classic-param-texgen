@@ -35,6 +35,7 @@ allowed. The pydantic models in `src/texgen/model.py` are authoritative, and
     alpha_index: 255,
     guides: [[3, 56, 61, 56]],
     ops: [ /* Op[] */ ],
+    frame_ops: { 2: [ /* Op[] for frame 2 only */ ] },
 } } }
 ```
 
@@ -46,8 +47,31 @@ allowed. The pydantic models in `src/texgen/model.py` are authoritative, and
 | `alpha_index` | int | none | index treated as transparent; excluded from quantisation |
 | `guides` | `[x0,y0,x1,y1][]` | `[]` | segments for the `lines` op |
 | `ops` | Op[] | `[]` | applied top to bottom |
+| `frame_ops` | `{ frame: Op[] }` | `{}` | per-frame override lists (copy-on-write) |
 
 The texture's `name` is its key; you cannot set it inside the object.
+
+### Shared ops vs frame-local ops
+
+By default every frame renders the same `ops` list and animation comes from the
+frame number (content, plasma, waves, …). A frame can instead own a full copy
+of the list under `frame_ops`: frames absent from the object keep using `ops`,
+while the listed frame renders only its own list.
+
+```json5
+{ textures: { panel: {
+    frames: 6,
+    ops: [ /* shared by frames 0,1,3,4,5 */ ],
+    frame_ops: {
+      2: [ /* frame 2 only */ ],
+    },
+} } }
+```
+
+Keys are frame numbers written as strings, values are ordinary op lists. The
+editor calls this **make frame local** (and **revert to shared** to delete the
+copy), because painting a mask on a shared op list would otherwise change every
+frame at once.
 
 ## Minimal valid manifest
 

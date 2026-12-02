@@ -43,5 +43,69 @@
                    ] } } },
       ],
     },
+    "plasma": {
+      "frames": 6,
+      "seed": "plasma",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "plasma",
+              "colour": [
+                3,
+                6,
+                16
+              ],
+              "colour2": [
+                40,
+                12,
+                52
+              ],
+              "scale": 1.2,
+              "speed": 0.8
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.004
+          }
+        }
+      ],
+      "frame_ops": {
+        "2": [
+          {
+            "paint": {
+              "shape": {
+                "kind": "whole"
+              },
+              "fill": {
+                "kind": "plasma",
+                "colour": [
+                  3,
+                  6,
+                  16
+                ],
+                "colour2": [
+                  52,
+                  20,
+                  12
+                ],
+                "scale": 1.2,
+                "speed": 2.6
+              }
+            }
+          },
+          {
+            "grain": {
+              "amount": 0.02
+            }
+          }
+        ]
+      }
+    },
   },
 }

@@ -47,12 +47,15 @@ class Shape(BaseModel):
 
 
 class Fill(BaseModel):
-    kind: Literal["flat", "profile", "brushed", "none"] = "flat"
+    kind: Literal["flat", "profile", "brushed", "plasma", "none"] = "flat"
     colour: RGB = (0, 0, 0)
+    colour2: RGB = (0, 0, 0)
     # profile: [[position 0..1, rgb], ...] interpolated down the shape's box
     stops: list[tuple[float, RGB]] = Field(default_factory=list)
     # brushed: per-pixel brightness jitter on top of the colour/profile
     brushed: float = 0.0
+    scale: float = 1.0
+    speed: float = 1.0
     seed: int = 0
 
 
@@ -68,12 +71,13 @@ class Border(BaseModel):
 class Content(BaseModel):
     kind: Literal[
         "none", "text", "glyphs", "wave", "bars", "chart", "keys",
-        "fire", "static", "broken", "crest", "window", "camera",
+        "fire", "static", "broken", "crest", "window", "camera", "plasma",
     ] = "none"
     ink: RGB = (200, 200, 200)
     ink2: RGB = (40, 190, 70)
     lines: list[str] = Field(default_factory=list)
     speed: float = 1.0
+    scale: float = 1.0
     rows: int | None = None
     decay: bool = False
     darken: float = 0.70
@@ -156,6 +160,9 @@ class Texture(BaseModel):
     # guide segments for the `lines` effect: [[x0,y0,x1,y1], ...]
     guides: list[tuple[float, float, float, float]] = Field(default_factory=list)
     ops: list[OpUnion] = Field(default_factory=list)
+    # per-frame override op lists: a frame present here renders from its own
+    # list instead of `ops` (copy-on-write; empty dict = fully procedural)
+    frame_ops: dict[int, list[OpUnion]] = Field(default_factory=dict)
 
     @field_validator("frames")
     @classmethod

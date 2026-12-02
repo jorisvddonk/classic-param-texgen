@@ -9,7 +9,8 @@
   import { maskToRects, rectsToMask, stamp as stampMask, line as lineMask } from "./mask";
   import { setValue as editSet, insertValue as editInsert,
            deleteValue as editDelete, moveValue as editMove,
-           insertKey as editInsertKey, renameKey as editRename } from "./json5edit";
+           insertKey as editInsertKey, deleteKey as editDeleteKey,
+           renameKey as editRename } from "./json5edit";
 
   let manifestText = "";
   let originalText = "";      // what was loaded; reload restores this
@@ -227,11 +228,11 @@
   function addMaskOp() {
     // keep alpha last: insert before it, otherwise the painted mask is never
     // visible
-    const ops = textureValue?.ops ?? [];
+    const ops = activeOps;
     const alphaAt = ops.findIndex(op => op && op.alpha);
     const index = alphaAt >= 0 ? alphaAt : ops.length;
     commit({
-      inserts: [[[...rootPath, "ops"], index, {
+      inserts: [[opsPath, index, {
         paint: {
           shape: { kind: "mask", rects: [] },
           fill: { kind: "flat", colour: [8, 9, 10] },
@@ -373,16 +374,45 @@
     showToast("texture duplicated", true);
   }
 
+  function localOps(tex = textureValue, at = frame) {
+    return tex?.frame_ops?.[String(at)] ?? null;
+  }
+
+  function makeFrameLocal() {
+    if (!textureValue) return;
+    // copy-on-write: this frame gets its own deep copy of the shared op list,
+    // so painting it stops changing every other frame
+    const ops = JSON.parse(JSON.stringify(textureValue.ops ?? []));
+    const key = String(frame);
+    if (textureValue.frame_ops) {
+      commit({ insertKeys: [[[...rootPath, "frame_ops"], key, ops]] });
+    } else {
+      commit({ insertKeys: [[rootPath, "frame_ops", {}],
+                            [[...rootPath, "frame_ops"], key, ops]] });
+    }
+    showToast(`frame ${frame} is local now — edits only affect this frame`, true);
+  }
+
+  function revertFrameLocal() {
+    if (!textureValue || !localOps()) return;
+    const key = String(frame);
+    const only = Object.keys(textureValue.frame_ops ?? {}).length === 1;
+    // drop the whole frame_ops object once the last local frame returns to shared
+    commit({ deleteKeys: [only ? [...rootPath, "frame_ops"]
+                               : [...rootPath, "frame_ops", key]] });
+    showToast(`frame ${frame} shares the texture ops again`);
+  }
+
   function copyOps() {
     const indices = selectedIndices();
-    clipboardOps = indices.map(i => JSON.parse(JSON.stringify(textureValue.ops[i])));
+    clipboardOps = indices.map(i => JSON.parse(JSON.stringify(activeOps[i])));
     showToast(`${clipboardOps.length} op(s) copied`);
   }
 
   function pasteOps() {
     if (!clipboardOps.length) return;
-    const start = textureValue.ops?.length ?? 0;
-    const inserts = clipboardOps.map((op, k) => [[...rootPath, "ops"], start + k,
+    const start = activeOps.length;
+    const inserts = clipboardOps.map((op, k) => [opsPath, start + k,
       JSON.parse(JSON.stringify(op))]);
     commit({ inserts });
     selectedOp = start;
@@ -404,14 +434,14 @@
   function deleteSelected() {
     const indices = selectedIndices().sort((a, b) => b - a);
     if (!indices.length) return;
-    if ((textureValue.ops?.length ?? 0) - indices.length < 1) return;
-    commit({ deletes: indices.map(index => [[...rootPath, "ops"], index]) });
+    if (activeOps.length - indices.length < 1) return;
+    commit({ deletes: indices.map(index => [opsPath, index]) });
     multi = [];
     showToast(`${indices.length} op(s) removed`, true);
   }
 
   function select(name) {
-    if (hiddenOps.get(name)?.size) {
+    if (hiddenOps.get(hiddenKey(name))?.size) {
       rendered = { ...rendered, [name]: renderOneFiltered(name) };
     }
     selected = name;
@@ -447,6 +477,9 @@
       }
       for (const [path, key, value] of payload.insertKeys ?? []) {
         text = editInsertKey(text, path, key, value);
+      }
+      for (const path of payload.deleteKeys ?? []) {
+        text = editDeleteKey(text, path);
       }
       // a new texture needs the full render pass, not just the selected one
       adoptLocal(text, payload.insertKeys?.length ? null : selected);
@@ -486,8 +519,9 @@
     frameTotal = selectedRendered?.frames.length ?? 1;
     meta = textures.find(t => t.name === selected) ?? null;
     if (selectedOp !== null) {
-      selectedOp = Math.max(0, Math.min(selectedOp,
-        (textureValue?.ops?.length ?? 1) - 1));
+      const local = textureValue?.frame_ops?.[String(frame)];
+      const count = (local ?? textureValue?.ops ?? []).length || 1;
+      selectedOp = Math.max(0, Math.min(selectedOp, count - 1));
     }
     frame = Math.min(frame, Math.max(0, frameTotal - 1));
     renderMs = performance.now() - started;
@@ -578,9 +612,14 @@
     return one[name];
   }
 
-  function hiddenFor(name) {
-    if (!hiddenOps.has(name)) hiddenOps.set(name, new Set());
-    return hiddenOps.get(name);
+  function hiddenKey(name, at = frame) {
+    return `${name}@${at}`;
+  }
+
+  function hiddenFor(name, at = frame) {
+    const key = hiddenKey(name, at);
+    if (!hiddenOps.has(key)) hiddenOps.set(key, new Set());
+    return hiddenOps.get(key);
   }
 
   function opHidden(index) {
@@ -588,7 +627,7 @@
   }
 
   function refreshHidden() {
-    const count = textureValue?.ops?.length ?? 0;
+    const count = activeOps.length;
     // build a fresh array so Svelte sees the change (a Set mutation does not)
     hiddenList = Array.from({ length: count }, (_, i) => opHidden(i));
   }
@@ -609,8 +648,17 @@
 
   function renderOneFiltered(name) {
     const texture = manifest.textures[name];
-    const hidden = hiddenFor(name);
+    const hidden = hiddenFor(name, name === selected ? frame : 0);
     if (!hidden.size) return renderOne(name);
+    const local = texture.frame_ops?.[String(name === selected ? frame : 0)];
+    if (local) {
+      // filter only this frame's list; the other frames stay as they are
+      const ops = local.filter((_, index) => !hidden.has(index));
+      const copy = { ...texture,
+                     frame_ops: { ...texture.frame_ops,
+                                  [String(name === selected ? frame : 0)]: ops } };
+      return renderAll({ ...manifest, textures: { [name]: copy } }, table)[name];
+    }
     const ops = (texture.ops ?? []).filter((_, index) => !hidden.has(index));
     const copy = { ...texture, ops };
     return renderAll({ ...manifest, textures: { [name]: copy } }, table)[name];
@@ -628,17 +676,17 @@
   }
 
   function addOp() {
-    const index = textureValue?.ops?.length ?? 0;
-    insertOp([...rootPath, "ops"], index, opTemplate(newOpKind));
+    const index = activeOps.length;
+    insertOp(opsPath, index, opTemplate(newOpKind));
     selectedOp = index;
     showToast(`${newOpKind} added`, true);
   }
 
   function duplicateOp() {
-    if (!textureValue?.ops?.[selectedOp]) return;
-    const copy = JSON.parse(JSON.stringify(textureValue.ops[selectedOp]));
-    const index = (textureValue.ops?.length ?? 0);
-    insertOp([...rootPath, "ops"], index, copy);
+    if (!activeOps[selectedOp]) return;
+    const copy = JSON.parse(JSON.stringify(activeOps[selectedOp]));
+    const index = activeOps.length;
+    insertOp(opsPath, index, copy);
     selectedOp = index;
     showToast("op duplicated", true);
   }
@@ -653,25 +701,31 @@
   $: frameTotal = selectedRendered?.frames.length ?? 1;
   $: meta = textures.find(t => t.name === selected) ?? null;
   $: rootPath = ["textures", selected];
-  $: activeOp = textureValue?.ops?.[selectedOp] ?? null;
+  $: frameOps = textureValue?.frame_ops ?? null;
+  $: localFrameOps = frameOps?.[String(frame)] ?? null;
+  $: frameLocal = !!localFrameOps;
+  $: activeOps = localFrameOps ?? textureValue?.ops ?? [];
+  $: opsPath = frameLocal
+    ? [...rootPath, "frame_ops", String(frame)] : [...rootPath, "ops"];
+  $: activeOp = activeOps[selectedOp] ?? null;
   $: activeKind = activeOp && typeof activeOp === "object" ? Object.keys(activeOp)[0] : null;
   $: activeBody = activeOp && activeKind ? activeOp[activeKind] : null;
   $: shapePath = activeBody?.shape
-    ? [...rootPath, "ops", selectedOp, activeKind, "shape"] : null;
+    ? [...opsPath, selectedOp, activeKind, "shape"] : null;
   $: shapeRect = activeBody?.shape?.rect ?? null;
   $: activeBox = activeBody?.shape ? shapeBox(activeBody.shape) : null;
   $: isMask = activeBody?.shape?.kind === "mask";
-  $: paintKey = `${selected}:${selectedOp}`;
+  $: paintKey = `${selected}:${frame}:${selectedOp}`;
   $: if (paintKey) paintBits = null;     // a different op means a different mask
   $: if (!isMask) { paintMode = false; }
   $: if (isMask && paintMode) { paintBits = null; ensurePaintBits(); }
   $: if (paintCanvas && paintBits) drawPaintLayer();
-  $: refreshHiddenKey = `${selected}:${textureValue?.ops?.length ?? 0}`;
+  $: refreshHiddenKey = `${selected}:${frame}:${activeOps.length}`;
   $: if (refreshHiddenKey) refreshHidden();
 
   $: if (textureValue && selectedOp !== null
-         && selectedOp >= (textureValue.ops?.length ?? 0)) {
-    selectedOp = Math.max(0, (textureValue.ops?.length ?? 1) - 1);
+         && selectedOp >= activeOps.length) {
+    selectedOp = Math.max(0, activeOps.length - 1);
   }
 
   function opKind(op) {
@@ -1040,6 +1094,20 @@
       <button onclick={togglePlay} disabled={frameTotal < 2}>{playing ? "pause" : "play"}</button>
       <input type="range" min="0" max={Math.max(0, frameTotal - 1)} bind:value={frame} />
       <span class="muted">{frame + 1}/{frameTotal}</span>
+      {#if frameLocal}
+        <span class="localbadge" title="this frame has its own copy of the ops">
+          frame {frame} · local
+        </span>
+        <button class="tiny" onclick={revertFrameLocal}
+                title="delete this frame's copy and use the shared ops again">
+          revert to shared
+        </button>
+      {:else}
+        <button class="tiny" onclick={makeFrameLocal}
+                title="give this frame its own copy of the ops so edits stop affecting every frame">
+          make frame local
+        </button>
+      {/if}
       <span class="muted">{playing ? "playing" : ""}</span>
     </div>
 
@@ -1091,7 +1159,7 @@
 
       <section class="fields">
         {#each Object.entries(textureValue) as [key, value]}
-          {#if key !== "ops"}
+          {#if key !== "ops" && key !== "frame_ops"}
             <div class="field">
               <label for={`f-${key}`}>{key}</label>
               {#if typeof value === "number"}
@@ -1116,7 +1184,7 @@
 
       <section class="ops">
         <div class="oplist">
-          {#each textureValue.ops ?? [] as op, index}
+          {#each activeOps as op, index}
             <button class:active={index === selectedOp}
                     class:multi={multi.length > 1 && multi.includes(index)}
                     class:dragging={dragIndex === index}
@@ -1127,7 +1195,7 @@
                     ondragover={(e) => e.preventDefault()}
                     ondrop={() => {
                       if (dragIndex !== null && dragIndex !== index) {
-                        commit({ moves: [[[...rootPath, "ops"], dragIndex, index]] });
+                        commit({ moves: [[opsPath, dragIndex, index]] });
                       }
                       dragIndex = null;
                     }}
@@ -1157,7 +1225,7 @@
           <button onclick={() => addOp()}>+ op</button>
           <button onclick={addMaskOp} title="add a paintable mask layer">+ mask</button>
           <button onclick={() => duplicateOp()}>duplicate</button>
-          <button onclick={copyOps} disabled={!textureValue.ops?.length}>copy</button>
+          <button onclick={copyOps} disabled={!activeOps.length}>copy</button>
           <button onclick={pasteOps} disabled={!clipboardOps.length}>paste</button>
           <button onclick={hideSelected}>hide</button>
           <button class="danger" onclick={() => deleteSelected()}>remove</button>
@@ -1186,8 +1254,8 @@
         {/if}
 
         {#if textureValue.ops?.[selectedOp]}
-          <OpEditor op={textureValue.ops[selectedOp]}
-                    path={[...rootPath, "ops", selectedOp]}
+          <OpEditor op={activeOps[selectedOp]}
+                    path={[...opsPath, selectedOp]}
                     {setValue} {setMany}
                     palette={{ colours: table.colours, bits: table.bits }} />
         {/if}
@@ -1299,6 +1367,14 @@
               border-radius: 4px; padding: 2px 8px; font: 11px/1.5 inherit;
               cursor: pointer; }
   .clearsel:hover { border-color: #4a90d9; }
+
+  .localbadge { background: #2a3a1c; color: #bfe08a; border: 1px solid #4d6a2c;
+                border-radius: 4px; padding: 0 6px; font-size: 11px;
+                line-height: 1.7; }
+  .tiny { background: #1b222a; color: #cfe0f0; border: 1px solid #2b3542;
+          border-radius: 4px; padding: 0 6px; font: 11px/1.6 inherit;
+          cursor: pointer; }
+  .tiny:hover { border-color: #4a90d9; }
 
   .masktools { border: 1px solid #2b3542; border-radius: 6px; padding: 8px 10px;
                margin: 10px 0; background: #10161d; display: flex;
