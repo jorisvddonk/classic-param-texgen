@@ -117,6 +117,8 @@ reload means the old file.
 - **hide** hides the selection from the preview; **remove** deletes it (undo
   covers it)
 - **duplicate** in the texture header copies the whole texture under a new name
+- the texture name in the header is editable: renaming changes the manifest key
+  (values and comments untouched), refuses duplicates, and is undoable
 
 ## 11. Move around the image
 

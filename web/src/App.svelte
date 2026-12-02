@@ -8,7 +8,7 @@
   import { parseManifest, tableFromBytes, renderAll, sha256 } from "./engine/index";
   import { setValue as editSet, insertValue as editInsert,
            deleteValue as editDelete, moveValue as editMove,
-           insertKey as editInsertKey } from "./json5edit";
+           insertKey as editInsertKey, renameKey as editRename } from "./json5edit";
 
   let manifestText = "";
   let originalText = "";      // what was loaded; reload restores this
@@ -178,6 +178,27 @@
 
   function selectedIndices() {
     return multi.length ? [...multi] : [selectedOp];
+  }
+
+  function renameTexture(next) {
+    const name = (next ?? "").trim();
+    if (!name || name === selected) return;
+    if (manifest.textures[name]) {
+      error = `texture ${name} already exists`;
+      return;
+    }
+    error = "";
+    snapshot();
+    try {
+      const text = editRename(manifestText, ["textures", selected], name);
+      selected = name;
+      adoptLocal(text);
+      showToast(`renamed to ${name}`);
+    } catch (e) {
+      past.pop();
+      canUndo = past.length > 0;
+      error = String(e);
+    }
   }
 
   function duplicateTexture() {
@@ -842,7 +863,10 @@
         {/if}
       </section>
     {:else if textureValue}
-      <h2>{selected}
+      <h2>
+        <input class="rename" value={selected} spellcheck="false"
+               title="texture name (the manifest key)"
+               onchange={(e) => renameTexture(e.currentTarget.value)} />
         <button class="tiny" onclick={duplicateTexture}
                 title="copy this texture under a new name">duplicate</button>
       </h2>
@@ -975,6 +999,23 @@
   .badge.warn { background: #3a2a12; color: #f0c274; }
   .docs { color: #7cc4ff; text-decoration: none; font-size: 12px; }
   .hint { font-size: 11px; }
+
+  /* narrow screens: panes stack, the gallery becomes a horizontal strip */
+  @media (max-width: 1000px) {
+    .app { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
+    .gallery { border-right: 0; border-bottom: 1px solid #1e242c; }
+    .gallery header { display: flex; gap: 10px; align-items: baseline;
+                      flex-wrap: wrap; }
+    .list { flex-direction: row; overflow-x: auto; gap: 2px; }
+    .list button { grid-template-columns: 32px auto auto; border-bottom: 0;
+                   border-right: 1px solid #161b21; white-space: nowrap; }
+    .list :global(canvas) { width: 32px !important; height: 32px !important; }
+    main { padding: 8px; }
+    .stage { min-height: 52vh; }
+    .inspector { border-left: 0; border-top: 1px solid #1e242c; }
+    .fields { grid-template-columns: 1fr; }
+    .toolbar { flex-wrap: wrap; gap: 8px; }
+  }
   button.icon { background: #1b222a; color: #cfe0f0; border: 1px solid #2b3542;
                 border-radius: 4px; padding: 0 7px; font: inherit; cursor: pointer; }
   button.icon:disabled { opacity: .35; cursor: default; }
@@ -1036,6 +1077,9 @@
   .tiny { background: #1b222a; color: #cfe0f0; border: 1px solid #2b3542;
           border-radius: 4px; padding: 0 6px; font: 11px/1.6 inherit;
           cursor: pointer; }
+  .rename { background: #121821; color: #9fd0ff; border: 1px solid #2b3542;
+            border-radius: 4px; padding: 1px 6px; font: 13px/1.4 inherit;
+            flex: 1; min-width: 0; }
   .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
   .field { display: flex; flex-direction: column; gap: 2px; }
   .field label { color: #7f8894; font-size: 11px; }

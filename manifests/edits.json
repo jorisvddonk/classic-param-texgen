@@ -118,6 +118,17 @@
             }
           ]
         ]
+      },
+      {
+        "renames": [
+          [
+            [
+              "textures",
+              "lamp"
+            ],
+            "lamp_renamed"
+          ]
+        ]
       }
     ],
     "manifests/misc-slots.json5": [

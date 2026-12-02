@@ -30,6 +30,7 @@ class Parsed:
     value: object
     spans: dict[tuple, tuple[int, int]]
     source: str
+    key_spans: dict[tuple, tuple[int, int]] = None  # type: ignore[assignment]
 
 
 _WS = " \t\r\n\f\v\u00a0\ufeff"
@@ -40,6 +41,7 @@ class _Parser:
         self.text = text
         self.i = 0
         self.spans: dict[tuple, tuple[int, int]] = {}
+        self.key_spans: dict[tuple, tuple[int, int]] = {}
         self.path: list = []
 
     def error(self, message: str) -> JSON5Error:
@@ -108,6 +110,7 @@ class _Parser:
             key_start = self.i
             if self.peek() in "\"'":
                 key = self.parse_string()
+                key_end = self.i
             else:
                 start = self.i
                 text = self.text
@@ -124,9 +127,11 @@ class _Parser:
                         break
                 key = text[start:end]
                 self.i = end
+                key_end = end
             if self.i == key_start:
                 raise self.error("empty key")
             self.expect(":")
+            self.key_spans[tuple(self.path + [key])] = (key_start, key_end)
             self.path.append(key)
             result[key] = self.parse_value()
             self.path.pop()
@@ -237,7 +242,9 @@ def parse(source: str) -> Parsed:
     parser.skip()
     if parser.i != len(source):
         raise parser.error("trailing content")
-    return Parsed(value=value, spans=parser.spans, source=source)
+    parsed = Parsed(value=value, spans=parser.spans, source=source)
+    parsed.key_spans = parser.key_spans
+    return parsed
 
 
 # ------------------------------------------------------------------ writing
@@ -278,6 +285,16 @@ def set_values(source: str, updates: list[tuple[tuple, object]]) -> str:
     for start, end, text in sorted(splices, reverse=True):
         source = source[:start] + text + source[end:]
     return source
+
+
+def rename_key(source: str, path: tuple, new_key: str) -> str:
+    """Rename an object key, leaving the value text (and comments) in place."""
+    parsed = parse(source)
+    span = parsed.key_spans.get(tuple(path))
+    if span is None:
+        raise JSON5Error(f"no key at {path}")
+    start, end = span
+    return source[:start] + json.dumps(new_key) + source[end:]
 
 
 def insert_key(source: str, path: tuple, key: str, value) -> str:

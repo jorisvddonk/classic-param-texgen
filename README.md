@@ -117,6 +117,8 @@ texgen serve manifests/example.json5        # http://127.0.0.1:8765
   undo toast.
 - **Per-op visibility** (●/○, or `H`): hide an op from the preview to see what
   it contributes, without changing the file.
+- Multi-select ops (⌘/Ctrl-click), copy/paste across textures, duplicate a
+  texture, rename it in place, resize polygons and masks, wheel zoom.
 - Rendering happens in the browser; edits are persisted through the server.
 - Edits are **spliced into the file**, so comments, ordering and formatting in
   a hand-written manifest survive (`texgen.json5edit`).

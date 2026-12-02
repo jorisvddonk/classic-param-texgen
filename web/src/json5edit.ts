@@ -12,6 +12,7 @@ type Path = (string | number)[];
 export interface Parsed {
   value: any;
   spans: Map<string, [number, number]>;
+  keySpans: Map<string, [number, number]>;
 }
 
 const WS = new Set([" ", "\t", "\r", "\n", "\f", "\v", "\u00a0", "\ufeff"]);
@@ -24,6 +25,7 @@ class Parser {
   text: string;
   i = 0;
   spans = new Map<string, [number, number]>();
+  keySpans = new Map<string, [number, number]>();
   path: Path = [];
 
   constructor(text: string) {
@@ -87,8 +89,12 @@ class Parser {
     for (;;) {
       this.skip();
       if (this.peek() === "}") { this.i++; return result; }
+      const keyStart = this.i;
+      let key: string;
+      let keyEnd: number;
       if (this.peek() === '"' || this.peek() === "'") {
-        var key = this.parseString();
+        key = this.parseString();
+        keyEnd = this.i;
       } else {
         const start = this.i;
         const text = this.text;
@@ -98,8 +104,10 @@ class Parser {
         while (end < text.length && /[A-Za-z0-9_$]/.test(text[end])) end++;
         key = text.slice(start, end);
         this.i = end;
+        keyEnd = end;
       }
       this.expect(":");
+      this.keySpans.set(pathKey([...this.path, key]), [keyStart, keyEnd]);
       this.path.push(key);
       result[key] = this.parseValue();
       this.path.pop();
@@ -199,7 +207,7 @@ export function parse(source: string): Parsed {
   const value = parser.parseValue();
   parser.skip();
   if (parser.i !== source.length) parser.error("trailing content");
-  return { value, spans: parser.spans };
+  return { value, spans: parser.spans, keySpans: parser.keySpans };
 }
 
 // ------------------------------------------------------------------ writing
@@ -268,6 +276,14 @@ export function setValues(source: string, updates: [Path, any][]): string {
     source = source.slice(0, start) + text + source.slice(end);
   }
   return source;
+}
+
+export function renameKey(source: string, path: Path, newKey: string): string {
+  const parsed = parse(source);
+  const span = parsed.keySpans.get(pathKey(path));
+  if (!span) throw new JSON5Error(`no key at ${JSON.stringify(path)}`);
+  const [start, end] = span;
+  return source.slice(0, start) + JSON.stringify(newKey) + source.slice(end);
 }
 
 export function insertKey(source: string, path: Path, key: string, value: any): string {
