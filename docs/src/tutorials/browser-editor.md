@@ -110,7 +110,19 @@ The browser controls the wording of that prompt ("Changes you made may not be
 saved") — pages cannot customise it — but the behaviour is what you expect:
 reload means the old file.
 
-## 10. Work with several ops at once
+## 10. Paint a mask
+
+Masks are not numbers any more. Select a texture and press **+ mask**: a paint
+layer appears over the canvas.
+
+- drag on the canvas to paint; the brush size is a slider, **erase** removes,
+  **clear** empties the layer
+- the painted pixels are decomposed into the rectangle runs the manifest
+  format uses, so a mask stays a normal `shape: {kind: "mask"}` value
+- each stroke is one undoable edit; **+ new** in the gallery header creates a
+  texture from a parameterised template (plate, chamfer, bevel) with no typing
+
+## 11. Work with several ops at once
 
 - **⌘/Ctrl-click** op rows to select several (they get an amber edge)
 - **copy** / **paste** moves ops within a texture *or between textures*
@@ -120,7 +132,7 @@ reload means the old file.
 - the texture name in the header is editable: renaming changes the manifest key
   (values and comments untouched), refuses duplicates, and is undoable
 
-## 11. Move around the image
+## 12. Move around the image
 
 - mouse wheel over the canvas zooms (1×–16×), the +/- buttons do the same
 - gallery thumbnails play their animation while hovered, so you can spot the
@@ -128,7 +140,7 @@ reload means the old file.
 - polygons and masks drag by their dashed outline and resize by the eight
   handles, like rectangles
 
-## 12. Verify every frame
+## 13. Verify every frame
 
 The **verify** tab renders every texture and compares SHA-256 per frame with
 the golden file. Edits change the output, so an edited manifest fails until you

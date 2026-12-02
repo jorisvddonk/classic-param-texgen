@@ -117,6 +117,10 @@ texgen serve manifests/example.json5        # http://127.0.0.1:8765
   undo toast.
 - **Per-op visibility** (●/○, or `H`): hide an op from the preview to see what
   it contributes, without changing the file.
+- **+ new** creates a texture from a parameterised template; **+ mask** adds a
+  paintable mask layer: brush size slider, erase, clear. Painted pixels are
+  decomposed into the rectangle runs the format stores, so masks need no
+  numbers.
 - Multi-select ops (⌘/Ctrl-click), copy/paste across textures, duplicate a
   texture, rename it in place, resize polygons and masks, wheel zoom.
 - Rendering happens in the browser; edits are persisted through the server.

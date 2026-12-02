@@ -344,8 +344,11 @@ function insertSnippet(source: string, path: Path, index: number, snippet: strin
     return source.slice(0, start + 1) + `\n${indent}${snippet},\n`
       + indentOf(source, start) + source.slice(end - 1);
   }
-  index = Math.max(0, Math.min(index, items.length - 1));
-  const at = items[index][0];
+  if (index >= items.length) {
+    const at = items[items.length - 1][1];
+    return source.slice(0, at) + `,\n${indent}${snippet}` + source.slice(at);
+  }
+  const at = items[Math.max(0, index)][0];
   return source.slice(0, at) + `${snippet},\n${indent}` + source.slice(at);
 }
 

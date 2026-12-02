@@ -6,6 +6,7 @@
   import Thumb from "./Thumb.svelte";
   import { css, nearest } from "./fields.js";
   import { parseManifest, tableFromBytes, renderAll, sha256 } from "./engine/index";
+  import { maskToRects, rectsToMask, stamp as stampMask, line as lineMask } from "./mask";
   import { setValue as editSet, insertValue as editInsert,
            deleteValue as editDelete, moveValue as editMove,
            insertKey as editInsertKey, renameKey as editRename } from "./json5edit";
@@ -45,6 +46,15 @@
   let multi = [];             // selected op indices
   let clipboardOps = [];
   let hovered = null;
+
+  // mask painting
+  let paintMode = false;
+  let brush = 3;
+  let eraser = false;
+  let paintBits = null;
+  let paintCanvas = null;
+  let painting = false;
+  let lastPaint = null;
   let query = "";
   $: visibleTextures = textures.filter(t =>
     !query || t.name.toLowerCase().includes(query.toLowerCase()));
@@ -201,6 +211,131 @@
     }
   }
 
+  function addMaskOp() {
+    // keep alpha last: insert before it, otherwise the painted mask is never
+    // visible
+    const ops = textureValue?.ops ?? [];
+    const alphaAt = ops.findIndex(op => op && op.alpha);
+    const index = alphaAt >= 0 ? alphaAt : ops.length;
+    commit({
+      inserts: [[[...rootPath, "ops"], index, {
+        paint: {
+          shape: { kind: "mask", rects: [] },
+          fill: { kind: "flat", colour: [8, 9, 10] },
+        },
+      }]],
+    });
+    selectedOp = index;
+    paintMode = true;
+    showToast("mask op added — paint on the canvas", true);
+  }
+
+  function maskShape() {
+    return activeBody?.shape?.kind === "mask" ? activeBody.shape : null;
+  }
+
+  function ensurePaintBits() {
+    const shape = maskShape();
+    if (!shape) return null;
+    if (!paintBits) {
+      paintBits = rectsToMask(shape.rects ?? [], meta.width, meta.height);
+    }
+    return paintBits;
+  }
+
+  function drawPaintLayer() {
+    if (!paintCanvas || !paintBits) return;
+    const w = meta.width, h = meta.height;
+    paintCanvas.width = w;
+    paintCanvas.height = h;
+    const ctx = paintCanvas.getContext("2d");
+    const image = ctx.createImageData(w, h);
+    for (let i = 0; i < paintBits.length; i++) {
+      if (!paintBits[i]) continue;
+      image.data[i * 4] = 88;
+      image.data[i * 4 + 1] = 152;
+      image.data[i * 4 + 2] = 230;
+      image.data[i * 4 + 3] = 110;
+    }
+    ctx.putImageData(image, 0, 0);
+  }
+
+  function paintPoint(event) {
+    const shape = maskShape();
+    if (!shape) return;
+    const bits = ensurePaintBits();
+    const box = document.querySelector(".canvas").getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width * meta.width;
+    const y = (event.clientY - box.top) / box.height * meta.height;
+    const erasing = eraser || event.button === 2 || event.altKey;
+    if (lastPaint && painting) {
+      lineMask(bits, meta.width, meta.height, lastPaint[0], lastPaint[1], x, y,
+           Math.max(0.5, brush / 2), erasing ? 0 : 1);
+    } else {
+      stampMask(bits, meta.width, meta.height, x, y, Math.max(0.5, brush / 2),
+                erasing ? 0 : 1);
+    }
+    lastPaint = [x, y];
+    drawPaintLayer();
+  }
+
+  function beginPaint(event) {
+    if (!paintMode || !maskShape()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    painting = true;
+    lastPaint = null;
+    paintPoint(event);
+    window.addEventListener("pointermove", paintPoint);
+    window.addEventListener("pointerup", endPaint);
+  }
+
+  function endPaint() {
+    window.removeEventListener("pointermove", paintPoint);
+    window.removeEventListener("pointerup", endPaint);
+    if (!painting) return;
+    painting = false;
+    lastPaint = null;
+    const bits = paintBits;
+    if (!bits || !shapePath) return;
+    setValue([...shapePath, "rects"], maskToRects(bits, meta.width, meta.height));
+  }
+
+  function clearMask() {
+    const shape = maskShape();
+    if (!shape || !shapePath) return;
+    paintBits = new Uint8Array(meta.width * meta.height);
+    drawPaintLayer();
+    setValue([...shapePath, "rects"], []);
+  }
+
+  function newTexture() {
+    const width = manifest.canvas.width;
+    const height = manifest.canvas.height;
+    let n = 1;
+    while (manifest.textures[`texture_${n}`]) n++;
+    const name = `texture_${n}`;
+    const inset = Math.max(2, Math.round(width * 0.05));
+    const corner = Math.max(0, Math.round(width * 0.16));
+    const value = {
+      frames: 1,
+      seed: name,
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [8, 9, 10] } } },
+        { paint: { shape: { kind: "chamfer",
+                            rect: [inset, inset, width - inset, height - inset],
+                            corner },
+                   fill: { kind: "brushed", colour: [26, 28, 24],
+                           brushed: 0.05 } } },
+        { bevel: { strength: 0.06 } },
+      ],
+    };
+    commit({ insertKeys: [[["textures"], name, value]] });
+    select(name);
+    showToast(`${name} created`);
+  }
+
   function duplicateTexture() {
     if (!selected) return;
     let name = `${selected}_copy`;
@@ -315,6 +450,7 @@
       frames: r.frames.length, alphaIndex: r.alphaIndex,
     }));
     dirty = text !== originalText;
+    paintBits = null;          // the mask may have changed under the brush
     if (!rendered[selected]) selected = textures[0]?.name ?? null;
     for (const [name, hidden] of hiddenOps) {
       if (hidden.size && rendered[name]) rendered[name] = renderOneFiltered(name);
@@ -490,6 +626,12 @@
     ? [...rootPath, "ops", selectedOp, activeKind, "shape"] : null;
   $: shapeRect = activeBody?.shape?.rect ?? null;
   $: activeBox = activeBody?.shape ? shapeBox(activeBody.shape) : null;
+  $: isMask = activeBody?.shape?.kind === "mask";
+  $: paintKey = `${selected}:${selectedOp}`;
+  $: if (paintKey) paintBits = null;     // a different op means a different mask
+  $: if (!isMask) { paintMode = false; }
+  $: if (isMask && paintMode) { paintBits = null; ensurePaintBits(); }
+  $: if (paintCanvas && paintBits) drawPaintLayer();
   $: refreshHiddenKey = `${selected}:${textureValue?.ops?.length ?? 0}`;
   $: if (refreshHiddenKey) refreshHidden();
 
@@ -717,7 +859,10 @@
   <aside class="gallery">
     <header>
       <div class="title">texgen</div>
-      <div class="path">{manifest?.name} · {textures.length} textures</div>
+      <div class="path">
+        {manifest?.name} · {textures.length} textures
+        <button class="tiny" onclick={newTexture} title="create a texture">+ new</button>
+      </div>
       <div class="hash">{hash} · {renderMs.toFixed(0)} ms</div>
     </header>
     <div class="search">
@@ -756,6 +901,20 @@
       {#if meta?.alphaIndex != null}
         <span class="badge">alpha {meta.alphaIndex}</span>
       {/if}
+      {#if isMask}
+        <button class="icon" class:active={paintMode}
+                onclick={() => { paintMode = !paintMode; paintBits = null; }}
+                title="paint the mask">paint</button>
+        {#if paintMode}
+          <label class="brush">brush
+            <input type="range" min="1" max="12" bind:value={brush} />
+            <span class="muted">{brush}</span>
+          </label>
+          <button class="icon" class:active={eraser}
+                  onclick={() => (eraser = !eraser)}>erase</button>
+          <button class="icon" onclick={clearMask}>clear</button>
+        {/if}
+      {/if}
       <button class="icon" onclick={undo} disabled={!canUndo}
               title="undo (⌘Z) — {past.length} step(s)">↶</button>
       <button class="icon" onclick={redo} disabled={!canRedo}
@@ -789,6 +948,12 @@
       {#if selected && rendered[selected]}
         <div class="canvas" style={`width:${meta.width * zoom}px;height:${meta.height * zoom}px`}>
           <TextureCanvas rendered={rendered[selected]} {table} {frame} {zoom} />
+          {#if paintMode && isMask}
+            <canvas bind:this={paintCanvas} class="paintlayer"
+                    style={`width:${meta.width * zoom}px;height:${meta.height * zoom}px`}
+                    onpointerdown={beginPaint}
+                    oncontextmenu={(e) => e.preventDefault()}></canvas>
+          {/if}
           {#if activeBox || shapeRect}
             {@const rect = previewRect ?? shapeRect ?? activeBox}
             <svg class="overlay" viewBox="0 0 64 64" preserveAspectRatio="none">
@@ -937,6 +1102,7 @@
             <option value="alpha">alpha</option>
           </select>
           <button onclick={() => addOp()}>+ op</button>
+          <button onclick={addMaskOp} title="add a paintable mask layer">+ mask</button>
           <button onclick={() => duplicateOp()}>duplicate</button>
           <button onclick={copyOps} disabled={!textureValue.ops?.length}>copy</button>
           <button onclick={pasteOps} disabled={!clipboardOps.length}>paste</button>
@@ -992,7 +1158,8 @@
   .list em { color: #6f7a87; font-style: normal; font-size: 11px; }
 
   main { display: flex; flex-direction: column; min-width: 0; padding: 10px 14px; gap: 10px; }
-  .toolbar { display: flex; align-items: center; gap: 14px; color: #9aa4b2; }
+  .toolbar { display: flex; align-items: center; gap: 10px; color: #9aa4b2;
+             flex-wrap: wrap; row-gap: 6px; min-width: 0; }
   .toolbar .spacer { flex: 1; }
   .badge { background: #1b2631; border-radius: 3px; padding: 0 6px; color: #9fd0ff; }
   .badge.client { background: #17301d; color: #8fe0a0; }
@@ -1041,6 +1208,10 @@
     border: 1px solid #1e242c; border-radius: 6px; min-height: 0;
   }
   .canvas { position: relative; box-shadow: 0 0 0 1px #2a3340; }
+  .paintlayer { position: absolute; inset: 0; image-rendering: pixelated;
+                cursor: crosshair; touch-action: none; }
+  .brush { display: flex; align-items: center; gap: 4px; font-size: 11px; }
+  .brush input { width: 80px; }
   .overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .overlay .shape { fill: rgba(74, 144, 217, .10); stroke: #4a90d9;
                     stroke-width: 0.5; cursor: move; }

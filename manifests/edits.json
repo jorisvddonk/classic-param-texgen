@@ -129,6 +129,31 @@
             "lamp_renamed"
           ]
         ]
+      },
+      {
+        "inserts": [
+          [
+            [
+              "textures",
+              "panel",
+              "ops"
+            ],
+            999,
+            {
+              "alpha": {
+                "index": 255,
+                "rects": [
+                  [
+                    0,
+                    0,
+                    4,
+                    4
+                  ]
+                ]
+              }
+            }
+          ]
+        ]
       }
     ],
     "manifests/misc-slots.json5": [
