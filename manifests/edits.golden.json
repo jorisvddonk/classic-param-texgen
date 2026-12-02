@@ -3,9 +3,9 @@
  "version": 1,
  "manifests": {
   "manifests/example.json5": {
-   "edits": 6,
-   "length": 1760,
-   "sha256": "8644d35c3ff6a6328df843a3f472ae1302919fa387e0554f545a645008b37db3"
+   "edits": 7,
+   "length": 2142,
+   "sha256": "96781d029e92088704b11fa887c26d712c8ebaaf9be1fb94558cc31fbe4d6a5d"
   },
   "manifests/misc-slots.json5": {
    "edits": 5,

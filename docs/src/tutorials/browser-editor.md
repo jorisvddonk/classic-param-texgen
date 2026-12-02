@@ -110,7 +110,23 @@ The browser controls the wording of that prompt ("Changes you made may not be
 saved") — pages cannot customise it — but the behaviour is what you expect:
 reload means the old file.
 
-## 10. Verify every frame
+## 10. Work with several ops at once
+
+- **⌘/Ctrl-click** op rows to select several (they get an amber edge)
+- **copy** / **paste** moves ops within a texture *or between textures*
+- **hide** hides the selection from the preview; **remove** deletes it (undo
+  covers it)
+- **duplicate** in the texture header copies the whole texture under a new name
+
+## 11. Move around the image
+
+- mouse wheel over the canvas zooms (1×–16×), the +/- buttons do the same
+- gallery thumbnails play their animation while hovered, so you can spot the
+  animated slots without selecting each one
+- polygons and masks drag by their dashed outline and resize by the eight
+  handles, like rectangles
+
+## 12. Verify every frame
 
 The **verify** tab renders every texture and compares SHA-256 per frame with
 the golden file. Edits change the output, so an edited manifest fails until you

@@ -270,6 +270,31 @@ export function setValues(source: string, updates: [Path, any][]): string {
   return source;
 }
 
+export function insertKey(source: string, path: Path, key: string, value: any): string {
+  const parsed = parse(source);
+  const span = parsed.spans.get(pathKey(path));
+  if (!span) throw new JSON5Error(`no object at ${JSON.stringify(path)}`);
+  const depth = path.length;
+  const children: { offset: number; end: number }[] = [];
+  for (const [raw, child] of parsed.spans) {
+    const candidate: Path = JSON.parse(raw);
+    if (candidate.length !== depth + 1) continue;
+    let match = true;
+    for (let i = 0; i < depth; i++) if (candidate[i] !== path[i]) { match = false; break; }
+    if (!match || typeof candidate[depth] !== "string") continue;
+    children.push({ offset: child[0], end: child[1] });
+  }
+  children.sort((a, b) => a.offset - b.offset);
+  const indent = indentOf(source, span[0]) + "  ";
+  const text = `${JSON.stringify(key)}: ${formatValue(value, indent)}`;
+  if (!children.length) {
+    return source.slice(0, span[0] + 1) + `\n${indent}${text}\n`
+      + indentOf(source, span[0]) + source.slice(span[1] - 1);
+  }
+  const last = children[children.length - 1].end;
+  return source.slice(0, last) + `,\n${indent}${text}` + source.slice(last);
+}
+
 function arraySpan(parsed: Parsed, path: Path): [number, number] {
   const span = parsed.spans.get(pathKey(path));
   if (!span) throw new JSON5Error(`no array at ${JSON.stringify(path)}`);

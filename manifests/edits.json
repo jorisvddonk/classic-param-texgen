@@ -2,19 +2,198 @@
   "note": "edit batches applied in order; Python and TypeScript must produce the same text",
   "manifests": {
     "manifests/example.json5": [
-      { "updates": [[["textures", "panel", "frames"], 4]] },
-      { "updates": [[["textures", "panel", "ops", 0, "paint", "fill", "colour"], [9, 9, 9]]] },
-      { "inserts": [[["textures", "panel", "ops"], 1, { "grain": { "amount": 0.02 } }]] },
-      { "deletes": [[["textures", "panel", "ops"], 0]] },
-      { "moves": [[["textures", "panel", "ops"], 0, 2]] },
-      { "updates": [[["textures", "lamp", "seed"], "lamp-2"]] }
+      {
+        "updates": [
+          [
+            [
+              "textures",
+              "panel",
+              "frames"
+            ],
+            4
+          ]
+        ]
+      },
+      {
+        "updates": [
+          [
+            [
+              "textures",
+              "panel",
+              "ops",
+              0,
+              "paint",
+              "fill",
+              "colour"
+            ],
+            [
+              9,
+              9,
+              9
+            ]
+          ]
+        ]
+      },
+      {
+        "inserts": [
+          [
+            [
+              "textures",
+              "panel",
+              "ops"
+            ],
+            1,
+            {
+              "grain": {
+                "amount": 0.02
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "deletes": [
+          [
+            [
+              "textures",
+              "panel",
+              "ops"
+            ],
+            0
+          ]
+        ]
+      },
+      {
+        "moves": [
+          [
+            [
+              "textures",
+              "panel",
+              "ops"
+            ],
+            0,
+            2
+          ]
+        ]
+      },
+      {
+        "updates": [
+          [
+            [
+              "textures",
+              "lamp",
+              "seed"
+            ],
+            "lamp-2"
+          ]
+        ]
+      },
+      {
+        "insertKeys": [
+          [
+            [
+              "textures"
+            ],
+            "panel_copy",
+            {
+              "frames": 2,
+              "seed": "panel_copy",
+              "ops": [
+                {
+                  "paint": {
+                    "shape": {
+                      "kind": "whole"
+                    },
+                    "fill": {
+                      "kind": "flat",
+                      "colour": [
+                        3,
+                        4,
+                        5
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        ]
+      }
     ],
     "manifests/misc-slots.json5": [
-      { "updates": [[["textures", "slot_01", "ops", 10, "paint", "content", "lines"], ["DANGER", "ONLY"]]] },
-      { "deletes": [[["textures", "slot_60", "ops"], 3]] },
-      { "inserts": [[["textures", "slot_60", "ops"], 5, { "grain": { "amount": 0.01 } }]] },
-      { "moves": [[["textures", "slot_60", "ops"], 9, 2]] },
-      { "updates": [[["textures", "slot_60", "alpha_index"], 254]] }
+      {
+        "updates": [
+          [
+            [
+              "textures",
+              "slot_01",
+              "ops",
+              10,
+              "paint",
+              "content",
+              "lines"
+            ],
+            [
+              "DANGER",
+              "ONLY"
+            ]
+          ]
+        ]
+      },
+      {
+        "deletes": [
+          [
+            [
+              "textures",
+              "slot_60",
+              "ops"
+            ],
+            3
+          ]
+        ]
+      },
+      {
+        "inserts": [
+          [
+            [
+              "textures",
+              "slot_60",
+              "ops"
+            ],
+            5,
+            {
+              "grain": {
+                "amount": 0.01
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "moves": [
+          [
+            [
+              "textures",
+              "slot_60",
+              "ops"
+            ],
+            9,
+            2
+          ]
+        ]
+      },
+      {
+        "updates": [
+          [
+            [
+              "textures",
+              "slot_60",
+              "alpha_index"
+            ],
+            254
+          ]
+        ]
+      }
     ]
   }
 }

@@ -3,10 +3,12 @@
   import OpEditor from "./OpEditor.svelte";
   import NumberField from "./NumberField.svelte";
   import TextureCanvas from "./TextureCanvas.svelte";
+  import Thumb from "./Thumb.svelte";
   import { css, nearest } from "./fields.js";
   import { parseManifest, tableFromBytes, renderAll, sha256 } from "./engine/index";
   import { setValue as editSet, insertValue as editInsert,
-           deleteValue as editDelete, moveValue as editMove } from "./json5edit";
+           deleteValue as editDelete, moveValue as editMove,
+           insertKey as editInsertKey } from "./json5edit";
 
   let manifestText = "";
   let originalText = "";      // what was loaded; reload restores this
@@ -40,6 +42,9 @@
   let toast = null;          // {message, undo}
   let toastTimer = null;
   let newOpKind = "paint";
+  let multi = [];             // selected op indices
+  let clipboardOps = [];
+  let hovered = null;
   let query = "";
   $: visibleTextures = textures.filter(t =>
     !query || t.name.toLowerCase().includes(query.toLowerCase()));
@@ -159,6 +164,70 @@
 
   function togglePlay() { playing ? stop() : start(); }
 
+  function selectOp(index, event) {
+    if (event && (event.metaKey || event.ctrlKey)) {
+      multi = multi.includes(index)
+        ? multi.filter(i => i !== index)
+        : [...multi, index].sort((a, b) => a - b);
+      selectedOp = index;
+      return;
+    }
+    selectedOp = index;
+    multi = [index];
+  }
+
+  function selectedIndices() {
+    return multi.length ? [...multi] : [selectedOp];
+  }
+
+  function duplicateTexture() {
+    if (!selected) return;
+    let name = `${selected}_copy`;
+    let n = 2;
+    while (manifest.textures[name]) name = `${selected}_copy${n++}`;
+    const copy = JSON.parse(JSON.stringify(manifest.textures[selected]));
+    copy.name = name;
+    commit({ insertKeys: [[["textures"], name, copy]] });
+    select(name);
+    showToast("texture duplicated", true);
+  }
+
+  function copyOps() {
+    const indices = selectedIndices();
+    clipboardOps = indices.map(i => JSON.parse(JSON.stringify(textureValue.ops[i])));
+    showToast(`${clipboardOps.length} op(s) copied`);
+  }
+
+  function pasteOps() {
+    if (!clipboardOps.length) return;
+    const start = textureValue.ops?.length ?? 0;
+    const inserts = clipboardOps.map((op, k) => [[...rootPath, "ops"], start + k,
+      JSON.parse(JSON.stringify(op))]);
+    commit({ inserts });
+    selectedOp = start;
+    multi = clipboardOps.map((_, k) => start + k);
+    showToast(`${clipboardOps.length} op(s) pasted`, true);
+  }
+
+  function hideSelected() {
+    const set = hiddenFor(selected);
+    for (const index of selectedIndices()) set.add(index);
+    hiddenOps = new Map(hiddenOps);
+    const one = renderOneFiltered(selected);
+    rendered = { ...rendered, [selected]: one };
+    selectedRendered = one;
+    frameTotal = one.frames.length;
+    refreshHidden();
+  }
+
+  function deleteSelected() {
+    const indices = selectedIndices().sort((a, b) => b - a);
+    if ((textureValue.ops?.length ?? 0) - indices.length < 1) return;
+    commit({ deletes: indices.map(index => [[...rootPath, "ops"], index]) });
+    multi = [];
+    showToast(`${indices.length} op(s) removed`, true);
+  }
+
   function select(name) {
     if (hiddenOps.get(name)?.size) {
       rendered = { ...rendered, [name]: renderOneFiltered(name) };
@@ -194,7 +263,11 @@
       for (const [path, from, to] of payload.moves ?? []) {
         text = editMove(text, path, from, to);
       }
-      adoptLocal(text, selected);
+      for (const [path, key, value] of payload.insertKeys ?? []) {
+        text = editInsertKey(text, path, key, value);
+      }
+      // a new texture needs the full render pass, not just the selected one
+      adoptLocal(text, payload.insertKeys?.length ? null : selected);
       status = "";
     } catch (e) {
       past.pop();
@@ -380,12 +453,6 @@
     showToast("op duplicated", true);
   }
 
-  function removeOp() {
-    if ((textureValue?.ops?.length ?? 0) <= 1) return;
-    deleteOp([...rootPath, "ops"], selectedOp);
-    showToast("op removed", true);
-  }
-
   function setValue(path, value) { commit({ updates: [[path, value]] }); }
   function insertOp(path, index, value) { commit({ inserts: [[path, index, value]] }); }
   function deleteOp(path, index) { commit({ deletes: [[path, index]] }); }
@@ -469,6 +536,15 @@
   }
 
   // ---- canvas manipulation --------------------------------------------
+  const ZOOMS = [1, 2, 3, 4, 6, 8, 12, 16];
+
+  function onWheel(event) {
+    const index = Math.max(0, ZOOMS.indexOf(zoom));
+    const next = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1,
+      index + (event.deltaY > 0 ? -1 : 1)))];
+    if (next !== zoom) zoom = next;
+  }
+
   function startDrag(event, mode, handle) {
     if (!shapeRect && !activeBox) return;
     event.preventDefault();
@@ -477,8 +553,8 @@
     const startX = (event.clientX - box.left) / box.width * 64;
     const startY = (event.clientY - box.top) / box.height * 64;
     const base = shapeRect ?? activeBox;
-    drag = { mode: shapeRect ? mode : "translate", handle,
-             start: [startX, startY], rect: [...base] };
+    drag = { mode: shapeRect ? mode : (mode === "resize" ? "scale" : "translate"),
+             handle, start: [startX, startY], rect: [...base] };
     previewRect = [...base];
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", endDrag);
@@ -498,6 +574,13 @@
       if (y0 < 0) { y1 -= y0; y0 = 0; }
       if (x1 > 64) { x0 -= x1 - 64; x1 = 64; }
       if (y1 > 64) { y0 -= y1 - 64; y1 = 64; }
+    } else if (drag.mode === "scale") {
+      const [bx0, by0, bx1, by1] = drag.rect;
+      x0 = bx0; y0 = by0; x1 = bx1; y1 = by1;
+      if (drag.handle.includes("w")) x0 = Math.max(0, Math.min(bx1 - 2, bx0 + dx));
+      if (drag.handle.includes("e")) x1 = Math.min(64, Math.max(bx0 + 2, bx1 + dx));
+      if (drag.handle.includes("n")) y0 = Math.max(0, Math.min(by1 - 2, by0 + dy));
+      if (drag.handle.includes("s")) y1 = Math.min(64, Math.max(by0 + 2, by1 + dy));
     } else {
       if (drag.handle.includes("w")) x0 = Math.max(0, Math.min(x1 - 1, x0 + dx));
       if (drag.handle.includes("e")) x1 = Math.min(64, Math.max(x0 + 1, x1 + dx));
@@ -512,6 +595,7 @@
     window.removeEventListener("pointerup", endDrag);
     const rect = previewRect;
     const before = drag?.rect;
+    const mode = drag?.mode;
     drag = null;
     previewRect = null;
     if (!rect || !before || !shapePath) return;
@@ -520,18 +604,43 @@
       setValue([...shapePath, "rect"], rect);
       return;
     }
-    // polygons and masks: translate their geometry by the dragged offset
+    // polygons and masks: translate or scale their geometry
+    const shape = activeBody?.shape;
+    if (!shape) return;
+    const [ox0, oy0, ox1, oy1] = before;
+    const width = Math.max(1, ox1 - ox0);
+    const height = Math.max(1, oy1 - oy0);
+    if (mode === "scale") {
+      const sx = (rect[2] - rect[0]) / width;
+      const sy = (rect[3] - rect[1]) / height;
+      const ox = rect[0] - ox0 * sx;
+      const oy = rect[1] - oy0 * sy;
+      const scaleX = (x) => Math.round(ox + x * sx);
+      const scaleY = (y) => Math.round(oy + y * sy);
+      if (Array.isArray(shape.points) && shape.points.length) {
+        setValue([...shapePath, "points"],
+                 shape.points.map(([x, y]) => [scaleX(x), scaleY(y)]));
+      } else if (Array.isArray(shape.rects) && shape.rects.length) {
+        const scaled = shape.rects.map(([x0, y0, x1, y1]) => {
+          const nx0 = Math.min(scaleX(x0), scaleX(x1) - 1);
+          const ny0 = Math.min(scaleY(y0), scaleY(y1) - 1);
+          return [nx0, ny0, Math.max(nx0 + 1, scaleX(x1)),
+                  Math.max(ny0 + 1, scaleY(y1))];
+        });
+        setValue([...shapePath, "rects"], scaled);
+      }
+      return;
+    }
     const dx = Math.round(rect[0] - before[0]);
     const dy = Math.round(rect[1] - before[1]);
-    const shape = activeBody?.shape;
-    if (!shape || (!dx && !dy)) return;
+    if (!dx && !dy) return;
     if (Array.isArray(shape.points) && shape.points.length) {
-      const moved = shape.points.map(([x, y]) => [x + dx, y + dy]);
-      setValue([...shapePath, "points"], moved);
+      setValue([...shapePath, "points"],
+               shape.points.map(([x, y]) => [x + dx, y + dy]));
     } else if (Array.isArray(shape.rects) && shape.rects.length) {
-      const moved = shape.rects.map(([x0, y0, x1, y1]) =>
-        [x0 + dx, y0 + dy, x1 + dx, y1 + dy]);
-      setValue([...shapePath, "rects"], moved);
+      setValue([...shapePath, "rects"],
+               shape.rects.map(([x0, y0, x1, y1]) =>
+                 [x0 + dx, y0 + dy, x1 + dx, y1 + dy]));
     }
   }
 
@@ -596,10 +705,13 @@
     </div>
     <div class="list">
       {#each visibleTextures as texture}
-        <button class:active={texture.name === selected} onclick={() => select(texture.name)}>
+        <button class:active={texture.name === selected}
+                onclick={() => select(texture.name)}
+                onpointerenter={() => (hovered = texture.name)}
+                onpointerleave={() => (hovered = null)}>
           {#if rendered[texture.name]}
-            <TextureCanvas rendered={rendered[texture.name]} {table} frame={0}
-                           zoom={1} cssSize={40} />
+            <Thumb rendered={rendered[texture.name]} {table} cssSize={40}
+                   play={hovered === texture.name} />
           {/if}
           <span>{texture.name}</span>
           <em>{texture.frames}f</em>
@@ -612,9 +724,13 @@
     <div class="toolbar">
       <label>zoom
         <select bind:value={zoom}>
-          {#each [1, 2, 4, 6, 8, 12] as z}<option value={z}>{z}×</option>{/each}
+          {#each ZOOMS as z}<option value={z}>{z}×</option>{/each}
         </select>
       </label>
+      <button class="icon" onclick={() => onWheel({ deltaY: -1 })}
+              title="zoom in">+</button>
+      <button class="icon" onclick={() => onWheel({ deltaY: 1 })}
+              title="zoom out">−</button>
       <span class="muted">{meta?.width}×{meta?.height}</span>
       {#if meta?.alphaIndex != null}
         <span class="badge">alpha {meta.alphaIndex}</span>
@@ -623,7 +739,7 @@
               title="undo (⌘Z) — {past.length} step(s)">↶</button>
       <button class="icon" onclick={redo} disabled={!canRedo}
               title="redo (⇧⌘Z) — {future.length} step(s)">↷</button>
-      <span class="muted hint">space play · drag labels to scrub · H hides an op</span>
+      <span class="muted hint">space play · drag labels to scrub · H hides · ⌘/ctrl-click multi-selects</span>
       <span class="badge client">client-rendered</span>
       <a class="docs" href="/book/" target="_blank" rel="noreferrer">docs</a>
       {#if staticMode}<span class="badge">static</span>{/if}
@@ -648,7 +764,7 @@
       </div>
     {/if}
 
-    <div class="stage">
+    <div class="stage" onwheel={(e) => { e.preventDefault(); onWheel(e); }}>
       {#if selected && rendered[selected]}
         <div class="canvas" style={`width:${meta.width * zoom}px;height:${meta.height * zoom}px`}>
           <TextureCanvas rendered={rendered[selected]} {table} {frame} {zoom} />
@@ -659,14 +775,12 @@
                     x={rect[0]} y={rect[1]}
                     width={rect[2] - rect[0]} height={rect[3] - rect[1]}
                     onpointerdown={(e) => startDrag(e, "move")} />
-              {#if shapeRect}
               {#each ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as handle}
                 {@const hx = handle.includes("w") ? rect[0] : handle.includes("e") ? rect[2] : (rect[0] + rect[2]) / 2}
                 {@const hy = handle.includes("n") ? rect[1] : handle.includes("s") ? rect[3] : (rect[1] + rect[3]) / 2}
                 <rect class="handle" x={hx - 1.2} y={hy - 1.2} width="2.4" height="2.4"
                       onpointerdown={(e) => startDrag(e, "resize", handle)} />
               {/each}
-              {/if}
             </svg>
           {/if}
         </div>
@@ -728,7 +842,10 @@
         {/if}
       </section>
     {:else if textureValue}
-      <h2>{selected}</h2>
+      <h2>{selected}
+        <button class="tiny" onclick={duplicateTexture}
+                title="copy this texture under a new name">duplicate</button>
+      </h2>
 
       <section class="fields">
         {#each Object.entries(textureValue) as [key, value]}
@@ -759,10 +876,11 @@
         <div class="oplist">
           {#each textureValue.ops ?? [] as op, index}
             <button class:active={index === selectedOp}
+                    class:multi={multi.length > 1 && multi.includes(index)}
                     class:dragging={dragIndex === index}
                     class:hidden={hiddenList[index]}
                     draggable="true"
-                    onclick={() => (selectedOp = index)}
+                    onclick={(e) => selectOp(index, e)}
                     ondragstart={() => (dragIndex = index)}
                     ondragover={(e) => e.preventDefault()}
                     ondrop={() => {
@@ -796,8 +914,11 @@
           </select>
           <button onclick={() => addOp()}>+ op</button>
           <button onclick={() => duplicateOp()}>duplicate</button>
-          <button class="danger"
-                  onclick={() => removeOp()}>remove</button>
+          <button onclick={copyOps} disabled={!textureValue.ops?.length}>copy</button>
+          <button onclick={pasteOps} disabled={!clipboardOps.length}>paste</button>
+          <button onclick={hideSelected}>hide</button>
+          <button class="danger" onclick={() => deleteSelected()}>remove</button>
+          {#if multi.length > 1}<span class="muted">{multi.length} selected</span>{/if}
         </div>
 
         {#if textureValue.ops?.[selectedOp]}
@@ -910,7 +1031,11 @@
   .verdict { font-weight: 600; }
   .problems { margin: 0; padding-left: 16px; color: #ffb4b4; font-size: 11px; }
 
-  h2 { font-size: 13px; margin: 0 0 8px; color: #9fd0ff; }
+  h2 { font-size: 13px; margin: 0 0 8px; color: #9fd0ff; display: flex;
+       align-items: center; gap: 8px; }
+  .tiny { background: #1b222a; color: #cfe0f0; border: 1px solid #2b3542;
+          border-radius: 4px; padding: 0 6px; font: 11px/1.6 inherit;
+          cursor: pointer; }
   .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
   .field { display: flex; flex-direction: column; gap: 2px; }
   .field label { color: #7f8894; font-size: 11px; }
@@ -928,6 +1053,7 @@
   .oplist b { color: #6f7a87; margin-right: 6px; }
   .oplist button.dragging { opacity: .4; }
   .oplist button.hidden { opacity: .45; }
+  .oplist button.multi { box-shadow: inset 2px 0 #ffca7a; }
   .oplist .eye { color: #7cc4ff; margin-right: 6px; cursor: pointer; }
   .oplist .chip { width: 8px; height: 8px; border-radius: 2px;
                   display: inline-block; margin-right: 5px;

@@ -280,6 +280,28 @@ def set_values(source: str, updates: list[tuple[tuple, object]]) -> str:
     return source
 
 
+def insert_key(source: str, path: tuple, key: str, value) -> str:
+    """Add a new key to an object, keeping the existing formatting."""
+    parsed = parse(source)
+    span = parsed.spans.get(tuple(path))
+    if span is None:
+        raise JSON5Error(f"no object at {path}")
+    start, end = span
+    depth = len(path)
+    children = sorted(
+        (key for key in parsed.spans
+         if len(key) == depth + 1 and key[:depth] == tuple(path)
+         and isinstance(key[-1], str)),
+        key=lambda k: parsed.spans[k][0])
+    indent = _indent_of(source, start) + "  "
+    text = f"{json.dumps(key)}: {_format(value, indent)}"
+    if not children:
+        return (source[:start + 1] + f"\n{indent}{text}\n"
+                + _indent_of(source, start) + source[end - 1:])
+    last_end = parsed.spans[children[-1]][1]
+    return source[:last_end] + f",\n{indent}{text}" + source[last_end:]
+
+
 def _array_span(parsed: Parsed, path: tuple) -> tuple[int, int]:
     span = parsed.spans.get(tuple(path))
     if span is None:
