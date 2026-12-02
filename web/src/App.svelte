@@ -1,6 +1,7 @@
 <script>
   import { onMount, onDestroy } from "svelte";
   import OpEditor from "./OpEditor.svelte";
+  import NumberField from "./NumberField.svelte";
   import TextureCanvas from "./TextureCanvas.svelte";
   import { css, nearest } from "./fields.js";
   import { parseManifest, tableFromBytes, renderAll, sha256 } from "./engine/index";
@@ -28,6 +29,17 @@
   let golden = null;
   let verifyResult = null;
   let verifying = false;
+  let past = [];             // text snapshots, newest last
+  let future = [];
+  let canUndo = false;
+  let canRedo = false;
+  let toast = null;          // {message, undo}
+  let toastTimer = null;
+  let newOpKind = "paint";
+  let version = 0;           // bumped when the document is replaced
+  // view-only op filtering, like layer visibility: not written to the file
+  let hiddenOps = new Map();
+  let hiddenList = [];       // per-op visibility for the current texture
 
   let drag = null;
   let previewRect = null;
@@ -66,10 +78,19 @@
 
   onDestroy(() => stop());
 
+  onMount(() => {
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
   async function loadAll(keepSelection) {
     const meta = await fetchManifest();
     const paletteBytes = await fetch(meta.paletteURL).then(r => r.arrayBuffer());
     manifestText = meta.text;
+    past = [];
+    future = [];
+    canUndo = false;
+    canRedo = false;
     if (meta.hash) {
       hash = meta.hash;
     } else {
@@ -120,10 +141,21 @@
   function togglePlay() { playing ? stop() : start(); }
 
   function select(name) {
+    if (hiddenOps.get(name)?.size) {
+      rendered = { ...rendered, [name]: renderOneFiltered(name) };
+    }
     selected = name;
     frame = 0;
     selectedOp = 0;
     stop();
+  }
+
+  function snapshot() {
+    past.push(manifestText);
+    if (past.length > 100) past.shift();
+    future = [];
+    canUndo = past.length > 0;
+    canRedo = false;
   }
 
   async function commit(payload) {
@@ -134,47 +166,39 @@
     }
     busy = true;
     error = "";
-    status = "";
-    // optimistic local edit: the preview must not wait for the server, which
-    // has a multi-megabyte file to parse and write
-    let optimistic = false;
-    if (payload.updates && applyLocally(payload.updates)) {
-      try {
-        const one = renderOne(selected);
-        rendered = { ...rendered, [selected]: one };
-        optimistic = true;
-        status = "saving…";
-      } catch (e) {
-        optimistic = false;
-      }
-    }
+    status = "saving…";
+    snapshot();
     try {
-      const res = await api("/api/edit", {
+      const body = await api("/api/edit", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),
-      });
-      const body = await res.json();
+      }).then(r => r.json());
       manifestText = body.text;
       hash = body.hash;
-      const started = performance.now();
-      // the optimistically-rendered preview is already on screen; now adopt
-      // the server's text so the parsed manifest matches the file exactly
       manifest = parseManifest(manifestText);
-      try {
-        const one = renderOne(selected);
-        rendered = { ...rendered, [selected]: one };
-        textures = textures.map(t => t.name === selected
-          ? { name: one.name, width: one.width, height: one.height,
-              frames: one.frames.length, alphaIndex: one.alphaIndex }
-          : t);
-      } catch (e) {
-        console.warn("re-render after save failed", e);
-      }
+      const started = performance.now();
+      const one = renderOneFiltered(selected);
+      rendered = { ...rendered, [selected]: one };
+      textures = textures.map(t => t.name === selected
+        ? { name: one.name, width: one.width, height: one.height,
+            frames: one.frames.length, alphaIndex: one.alphaIndex }
+        : t);
+      // assign everything the template reads: legacy Svelte does not track
+      // dependencies hidden inside function calls
+      textureValue = manifest.textures[selected] ?? null;
+      selectedRendered = one;
+      frameTotal = one.frames.length;
+      meta = textures.find(t => t.name === selected) ?? null;
+      selectedOp = Math.max(0, Math.min(selectedOp,
+        (textureValue?.ops?.length ?? 1) - 1));
+      frame = Math.min(frame, Math.max(0, frameTotal - 1));
       renderMs = performance.now() - started;
       status = "saved";
-      setTimeout(() => (status = ""), 1500);
+      setTimeout(() => (status = ""), 1200);
     } catch (e) {
+      if (past.length && past[past.length - 1] === manifestText) past.pop();
+      canUndo = past.length > 0;
       error = String(e);
       await loadAll(true).catch(() => {});
     } finally {
@@ -182,23 +206,186 @@
     }
   }
 
-  function applyLocally(updates) {
-    try {
-      for (const [path, value] of updates) {
-        let node = manifest;
-        for (let i = 0; i < path.length - 1; i++) node = node[path[i]];
-        node[path[path.length - 1]] = value;
+  // ---- history ---------------------------------------------------------
+  let persistQueue = Promise.resolve();
+  let pendingText = null;
+
+  function adoptLocal(text) {
+    const parsed = parseManifest(text);
+    if (!parsed || !parsed.textures) throw new Error("manifest has no textures");
+    manifestText = text;
+    manifest = parsed;
+    const started = performance.now();
+    rendered = renderAll(manifest, table);
+    textures = Object.values(rendered).map(r => ({
+      name: r.name, width: r.width, height: r.height,
+      frames: r.frames.length, alphaIndex: r.alphaIndex,
+    }));
+    if (!rendered[selected]) selected = textures[0]?.name ?? null;
+    for (const [name, hidden] of hiddenOps) {
+      if (hidden.size && rendered[name]) rendered[name] = renderOneFiltered(name);
+    }
+    textureValue = manifest.textures[selected] ?? null;
+    selectedRendered = rendered[selected] ?? null;
+    frameTotal = selectedRendered?.frames.length ?? 1;
+    meta = textures.find(t => t.name === selected) ?? null;
+    selectedOp = Math.max(0, Math.min(selectedOp,
+      (textureValue?.ops?.length ?? 1) - 1));
+    frame = Math.min(frame, Math.max(0, frameTotal - 1));
+    renderMs = performance.now() - started;
+  }
+
+  function persist(text) {
+    pendingText = text;
+    persistQueue = persistQueue.then(async () => {
+      const next = pendingText;
+      if (next === null) return;
+      pendingText = null;
+      try {
+        const body = await api("/api/restore", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ text: next }),
+        }).then(r => r.json());
+        hash = body.hash;
+        status = "saved";
+        setTimeout(() => (status = ""), 1200);
+      } catch (e) {
+        error = String(e);
+        await loadAll(true).catch(() => {});
       }
-      return true;
-    } catch (e) {
-      return false;
+    });
+  }
+
+  function undo() {
+    if (!past.length) return;
+    const previous = past.pop();
+    future.push(manifestText);
+    canUndo = past.length > 0;
+    canRedo = true;
+    adoptLocal(previous);
+    persist(previous);
+    showToast("undo");
+  }
+
+  function redo() {
+    if (!future.length) return;
+    const next = future.pop();
+    past.push(manifestText);
+    canUndo = true;
+    canRedo = future.length > 0;
+    adoptLocal(next);
+    persist(next);
+    showToast("redo");
+  }
+
+  function onKey(event) {
+    const target = event.target;
+    const typing = target && (target.tagName === "INPUT"
+      || target.tagName === "TEXTAREA" || target.isContentEditable);
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
+      event.preventDefault();
+      event.shiftKey ? redo() : undo();
+      return;
+    }
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "y") {
+      event.preventDefault();
+      redo();
+      return;
+    }
+    if (event.key.toLowerCase() === "h" && !typing) {
+      event.preventDefault();
+      toggleOp(selectedOp);
+      return;
+    }
+    if (event.code === "Space" && !typing) {
+      event.preventDefault();
+      togglePlay();
     }
   }
 
+  function showToast(message, undoable = false) {
+    toast = { message, undo: undoable };
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (toast = null), 4000);
+  }
+
+  // ---- rendering helpers ----------------------------------------------
   function renderOne(name) {
-    const one = renderAll({ ...manifest, textures: { [name]: manifest.textures[name] } },
-                          table);
+    const one = renderAll(
+      { ...manifest, textures: { [name]: manifest.textures[name] } }, table);
     return one[name];
+  }
+
+  function hiddenFor(name) {
+    if (!hiddenOps.has(name)) hiddenOps.set(name, new Set());
+    return hiddenOps.get(name);
+  }
+
+  function opHidden(index) {
+    return selected ? hiddenFor(selected).has(index) : false;
+  }
+
+  function refreshHidden() {
+    const count = textureValue?.ops?.length ?? 0;
+    // build a fresh array so Svelte sees the change (a Set mutation does not)
+    hiddenList = Array.from({ length: count }, (_, i) => opHidden(i));
+  }
+
+  function toggleOp(index, event) {
+    if (event) event.stopPropagation();
+    if (!selected) return;
+    const set = hiddenFor(selected);
+    set.has(index) ? set.delete(index) : set.add(index);
+    hiddenOps = new Map(hiddenOps);
+    const one = renderOneFiltered(selected);
+    rendered = { ...rendered, [selected]: one };
+    selectedRendered = one;
+    frameTotal = one.frames.length;
+    refreshHidden();
+    showToast(set.has(index) ? "op hidden (view only)" : "op shown");
+  }
+
+  function renderOneFiltered(name) {
+    const texture = manifest.textures[name];
+    const hidden = hiddenFor(name);
+    if (!hidden.size) return renderOne(name);
+    const ops = (texture.ops ?? []).filter((_, index) => !hidden.has(index));
+    const copy = { ...texture, ops };
+    return renderAll({ ...manifest, textures: { [name]: copy } }, table)[name];
+  }
+
+  function opTemplate(kind) {
+    if (kind === "paint") {
+      return { paint: { shape: { kind: "rect", rect: [8, 8, 56, 56] },
+                        fill: { kind: "flat", colour: [64, 64, 64] } } };
+    }
+    if (kind === "bevel") return { bevel: { strength: 0.06 } };
+    if (kind === "lines") return { lines: { shade: -22 } };
+    if (kind === "grain") return { grain: { amount: 0.01 } };
+    return { alpha: { index: textureValue?.alpha_index ?? 255, rects: [] } };
+  }
+
+  function addOp() {
+    const index = textureValue?.ops?.length ?? 0;
+    insertOp([...rootPath, "ops"], index, opTemplate(newOpKind));
+    selectedOp = index;
+    showToast(`${newOpKind} added`, true);
+  }
+
+  function duplicateOp() {
+    if (!textureValue?.ops?.[selectedOp]) return;
+    const copy = JSON.parse(JSON.stringify(textureValue.ops[selectedOp]));
+    const index = (textureValue.ops?.length ?? 0);
+    insertOp([...rootPath, "ops"], index, copy);
+    selectedOp = index;
+    showToast("op duplicated", true);
+  }
+
+  function removeOp() {
+    if ((textureValue?.ops?.length ?? 0) <= 1) return;
+    deleteOp([...rootPath, "ops"], selectedOp);
+    showToast("op removed", true);
   }
 
   function setValue(path, value) { commit({ updates: [[path, value]] }); }
@@ -206,6 +393,9 @@
   function deleteOp(path, index) { commit({ deletes: [[path, index]] }); }
 
   $: textureValue = manifest && selected ? manifest.textures[selected] : null;
+  $: selectedRendered = selected ? rendered[selected] : null;
+  $: frameTotal = selectedRendered?.frames.length ?? 1;
+  $: meta = textures.find(t => t.name === selected) ?? null;
   $: rootPath = ["textures", selected];
   $: activeOp = textureValue?.ops?.[selectedOp] ?? null;
   $: activeKind = activeOp && typeof activeOp === "object" ? Object.keys(activeOp)[0] : null;
@@ -213,6 +403,9 @@
   $: shapePath = activeBody?.shape
     ? [...rootPath, "ops", selectedOp, activeKind, "shape"] : null;
   $: shapeRect = activeBody?.shape?.rect ?? null;
+  $: refreshHiddenKey = `${selected}:${textureValue?.ops?.length ?? 0}`;
+  $: if (refreshHiddenKey) refreshHidden();
+
   $: if (textureValue && selectedOp >= (textureValue.ops?.length ?? 0)) {
     selectedOp = Math.max(0, (textureValue.ops?.length ?? 1) - 1);
   }
@@ -373,10 +566,15 @@
           {#each [1, 2, 4, 6, 8, 12] as z}<option value={z}>{z}×</option>{/each}
         </select>
       </label>
-      <span class="muted">{textureMeta()?.width}×{textureMeta()?.height}</span>
-      {#if textureMeta()?.alphaIndex != null}
-        <span class="badge">alpha {textureMeta().alphaIndex}</span>
+      <span class="muted">{meta?.width}×{meta?.height}</span>
+      {#if meta?.alphaIndex != null}
+        <span class="badge">alpha {meta.alphaIndex}</span>
       {/if}
+      <button class="icon" onclick={undo} disabled={!canUndo}
+              title="undo (⌘Z) — {past.length} step(s)">↶</button>
+      <button class="icon" onclick={redo} disabled={!canRedo}
+              title="redo (⇧⌘Z) — {future.length} step(s)">↷</button>
+      <span class="muted hint">space play · drag labels to scrub</span>
       <span class="badge client">client-rendered</span>
       <a class="docs" href="/book/" target="_blank" rel="noreferrer">docs</a>
       {#if staticMode}<span class="badge">static</span>{/if}
@@ -386,10 +584,18 @@
     </div>
 
     {#if error}<div class="error">{error}</div>{/if}
+    {#if toast}
+      <div class="toast">
+        {toast.message}
+        {#if toast.undo}
+          <button onclick={undo}>undo</button>
+        {/if}
+      </div>
+    {/if}
 
     <div class="stage">
       {#if selected && rendered[selected]}
-        <div class="canvas" style={`width:${textureMeta().width * zoom}px;height:${textureMeta().height * zoom}px`}>
+        <div class="canvas" style={`width:${meta.width * zoom}px;height:${meta.height * zoom}px`}>
           <TextureCanvas rendered={rendered[selected]} {table} {frame} {zoom} />
           {#if shapeRect}
             {@const rect = previewRect ?? shapeRect}
@@ -419,13 +625,14 @@
     </div>
 
     <div class="frames">
-      <button onclick={togglePlay} disabled={frameCount() < 2}>{playing ? "pause" : "play"}</button>
-      <input type="range" min="0" max={Math.max(0, frameCount() - 1)} bind:value={frame} />
-      <span class="muted">{frame + 1}/{frameCount()}</span>
+      <button onclick={togglePlay} disabled={frameTotal < 2}>{playing ? "pause" : "play"}</button>
+      <input type="range" min="0" max={Math.max(0, frameTotal - 1)} bind:value={frame} />
+      <span class="muted">{frame + 1}/{frameTotal}</span>
+      <span class="muted">{playing ? "playing" : ""}</span>
     </div>
 
     <div class="names">
-      {#each Array(frameCount()) as _, index}
+      {#each Array(frameTotal) as _, index}
         <button class:active={index === frame} onclick={() => { stop(); frame = index; }}>{index}</button>
       {/each}
     </div>
@@ -470,8 +677,11 @@
             <div class="field">
               <label for={`f-${key}`}>{key}</label>
               {#if typeof value === "number"}
-                <input id={`f-${key}`} type="number" value={value}
-                       onchange={(e) => setValue([...rootPath, key], Number(e.target.value))} />
+                <NumberField label={key} value={value}
+                             min={key === "frames" ? 1 : key === "alpha_index" ? 0 : 1}
+                             max={key === "frames" ? 60 : key === "alpha_index" ? 255 : 256}
+                             step={1} integer={true}
+                             onchange={(next) => setValue([...rootPath, key], next)} />
               {:else if typeof value === "boolean"}
                 <input type="checkbox" checked={value}
                        onchange={(e) => setValue([...rootPath, key], e.target.checked)} />
@@ -491,6 +701,7 @@
           {#each textureValue.ops ?? [] as op, index}
             <button class:active={index === selectedOp}
                     class:dragging={dragIndex === index}
+                    class:hidden={hiddenList[index]}
                     draggable="true"
                     onclick={() => (selectedOp = index)}
                     ondragstart={() => (dragIndex = index)}
@@ -502,16 +713,28 @@
                       dragIndex = null;
                     }}
                     ondragend={() => (dragIndex = null)}>
+              <span class="eye" role="button" tabindex="0"
+                    title={hiddenList[index] ? "show this op" : "hide this op (view only)"}
+                    onclick={(e) => toggleOp(index, e)}
+                    onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") toggleOp(index, e); }}>
+                {hiddenList[index] ? "○" : "●"}
+              </span>
               <b>{index}</b> {opLabel(op)}
             </button>
           {/each}
         </div>
         <div class="opactions">
-          <button onclick={() => insertOp([...rootPath, "ops"], textureValue.ops?.length ?? 0,
-            { paint: { shape: { kind: "rect", rect: [8, 8, 56, 56] },
-                       fill: { kind: "flat", colour: [64, 64, 64] } } })}>+ op</button>
-          <button disabled={(textureValue.ops?.length ?? 0) <= 1}
-                  onclick={() => deleteOp([...rootPath, "ops"], selectedOp)}>remove</button>
+          <select bind:value={newOpKind}>
+            <option value="paint">paint</option>
+            <option value="bevel">bevel</option>
+            <option value="lines">lines</option>
+            <option value="grain">grain</option>
+            <option value="alpha">alpha</option>
+          </select>
+          <button onclick={() => addOp()}>+ op</button>
+          <button onclick={() => duplicateOp()}>duplicate</button>
+          <button class="danger"
+                  onclick={() => removeOp()}>remove</button>
         </div>
 
         {#if textureValue.ops?.[selectedOp]}
@@ -561,6 +784,21 @@
   .badge { background: #1b2631; border-radius: 3px; padding: 0 6px; color: #9fd0ff; }
   .badge.client { background: #17301d; color: #8fe0a0; }
   .docs { color: #7cc4ff; text-decoration: none; font-size: 12px; }
+  .hint { font-size: 11px; }
+  button.icon { background: #1b222a; color: #cfe0f0; border: 1px solid #2b3542;
+                border-radius: 4px; padding: 0 7px; font: inherit; cursor: pointer; }
+  button.icon:disabled { opacity: .35; cursor: default; }
+  .opactions select { background: #121821; color: #e6ebf2;
+                      border: 1px solid #2b3542; border-radius: 4px;
+                      font: inherit; padding: 1px 4px; }
+  .opactions button.danger { border-color: #5a2b2b; color: #ffb4b4; }
+  .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+           background: #16202b; border: 1px solid #2b3542; border-radius: 6px;
+           padding: 6px 12px; display: flex; gap: 10px; align-items: center;
+           box-shadow: 0 6px 20px #0008; z-index: 10; }
+  .toast button { background: #223040; color: #cfe0f0; border: 1px solid #3a4a5c;
+                  border-radius: 4px; padding: 1px 8px; font: inherit;
+                  cursor: pointer; }
   .ok { color: #7fd18a; }
   .bad { color: #ff8a8a; }
   .muted { color: #7f8894; }
@@ -618,5 +856,7 @@
   .oplist button.active { border-color: #4a90d9; color: #e6ebf2; }
   .oplist b { color: #6f7a87; margin-right: 6px; }
   .oplist button.dragging { opacity: .4; }
+  .oplist button.hidden { opacity: .45; }
+  .oplist .eye { color: #7cc4ff; margin-right: 6px; cursor: pointer; }
   .opactions { display: flex; gap: 6px; }
 </style>

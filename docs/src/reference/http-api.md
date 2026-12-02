@@ -100,6 +100,22 @@ All keys are optional. The server:
 Response: `{ "ok": true, "hash": "…", "text": "…" }`. On error: HTTP 422 with
 the validation message, and the file is left alone.
 
+### `POST /api/undo`, `POST /api/redo`
+
+Server-side history (kept alongside the file, cleared when the file changes on
+disk). The web editor keeps its own snapshot history and uses
+`/api/restore` instead, so these are for scripts and other clients.
+
+### `POST /api/restore`
+
+```json
+{ "text": "<entire manifest as text>" }
+```
+
+Validates the text, renders it, writes it and returns the usual state. Used by
+the editor's undo/redo: the client adopts the snapshot locally first, then
+persists with this endpoint.
+
 ### `POST /api/reload`
 
 Re-reads the manifest from disk (for editors outside the web UI).

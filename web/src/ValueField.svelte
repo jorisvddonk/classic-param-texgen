@@ -1,6 +1,7 @@
 <script>
   import { CONTENT, FILLS, SHAPES, STYLES, css, nearest } from "./fields.js";
   import ValueField from "./ValueField.svelte";
+  import NumberField from "./NumberField.svelte";
 
   export let label;
   export let value;
@@ -50,6 +51,38 @@
     return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
   }
 
+  const RANGES = {
+    frames: [1, 60, 1, true],
+    corner: [0, 24, 1, true],
+    radius: [0, 24, 1, true],
+    inset: [0, 8, 1, true],
+    width: [0, 8, 1, true],
+    rows: [1, 16, 1, true],
+    index: [0, 255, 1, true],
+    speed: [0, 4, 0.05, false],
+    strength: [0, 0.3, 0.005, false],
+    clamp: [0, 40, 1, true],
+    gap: [0, 255, 5, true],
+    amount: [0, 0.2, 0.002, false],
+    clean_above: [128, 255, 1, true],
+    shade: [-64, 0, 1, true],
+    shade_dark: [-64, 0, 1, true],
+    brushed: [0, 0.4, 0.01, false],
+    seed: [0, 99999, 1, true],
+  };
+
+  function rangeFor(name, value) {
+    const preset = RANGES[name];
+    if (preset) {
+      return { min: preset[0], max: preset[1], step: preset[2],
+               integer: preset[3] };
+    }
+    const magnitude = Math.max(1, Math.abs(value));
+    return { min: 0, max: Math.ceil(magnitude * 4 / 10) * 10 || 100,
+             step: Number.isInteger(value) ? 1 : 0.01,
+             integer: Number.isInteger(value) };
+  }
+
   let expanded = true;
   let raw = JSON.stringify(value);
   $: raw = JSON.stringify(value);
@@ -64,7 +97,24 @@
   }
 </script>
 
-{#if colour}
+{#if Array.isArray(value) && value.length === 4
+      && value.every(v => typeof v === "number") && label === "rect"}
+  <div class="rect">
+    <span class="muted">{label}</span>
+    <div class="quartet">
+      {#each value as component, index}
+        <NumberField label={["x0", "y0", "x1", "y1"][index]}
+                     value={component} min={0} max={64} step={1} integer={true}
+                     onchange={(next) => {
+                       const copy = [...value];
+                       copy[index] = next;
+                       setValue(childPath, copy);
+                     }} />
+      {/each}
+    </div>
+  </div>
+
+{:else if colour}
   {@const info = paletteInfo(value)}
   <div class="row">
     <label>{label}</label>
@@ -82,11 +132,10 @@
   </div>
 
 {:else if type === "number"}
-  <div class="row">
-    <label>{label}</label>
-    <input type="number" step="any" {value}
-           onchange={(e) => setValue(childPath, Number(e.target.value))} />
-  </div>
+  {@const range = rangeFor(label, value)}
+  <NumberField {label} value={value} min={range.min} max={range.max}
+               step={range.step} integer={range.integer}
+               onchange={(next) => setValue(childPath, next)} />
 
 {:else if type === "boolean"}
   <div class="row">
@@ -155,4 +204,7 @@
           padding: 2px 0; }
   .head span { color: #6f7a87; }
   .body { padding-left: 10px; border-left: 1px solid #1b222a; margin-left: 4px; }
+  .rect { display: flex; flex-direction: column; gap: 2px; padding: 2px 0; }
+  .rect > .muted { font-size: 11px; }
+  .quartet { display: grid; gap: 2px; }
 </style>

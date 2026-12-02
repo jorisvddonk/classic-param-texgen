@@ -51,14 +51,23 @@ class Project:
         self.manifest: Manifest | None = None
         self.table = None
         self.rendered: dict[str, Rendered] = {}
+        self.history: list[str] = []
+        self.redo_stack: list[str] = []
+        self.mtime = 0.0
         self.hash = ""
         self.reload()
 
     def _hash(self, text: str) -> str:
         return hashlib.sha256(text.encode()).hexdigest()[:16]
 
+    def file_mtime(self) -> float:
+        return self.path.stat().st_mtime_ns
+
     def reload(self) -> None:
         self.text = self.path.read_text()
+        self.mtime = self.file_mtime()
+        self.history.clear()
+        self.redo_stack.clear()
         try:
             self.manifest = load(self.path)
             self.table = load_palette(self.manifest.palette, self.path.parent)
@@ -72,6 +81,47 @@ class Project:
             raise RuntimeError(str(error)) from error
         self.rendered = render(self.manifest, self.table)
         self.hash = self._hash(self.text)
+
+    ATOMIC_LIMIT = 100
+
+    def adopt(self, text: str) -> None:
+        """Validate a text and make it the current document."""
+        candidate = self.path.with_suffix(".json5.tmp")
+        candidate.write_text(text)
+        try:
+            manifest = loads(text, str(candidate))
+            table = load_palette(manifest.palette, self.path.parent)
+            rendered = render(manifest, table)
+        finally:
+            candidate.unlink(missing_ok=True)
+        self.path.write_text(text)
+        self.mtime = self.file_mtime()
+        self.text = text
+        self.manifest = manifest
+        self.table = table
+        self.rendered = rendered
+        self.hash = self._hash(text)
+
+    def undo(self) -> dict:
+        if not self.history:
+            raise ValueError("nothing to undo")
+        previous = self.history.pop()
+        self.redo_stack.append(self.text)
+        self.adopt(previous)
+        return self.state()
+
+    def redo(self) -> dict:
+        if not self.redo_stack:
+            raise ValueError("nothing to redo")
+        following = self.redo_stack.pop()
+        self.history.append(self.text)
+        self.adopt(following)
+        return self.state()
+
+    def state(self) -> dict:
+        return {"ok": True, "hash": self.hash, "text": self.text,
+                "can_undo": bool(self.history),
+                "can_redo": bool(self.redo_stack)}
 
     def apply(self, updates, inserts=(), deletes=(), moves=()) -> dict:
         text = self.text
@@ -105,13 +155,18 @@ class Project:
             candidate.unlink(missing_ok=True)
             raise ValueError(str(error)) from error
         candidate.unlink(missing_ok=True)
+        self.history.append(self.text)
+        if len(self.history) > self.ATOMIC_LIMIT:
+            self.history.pop(0)
+        self.redo_stack.clear()
         self.path.write_text(text)
+        self.mtime = self.file_mtime()
         self.text = text
         self.manifest = manifest
         self.table = table
         self.rendered = rendered
         self.hash = self._hash(text)
-        return {"ok": True, "hash": self.hash, "text": text}
+        return self.state()
 
     def frame(self, name: str, frame: int) -> tuple[Rendered, bytes]:
         texture = self.rendered.get(name)
@@ -135,10 +190,16 @@ def create_app(path: str | Path) -> FastAPI:
 
     @app.get("/api/manifest")
     def manifest():
+        # the file can change under us (git checkout, another editor): adopt
+        # it instead of undoing into a state that no longer exists on disk
+        if project.path.exists() and project.file_mtime() != project.mtime:
+            project.reload()
         return {
             "path": str(project.path),
             "text": project.text,
             "hash": project.hash,
+            "can_undo": bool(project.history),
+            "can_redo": bool(project.redo_stack),
             "value": project.manifest.model_dump(exclude_none=True),
         }
 
@@ -198,6 +259,35 @@ def create_app(path: str | Path) -> FastAPI:
             raise HTTPException(422, str(error)) from error
         except FileNotFoundError as error:
             raise HTTPException(404, str(error)) from error
+
+    @app.post("/api/undo")
+    def undo():
+        try:
+            return project.undo()
+        except Exception as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.post("/api/redo")
+    def redo():
+        try:
+            return project.redo()
+        except Exception as error:
+            raise HTTPException(422, str(error)) from error
+
+    @app.post("/api/restore")
+    async def restore(request: Request):
+        body = await request.json()
+        text = body.get("text")
+        if not isinstance(text, str):
+            raise HTTPException(422, "body needs a text field")
+        project.history.append(project.text)
+        project.redo_stack.clear()
+        try:
+            project.adopt(text)
+        except Exception as error:
+            project.history.pop()
+            raise HTTPException(422, str(error)) from error
+        return project.state()
 
     @app.post("/api/reload")
     def reload_manifest():

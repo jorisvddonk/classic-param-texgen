@@ -50,12 +50,42 @@ result looks different.
 
 Change `content.speed` to `2` and play again: the readout moves twice as fast.
 
-## 5. Reorder ops
+## 5. Hide an op to see what it does
+
+Every op row has a **●/○** toggle on its left. Clicking it hides that op from
+the preview without touching the file — a view-only filter, like layer
+visibility. Toggle it back to restore. With an op row selected, press **H**.
+
+This is the fastest way to answer "what is this bevel doing?" or "which layer
+draws that panel?".
+
+## 6. Nothing needs typing
+
+Numbers are **drag-scrubbable** and have sliders:
+
+- drag a field's label left/right to change it (shift = fine, alt = coarse)
+- the slider covers the useful range for that field
+- rectangles (`rect`, `clip`) show four scrubbable numbers, and on the canvas
+  the shape itself can be dragged and resized
+
+Colours open a picker; palette distance is shown next to it.
+
+## 7. Undo everything
+
+Every edit is undoable: **⌘Z / Ctrl+Z**, **⇧⌘Z** to redo, or the ↶/↷ buttons.
+Removing an op shows a toast with an undo button. Undo is local and immediate;
+the file is written in the background.
+
+There is no "did I just save that?" trap: the editor never removes the
+previous state from the history, and the file only ever holds an edit that
+still renders.
+
+## 8. Reorder ops
 
 Drag an op by its row in the op list and drop it elsewhere. Order matters:
 a `bevel` before a `paint` will be covered by it; after, it shades it.
 
-## 6. Verify every frame
+## 9. Verify every frame
 
 Open the **verify** tab and press **verify all**. The browser renders every
 texture and compares a SHA-256 hash per frame with the golden file committed
@@ -67,7 +97,7 @@ PASS — 228 frames, 64 textures, 155 ms
 
 If a frame differs, the panel lists `<texture>.<frame>` so you can find it.
 
-## 7. Where your edits went
+## 10. Where your edits went
 
 The server rewrites the manifest with a span-preserving editor: comments,
 ordering and formatting survive. Check with:

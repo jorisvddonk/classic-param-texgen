@@ -106,8 +106,14 @@ texgen serve manifests/example.json5        # http://127.0.0.1:8765
   far off it is.
 - Direct manipulation: the selected paint op's shape is overlaid on the
   canvas; drag it to move, drag the eight handles to resize (pixel-snapped and
-  clamped). Ops can be dragged to reorder. Every edit renders server-side and
-  refreshes the preview.
+  clamped). Ops can be dragged to reorder.
+- **No typing required**: every number has a slider and a drag-scrubbable
+  label (shift = fine, alt = coarse); rectangles show four scrubbable fields.
+- **Undo/redo** (⌘Z / ⇧⌘Z) with local snapshots and background persistence;
+  destructive actions show an undo toast.
+- **Per-op visibility** (●/○, or `H`): hide an op from the preview to see what
+  it contributes, without changing the file.
+- Rendering happens in the browser; edits are persisted through the server.
 - Edits are **spliced into the file**, so comments, ordering and formatting in
   a hand-written manifest survive (`texgen.json5edit`).
 
