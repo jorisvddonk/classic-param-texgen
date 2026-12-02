@@ -2,6 +2,7 @@
   import { CONTENT, FILLS, SHAPES, STYLES, css, nearest } from "./fields.js";
   import ValueField from "./ValueField.svelte";
   import NumberField from "./NumberField.svelte";
+  import LinesField from "./LinesField.svelte";
 
   export let label;
   export let value;
@@ -10,9 +11,15 @@
   export let setValue;
   export let palette;
 
-  $: type = Array.isArray(value) ? "array"
-    : value && typeof value === "object" ? "object"
+  $: type = value === null || value === undefined ? "null"
+    : Array.isArray(value) ? "array"
+    : typeof value === "object" ? "object"
     : typeof value;
+
+  function setBlank() {
+    // null means "auto" for rows, zero elsewhere
+    setValue(childPath, label === "rows" ? 2 : 0);
+  }
 
   $: colour = Array.isArray(value) && value.length === 3
     && value.every(v => typeof v === "number");
@@ -39,7 +46,7 @@
 
   function paletteInfo(rgb) {
     if (!palette || !colour) return null;
-    return nearest(palette.colours, rgb);
+    return nearest(palette.colours, rgb, palette.bits ?? 6);
   }
 
   function hex(rgb) {
@@ -83,7 +90,18 @@
              integer: Number.isInteger(value) };
   }
 
-  let expanded = true;
+  let expanded = false;
+  let touched = false;
+  // props are not guaranteed to be set when the script runs, so decide the
+  // initial state on the first reactive pass
+  $: if (!touched) {
+    expanded = ["content", "border", "lines"].includes(label);
+  }
+
+  function toggle() {
+    touched = true;
+    expanded = !expanded;
+  }
   let raw = JSON.stringify(value);
   $: raw = JSON.stringify(value);
 
@@ -97,7 +115,23 @@
   }
 </script>
 
-{#if Array.isArray(value) && value.length === 4
+{#if type === "null"}
+  <div class="row">
+    <label>{label}</label>
+    <div class="blank">
+      <span class="muted">{label === "rows" ? "auto" : "unset"}</span>
+      <button onclick={setBlank}>set</button>
+    </div>
+  </div>
+
+{:else if label === "lines" && Array.isArray(value)
+      && value.every(v => typeof v === "string")}
+  <div class="row-lines">
+    <LinesField label="lines" value={value}
+                onchange={(next) => setValue(childPath, next)} />
+  </div>
+
+{:else if Array.isArray(value) && value.length === 4
       && value.every(v => typeof v === "number") && label === "rect"}
   <div class="rect">
     <span class="muted">{label}</span>
@@ -133,9 +167,15 @@
 
 {:else if type === "number"}
   {@const range = rangeFor(label, value)}
-  <NumberField {label} value={value} min={range.min} max={range.max}
-               step={range.step} integer={range.integer}
-               onchange={(next) => setValue(childPath, next)} />
+  <div class="number-row">
+    <NumberField {label} value={value} min={range.min} max={range.max}
+                 step={range.step} integer={range.integer}
+                 onchange={(next) => setValue(childPath, next)} />
+    {#if label === "rows"}
+      <button class="auto" title="let the renderer choose"
+              onclick={() => setValue(childPath, null)}>auto</button>
+    {/if}
+  </div>
 
 {:else if type === "boolean"}
   <div class="row">
@@ -159,7 +199,7 @@
 
 {:else if type === "object"}
   <div class="group">
-    <button class="head" onclick={() => (expanded = !expanded)}>
+    <button class="head" onclick={toggle}>
       <span>{expanded ? "▾" : "▸"}</span>{label}
     </button>
     {#if expanded}
@@ -204,7 +244,14 @@
           padding: 2px 0; }
   .head span { color: #6f7a87; }
   .body { padding-left: 10px; border-left: 1px solid #1b222a; margin-left: 4px; }
+  .blank { display: flex; align-items: center; gap: 6px; }
+  .blank button, .auto { background: #1b222a; color: #cfe0f0;
+    border: 1px solid #2b3542; border-radius: 4px; padding: 0 6px;
+    font: 11px/1.5 inherit; cursor: pointer; }
+  .number-row { display: grid; grid-template-columns: 1fr auto; gap: 4px;
+                align-items: center; grid-column: 1 / -1; }
   .rect { display: flex; flex-direction: column; gap: 2px; padding: 2px 0; }
   .rect > .muted { font-size: 11px; }
   .quartet { display: grid; gap: 2px; }
+  .row-lines { grid-column: 1 / -1; }
 </style>

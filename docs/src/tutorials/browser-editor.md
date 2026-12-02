@@ -70,7 +70,26 @@ Numbers are **drag-scrubbable** and have sliders:
 
 Colours open a picker; palette distance is shown next to it.
 
-## 7. Undo everything
+## 7. Edit screen text directly
+
+Select an op whose row says `· text`. The `content` block is shown first and
+expanded, with one input per line:
+
+- type in a line; the preview settles after a short pause
+- **Enter** adds a line, **×** removes one
+- ink colours are colour pickers with the nearest palette entry shown
+
+No JSON, no escaping.
+
+## 8. Find things
+
+- the box above the gallery filters textures by name
+- op rows carry a colour chip and the content kind, so `paint · polygon · text`
+  is distinguishable from eight `paint · mask` rows
+- selecting an op outlines its shape on the canvas (dashed when the shape is
+  not a draggable rectangle), and the HUD names its box
+
+## 9. Undo everything
 
 Every edit is undoable: **⌘Z / Ctrl+Z**, **⇧⌘Z** to redo, or the ↶/↷ buttons.
 Removing an op shows a toast with an undo button. Undo is local and immediate;
@@ -80,12 +99,12 @@ There is no "did I just save that?" trap: the editor never removes the
 previous state from the history, and the file only ever holds an edit that
 still renders.
 
-## 8. Reorder ops
+## 10. Reorder ops
 
 Drag an op by its row in the op list and drop it elsewhere. Order matters:
 a `bevel` before a `paint` will be covered by it; after, it shades it.
 
-## 9. Verify every frame
+## 11. Verify every frame
 
 Open the **verify** tab and press **verify all**. The browser renders every
 texture and compares a SHA-256 hash per frame with the golden file committed
@@ -97,7 +116,7 @@ PASS — 228 frames, 64 textures, 155 ms
 
 If a frame differs, the panel lists `<texture>.<frame>` so you can find it.
 
-## 10. Where your edits went
+## 12. Where your edits went
 
 The server rewrites the manifest with a span-preserving editor: comments,
 ordering and formatting survive. Check with:

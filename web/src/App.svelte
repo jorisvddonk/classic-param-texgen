@@ -36,6 +36,9 @@
   let toast = null;          // {message, undo}
   let toastTimer = null;
   let newOpKind = "paint";
+  let query = "";
+  $: visibleTextures = textures.filter(t =>
+    !query || t.name.toLowerCase().includes(query.toLowerCase()));
   let version = 0;           // bumped when the document is replaced
   // view-only op filtering, like layer visibility: not written to the file
   let hiddenOps = new Map();
@@ -403,6 +406,7 @@
   $: shapePath = activeBody?.shape
     ? [...rootPath, "ops", selectedOp, activeKind, "shape"] : null;
   $: shapeRect = activeBody?.shape?.rect ?? null;
+  $: activeBox = activeBody?.shape ? shapeBox(activeBody.shape) : null;
   $: refreshHiddenKey = `${selected}:${textureValue?.ops?.length ?? 0}`;
   $: if (refreshHiddenKey) refreshHidden();
 
@@ -412,6 +416,33 @@
 
   function opKind(op) {
     return op && typeof op === "object" ? Object.keys(op)[0] : "?";
+  }
+
+  function shapeBox(shape) {
+    if (!shape) return null;
+    if (shape.rect) return [...shape.rect];
+    const points = shape.points ?? [];
+    if (points.length) {
+      const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs) + 1, Math.max(...ys) + 1];
+    }
+    const rects = shape.rects ?? [];
+    if (rects.length) {
+      return [Math.min(...rects.map(r => r[0])), Math.min(...rects.map(r => r[1])),
+              Math.max(...rects.map(r => r[2])), Math.max(...rects.map(r => r[3]))];
+    }
+    return null;
+  }
+
+  function opColour(op) {
+    const fill = op?.paint?.fill;
+    if (fill?.colour) return fill.colour;
+    if (fill?.stops?.length) {
+      const stop = fill.stops[Math.floor(fill.stops.length / 2)];
+      return stop?.[1] ?? null;
+    }
+    if (op?.paint?.content?.ink) return op.paint.content.ink;
+    return null;
   }
 
   function opLabel(op) {
@@ -545,8 +576,12 @@
       <div class="path">{manifest?.name} · {textures.length} textures</div>
       <div class="hash">{hash} · {renderMs.toFixed(0)} ms</div>
     </header>
+    <div class="search">
+      <input type="text" bind:value={query} placeholder="filter textures…"
+             spellcheck="false" />
+    </div>
     <div class="list">
-      {#each textures as texture}
+      {#each visibleTextures as texture}
         <button class:active={texture.name === selected} onclick={() => select(texture.name)}>
           {#if rendered[texture.name]}
             <TextureCanvas rendered={rendered[texture.name]} {table} frame={0}
@@ -574,7 +609,7 @@
               title="undo (⌘Z) — {past.length} step(s)">↶</button>
       <button class="icon" onclick={redo} disabled={!canRedo}
               title="redo (⇧⌘Z) — {future.length} step(s)">↷</button>
-      <span class="muted hint">space play · drag labels to scrub</span>
+      <span class="muted hint">space play · drag labels to scrub · H hides an op</span>
       <span class="badge client">client-rendered</span>
       <a class="docs" href="/book/" target="_blank" rel="noreferrer">docs</a>
       {#if staticMode}<span class="badge">static</span>{/if}
@@ -597,28 +632,32 @@
       {#if selected && rendered[selected]}
         <div class="canvas" style={`width:${meta.width * zoom}px;height:${meta.height * zoom}px`}>
           <TextureCanvas rendered={rendered[selected]} {table} {frame} {zoom} />
-          {#if shapeRect}
-            {@const rect = previewRect ?? shapeRect}
+          {#if activeBox || shapeRect}
+            {@const rect = previewRect ?? shapeRect ?? activeBox}
             <svg class="overlay" viewBox="0 0 64 64" preserveAspectRatio="none">
-              <rect class="shape" x={rect[0]} y={rect[1]}
+              <rect class="shape" class:static={!shapeRect}
+                    x={rect[0]} y={rect[1]}
                     width={rect[2] - rect[0]} height={rect[3] - rect[1]}
-                    onpointerdown={(e) => startDrag(e, "move")} />
+                    onpointerdown={(e) => shapeRect && startDrag(e, "move")} />
+              {#if shapeRect}
               {#each ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as handle}
                 {@const hx = handle.includes("w") ? rect[0] : handle.includes("e") ? rect[2] : (rect[0] + rect[2]) / 2}
                 {@const hy = handle.includes("n") ? rect[1] : handle.includes("s") ? rect[3] : (rect[1] + rect[3]) / 2}
                 <rect class="handle" x={hx - 1.2} y={hy - 1.2} width="2.4" height="2.4"
                       onpointerdown={(e) => startDrag(e, "resize", handle)} />
               {/each}
+              {/if}
             </svg>
           {/if}
         </div>
         <div class="hud">
-          {#if shapeRect}
-            {@const rect = previewRect ?? shapeRect}
+          {#if shapeRect || activeBox}
+            {@const rect = previewRect ?? shapeRect ?? activeBox}
             {rect[0]},{rect[1]} → {rect[2]},{rect[3]}
             ({rect[2] - rect[0]}×{rect[3] - rect[1]})
+            {#if !shapeRect}<span class="muted">· outline only</span>{/if}
           {:else}
-            no rect on this op
+            no shape on this op
           {/if}
         </div>
       {/if}
@@ -719,7 +758,11 @@
                     onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") toggleOp(index, e); }}>
                 {hiddenList[index] ? "○" : "●"}
               </span>
-              <b>{index}</b> {opLabel(op)}
+              <b>{index}</b>
+              {#if opColour(op)}
+                <i class="chip" style={`background:${css(opColour(op))}`}></i>
+              {/if}
+              {opLabel(op)}
             </button>
           {/each}
         </div>
@@ -740,7 +783,8 @@
         {#if textureValue.ops?.[selectedOp]}
           <OpEditor op={textureValue.ops[selectedOp]}
                     path={[...rootPath, "ops", selectedOp]}
-                    {setValue} palette={{ colours: table.colours }} />
+                    {setValue}
+                    palette={{ colours: table.colours, bits: table.bits }} />
         {/if}
       </section>
     {:else}
@@ -766,6 +810,10 @@
   .title { color: #9fd0ff; font-weight: 600; }
   .path { color: #b9c4d0; font-size: 11px; }
   .hash { color: #55606d; font-size: 10px; }
+  .search { padding: 6px 10px; border-bottom: 1px solid #161b21; }
+  .search input { width: 100%; background: #121821; color: #e6ebf2;
+                  border: 1px solid #2b3542; border-radius: 4px;
+                  padding: 2px 6px; font: inherit; }
   .list { display: flex; flex-direction: column; }
   .list button {
     display: grid; grid-template-columns: 40px 1fr auto; align-items: center;
@@ -792,7 +840,7 @@
                       border: 1px solid #2b3542; border-radius: 4px;
                       font: inherit; padding: 1px 4px; }
   .opactions button.danger { border-color: #5a2b2b; color: #ffb4b4; }
-  .toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+  .toast { position: fixed; right: 18px; top: 56px;
            background: #16202b; border: 1px solid #2b3542; border-radius: 6px;
            padding: 6px 12px; display: flex; gap: 10px; align-items: center;
            box-shadow: 0 6px 20px #0008; z-index: 10; }
@@ -813,6 +861,8 @@
   .overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .overlay .shape { fill: rgba(74, 144, 217, .10); stroke: #4a90d9;
                     stroke-width: 0.5; cursor: move; }
+  .overlay .shape.static { fill: rgba(74, 144, 217, .04);
+                           stroke-dasharray: 1.6 1.2; cursor: default; }
   .overlay .handle { fill: #e6f0fb; stroke: #1b222a; stroke-width: 0.35;
                      cursor: nwse-resize; }
   .hud { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
@@ -858,5 +908,8 @@
   .oplist button.dragging { opacity: .4; }
   .oplist button.hidden { opacity: .45; }
   .oplist .eye { color: #7cc4ff; margin-right: 6px; cursor: pointer; }
+  .oplist .chip { width: 8px; height: 8px; border-radius: 2px;
+                  display: inline-block; margin-right: 5px;
+                  border: 1px solid #0a0d11; vertical-align: middle; }
   .opactions { display: flex; gap: 6px; }
 </style>

@@ -1,13 +1,20 @@
 // Small helpers shared by the inspector components.
 
-export function nearest(colours, rgb) {
+export function nearest(colours, rgb, bits = 6) {
+  // palette entries are stored at the declared bit depth; compare like with
+  // like and return an 8-bit colour for CSS
+  const max = (1 << bits) - 1;
+  const scale = max / 255;
+  const target = [rgb[0] * scale, rgb[1] * scale, rgb[2] * scale];
   let best = 0, bestD = Infinity;
   for (let i = 0; i < colours.length; i++) {
     const c = colours[i];
-    const d = (c[0] - rgb[0]) ** 2 + (c[1] - rgb[1]) ** 2 + (c[2] - rgb[2]) ** 2;
+    const d = (c[0] - target[0]) ** 2 + (c[1] - target[1]) ** 2
+            + (c[2] - target[2]) ** 2;
     if (d < bestD) { bestD = d; best = i; }
   }
-  return { index: best, colour: colours[best], distance: Math.sqrt(bestD) };
+  const display = colours[best].map(v => Math.min(255, Math.round(v / scale)));
+  return { index: best, colour: display, distance: Math.sqrt(bestD) / scale };
 }
 
 export function css(rgb) {

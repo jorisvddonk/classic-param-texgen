@@ -8,12 +8,22 @@
 
   $: kind = op && typeof op === "object" ? Object.keys(op)[0] : "?";
   $: body = kind === "?" ? null : op[kind];
+  // content first: it is what people actually edit on a screen op
+  const ORDER = ["content", "shape", "fill", "border", "clip", "strength",
+                 "clamp", "gap", "shade", "amount", "clean_above", "index",
+                 "rects"];
+  $: entries = body && typeof body === "object"
+    ? Object.entries(body).sort((a, b) => {
+        const ai = ORDER.indexOf(a[0]), bi = ORDER.indexOf(b[0]);
+        return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
+      })
+    : [];
 </script>
 
 <div class="op">
   <div class="kind">{kind}</div>
   {#if body && typeof body === "object"}
-    {#each Object.entries(body) as [key, value]}
+    {#each entries as [key, value]}
       <ValueField label={key} {path} {setValue} {palette}
                   value={value} childPath={[...path, kind, key]} />
     {/each}
