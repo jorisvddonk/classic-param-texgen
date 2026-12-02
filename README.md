@@ -17,8 +17,31 @@ texgen check manifests/example.json5
 texgen schema > schema.json      # feeds the editor UI
 ```
 
-Status: core library and CLI are in place and tested; the editor UI
-(Svelte + Vite) is next.
+Status: core library, CLI, editor server and web UI are in place.
+
+## Editor
+
+```sh
+texgen serve manifests/example.json5        # http://127.0.0.1:8765
+```
+
+- Gallery of every texture with live thumbnails; 1×–12× preview on a
+  checkerboard, frame strip and playback.
+- Inspector walks the manifest itself: numbers, colours, enums, booleans and
+  JSON for structured values. Colours show the nearest palette entry and how
+  far off it is.
+- Op list with add/remove; every edit renders server-side and refreshes the
+  preview.
+- Edits are **spliced into the file**, so comments, ordering and formatting in
+  a hand-written manifest survive (`texgen.json5edit`).
+
+Render API serves both forms:
+
+```
+GET /api/render/{name}/{frame}.png     display
+GET /api/render/{name}/{frame}.idx     raw palette indices + X-Width/Height/Frames/Alpha-Index
+GET /api/render/{name}/{frame}.json    both, base64, with metadata
+```
 
 ## What works
 

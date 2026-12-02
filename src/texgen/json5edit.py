@@ -1,0 +1,321 @@
+"""Comment-preserving JSON5 edits.
+
+The editor must not reformat a hand-written manifest: comments, ordering and
+formatting are the author's. So instead of "load -> mutate -> dump", we parse
+the source with spans, and splice only the values that actually change.
+
+Supported edits:
+
+    set_value(source, path, value)
+    insert_value(source, path, index, value)
+    delete_value(source, path, index)
+
+`path` is a tuple of keys and indices, e.g.
+("textures", "panel", "ops", 2, "paint", "fill", "colour").
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass
+
+
+class JSON5Error(ValueError):
+    pass
+
+
+@dataclass
+class Parsed:
+    value: object
+    spans: dict[tuple, tuple[int, int]]
+    source: str
+
+
+_WS = " \t\r\n\f\v\u00a0\ufeff"
+
+
+class _Parser:
+    def __init__(self, text: str):
+        self.text = text
+        self.i = 0
+        self.spans: dict[tuple, tuple[int, int]] = {}
+        self.path: list = []
+
+    def error(self, message: str) -> JSON5Error:
+        line = self.text.count("\n", 0, self.i) + 1
+        column = self.i - self.text.rfind("\n", 0, self.i)
+        return JSON5Error(f"{message} at line {line}, column {column}")
+
+    # -- scanning ---------------------------------------------------------
+    def skip(self) -> None:
+        text = self.text
+        while self.i < len(text):
+            char = text[self.i]
+            if char in _WS:
+                self.i += 1
+            elif text.startswith("//", self.i):
+                end = text.find("\n", self.i)
+                self.i = len(text) if end < 0 else end + 1
+            elif text.startswith("/*", self.i):
+                end = text.find("*/", self.i + 2)
+                if end < 0:
+                    raise self.error("unterminated block comment")
+                self.i = end + 2
+            else:
+                break
+
+    def peek(self) -> str:
+        self.skip()
+        return self.text[self.i] if self.i < len(self.text) else ""
+
+    def expect(self, char: str) -> None:
+        if self.peek() != char:
+            raise self.error(f"expected {char!r}")
+        self.i += 1
+
+    # -- values -----------------------------------------------------------
+    def parse_value(self):
+        start = self.i
+        self.skip()
+        start = self.i
+        char = self.text[self.i] if self.i < len(self.text) else ""
+        if char == "{":
+            value = self.parse_object()
+        elif char == "[":
+            value = self.parse_array()
+        elif char in "\"'":
+            value = self.parse_string()
+        else:
+            value = self.parse_scalar()
+        self.spans[tuple(self.path)] = (start, self.i)
+        return value
+
+    def parse_object(self) -> dict:
+        self.expect("{")
+        result = {}
+        while True:
+            self.skip()
+            if self.peek() == "}":
+                self.i += 1
+                return result
+            key_start = self.i
+            if self.peek() in "\"'":
+                key = self.parse_string()
+            else:
+                match = re.match(r"[A-Za-z_$][A-Za-z0-9_$]*", self.text[self.i:])
+                if not match:
+                    raise self.error("expected a key")
+                key = match.group(0)
+                self.i += len(key)
+            if self.i == key_start:
+                raise self.error("empty key")
+            self.expect(":")
+            self.path.append(key)
+            result[key] = self.parse_value()
+            self.path.pop()
+            self.skip()
+            char = self.peek()
+            if char == ",":
+                self.i += 1
+            elif char == "}":
+                self.i += 1
+                return result
+            else:
+                raise self.error("expected ',' or '}'")
+
+    def parse_array(self) -> list:
+        self.expect("[")
+        result = []
+        while True:
+            self.skip()
+            if self.peek() == "]":
+                self.i += 1
+                return result
+            self.path.append(len(result))
+            result.append(self.parse_value())
+            self.path.pop()
+            self.skip()
+            char = self.peek()
+            if char == ",":
+                self.i += 1
+            elif char == "]":
+                self.i += 1
+                return result
+            else:
+                raise self.error("expected ',' or ']'")
+
+    def parse_string(self) -> str:
+        quote = self.text[self.i]
+        self.i += 1
+        out = []
+        while self.i < len(self.text):
+            char = self.text[self.i]
+            if char == quote:
+                self.i += 1
+                return "".join(out)
+            if char == "\\":
+                self.i += 1
+                escape = self.text[self.i]
+                mapping = {"n": "\n", "t": "\t", "r": "\r", "b": "\b",
+                           "f": "\f", "v": "\v", "0": "\0"}
+                out.append(mapping.get(escape, escape))
+                self.i += 1
+                continue
+            out.append(char)
+            self.i += 1
+        raise self.error("unterminated string")
+
+    def parse_scalar(self):
+        for literal, value in (("true", True), ("false", False), ("null", None)):
+            if self.text.startswith(literal, self.i):
+                self.i += len(literal)
+                return value
+        match = re.match(
+            r"[+-]?(?:0[xX][0-9a-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)",
+            self.text[self.i:])
+        if not match:
+            raise self.error("expected a value")
+        token = match.group(0)
+        self.i += len(token)
+        if token.lower().startswith(("0x", "+0x", "-0x")):
+            return int(token, 16)
+        if re.fullmatch(r"[+-]?\d+", token):
+            return int(token)
+        return float(token)
+
+
+def parse(source: str) -> Parsed:
+    parser = _Parser(source)
+    value = parser.parse_value()
+    parser.skip()
+    if parser.i != len(source):
+        raise parser.error("trailing content")
+    return Parsed(value=value, spans=parser.spans, source=source)
+
+
+# ------------------------------------------------------------------ writing
+
+
+def _indent_of(source: str, position: int) -> str:
+    line_start = source.rfind("\n", 0, position) + 1
+    match = re.match(r"[ \t]*", source[line_start:])
+    return match.group(0) if match else ""
+
+
+def _format(value, indent: str) -> str:
+    text = json.dumps(value, ensure_ascii=False)
+    if len(indent) + len(text) <= 76:
+        return text
+    nested = json.dumps(value, ensure_ascii=False, indent=2)
+    return nested.replace("\n", "\n" + indent)
+
+
+def set_value(source: str, path: tuple, value) -> str:
+    parsed = parse(source)
+    span = parsed.spans.get(tuple(path))
+    if span is None:
+        raise JSON5Error(f"no value at {path}")
+    start, end = span
+    return source[:start] + _format(value, _indent_of(source, start)) + source[end:]
+
+
+def set_values(source: str, updates: list[tuple[tuple, object]]) -> str:
+    """Apply several edits, keeping earlier offsets valid."""
+    parsed = parse(source)
+    splices = []
+    for path, value in updates:
+        span = parsed.spans.get(tuple(path))
+        if span is None:
+            raise JSON5Error(f"no value at {path}")
+        splices.append((span[0], span[1], _format(value, _indent_of(source, span[0]))))
+    for start, end, text in sorted(splices, reverse=True):
+        source = source[:start] + text + source[end:]
+    return source
+
+
+def _array_span(parsed: Parsed, path: tuple) -> tuple[int, int]:
+    span = parsed.spans.get(tuple(path))
+    if span is None:
+        raise JSON5Error(f"no array at {path}")
+    return span
+
+
+def insert_value(source: str, path: tuple, index: int, value) -> str:
+    parsed = parse(source)
+    if not isinstance(_lookup(parsed.value, path), list):
+        raise JSON5Error(f"{path} is not an array")
+    start, end = _array_span(parsed, path)
+    indent = _indent_of(source, start) + "  "
+    body = source[start + 1:end - 1]
+    items = [item for item in _children(parsed, path)]
+    text = _format(value, indent)
+    if not items:
+        inner = f"\n{indent}{text},\n{_indent_of(source, start)}"
+        return source[:start + 1] + inner + source[end - 1:]
+    if index >= len(items):
+        insert_at = items[-1][1]
+        return source[:insert_at] + f",\n{indent}{text}" + source[insert_at:]
+    insert_at = items[max(0, index)][0]
+    return source[:insert_at] + f"{text},\n{indent}" + source[insert_at:]
+
+
+def delete_value(source: str, path: tuple, index: int) -> str:
+    parsed = parse(source)
+    items = _children(parsed, path)
+    if not isinstance(_lookup(parsed.value, path), list) or index >= len(items):
+        raise JSON5Error(f"no item {index} at {path}")
+    start, end = items[index]
+    # take the following comma if present, else the preceding one
+    tail = source[end:]
+    comma = re.match(r"\s*,", tail)
+    if comma:
+        return source[:start] + source[end + comma.end():]
+    head = source[:start]
+    comma = re.search(r",\s*$", head)
+    if comma:
+        return source[:comma.start()] + source[end:]
+    return source[:start] + source[end:]
+
+
+def _children(parsed: Parsed, path: tuple) -> list[tuple[int, int]]:
+    """Spans of the array's direct children, in order."""
+    depth = len(path)
+    items = [(tuple(key), span) for key, span in parsed.spans.items()
+             if len(key) == depth + 1
+             and key[:depth] == tuple(path)
+             and isinstance(key[-1], int)]
+    items.sort(key=lambda item: item[0][-1])
+    return [span for _, span in items]
+
+
+def _lookup(value, path: tuple):
+    for key in path:
+        value = value[key]
+    return value
+
+
+def comments(source: str) -> list[str]:
+    """Every comment in the source, for tests and the editor's diff view."""
+    found = []
+    index = 0
+    while index < len(source):
+        if source.startswith("//", index):
+            end = source.find("\n", index)
+            found.append(source[index:len(source) if end < 0 else end])
+            index = len(source) if end < 0 else end
+        elif source.startswith("/*", index):
+            end = source.find("*/", index + 2)
+            if end < 0:
+                break
+            found.append(source[index:end + 2])
+            index = end + 2
+        elif source[index] in "\"'":
+            quote = source[index]
+            index += 1
+            while index < len(source) and source[index] != quote:
+                index += 2 if source[index] == "\\" else 1
+            index += 1
+        else:
+            index += 1
+    return found

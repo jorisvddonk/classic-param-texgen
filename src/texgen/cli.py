@@ -61,6 +61,12 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    from .server import serve
+    serve(args.manifest, host=args.host, port=args.port)
+    return 0
+
+
 def cmd_schema(args: argparse.Namespace) -> int:
     from .model import Manifest
     print(json.dumps(Manifest.model_json_schema(), indent=2))
@@ -86,6 +92,12 @@ def main(argv: list[str] | None = None) -> int:
 
     schema_parser = sub.add_parser("schema", help="print the manifest JSON Schema")
     schema_parser.set_defaults(func=cmd_schema)
+
+    serve_parser = sub.add_parser("serve", help="run the editor server")
+    serve_parser.add_argument("manifest")
+    serve_parser.add_argument("--host", default="127.0.0.1")
+    serve_parser.add_argument("--port", type=int, default=8765)
+    serve_parser.set_defaults(func=cmd_serve)
 
     args = parser.parse_args(argv)
     try:
