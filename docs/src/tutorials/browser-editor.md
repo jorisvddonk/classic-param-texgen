@@ -89,47 +89,33 @@ No JSON, no escaping.
 - selecting an op outlines its shape on the canvas (dashed when the shape is
   not a draggable rectangle), and the HUD names its box
 
-## 9. Undo everything
+## 9. Undo everything, save nothing
 
-Every edit is undoable: **⌘Z / Ctrl+Z**, **⇧⌘Z** to redo, or the ↶/↷ buttons.
-Removing an op shows a toast with an undo button. Undo is local and immediate;
-the file is written in the background.
+The editor is **stateless**. Every edit happens in the browser; nothing is
+written to disk. The toolbar shows **unsaved changes** as soon as the manifest
+text differs from what was loaded.
 
-There is no "did I just save that?" trap: the editor never removes the
-previous state from the history, and the file only ever holds an edit that
-still renders.
+- **↶ / ↷** or ⌘Z / ⇧⌘Z undo and redo in memory
+- **save…** downloads the edited `manifest.json5` (comments and formatting
+  intact) — that is how you keep work
+- **revert** discards everything and returns to the loaded text
+- closing or reloading with unsaved changes triggers the browser's unload
+  prompt; if you confirm, the page reloads from the original file
 
-## 10. Reorder ops
+The browser controls the wording of that prompt ("Changes you made may not be
+saved") — pages cannot customise it — but the behaviour is what you expect:
+reload means the old file.
 
-Drag an op by its row in the op list and drop it elsewhere. Order matters:
-a `bevel` before a `paint` will be covered by it; after, it shades it.
+## 10. Verify every frame
 
-## 11. Verify every frame
-
-Open the **verify** tab and press **verify all**. The browser renders every
-texture and compares a SHA-256 hash per frame with the golden file committed
-next to the manifest. A pass looks like:
-
-```
-PASS — 228 frames, 64 textures, 155 ms
-```
-
-If a frame differs, the panel lists `<texture>.<frame>` so you can find it.
-
-## 12. Where your edits went
-
-The server rewrites the manifest with a span-preserving editor: comments,
-ordering and formatting survive. Check with:
-
-```sh
-git diff manifests/example.json5
-```
+The **verify** tab renders every texture and compares SHA-256 per frame with
+the golden file. Edits change the output, so an edited manifest fails until you
+download it and regenerate goldens — that is the check doing its job, not a
+bug.
 
 ## What you learned
 
-- The editor previews come from the same engine as the CLI's bytes.
-- Direct manipulation and the inspector both go through `/api/edit`.
-- The verify tab is the quickest way to prove a change is still pixel-exact.
-
-Next: [add screen content](../how-to/screen-content.md) or read the
-[HTTP API reference](../reference/http-api.md).
+- The editor never writes: edits live in the tab until you download them.
+- Undo, redo and per-op visibility are local.
+- Reload is a guaranteed reset; the unload prompt protects you from doing it
+  by accident.

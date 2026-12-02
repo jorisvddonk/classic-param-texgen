@@ -29,15 +29,13 @@ milliseconds.
 
 ## Where the server still belongs
 
-Rendering moved to the browser; persistence did not. The server owns:
+Nowhere, for editing. The editor is stateless: it reads the manifest text and
+palette, applies edits with a TypeScript span editor (the same one Python has,
+validated byte-for-byte), renders locally, and offers a download. The server is
+only a convenient read-only host for the manifest, palette and golden; the
+static bundle removes it entirely and editing still works.
 
-- reading and writing the manifest file,
-- comment-preserving edits (a span parser in Python),
-- validation before accepting an edit,
-- the palette and golden as plain files.
-
-A static export (`texgen bundle`) drops the server and keeps the renderer, which
-is the proof that generation is fully client-side.
+The Python span editor and CLI remain the reference for scripts and CI.
 
 ## If WebAssembly ever wins
 

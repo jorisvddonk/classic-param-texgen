@@ -76,49 +76,19 @@ Rendering endpoints read the in-memory manifest; edits go through `/api/edit`.
 The browser editor does not use these endpoints for previews — it renders
 client-side — but they are useful for scripts and other clients.
 
-## Editing
+## Read-only by design
 
-### `POST /api/edit`
+There are no write endpoints. The editor is stateless: it loads the manifest
+text, applies edits in the browser (span-preserving, so comments survive), and
+offers the result as a download. This server never writes to the file and
+`/api/reload` does not exist.
 
-```json
-{
-  "updates": [[["textures","panel","frames"], 6]],
-  "inserts": [[["textures","panel","ops"], 2, { "grain": { "amount": 0.01 } }]],
-  "deletes": [[["textures","panel","ops"], 0]],
-  "moves":   [[["textures","panel","ops"], 0, 2]]
-}
+If a script needs to change a manifest, use the CLI or the span editor directly:
+
+```sh
+texgen render manifest.json5 --out out
+texgen check manifest.json5
 ```
-
-All keys are optional. The server:
-
-1. splices the edits into the file text with `json5edit` (comments and layout
-   survive),
-2. parses and validates the result,
-3. renders the touched textures (or all, if the edit is not inside `textures`),
-4. writes the file only if everything succeeded.
-
-Response: `{ "ok": true, "hash": "…", "text": "…" }`. On error: HTTP 422 with
-the validation message, and the file is left alone.
-
-### `POST /api/undo`, `POST /api/redo`
-
-Server-side history (kept alongside the file, cleared when the file changes on
-disk). The web editor keeps its own snapshot history and uses
-`/api/restore` instead, so these are for scripts and other clients.
-
-### `POST /api/restore`
-
-```json
-{ "text": "<entire manifest as text>" }
-```
-
-Validates the text, renders it, writes it and returns the usual state. Used by
-the editor's undo/redo: the client adopts the snapshot locally first, then
-persists with this endpoint.
-
-### `POST /api/reload`
-
-Re-reads the manifest from disk (for editors outside the web UI).
 
 ## Static files
 

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import base64
-import json
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,21 +8,23 @@ from fastapi.testclient import TestClient
 from texgen.server import create_app
 
 COLOURS = [[0, 0, 0]] + [[63, 63, 63]] * 255
-MANIFEST = "// keep this comment\n" + json.dumps({
-    "version": 1,
-    "canvas": {"width": 8, "height": 8},
-    "palette": {"colours": COLOURS, "bits": 6},
-    "textures": {
-        "box": {
-            "frames": 1,
-            "seed": "box",
-            "ops": [
-                {"paint": {"shape": {"kind": "whole"},
-                           "fill": {"kind": "flat", "colour": [63, 63, 63]}}},
-            ],
-        },
+MANIFEST = """// keep this comment
+{
+  version: 1,
+  canvas: { width: 8, height: 8 },
+  palette: { colours: %s, bits: 6 },
+  textures: {
+    box: {
+      frames: 1,
+      seed: "box",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [63, 63, 63] } } },
+      ],
     },
-}, indent=2) + "\n"
+  },
+}
+""" % COLOURS
 
 
 @pytest.fixture()
@@ -53,20 +54,6 @@ def test_render_both(client):
     assert base64.b64decode(body["png"])[:4] == b"\x89PNG"
 
 
-def test_edit_keeps_comments(client):
-    api, path = client
-    response = api.post("/api/edit", json={
-        "updates": [[["textures", "box", "ops", 0, "paint", "fill", "colour"],
-                     [0, 0, 0]]],
-    })
-    assert response.status_code == 200, response.text
-    text = path.read_text()
-    assert "// keep this comment" in text
-    # and the change took effect: the render is now black
-    idx = api.get("/api/render/box/0.idx").content
-    assert set(idx) == {0}
-
-
 def test_schema_and_textures(client):
     api, _ = client
     assert "textures" in api.get("/api/schema").json()["properties"]
@@ -74,20 +61,21 @@ def test_schema_and_textures(client):
     assert names == ["box"]
 
 
-def test_move_ops(client):
+def test_server_is_read_only(client):
+    """Stateless editor: no endpoint writes the manifest."""
     api, path = client
-    api.post("/api/edit", json={"inserts": [
-        [["textures", "box", "ops"], 1,
-         {"bevel": {"strength": 0.1}}],
-        [["textures", "box", "ops"], 2,
-         {"grain": {"amount": 0.05}}],
-    ]})
-    response = api.post("/api/edit", json={
-        "moves": [[["textures", "box", "ops"], 2, 0]],
-    })
-    assert response.status_code == 200, response.text
-    from texgen import json5edit as edit
+    before = path.read_text()
+    for route in ("/api/edit", "/api/undo", "/api/redo", "/api/restore",
+                  "/api/reload"):
+        response = api.post(route, json={})
+        assert response.status_code in (404, 405), route
+    assert path.read_text() == before
 
-    ops = edit.parse(path.read_text()).value["textures"]["box"]["ops"]
-    assert "grain" in ops[0]
-    assert "// keep this comment" in path.read_text()
+
+def test_manifest_is_not_modified_by_reading(client):
+    api, path = client
+    before = path.read_text()
+    body = api.get("/api/manifest").json()
+    assert body["text"] == before
+    assert "can_undo" not in body
+    assert path.read_text() == before

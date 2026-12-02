@@ -28,12 +28,11 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import json5edit
-from .manifest import ManifestError, load, loads
+from .manifest import ManifestError, load
 from .model import Manifest
 from .palette import PaletteError, load_palette
 from .preview import frames_to_png
-from .render import Rendered, render, render_texture
+from .render import Rendered, render
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 WEB_DIST = ROOT / "web" / "dist"
@@ -51,8 +50,6 @@ class Project:
         self.manifest: Manifest | None = None
         self.table = None
         self.rendered: dict[str, Rendered] = {}
-        self.history: list[str] = []
-        self.redo_stack: list[str] = []
         self.mtime = 0.0
         self.hash = ""
         self.reload()
@@ -66,8 +63,6 @@ class Project:
     def reload(self) -> None:
         self.text = self.path.read_text()
         self.mtime = self.file_mtime()
-        self.history.clear()
-        self.redo_stack.clear()
         try:
             self.manifest = load(self.path)
             self.table = load_palette(self.manifest.palette, self.path.parent)
@@ -83,90 +78,6 @@ class Project:
         self.hash = self._hash(self.text)
 
     ATOMIC_LIMIT = 100
-
-    def adopt(self, text: str) -> None:
-        """Validate a text and make it the current document."""
-        candidate = self.path.with_suffix(".json5.tmp")
-        candidate.write_text(text)
-        try:
-            manifest = loads(text, str(candidate))
-            table = load_palette(manifest.palette, self.path.parent)
-            rendered = render(manifest, table)
-        finally:
-            candidate.unlink(missing_ok=True)
-        self.path.write_text(text)
-        self.mtime = self.file_mtime()
-        self.text = text
-        self.manifest = manifest
-        self.table = table
-        self.rendered = rendered
-        self.hash = self._hash(text)
-
-    def undo(self) -> dict:
-        if not self.history:
-            raise ValueError("nothing to undo")
-        previous = self.history.pop()
-        self.redo_stack.append(self.text)
-        self.adopt(previous)
-        return self.state()
-
-    def redo(self) -> dict:
-        if not self.redo_stack:
-            raise ValueError("nothing to redo")
-        following = self.redo_stack.pop()
-        self.history.append(self.text)
-        self.adopt(following)
-        return self.state()
-
-    def state(self) -> dict:
-        return {"ok": True, "hash": self.hash, "text": self.text,
-                "can_undo": bool(self.history),
-                "can_redo": bool(self.redo_stack)}
-
-    def apply(self, updates, inserts=(), deletes=(), moves=()) -> dict:
-        text = self.text
-        for path, value in updates:
-            text = json5edit.set_value(text, tuple(path), value)
-        for path, index, value in inserts:
-            text = json5edit.insert_value(text, tuple(path), int(index), value)
-        for path, index in deletes:
-            text = json5edit.delete_value(text, tuple(path), int(index))
-        for path, source_index, target in moves:
-            text = json5edit.move_value(text, tuple(path), int(source_index),
-                                        int(target))
-        candidate = self.path.with_suffix(".json5.tmp")
-        candidate.write_text(text)
-        try:
-            manifest = loads(text, str(candidate))
-            table = load_palette(manifest.palette, self.path.parent)
-            # validate and re-render only the textures the edit touched
-            names = set()
-            for path in [p for p, _ in updates] + [p for p, _, _ in inserts] \
-                    + [p for p, _ in deletes] + [p for p, _, _ in moves]:
-                if len(path) >= 2 and path[0] == "textures":
-                    names.add(str(path[1]))
-            if names and all(name in manifest.textures for name in names):
-                rendered = dict(self.rendered)
-                for name in names:
-                    rendered[name] = render_texture(manifest.textures[name], table)
-            else:
-                rendered = render(manifest, table)
-        except Exception as error:
-            candidate.unlink(missing_ok=True)
-            raise ValueError(str(error)) from error
-        candidate.unlink(missing_ok=True)
-        self.history.append(self.text)
-        if len(self.history) > self.ATOMIC_LIMIT:
-            self.history.pop(0)
-        self.redo_stack.clear()
-        self.path.write_text(text)
-        self.mtime = self.file_mtime()
-        self.text = text
-        self.manifest = manifest
-        self.table = table
-        self.rendered = rendered
-        self.hash = self._hash(text)
-        return self.state()
 
     def frame(self, name: str, frame: int) -> tuple[Rendered, bytes]:
         texture = self.rendered.get(name)
@@ -198,8 +109,6 @@ def create_app(path: str | Path) -> FastAPI:
             "path": str(project.path),
             "text": project.text,
             "hash": project.hash,
-            "can_undo": bool(project.history),
-            "can_redo": bool(project.redo_stack),
             "value": project.manifest.model_dump(exclude_none=True),
         }
 
@@ -245,54 +154,6 @@ def create_app(path: str | Path) -> FastAPI:
                 for name, texture in project.rendered.items()
             ],
         }
-
-    @app.post("/api/edit")
-    async def edit(request: Request):
-        body = await request.json()
-        updates = body.get("updates", [])
-        inserts = body.get("inserts", [])
-        deletes = body.get("deletes", [])
-        moves = body.get("moves", [])
-        try:
-            return project.apply(updates, inserts, deletes, moves)
-        except (json5edit.JSON5Error, ValueError) as error:
-            raise HTTPException(422, str(error)) from error
-        except FileNotFoundError as error:
-            raise HTTPException(404, str(error)) from error
-
-    @app.post("/api/undo")
-    def undo():
-        try:
-            return project.undo()
-        except Exception as error:
-            raise HTTPException(422, str(error)) from error
-
-    @app.post("/api/redo")
-    def redo():
-        try:
-            return project.redo()
-        except Exception as error:
-            raise HTTPException(422, str(error)) from error
-
-    @app.post("/api/restore")
-    async def restore(request: Request):
-        body = await request.json()
-        text = body.get("text")
-        if not isinstance(text, str):
-            raise HTTPException(422, "body needs a text field")
-        project.history.append(project.text)
-        project.redo_stack.clear()
-        try:
-            project.adopt(text)
-        except Exception as error:
-            project.history.pop()
-            raise HTTPException(422, str(error)) from error
-        return project.state()
-
-    @app.post("/api/reload")
-    def reload_manifest():
-        refresh()
-        return {"ok": True, "hash": project.hash}
 
     @app.get("/api/render/{name}/{frame}.png")
     def render_png(name: str, frame: int):

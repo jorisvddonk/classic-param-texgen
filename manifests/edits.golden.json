@@ -1,0 +1,16 @@
+{
+ "format": "texgen-edit-golden",
+ "version": 1,
+ "manifests": {
+  "manifests/example.json5": {
+   "edits": 6,
+   "length": 1760,
+   "sha256": "8644d35c3ff6a6328df843a3f472ae1302919fa387e0554f545a645008b37db3"
+  },
+  "manifests/misc-slots.json5": {
+   "edits": 5,
+   "length": 5103787,
+   "sha256": "1b0edac82a5c7ae53b9d47a1478a7b6733c55a9beb3abf2cd0e741b07a3dda89"
+  }
+ }
+}

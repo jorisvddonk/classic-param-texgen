@@ -109,8 +109,12 @@ texgen serve manifests/example.json5        # http://127.0.0.1:8765
   clamped). Ops can be dragged to reorder.
 - **No typing required**: every number has a slider and a drag-scrubbable
   label (shift = fine, alt = coarse); rectangles show four scrubbable fields.
-- **Undo/redo** (⌘Z / ⇧⌘Z) with local snapshots and background persistence;
-  destructive actions show an undo toast.
+- **Stateless**: every edit is applied to the manifest text in the browser
+  (span-preserving, comments intact). Nothing is written to a server; unsaved
+  changes trigger the browser unload prompt, reload restores the original
+  file, and **save…** downloads the edited manifest.
+- **Undo/redo** (⌘Z / ⇧⌘Z) with local snapshots; destructive actions show an
+  undo toast.
 - **Per-op visibility** (●/○, or `H`): hide an op from the preview to see what
   it contributes, without changing the file.
 - Rendering happens in the browser; edits are persisted through the server.

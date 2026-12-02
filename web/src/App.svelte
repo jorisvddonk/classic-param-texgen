@@ -5,8 +5,12 @@
   import TextureCanvas from "./TextureCanvas.svelte";
   import { css, nearest } from "./fields.js";
   import { parseManifest, tableFromBytes, renderAll, sha256 } from "./engine/index";
+  import { setValue as editSet, insertValue as editInsert,
+           deleteValue as editDelete, moveValue as editMove } from "./json5edit";
 
   let manifestText = "";
+  let originalText = "";      // what was loaded; reload restores this
+  let dirty = false;
   let manifest = null;        // engine Manifest (plain data)
   let table = null;           // ColourTable
   let rendered = {};          // name -> engine Rendered
@@ -81,15 +85,27 @@
 
   onDestroy(() => stop());
 
+  function beforeUnload(event) {
+    if (!dirty) return;
+    event.preventDefault();
+    event.returnValue = "";
+  }
+
   onMount(() => {
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("beforeunload", beforeUnload);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("beforeunload", beforeUnload);
+    };
   });
 
   async function loadAll(keepSelection) {
     const meta = await fetchManifest();
     const paletteBytes = await fetch(meta.paletteURL).then(r => r.arrayBuffer());
     manifestText = meta.text;
+    originalText = meta.text;
+    dirty = false;
     past = [];
     future = [];
     canUndo = false;
@@ -161,69 +177,50 @@
     canRedo = false;
   }
 
-  async function commit(payload) {
-    if (staticMode) {
-      status = "static bundle: editing disabled";
-      setTimeout(() => (status = ""), 1600);
-      return;
-    }
-    busy = true;
+  function commit(payload) {
     error = "";
-    status = "saving…";
     snapshot();
     try {
-      const body = await api("/api/edit", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(payload),
-      }).then(r => r.json());
-      manifestText = body.text;
-      hash = body.hash;
-      manifest = parseManifest(manifestText);
-      const started = performance.now();
-      const one = renderOneFiltered(selected);
-      rendered = { ...rendered, [selected]: one };
-      textures = textures.map(t => t.name === selected
-        ? { name: one.name, width: one.width, height: one.height,
-            frames: one.frames.length, alphaIndex: one.alphaIndex }
-        : t);
-      // assign everything the template reads: legacy Svelte does not track
-      // dependencies hidden inside function calls
-      textureValue = manifest.textures[selected] ?? null;
-      selectedRendered = one;
-      frameTotal = one.frames.length;
-      meta = textures.find(t => t.name === selected) ?? null;
-      selectedOp = Math.max(0, Math.min(selectedOp,
-        (textureValue?.ops?.length ?? 1) - 1));
-      frame = Math.min(frame, Math.max(0, frameTotal - 1));
-      renderMs = performance.now() - started;
-      status = "saved";
-      setTimeout(() => (status = ""), 1200);
+      let text = manifestText;
+      for (const [path, value] of payload.updates ?? []) {
+        text = editSet(text, path, value);
+      }
+      for (const [path, index, value] of payload.inserts ?? []) {
+        text = editInsert(text, path, index, value);
+      }
+      for (const [path, index] of payload.deletes ?? []) {
+        text = editDelete(text, path, index);
+      }
+      for (const [path, from, to] of payload.moves ?? []) {
+        text = editMove(text, path, from, to);
+      }
+      adoptLocal(text, selected);
+      status = "";
     } catch (e) {
-      if (past.length && past[past.length - 1] === manifestText) past.pop();
+      past.pop();
       canUndo = past.length > 0;
       error = String(e);
-      await loadAll(true).catch(() => {});
-    } finally {
-      busy = false;
     }
   }
 
-  // ---- history ---------------------------------------------------------
-  let persistQueue = Promise.resolve();
-  let pendingText = null;
-
-  function adoptLocal(text) {
+  function adoptLocal(text, only = null) {
     const parsed = parseManifest(text);
     if (!parsed || !parsed.textures) throw new Error("manifest has no textures");
     manifestText = text;
     manifest = parsed;
     const started = performance.now();
-    rendered = renderAll(manifest, table);
+    if (only && parsed.textures[only]) {
+      const one = renderAll({ ...parsed, textures: { [only]: parsed.textures[only] } },
+                            table)[only];
+      rendered = { ...rendered, [only]: one };
+    } else {
+      rendered = renderAll(manifest, table);
+    }
     textures = Object.values(rendered).map(r => ({
       name: r.name, width: r.width, height: r.height,
       frames: r.frames.length, alphaIndex: r.alphaIndex,
     }));
+    dirty = text !== originalText;
     if (!rendered[selected]) selected = textures[0]?.name ?? null;
     for (const [name, hidden] of hiddenOps) {
       if (hidden.size && rendered[name]) rendered[name] = renderOneFiltered(name);
@@ -238,28 +235,6 @@
     renderMs = performance.now() - started;
   }
 
-  function persist(text) {
-    pendingText = text;
-    persistQueue = persistQueue.then(async () => {
-      const next = pendingText;
-      if (next === null) return;
-      pendingText = null;
-      try {
-        const body = await api("/api/restore", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ text: next }),
-        }).then(r => r.json());
-        hash = body.hash;
-        status = "saved";
-        setTimeout(() => (status = ""), 1200);
-      } catch (e) {
-        error = String(e);
-        await loadAll(true).catch(() => {});
-      }
-    });
-  }
-
   function undo() {
     if (!past.length) return;
     const previous = past.pop();
@@ -267,7 +242,6 @@
     canUndo = past.length > 0;
     canRedo = true;
     adoptLocal(previous);
-    persist(previous);
     showToast("undo");
   }
 
@@ -278,8 +252,29 @@
     canUndo = true;
     canRedo = future.length > 0;
     adoptLocal(next);
-    persist(next);
     showToast("redo");
+  }
+
+  function download() {
+    const blob = new Blob([manifestText], { type: "application/json5" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${manifest?.name ?? "manifest"}.json5`;
+    link.click();
+    URL.revokeObjectURL(url);
+    showToast("manifest downloaded");
+  }
+
+  function revert() {
+    if (!dirty) return;
+    if (!confirm("Discard all unsaved changes and go back to the loaded manifest?")) return;
+    past = [];
+    future = [];
+    canUndo = false;
+    canRedo = false;
+    adoptLocal(originalText);
+    showToast("reverted to loaded manifest");
   }
 
   function onKey(event) {
@@ -613,9 +608,15 @@
       <span class="badge client">client-rendered</span>
       <a class="docs" href="/book/" target="_blank" rel="noreferrer">docs</a>
       {#if staticMode}<span class="badge">static</span>{/if}
+      {#if dirty}
+        <span class="badge warn">unsaved changes</span>
+        <button class="icon" onclick={download} title="download manifest.json5">save…</button>
+        <button class="icon" onclick={revert} title="discard changes">revert</button>
+      {:else}
+        <span class="badge">loaded</span>
+      {/if}
       <span class="spacer"></span>
       {#if status}<span class="ok">{status}</span>{/if}
-      {#if busy}<span class="muted">working…</span>{/if}
     </div>
 
     {#if error}<div class="error">{error}</div>{/if}
@@ -831,6 +832,7 @@
   .toolbar .spacer { flex: 1; }
   .badge { background: #1b2631; border-radius: 3px; padding: 0 6px; color: #9fd0ff; }
   .badge.client { background: #17301d; color: #8fe0a0; }
+  .badge.warn { background: #3a2a12; color: #f0c274; }
   .docs { color: #7cc4ff; text-decoration: none; font-size: 12px; }
   .hint { font-size: 11px; }
   button.icon { background: #1b222a; color: #cfe0f0; border: 1px solid #2b3542;
