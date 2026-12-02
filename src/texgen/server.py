@@ -37,6 +37,7 @@ from .render import Rendered, render, render_texture
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 WEB_DIST = ROOT / "web" / "dist"
+BOOK_DIR = ROOT / "docs" / "book"
 
 
 class Project:
@@ -240,6 +241,9 @@ def create_app(path: str | Path) -> FastAPI:
             "indices": base64.b64encode(indices).decode(),
             "manifest_hash": project.hash,
         }
+
+    if (BOOK_DIR / "index.html").exists():
+        app.mount("/book", StaticFiles(directory=BOOK_DIR, html=True), name="book")
 
     if (WEB_DIST / "index.html").exists():
         # mounted last: the API routes above win, everything else is the app

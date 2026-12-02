@@ -378,6 +378,7 @@
         <span class="badge">alpha {textureMeta().alphaIndex}</span>
       {/if}
       <span class="badge client">client-rendered</span>
+      <a class="docs" href="/book/" target="_blank" rel="noreferrer">docs</a>
       {#if staticMode}<span class="badge">static</span>{/if}
       <span class="spacer"></span>
       {#if status}<span class="ok">{status}</span>{/if}
@@ -559,6 +560,7 @@
   .toolbar .spacer { flex: 1; }
   .badge { background: #1b2631; border-radius: 3px; padding: 0 6px; color: #9fd0ff; }
   .badge.client { background: #17301d; color: #8fe0a0; }
+  .docs { color: #7cc4ff; text-decoration: none; font-size: 12px; }
   .ok { color: #7fd18a; }
   .bad { color: #ff8a8a; }
   .muted { color: #7f8894; }

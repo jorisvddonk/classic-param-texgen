@@ -1,0 +1,82 @@
+# Ops
+
+A texture is an ordered list. Each op either paints or applies an effect to the
+whole canvas. Order is significant: later ops cover earlier ones.
+
+## `paint`
+
+```json5
+{ paint: {
+    shape: { kind: "rect", rect: [8, 8, 56, 56] },
+    fill: { kind: "flat", colour: [40, 40, 40] },
+    border: { width: 2, style: "raised" },
+    content: { kind: "glyphs" },
+    clip: { kind: "rect", rect: [0, 0, 64, 64] },
+  } }
+```
+
+| field | required | effect |
+| --- | --- | --- |
+| `shape` | yes | the mask everything else is clipped to |
+| `fill` | no | paints inside the mask (default flat black) |
+| `border` | no | ring drawn outside the mask, following its silhouette |
+| `content` | no | generated screen content, clipped to the mask |
+| `clip` | no | intersects the mask and becomes the content's layout box |
+
+## `bevel`
+
+```json5
+{ bevel: { strength: 0.06, clamp: 10, gap: 110 } }
+```
+
+Walks the canvas and adjusts each pixel by the difference to the pixel above and
+to the left: lighter next to darker, darker next to lighter. `gap` skips pairs
+whose luma differs by more than the value (a plate against a white surround, for
+example), and `clamp` limits the adjustment per pixel.
+
+| field | default |
+| --- | --- |
+| `strength` | `0.06` |
+| `clamp` | `10` |
+| `gap` | `110` |
+
+## `lines`
+
+```json5
+{ lines: { width: 1, shade: -22, shade_dark: -14 } }
+```
+
+Draws the texture's `guides` as one-pixel grooves. `shade` applies on light
+pixels, `shade_dark` on dark ones; `width` is reserved.
+
+## `grain`
+
+```json5
+{ grain: { amount: 0.01, clean_above: 232 } }
+```
+
+Adds deterministic per-pixel noise. Pixels brighter than `clean_above` are left
+untouched so white surrounds stay clean. `amount` is a fraction of full scale
+(`0.01` ≈ ±1.3 levels).
+
+## `alpha`
+
+```json5
+{ alpha: { index: 255, rects: [[0, 0, 3, 64], [61, 0, 64, 64]] } }
+```
+
+After quantisation, forces every pixel in `rects` to `index`. The same index is
+excluded during quantisation, so no opaque pixel can accidentally become
+transparent. Set `texture.alpha_index` too; the editor and exporters use it.
+
+## Ordering recipes
+
+| goal | order |
+| --- | --- |
+| plate with shading | `paint` base → details → `bevel` |
+| screen with a frame | `bevel` → `paint` screen (with `border`) → content |
+| cut-out sprite | all paints → `alpha` |
+| gritty surface | `grain` near the end |
+
+Effects are global: a `bevel` after screens also shades their borders.
+

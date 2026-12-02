@@ -80,6 +80,19 @@ everything — gallery, preview, playback, the verify tab — runs in the browse
 with editing disabled ("static" badge). Verified: 64 textures, 228 frames,
 PASS in 142 ms.
 
+## Documentation
+
+The manual is an mdBook organised along Diátaxis (tutorials, how-to guides,
+reference, explanation):
+
+```sh
+mdbook serve docs        # http://127.0.0.1:3000
+mdbook build docs        # writes docs/book (gitignored)
+```
+
+`texgen serve` also mounts the built book at `/book/`, and the editor links to
+it.
+
 ## Editor
 
 ```sh
