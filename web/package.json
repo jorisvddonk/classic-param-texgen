@@ -8,7 +8,10 @@
     "preview": "vite preview",
     "validate": "node tools/validate.mjs",
     "validate:example": "node tools/validate.mjs ../manifests/example.json5 ../manifests/example.golden.json",
-    "validate:edits": "node tools/validate_edits.mjs"
+    "validate:edits": "node tools/validate_edits.mjs",
+    "docs:playground": "node tools/build_docs_playground.mjs",
+    "docs:check": "node tools/check_docs.mjs",
+    "docs": "npm run docs:playground && mdbook build ../docs"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.0",

@@ -9,6 +9,54 @@ import {
 } from "./engine";
 ```
 
+<div class="tg-diagram">
+<svg viewBox="0 0 820 150" role="img" aria-label="TypeScript engine pipeline">
+  <g font-family="monospace" font-size="11" text-anchor="middle">
+    <rect x="6" y="42" width="120" height="64" rx="8" fill="#0e1a25" stroke="#2f4a68"/>
+    <text x="66" y="66" fill="#d7e6f5">JSON5 text</text>
+    <text x="66" y="84" fill="#7f93a8" font-size="9">manifest</text>
+    <rect x="152" y="42" width="120" height="64" rx="8" fill="#0f1722" stroke="#2f4a68"/>
+    <text x="212" y="66" fill="#59d7ff">parseManifest</text>
+    <text x="212" y="84" fill="#7f93a8" font-size="9">normalise + palette</text>
+    <rect x="298" y="42" width="120" height="64" rx="8" fill="#0f1722" stroke="#2f4a68"/>
+    <text x="358" y="66" fill="#59d7ff">renderAll</text>
+    <text x="358" y="84" fill="#7f93a8" font-size="9">ops → Field</text>
+    <rect x="444" y="42" width="120" height="64" rx="8" fill="#0f1722" stroke="#2f4a68"/>
+    <text x="504" y="66" fill="#8dff9b">quantise</text>
+    <text x="504" y="84" fill="#7f93a8" font-size="9">nearest index</text>
+    <rect x="590" y="20" width="104" height="46" rx="8" fill="#0e1a25" stroke="#6a4c2c"/>
+    <text x="642" y="48" fill="#ffca7a">Uint8Array</text>
+    <rect x="590" y="82" width="104" height="46" rx="8" fill="#0e1a25" stroke="#6a4c2c"/>
+    <text x="642" y="110" fill="#ffca7a">canvas / PNG</text>
+    <g stroke="#2f4a68" stroke-width="1.5" fill="none">
+      <path d="M126 74 H 152"/><path d="M272 74 H 298"/>
+      <path d="M418 74 H 444"/><path d="M564 74 H 578 V 43 H 590"/>
+      <path d="M578 74 V 105 H 590"/>
+    </g>
+  </g>
+</svg>
+</div>
+
+## Try it
+
+<div class="texgen-playground" data-texture="lab">
+<script type="text/plain" class="texgen-source">
+{
+  canvas: { width: 64, height: 64 },
+  textures: {
+    lab: {
+      frames: 4,
+      ops: [
+        { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+        { paint: { shape: { kind: "chamfer", rect: [8, 8, 56, 56], corner: 8 },
+                   fill: { kind: "brushed", colour: [50, 80, 110], brushed: 0.08 } } },
+      ],
+    },
+  },
+}
+</script>
+</div>
+
 ## Parsing
 
 ### `parseManifest(text: string): Manifest`

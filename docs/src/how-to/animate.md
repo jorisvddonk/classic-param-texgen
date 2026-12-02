@@ -11,6 +11,13 @@ t = 0.5                       // a single frame
 
 Everything that moves uses `t` (or `frame` directly for noise/static).
 
+## Animation, live
+
+<div class="texgen-gallery" data-gallery="content"></div>
+
+Tiles with several frames are playing in your browser right now. Nothing is a
+video: each tile is a fresh render of the same manifest at the next frame index.
+
 ## Make a six-frame screen
 
 ```json5
@@ -26,6 +33,28 @@ Render and inspect:
 texgen render manifests/example.json5 --out out --png
 ls out/png/panel.*.png
 ```
+
+## Scrub the frames yourself
+
+<div class="texgen-playground" data-texture="wave">
+<script type="text/plain" class="texgen-source">
+{
+  canvas: { width: 64, height: 64 },
+  textures: {
+    wave: {
+      frames: 8,
+      ops: [
+        { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+        { paint: { shape: { kind: "rect", rect: [6, 6, 58, 58] },
+                   fill: { kind: "flat", colour: [8, 10, 12] },
+                   border: { width: 2, style: "inset", colour: [26, 30, 36] },
+                   content: { kind: "wave", ink: [80, 230, 200], ink2: [190, 230, 255] } } },
+      ],
+    },
+  },
+}
+</script>
+</div>
 
 ## Slow it down or speed it up
 

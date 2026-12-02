@@ -7,6 +7,13 @@ the same geometry model.
 { kind: "chamfer", rect: [2, 2, 62, 62], corner: 10, inset: 0 }
 ```
 
+## All six kinds, rendered live
+
+<div class="texgen-gallery" data-gallery="shapes"></div>
+
+Hover a tile for its geometry. Every silhouette above is a byte mask from the
+same rasteriser used by the CLI.
+
 ## Fields
 
 | field | type | default | applies to |
@@ -33,6 +40,39 @@ pixels and may exceed the canvas; drawing is clipped.
   matters.
 - `mask` — the union of the `rects`. Intended for pixel-exact data exported from
   another tool, not for hand authoring.
+
+<div class="texgen-playground" data-texture="round">
+<script type="text/plain" class="texgen-source">
+{
+  canvas: { width: 64, height: 64 },
+  textures: {
+    round: {
+      ops: [
+        { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+        { paint: { shape: { kind: "round", rect: [10, 10, 54, 54], radius: 14 },
+                   fill: { kind: "flat", colour: [60, 150, 200] } } },
+      ],
+    },
+    chamfer: {
+      ops: [
+        { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+        { paint: { shape: { kind: "chamfer", rect: [10, 10, 54, 54], corner: 14 },
+                   fill: { kind: "flat", colour: [60, 150, 200] } } },
+      ],
+    },
+    polygon: {
+      ops: [
+        { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+        { paint: { shape: { kind: "polygon",
+                            points: [[32, 6], [40, 24], [58, 24], [44, 36], [50, 56],
+                                     [32, 44], [14, 56], [20, 36], [6, 24], [24, 24]] },
+                   fill: { kind: "flat", colour: [60, 150, 200] } } },
+      ],
+    },
+  },
+}
+</script>
+</div>
 
 ## chamfer vs round
 

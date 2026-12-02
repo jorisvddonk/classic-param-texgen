@@ -3,6 +3,13 @@
 `content` is a small generator attached to a screen shape. It paints inside the
 shape mask, in the shape's box, and animates with the frame index.
 
+## Every screen kind, live
+
+<div class="texgen-gallery" data-gallery="content"></div>
+
+Animated kinds are running: watch `wave`, `fire`, `camera` and `plasma` change
+as the frame index advances.
+
 ## A minimal screen
 
 ```json5

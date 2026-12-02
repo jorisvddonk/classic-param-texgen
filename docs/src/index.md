@@ -1,5 +1,12 @@
 # classic-param-texgen
 
+<div class="tg-hero">
+<div class="tg-kicker">palette-indexed texture lab</div>
+<h2>Describe it. Watch it render.</h2>
+<p>Every image below is drawn by the real engine in your browser — not a screenshot. Edit the JSON, scrub the frames, hover a pixel. The same bytes come out of the CLI.</p>
+<div class="tg-chips"><span class="tg-chip">64×64</span><span class="tg-chip">256-colour palette</span><span class="tg-chip">Python + TypeScript</span><span class="tg-chip">byte-for-byte parity</span></div>
+</div>
+
 A generator for classic, palette-indexed game textures. You describe a texture
 in a **manifest** — shapes, fills, bezels, generated screen content, effects —
 and the engine renders it to palette indices, with an explicit transparent
@@ -14,6 +21,57 @@ The same renderer exists twice:
 
 Both are validated **byte for byte** against committed golden hashes, so a
 preview in the editor is exactly what the CLI writes.
+
+## Shapes, live
+
+<div class="texgen-gallery" data-gallery="shapes"></div>
+
+## Fills, live
+
+<div class="texgen-gallery" data-gallery="fills"></div>
+
+## Poke a texture
+
+<div class="texgen-playground" data-texture="lab">
+<script type="text/plain" class="texgen-source">
+{
+  canvas: { width: 64, height: 64 },
+  textures: {
+    lab: {
+      frames: 6,
+      seed: "lab",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [6, 9, 14] } } },
+        { paint: {
+            shape: { kind: "chamfer", rect: [5, 5, 59, 59], corner: 9 },
+            fill: { kind: "brushed", colour: [30, 46, 60], brushed: 0.06 },
+            border: { width: 2, style: "raised", colour: [18, 26, 34],
+                      highlight: [66, 130, 170], shadow: [2, 4, 8] },
+        } },
+        { paint: {
+            shape: { kind: "rect", rect: [13, 13, 51, 51] },
+            fill: { kind: "flat", colour: [8, 12, 18] },
+            border: { width: 2, style: "inset", colour: [22, 30, 38] },
+            content: { kind: "wave", ink: [80, 230, 200],
+                       ink2: [190, 230, 255], speed: 1.2 },
+        } },
+        { paint: {
+            shape: { kind: "polygon",
+                     points: [[46, 8], [58, 8], [58, 20], [46, 20]] },
+            fill: { kind: "flat", colour: [8, 10, 12] },
+            trim: [
+              { side: "in", size: 12, colour: [4, 6, 8] },
+              { side: "in", size: 1, colour: [70, 4, 6] },
+              { side: "out", size: 1, colour: [8, 10, 64], style: "raised" },
+            ],
+        } },
+      ],
+    },
+  },
+}
+</script>
+</div>
 
 ## Where to start
 

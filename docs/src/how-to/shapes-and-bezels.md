@@ -4,6 +4,13 @@ A `paint` op is a shape, a fill, and optionally a border and content. Shapes are
 masks: fills, borders and content are all clipped by them, so a shape is the
 only place geometry is defined.
 
+## Shape menu, live
+
+<div class="texgen-gallery" data-gallery="shapes"></div>
+
+Six kinds, one rasteriser. A `mask` is just pre-painted data; the others are
+generated from numbers.
+
 ## Pick a shape
 
 ```json5
@@ -30,6 +37,13 @@ rasterising.
 ```
 
 `inset` is easier than hand-adjusting four numbers and keeps chamfers even.
+
+## Bezels, live
+
+<div class="texgen-gallery" data-gallery="borders"></div>
+
+The ring is dilation, not a second rectangle: it follows every corner of the
+silhouette.
 
 ## Add a bezel
 

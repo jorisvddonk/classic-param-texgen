@@ -1,5 +1,12 @@
 # Palette and alpha
 
+## Palette, live
+
+<div class="texgen-gallery" data-gallery="palette"></div>
+
+Every tile is one of the 256 quantisation targets. Hover for the index and the
+8-bit RGB the engine writes to a PNG.
+
 ## Palette
 
 ```json5

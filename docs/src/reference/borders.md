@@ -9,6 +9,13 @@ chamfers, circles and polygons.
   clip: [7, 7, 57, 57] }
 ```
 
+## Three styles, live
+
+<div class="texgen-gallery" data-gallery="borders"></div>
+
+The difference is one lit edge: `raised` lights the top/left, `inset` lights the
+bottom/right, `none` is a flat ring.
+
 ## Fields
 
 | field | type | default | notes |
@@ -42,4 +49,32 @@ you want. If the plate is tight, pass a clip rectangle.
 
 Because it is derived from the mask, a border on a `round` shape is curved
 without any special casing.
+
+<div class="texgen-playground" data-texture="raised">
+<script type="text/plain" class="texgen-source">
+{
+  canvas: { width: 64, height: 64 },
+  textures: {
+    raised: {
+      ops: [
+        { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+        { paint: { shape: { kind: "round", rect: [10, 10, 54, 54], radius: 12 },
+                   fill: { kind: "flat", colour: [34, 38, 42] },
+                   border: { width: 3, style: "raised", colour: [40, 90, 140],
+                             highlight: [150, 210, 255], shadow: [8, 18, 30] } } },
+      ],
+    },
+    inset: {
+      ops: [
+        { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+        { paint: { shape: { kind: "round", rect: [10, 10, 54, 54], radius: 12 },
+                   fill: { kind: "flat", colour: [34, 38, 42] },
+                   border: { width: 3, style: "inset", colour: [40, 90, 140],
+                             highlight: [150, 210, 255], shadow: [8, 18, 30] } } },
+      ],
+    },
+  },
+}
+</script>
+</div>
 

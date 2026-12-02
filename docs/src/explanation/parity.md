@@ -3,6 +3,33 @@
 There are two implementations of the renderer. "It looks the same" is not the
 standard; the standard is **the same bytes**.
 
+<div class="tg-diagram">
+<svg viewBox="0 0 760 170" role="img" aria-label="Golden hash parity">
+  <g font-family="monospace" font-size="11" text-anchor="middle">
+    <rect x="10" y="48" width="150" height="70" rx="8" fill="#0e1a25" stroke="#2f4a68"/>
+    <text x="85" y="74" fill="#d7e6f5">same manifest</text>
+    <text x="85" y="92" fill="#7f93a8" font-size="9">same palette</text>
+    <rect x="206" y="6" width="160" height="58" rx="8" fill="#0f1722" stroke="#3c6a48"/>
+    <text x="286" y="30" fill="#8dff9b">Python</text>
+    <text x="286" y="47" fill="#7f93a8" font-size="9">render → SHA-256</text>
+    <rect x="206" y="102" width="160" height="58" rx="8" fill="#0f1722" stroke="#2f4a68"/>
+    <text x="286" y="126" fill="#59d7ff">TypeScript</text>
+    <text x="286" y="143" fill="#7f93a8" font-size="9">render → SHA-256</text>
+    <rect x="412" y="48" width="150" height="70" rx="8" fill="#0e1a25" stroke="#2f4a68"/>
+    <text x="487" y="74" fill="#d7e6f5">compare</text>
+    <text x="487" y="92" fill="#7f93a8" font-size="9">every frame, every texture</text>
+    <rect x="600" y="48" width="152" height="70" rx="8" fill="#102018" stroke="#3c6a48"/>
+    <text x="676" y="74" fill="#8dff9b">PASS / FAIL</text>
+    <text x="676" y="92" fill="#7f93a8" font-size="9">no floating-point vibes</text>
+    <g stroke="#2f4a68" stroke-width="1.5" fill="none">
+      <path d="M160 68 H 182 V 35 H 206"/><path d="M160 98 H 182 V 131 H 206"/>
+      <path d="M366 35 H 388 V 74 H 412"/><path d="M366 131 H 388 V 92 H 412"/>
+      <path d="M562 83 H 600"/>
+    </g>
+  </g>
+</svg>
+</div>
+
 ## The golden file
 
 `manifests/<name>.golden.json` holds SHA-256 for every frame and for each

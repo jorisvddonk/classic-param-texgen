@@ -3,6 +3,13 @@
 A texture is an ordered list. Each op either paints or applies an effect to the
 whole canvas. Order is significant: later ops cover earlier ones.
 
+## Effects, live
+
+<div class="texgen-gallery" data-gallery="ops"></div>
+
+Hover a tile to see which op changed it. The difference between the two pairs is
+one extra op in the list.
+
 ## `paint`
 
 ```json5

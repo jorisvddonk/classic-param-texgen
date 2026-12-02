@@ -1,5 +1,15 @@
 # Render from the command line
 
+<div class="tg-terminal">
+<div class="tg-term-bar"><i></i><i></i><i></i> texgen render</div>
+<pre><span class="p">$</span> texgen render manifests/example.json5 --out out --png
+<span class="c">panel</span>      frame 0..5  → out/raw/panel.00.idx … out/png/panel.00.png
+<span class="c">lamp</span>       frame 0..1  → out/raw/lamp.00.idx  … out/png/lamp.00.png
+<span class="c">plasma</span>     frame 0..5  → out/raw/plasma.00.idx
+<span class="c">polytrim</span>   frame 0     → out/raw/polytrim.00.idx
+<span class="d">4 textures · 15 frames · palette example-palette.256</span></pre>
+</div>
+
 ## Render every texture
 
 ```sh
@@ -15,6 +25,13 @@ out/png/<name>.<frame>.png     preview (only with --png)
 
 `--out` defaults to `out`. The raw indices are what a game engine consumes; the
 PNG is for reviewing.
+
+## See the fills it writes
+
+<div class="texgen-gallery" data-gallery="fills"></div>
+
+The planner, brusher and plasma all end up as palette indices — the PNG is only
+a preview.
 
 ## Render one texture
 

@@ -4,6 +4,11 @@ The editor renders with the TypeScript engine: previews are computed in your
 browser, not fetched as images. This tutorial walks through the main loop:
 look, change, see, verify.
 
+<figure class="tg-shot">
+<img src="../images/editor-overview.png" alt="The texture editor: gallery on the left, canvas in the middle, inspector on the right" />
+<figcaption>The editor: texture gallery, live canvas, and the inspector you will be using for everything below.</figcaption>
+</figure>
+
 ## 1. Start the server
 
 ```sh
@@ -116,6 +121,11 @@ Masks are not numbers any more. Select a texture and press **+ mask**: the
 **MASK TOOLS** panel appears in the inspector (and the same controls in the
 toolbar): paint/stop, erase, clear, brush size. `B` toggles painting.
 
+<figure class="tg-shot">
+<img src="../images/editor-mask-tools.png" alt="MASK TOOLS panel with paint mask, erase, clear and brush size" />
+<figcaption>Select a mask-shaped op and the mask tools appear in the inspector.</figcaption>
+</figure>
+
 - drag on the canvas to paint; the brush size is a slider, **erase** removes,
   **clear** empties the layer
 - the painted pixels are decomposed into the rectangle runs the manifest
@@ -168,6 +178,11 @@ other ops stay shared:
 
 The manifest records this as `frame_patches: { "N": { "op": { ...op } } }`.
 
+<figure class="tg-shot">
+<img src="../images/editor-frame-tools.png" alt="Frame tools panel with shared/local badge, make frame local and revert op" />
+<figcaption>Frame tools: one button promotes the frame, the other drops the selected op's local copy.</figcaption>
+</figure>
+
 If you change the op list itself (add, remove, reorder, `+ mask`, mask from
 colour), the frame gets a full copy instead: `frame_ops: { "N": [ ...ops ] }`.
 The inspector badge reads `local`, and **revert to shared** deletes the copy.
@@ -200,7 +215,17 @@ Try `in 48` black, `in 2` red, `out 2` blue on one polygon: a black polygon
 with a red inner outline and a blue outer outline from a single op. The
 [Trims reference](../reference/trims.md) has the manifest form.
 
+<figure class="tg-shot">
+<img src="../images/editor-trims.png" alt="Inspector showing a paint op with two edge trim bands" />
+<figcaption>Two trim bands on one mask op. Add as many as you like; the list paints in order.</figcaption>
+</figure>
+
 ## 17. Verify every frame
+
+<figure class="tg-shot">
+<img src="../images/editor-verify.png" alt="Verify tab after a passing run" />
+<figcaption>Verify renders every texture in the browser and checks the committed hashes.</figcaption>
+</figure>
 
 The **verify** tab renders every texture and compares SHA-256 per frame with
 the golden file. Edits change the output, so an edited manifest fails until you

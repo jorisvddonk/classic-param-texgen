@@ -1,0 +1,35 @@
+// Bundle the live documentation components into docs/src/playground.js.
+//
+//   cd web && node tools/build_docs_playground.mjs
+//
+// The book loads that file on every page. It imports the real TypeScript
+// engine, so every gallery tile and playground is rendered exactly like the
+// CLI preview.
+
+import { build } from "esbuild";
+import { readFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const web = resolve(here, "..");
+const root = resolve(web, "..");
+
+const palette = await readFile(join(root, "manifests", "example-palette.256"));
+const paletteB64 = palette.toString("base64");
+
+await build({
+  entryPoints: [join(web, "src", "docs", "playground.ts")],
+  bundle: true,
+  format: "iife",
+  target: "es2020",
+  minify: true,
+  legalComments: "none",
+  define: {
+    __PALETTE_B64__: JSON.stringify(paletteB64),
+  },
+  outfile: join(root, "docs", "src", "playground.js"),
+  logLevel: "warning",
+});
+
+console.log(`docs playground -> docs/src/playground.js (${palette.length} byte palette)`);

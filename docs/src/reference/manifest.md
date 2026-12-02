@@ -4,6 +4,47 @@ A manifest is one JSON5 file. Comments, trailing commas and unquoted keys are
 allowed. The pydantic models in `src/texgen/model.py` are authoritative, and
 `texgen schema` prints the JSON Schema generated from them.
 
+## Shape of the document
+
+<div class="tg-diagram">
+<svg viewBox="0 0 780 190" role="img" aria-label="Manifest hierarchy">
+  <rect x="8" y="60" width="130" height="64" rx="8" fill="#0e1a25" stroke="#2f4a68"/>
+  <text x="73" y="86" fill="#d7e6f5" font-family="monospace" font-size="13" text-anchor="middle">Manifest</text>
+  <text x="73" y="104" fill="#7f93a8" font-family="monospace" font-size="10" text-anchor="middle">version · name</text>
+  <rect x="188" y="8" width="130" height="52" rx="7" fill="#0f1722" stroke="#2f4a68"/>
+  <text x="253" y="30" fill="#59d7ff" font-family="monospace" font-size="12" text-anchor="middle">canvas</text>
+  <text x="253" y="47" fill="#7f93a8" font-family="monospace" font-size="10" text-anchor="middle">width · height</text>
+  <rect x="188" y="70" width="130" height="52" rx="7" fill="#0f1722" stroke="#2f4a68"/>
+  <text x="253" y="92" fill="#59d7ff" font-family="monospace" font-size="12" text-anchor="middle">palette</text>
+  <text x="253" y="109" fill="#7f93a8" font-family="monospace" font-size="10" text-anchor="middle">256 colours · bits</text>
+  <rect x="188" y="132" width="130" height="52" rx="7" fill="#0f1722" stroke="#2f4a68"/>
+  <text x="253" y="154" fill="#59d7ff" font-family="monospace" font-size="12" text-anchor="middle">textures</text>
+  <text x="253" y="171" fill="#7f93a8" font-family="monospace" font-size="10" text-anchor="middle">name → Texture</text>
+  <rect x="368" y="40" width="160" height="112" rx="8" fill="#0d1822" stroke="#3c6a48"/>
+  <text x="448" y="64" fill="#8dff9b" font-family="monospace" font-size="12" text-anchor="middle">Texture</text>
+  <text x="448" y="82" fill="#7f93a8" font-family="monospace" font-size="10" text-anchor="middle">frames · seed</text>
+  <text x="448" y="98" fill="#7f93a8" font-family="monospace" font-size="10" text-anchor="middle">ops · guides</text>
+  <text x="448" y="114" fill="#7f93a8" font-family="monospace" font-size="10" text-anchor="middle">frame_ops</text>
+  <text x="448" y="130" fill="#7f93a8" font-family="monospace" font-size="10" text-anchor="middle">frame_patches</text>
+  <rect x="578" y="18" width="190" height="66" rx="8" fill="#0e1a25" stroke="#6a4c2c"/>
+  <text x="673" y="42" fill="#ffca7a" font-family="monospace" font-size="12" text-anchor="middle">Op[]</text>
+  <text x="673" y="60" fill="#7f93a8" font-family="monospace" font-size="10" text-anchor="middle">paint · bevel · lines</text>
+  <text x="673" y="74" fill="#7f93a8" font-family="monospace" font-size="10" text-anchor="middle">grain · alpha</text>
+  <rect x="578" y="106" width="190" height="66" rx="8" fill="#0e1a25" stroke="#6a4c2c"/>
+  <text x="673" y="130" fill="#ffca7a" font-family="monospace" font-size="12" text-anchor="middle">Paint</text>
+  <text x="673" y="148" fill="#7f93a8" font-family="monospace" font-size="10" text-anchor="middle">shape · fill · border</text>
+  <text x="673" y="162" fill="#7f93a8" font-family="monospace" font-size="10" text-anchor="middle">trim · content · clip</text>
+  <g stroke="#2f4a68" stroke-width="1.5" fill="none">
+    <path d="M138 92 H 176 V 34 H 188"/>
+    <path d="M176 92 H 188"/>
+    <path d="M176 92 V 158 H 188"/>
+    <path d="M318 92 H 356 V 96 H 368"/>
+    <path d="M528 96 H 566 V 51 H 578"/>
+    <path d="M528 96 H 566 V 139 H 578"/>
+  </g>
+</svg>
+</div>
+
 ## Top level
 
 ```json5
@@ -92,6 +133,44 @@ replace the matching indices of `ops` for that frame. The index is the position
 in the shared `ops` list, so structural edits to that list can shift it. The editor creates these
 automatically when you edit one op on a shared frame, and **revert op** removes
 the patch.
+
+## Live manifest
+
+Three frames from one texture: frame 0 uses `ops`, frame 1 patches op 1 through
+`frame_patches`, frame 2 replaces the whole list with `frame_ops`. Scrub the
+frame slider.
+
+<div class="texgen-playground" data-texture="local">
+<script type="text/plain" class="texgen-source">
+{
+  canvas: { width: 64, height: 64 },
+  textures: {
+    local: {
+      frames: 3,
+      seed: "local",
+      ops: [
+        { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+        { paint: { shape: { kind: "chamfer", rect: [8, 8, 56, 56], corner: 10 },
+                   fill: { kind: "flat", colour: [40, 80, 120] } } },
+      ],
+      frame_patches: {
+        "1": {
+          "1": { paint: { shape: { kind: "chamfer", rect: [8, 8, 56, 56], corner: 10 },
+                          fill: { kind: "flat", colour: [130, 36, 36] } } },
+        },
+      },
+      frame_ops: {
+        "2": [
+          { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+          { paint: { shape: { kind: "chamfer", rect: [8, 8, 56, 56], corner: 10 },
+                     fill: { kind: "flat", colour: [36, 130, 60] } } },
+        ],
+      },
+    },
+  },
+}
+</script>
+</div>
 
 ## Minimal valid manifest
 

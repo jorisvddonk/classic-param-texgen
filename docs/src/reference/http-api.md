@@ -3,6 +3,36 @@
 Started by `texgen serve MANIFEST`. All responses are `no-store` where it
 matters; the server is a local development tool, not a public service.
 
+<div class="tg-diagram">
+<svg viewBox="0 0 780 230" role="img" aria-label="Read-only HTTP API sequence">
+  <g font-family="monospace" font-size="11" text-anchor="middle">
+    <rect x="20" y="12" width="170" height="44" rx="7" fill="#0e1a25" stroke="#2f4a68"/>
+    <text x="105" y="39" fill="#d7e6f5">browser / script</text>
+    <rect x="590" y="12" width="170" height="44" rx="7" fill="#0f1722" stroke="#3c6a48"/>
+    <text x="675" y="39" fill="#8dff9b">texgen serve</text>
+    <g stroke="#2f4a68" stroke-width="1.4" fill="none">
+      <path d="M40 74 H 740"/><path d="M40 122 H 740"/><path d="M40 170 H 740"/>
+    </g>
+    <g font-size="10">
+      <text x="105" y="68" fill="#59d7ff">GET /api/manifest</text>
+      <text x="675" y="68" fill="#7f93a8">JSON5 text + hash + parsed value</text>
+      <text x="105" y="116" fill="#59d7ff">GET /api/render/panel/0.png</text>
+      <text x="675" y="116" fill="#7f93a8">PNG, alpha index honoured</text>
+      <text x="105" y="164" fill="#59d7ff">GET /api/render/panel/0.idx</text>
+      <text x="675" y="164" fill="#7f93a8">raw bytes + X-* headers</text>
+      <text x="105" y="210" fill="#ff7a86">POST /api/edit</text>
+      <text x="675" y="210" fill="#ff7a86">405 · the server never writes</text>
+    </g>
+    <g stroke="#2f4a68" stroke-width="1.2" fill="none">
+      <path d="M260 80 H 520"/><path d="M260 128 H 520"/><path d="M260 176 H 520"/>
+    </g>
+    <g stroke="#5b2630" stroke-width="1.2" fill="none">
+      <path d="M260 216 H 520" stroke-dasharray="4 3"/>
+    </g>
+  </g>
+</svg>
+</div>
+
 ## Manifest
 
 ### `GET /api/manifest`
@@ -72,9 +102,9 @@ Both forms at once:
   "png": "<base64>", "indices": "<base64>", "manifest_hash": "…" }
 ```
 
-Rendering endpoints read the in-memory manifest; edits go through `/api/edit`.
-The browser editor does not use these endpoints for previews — it renders
-client-side — but they are useful for scripts and other clients.
+Rendering endpoints read the in-memory manifest. The browser editor does not
+use these endpoints for previews — it renders client-side — but they are useful
+for scripts and other clients.
 
 ## Read-only by design
 

@@ -24,6 +24,13 @@ pickers. Large `in` sizes fill the whole interior; later trims then
 overwrite the edge bands, so the list reads outside-in (or inside-out) like
 layers.
 
+## Live trim gallery
+
+<div class="texgen-gallery" data-gallery="trims"></div>
+
+Left to right: no trim, a 2px `in` band, a 2px `out` band, and the stacked
+black/red/blue example. The last tile is a raised inner rim.
+
 ## Fields
 
 | field | type | default | notes |
@@ -34,6 +41,41 @@ layers.
 | `style` | `raised` \| `inset` \| `none` | `none` | optional edge lighting |
 | `highlight` | `[r,g,b]` | `[92, 92, 84]` | lit edge |
 | `shadow` | `[r,g,b]` | `[6, 6, 6]` | shaded edge |
+
+## Play with the stack
+
+<div class="texgen-playground" data-texture="stack">
+<script type="text/plain" class="texgen-source">
+{
+  canvas: { width: 64, height: 64 },
+  textures: {
+    stack: {
+      ops: [
+        { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+        { paint: {
+            shape: { kind: "polygon", points: [[12, 8], [52, 8], [52, 56], [12, 56]] },
+            fill: { kind: "flat", colour: [26, 28, 30] },
+            trim: [
+              { side: "in", size: 64, colour: [0, 0, 0] },
+              { side: "in", size: 3, colour: [70, 4, 6] },
+              { side: "out", size: 3, colour: [8, 10, 64], style: "raised",
+                highlight: [40, 42, 100], shadow: [2, 2, 20] },
+            ] } },
+      ],
+    },
+    rim: {
+      ops: [
+        { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+        { paint: { shape: { kind: "round", rect: [10, 10, 54, 54], radius: 12 },
+                   fill: { kind: "flat", colour: [30, 32, 34] },
+                   trim: [{ side: "in", size: 4, colour: [60, 64, 68], style: "raised",
+                            highlight: [190, 210, 230], shadow: [4, 6, 10] }] } },
+      ],
+    },
+  },
+}
+</script>
+</div>
 
 ## Distance
 

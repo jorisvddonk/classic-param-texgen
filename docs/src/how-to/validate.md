@@ -3,6 +3,40 @@
 "Pixel perfect" is checked with hashes, not eyeballs. The repository carries a
 golden file per manifest: SHA-256 for every frame and every texture.
 
+<div class="tg-diagram">
+<svg viewBox="0 0 780 190" role="img" aria-label="Parity is checked with hashes">
+  <g font-family="monospace" font-size="11" text-anchor="middle">
+    <rect x="10" y="60" width="140" height="64" rx="8" fill="#0e1a25" stroke="#2f4a68"/>
+    <text x="80" y="86" fill="#d7e6f5">manifest</text>
+    <text x="80" y="103" fill="#7f93a8" font-size="9">+ palette</text>
+    <rect x="196" y="14" width="150" height="64" rx="8" fill="#0f1722" stroke="#3c6a48"/>
+    <text x="271" y="40" fill="#8dff9b">Python render</text>
+    <text x="271" y="57" fill="#7f93a8" font-size="9">reference</text>
+    <rect x="196" y="108" width="150" height="64" rx="8" fill="#0f1722" stroke="#2f4a68"/>
+    <text x="271" y="134" fill="#59d7ff">TypeScript render</text>
+    <text x="271" y="151" fill="#7f93a8" font-size="9">browser + Node</text>
+    <rect x="392" y="14" width="130" height="64" rx="8" fill="#0e1a25" stroke="#2f4a68"/>
+    <text x="457" y="40" fill="#d7e6f5">SHA-256</text>
+    <text x="457" y="57" fill="#7f93a8" font-size="9">per frame</text>
+    <rect x="392" y="108" width="130" height="64" rx="8" fill="#0e1a25" stroke="#2f4a68"/>
+    <text x="457" y="134" fill="#d7e6f5">SHA-256</text>
+    <text x="457" y="151" fill="#7f93a8" font-size="9">per frame</text>
+    <circle cx="596" cy="92" r="34" fill="#102018" stroke="#3c6a48"/>
+    <text x="596" y="88" fill="#8dff9b" font-size="12">PASS</text>
+    <text x="596" y="104" fill="#7f93a8" font-size="9">or FAIL</text>
+    <rect x="664" y="60" width="104" height="64" rx="8" fill="#0e1a25" stroke="#6a4c2c"/>
+    <text x="716" y="86" fill="#ffca7a">golden</text>
+    <text x="716" y="103" fill="#7f93a8" font-size="9">committed</text>
+    <g stroke="#2f4a68" stroke-width="1.5" fill="none">
+      <path d="M150 78 H 172 V 46 H 196"/><path d="M150 106 H 172 V 140 H 196"/>
+      <path d="M346 46 H 392"/><path d="M346 140 H 392"/>
+      <path d="M522 46 H 562 V 74"/><path d="M522 140 H 562 V 110"/>
+      <path d="M630 92 H 664"/>
+    </g>
+  </g>
+</svg>
+</div>
+
 ## Run the checks
 
 ```sh
@@ -63,7 +97,12 @@ PASS — 228 frames, 64 textures, 155 ms
 ```sh
 uv run pytest -q
 (cd web && npm ci && node tools/validate.mjs)
+(cd web && npm run docs:playground && npm run docs:check)
+mdbook build docs
 ```
+
+`docs:check` enforces that every chapter has a live visual and that every
+playground has embedded manifest source.
 
 No retail data, no images in the golden: only the manifest, its palette and
 hashes.

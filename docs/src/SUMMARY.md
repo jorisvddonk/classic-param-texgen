@@ -1,6 +1,7 @@
 # Summary
 
 [Introduction](index.md)
+- [Texture lab](playground.md)
 
 # Tutorials
 

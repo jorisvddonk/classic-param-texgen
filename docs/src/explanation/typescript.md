@@ -3,6 +3,30 @@
 The goal was realtime editing in the browser with pixel-exact output. That
 implies the renderer has to run there.
 
+## Try the result
+
+<div class="texgen-playground" data-texture="plasma">
+<script type="text/plain" class="texgen-source">
+{
+  canvas: { width: 64, height: 64 },
+  textures: {
+    plasma: {
+      frames: 6,
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "plasma", colour: [3, 6, 16], colour2: [44, 12, 56],
+                           scale: 1.3, speed: 0.9 } } },
+        { paint: { shape: { kind: "polygon", points: [[8, 8], [56, 8], [56, 56], [8, 56]] },
+                   fill: { kind: "none" },
+                   trim: [{ side: "in", size: 2, colour: [70, 4, 6] },
+                          { side: "out", size: 2, colour: [8, 10, 64] }] } },
+      ],
+    },
+  },
+}
+</script>
+</div>
+
 ## Options considered
 
 | option | verdict |

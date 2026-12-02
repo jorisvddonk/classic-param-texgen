@@ -2,9 +2,16 @@
 
 Parameterised generation of classic, palette-indexed game textures.
 
+![The texture editor: gallery, live canvas and inspector](docs/src/images/editor-overview.png)
+
+> **Live docs:** the mdBook in `docs/` ships interactive playgrounds and
+> galleries that render with the real TypeScript engine in your browser.
+> Run `npm --prefix web run docs:playground`, then `mdbook serve docs`, and open
+> the **Texture lab**. Edit JSON, scrub frames, hover pixels.
+
 A manifest (JSON5) describes a palette and a set of textures as ordered ops —
-shapes + fills, borders, generated screen content, and whole-canvas effects
-(bevel, guide lines, grain, alpha). The output is palette **indices** with an
+shapes + fills, borders, layered edge trims, generated screen content, and
+whole-canvas effects (bevel, guide lines, grain, alpha). The output is palette **indices** with an
 explicit transparent index, so the same data can be previewed as RGBA and
 loaded by an engine.
 

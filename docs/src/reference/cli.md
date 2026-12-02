@@ -4,6 +4,44 @@
 texgen [--version] <command> …
 ```
 
+<div class="tg-terminal">
+<div class="tg-term-bar"><i></i><i></i><i></i> texgen</div>
+<pre><span class="p">$</span> texgen --version
+classic-param-texgen 0.1.0
+<span class="p">$</span> texgen render manifests/example.json5 --out out --png
+<span class="c">panel</span>     6 frames
+<span class="c">lamp</span>      2 frames
+<span class="c">plasma</span>    6 frames
+<span class="c">polytrim</span>  1 frame
+<span class="d">wrote 15 frames to out/raw and out/png</span></pre>
+</div>
+
+<div class="tg-diagram">
+<svg viewBox="0 0 760 130" role="img" aria-label="CLI command pipeline">
+  <g font-family="monospace" font-size="11" text-anchor="middle">
+    <rect x="8" y="32" width="130" height="64" rx="8" fill="#0e1a25" stroke="#2f4a68"/>
+    <text x="73" y="58" fill="#d7e6f5">manifest</text>
+    <text x="73" y="75" fill="#7f93a8" font-size="9">+ palette</text>
+    <rect x="176" y="32" width="150" height="64" rx="8" fill="#0f1722" stroke="#3c6a48"/>
+    <text x="251" y="58" fill="#8dff9b">texgen render</text>
+    <text x="251" y="75" fill="#7f93a8" font-size="9">--texture · --out · --png</text>
+    <rect x="364" y="10" width="160" height="48" rx="8" fill="#0e1a25" stroke="#6a4c2c"/>
+    <text x="444" y="32" fill="#ffca7a">raw/&lt;name&gt;.NN.idx</text>
+    <text x="444" y="48" fill="#7f93a8" font-size="9">palette indices</text>
+    <rect x="364" y="70" width="160" height="48" rx="8" fill="#0e1a25" stroke="#6a4c2c"/>
+    <text x="444" y="92" fill="#ffca7a">png/&lt;name&gt;.NN.png</text>
+    <text x="444" y="108" fill="#7f93a8" font-size="9">preview only</text>
+    <rect x="562" y="32" width="190" height="64" rx="8" fill="#0f1722" stroke="#2f4a68"/>
+    <text x="657" y="58" fill="#59d7ff">texgen check</text>
+    <text x="657" y="75" fill="#7f93a8" font-size="9">renders in memory, no writes</text>
+    <g stroke="#2f4a68" stroke-width="1.5" fill="none">
+      <path d="M138 64 H 176"/><path d="M326 64 H 344 V 34 H 364"/>
+      <path d="M326 64 H 344 V 94 H 364"/><path d="M524 64 H 562"/>
+    </g>
+  </g>
+</svg>
+</div>
+
 ## `render`
 
 ```

@@ -10,11 +10,18 @@ A fill paints inside a shape mask. It never changes the shape.
 
 | field | type | default | notes |
 | --- | --- | --- | --- |
-| `kind` | `flat` \| `profile` \| `brushed` \| `none` | `flat` | `none` paints nothing |
+| `kind` | `flat` \| `profile` \| `brushed` \| `plasma` \| `none` | `flat` | `none` paints nothing |
 | `colour` | `[r,g,b]` | `[0,0,0]` | 0..255 RGB |
 | `stops` | `[[pos, [r,g,b]], …]` | `[]` | `profile` only; `pos` is 0..1 of canvas height |
 | `brushed` | float ≥ 0 | `0` | jitter amount (fraction of 255) |
 | `seed` | int | `0` | overrides the texture seed for jitter |
+| `colour2` | `[r,g,b]` | `[0,0,0]` | `plasma` second colour |
+| `scale` | float | `1.0` | `plasma` frequency |
+| `speed` | float | `1.0` | `plasma` animation speed |
+
+## Four fills, live
+
+<div class="texgen-gallery" data-gallery="fills"></div>
 
 ## `flat`
 
@@ -48,6 +55,49 @@ deterministic noise from `seed` (or the texture seed when `seed` is `0`).
 ```
 
 `brushed: 0.1` jitters by up to ±12.75 levels. `0.02` is a subtle grain.
+
+## `plasma`
+
+Classic demoscene plasma: four summed sines, normalised to 0..1 and mixed
+between `colour` and `colour2`. `scale` controls frequency, `speed` the
+animation. With one frame it renders a still; with several it moves.
+
+```json5
+{ kind: "plasma", colour: [3, 6, 16], colour2: [40, 12, 52],
+  scale: 1.2, speed: 0.8 }
+```
+
+<div class="texgen-playground" data-texture="profile">
+<script type="text/plain" class="texgen-source">
+{
+  canvas: { width: 64, height: 64 },
+  textures: {
+    profile: {
+      ops: [
+        { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+        { paint: { shape: { kind: "chamfer", rect: [10, 10, 54, 54], corner: 10 },
+                   fill: { kind: "profile", stops: [[0, [10, 14, 36]], [0.45, [72, 158, 214]], [1, [12, 22, 52]]] } } },
+      ],
+    },
+    brushed: {
+      ops: [
+        { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+        { paint: { shape: { kind: "chamfer", rect: [10, 10, 54, 54], corner: 10 },
+                   fill: { kind: "brushed", colour: [70, 132, 168], brushed: 0.12 } } },
+      ],
+    },
+    plasma: {
+      frames: 8,
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "plasma", colour: [3, 6, 16], colour2: [44, 12, 56],
+                           scale: 1.3, speed: 0.9 } } },
+      ],
+    },
+  },
+}
+</script>
+</div>
 
 A flat fill with a non-zero `brushed` value also gets the jitter, but no
 directional shading.

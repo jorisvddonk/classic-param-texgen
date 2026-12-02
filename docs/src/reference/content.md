@@ -19,6 +19,13 @@ box).
 | `speed` | float | `1.0` | animation multiplier |
 | `rows` | int or null | auto | `glyphs` row count |
 | `decay` | bool | `false` | `text`: fade into static |
+| `scale` | float | `1.0` | `plasma` frequency |
+
+## Every kind, live
+
+<div class="texgen-gallery" data-gallery="content"></div>
+
+Tiles with a moving picture are running the animation loop in your browser.
 
 Frame time is `t = frame / (frames - 1)` for multi-frame textures, else `0.5`.
 
@@ -86,6 +93,45 @@ A coolant window: a vertical gradient with a band moving with `t`.
 A feed of a drone turning on the spot: a red-lit hull that narrows and widens
 with `t`, running lights and sensor eyes.
 
+### `plasma`
+
+A full-screen plasma: summed sines mixed between `ink` and `ink2`, with `scale`
+for frequency. Unlike the other kinds it does not draw a dark background first;
+it replaces the whole box.
+
+```json5
+{ kind: "plasma", ink: [16, 8, 40], ink2: [110, 30, 120], scale: 1.2 }
+```
+
+<div class="texgen-playground" data-texture="text">
+<script type="text/plain" class="texgen-source">
+{
+  canvas: { width: 64, height: 64 },
+  textures: {
+    text: {
+      ops: [
+        { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+        { paint: { shape: { kind: "rect", rect: [6, 6, 58, 58] },
+                   fill: { kind: "flat", colour: [8, 10, 12] },
+                   border: { width: 2, style: "inset", colour: [26, 30, 36] },
+                   content: { kind: "text", lines: ["TEXGEN", "LIVE"], ink: [190, 232, 255] } } },
+      ],
+    },
+    wave: {
+      frames: 8,
+      ops: [
+        { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } },
+        { paint: { shape: { kind: "rect", rect: [6, 6, 58, 58] },
+                   fill: { kind: "flat", colour: [8, 10, 12] },
+                   border: { width: 2, style: "inset", colour: [26, 30, 36] },
+                   content: { kind: "wave", ink: [80, 230, 200], ink2: [190, 230, 255] } } },
+      ],
+    },
+  },
+}
+</script>
+</div>
+
 ## Choosing a kind
 
 | want | use |
@@ -98,4 +144,5 @@ with `t`, running lights and sensor eyes.
 | logo | `crest` |
 | non-screen machinery | `window` |
 | surveillance | `camera` |
+| a full-screen plasma | `plasma` |
 
