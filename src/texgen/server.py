@@ -29,11 +29,11 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import json5edit
-from .manifest import ManifestError, load
+from .manifest import ManifestError, load, loads
 from .model import Manifest
 from .palette import PaletteError, load_palette
 from .preview import frames_to_png
-from .render import Rendered, render
+from .render import Rendered, render, render_texture
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 WEB_DIST = ROOT / "web" / "dist"
@@ -45,6 +45,8 @@ class Project:
     def __init__(self, path: Path):
         self.path = path.resolve()
         self.text = ""
+        self.palette_path = self.path.parent / "missing.256"
+        self.golden_path = self.path.with_suffix(".golden.json")
         self.manifest: Manifest | None = None
         self.table = None
         self.rendered: dict[str, Rendered] = {}
@@ -59,6 +61,12 @@ class Project:
         try:
             self.manifest = load(self.path)
             self.table = load_palette(self.manifest.palette, self.path.parent)
+            spec = self.manifest.palette
+            if spec.file:
+                candidate = Path(spec.file)
+                if not candidate.is_absolute():
+                    candidate = self.path.parent / candidate
+                self.palette_path = candidate
         except (ManifestError, PaletteError) as error:
             raise RuntimeError(str(error)) from error
         self.rendered = render(self.manifest, self.table)
@@ -78,9 +86,20 @@ class Project:
         candidate = self.path.with_suffix(".json5.tmp")
         candidate.write_text(text)
         try:
-            manifest = load(candidate)
+            manifest = loads(text, str(candidate))
             table = load_palette(manifest.palette, self.path.parent)
-            rendered = render(manifest, table)
+            # validate and re-render only the textures the edit touched
+            names = set()
+            for path in [p for p, _ in updates] + [p for p, _, _ in inserts] \
+                    + [p for p, _ in deletes] + [p for p, _, _ in moves]:
+                if len(path) >= 2 and path[0] == "textures":
+                    names.add(str(path[1]))
+            if names and all(name in manifest.textures for name in names):
+                rendered = dict(self.rendered)
+                for name in names:
+                    rendered[name] = render_texture(manifest.textures[name], table)
+            else:
+                rendered = render(manifest, table)
         except Exception as error:
             candidate.unlink(missing_ok=True)
             raise ValueError(str(error)) from error
@@ -121,6 +140,19 @@ def create_app(path: str | Path) -> FastAPI:
             "hash": project.hash,
             "value": project.manifest.model_dump(exclude_none=True),
         }
+
+    @app.get("/api/palette.bin")
+    def palette_bin():
+        path = project.palette_path
+        return Response(path.read_bytes(), media_type="application/octet-stream",
+                        headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/golden")
+    def golden():
+        path = project.golden_path
+        if not path.exists():
+            raise HTTPException(404, f"no golden file at {path}")
+        return Response(path.read_text(), media_type="application/json")
 
     @app.get("/api/palette")
     def palette():

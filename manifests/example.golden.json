@@ -1,0 +1,36 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/example.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 2,
+  "frames": 8
+ },
+ "textures": {
+  "panel": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": 255,
+   "frames": [
+    "30e812e1417790faa11acf830d8de8e603b6e85202042cc1e6a183b8dd0c3f68",
+    "a3c6f2466f1a1218a270a06c4122e254407eaa083035733bab9beccf4cd28d3c",
+    "fcf8ec32e27cf1e7477770e85e1f52c779fd1a48e8457e4f9c4471e4b2aa083d",
+    "a3e40dcc35341fda8033f1a2e759feaa920eda98d30850cb4c422215f2618555",
+    "b6d72b1d39141ec1dff593c98703a6747c2bd5524e87fe8c91f21bd0dcdb246f",
+    "d4d6c9bd946cd70f87b953f94f366ff7d6434d62ba2996130f02d3b5a16a338e"
+   ],
+   "sha256": "def6dc57003ae9447217094c62a43378e3c26179c5ef28708a12d4b1c2a3d4ce"
+  },
+  "lamp": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "0eb0f74f45d48a666375757160d7cf3e54625d59141e46341ef43b4d6438854d",
+    "0eb0f74f45d48a666375757160d7cf3e54625d59141e46341ef43b4d6438854d"
+   ],
+   "sha256": "fa3fdca4af52c1c710a0d3501d0caf4588b7e888dcfae4a6abdea1956ca13d52"
+  }
+ }
+}

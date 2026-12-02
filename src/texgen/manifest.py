@@ -6,6 +6,7 @@ from pathlib import Path
 
 import json5
 
+from . import json5edit
 from .model import Manifest
 
 
@@ -13,16 +14,21 @@ class ManifestError(ValueError):
     pass
 
 
-def load(path: str | Path) -> Manifest:
-    path = Path(path)
+def loads(text: str, source: str = "<manifest>") -> Manifest:
+    """Parse JSON5 with the span parser, then validate with the models."""
     try:
-        data = json5.loads(path.read_text())
-    except Exception as error:  # json5 raises its own error types
-        raise ManifestError(f"{path}: {error}") from error
+        data = json5edit.parse(text).value
+    except Exception as error:
+        raise ManifestError(f"{source}: {error}") from error
     try:
         return Manifest.model_validate(data)
     except Exception as error:
-        raise ManifestError(f"{path}: {error}") from error
+        raise ManifestError(f"{source}: {error}") from error
+
+
+def load(path: str | Path) -> Manifest:
+    path = Path(path)
+    return loads(path.read_text(), str(path))
 
 
 def dumps(manifest: Manifest) -> str:

@@ -17,7 +17,55 @@ texgen check manifests/example.json5
 texgen schema > schema.json      # feeds the editor UI
 ```
 
-Status: core library, CLI, editor server and web UI are in place.
+Status: the renderer now runs **in the browser** (TypeScript port), the CLI and
+Python library remain the reference implementation, and both are validated
+pixel-for-pixel against each other.
+
+## Browser engine (TypeScript)
+
+`web/src/engine/` is a 1:1 port of the Python renderer:
+
+| file | ported from |
+| --- | --- |
+| `types.ts` | `model.py` |
+| `core.ts` | `field.py`, `palette.py`, `shapes.py`, `fills.py`, `borders.py`, `effects.py` |
+| `content.ts` | `content/__init__.py` |
+| `render.ts` | `render.py` |
+
+The editor renders every preview with this engine — no server round trip, no
+PNG downloads. Measured in Chrome: **64 textures / 228 frames in ~155 ms**
+(0.7 ms per frame), and a single-texture edit re-renders in a few ms.
+
+Parity details that matter for byte-identical output:
+
+- `pyRound` implements Python's round-half-to-even (JS `Math.round` differs).
+- `rnd` reproduces the 32-bit integer pipeline with `Math.imul` and `>>> 0`.
+- `seedOf` is CRC-32 over the latin-1 bytes, matching `zlib.crc32`.
+- fill profiles interpolate over the canvas height, like the Python painter.
+
+## Validation
+
+```sh
+uv run tools/render_hashes.py manifests/misc-slots.json5 manifests/misc-slots.golden.json
+cd web && npm run validate          # TypeScript engine vs golden, all frames
+```
+
+The golden file holds SHA-256 per frame and per texture. Current state:
+
+```
+PASS 64 textures, 228 frames in 314 ms (1.38 ms/frame)
+PASS 2 textures, 8 frames in 25 ms
+```
+
+The editor has a **verify** tab that renders everything in the browser and
+compares the same hashes with `crypto.subtle`:
+
+```
+PASS — 228 frames, 64 textures, 155 ms
+```
+
+So "pixel perfect" is checked, not asserted: Python ↔ TypeScript ↔ browser all
+agree on every byte.
 
 ## Editor
 

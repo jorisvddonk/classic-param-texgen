@@ -17,7 +17,7 @@ Supported edits:
 from __future__ import annotations
 
 import json
-import re
+import re  # used by the writer helpers
 from dataclasses import dataclass
 
 
@@ -50,20 +50,26 @@ class _Parser:
     # -- scanning ---------------------------------------------------------
     def skip(self) -> None:
         text = self.text
-        while self.i < len(text):
-            char = text[self.i]
+        length = len(text)
+        i = self.i
+        while i < length:
+            char = text[i]
             if char in _WS:
-                self.i += 1
-            elif text.startswith("//", self.i):
-                end = text.find("\n", self.i)
-                self.i = len(text) if end < 0 else end + 1
-            elif text.startswith("/*", self.i):
-                end = text.find("*/", self.i + 2)
-                if end < 0:
-                    raise self.error("unterminated block comment")
-                self.i = end + 2
-            else:
-                break
+                i += 1
+                continue
+            if char == "/" and i + 1 < length:
+                if text[i + 1] == "/":
+                    end = text.find("\n", i + 2)
+                    i = length if end < 0 else end + 1
+                    continue
+                if text[i + 1] == "*":
+                    end = text.find("*/", i + 2)
+                    if end < 0:
+                        raise self.error("unterminated block comment")
+                    i = end + 2
+                    continue
+            break
+        self.i = i
 
     def peek(self) -> str:
         self.skip()
@@ -103,11 +109,21 @@ class _Parser:
             if self.peek() in "\"'":
                 key = self.parse_string()
             else:
-                match = re.match(r"[A-Za-z_$][A-Za-z0-9_$]*", self.text[self.i:])
-                if not match:
+                start = self.i
+                text = self.text
+                length = len(text)
+                char = text[start] if start < length else ""
+                if not (char.isalpha() or char in "_$"):
                     raise self.error("expected a key")
-                key = match.group(0)
-                self.i += len(key)
+                end = start + 1
+                while end < length:
+                    char = text[end]
+                    if char.isalnum() or char in "_$":
+                        end += 1
+                    else:
+                        break
+                key = text[start:end]
+                self.i = end
             if self.i == key_start:
                 raise self.error("empty key")
             self.expect(":")
@@ -171,18 +187,48 @@ class _Parser:
             if self.text.startswith(literal, self.i):
                 self.i += len(literal)
                 return value
-        match = re.match(
-            r"[+-]?(?:0[xX][0-9a-fA-F]+|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)",
-            self.text[self.i:])
-        if not match:
-            raise self.error("expected a value")
-        token = match.group(0)
-        self.i += len(token)
-        if token.lower().startswith(("0x", "+0x", "-0x")):
+        text = self.text
+        length = len(text)
+        start = self.i
+        i = start
+        if i < length and text[i] in "+-":
+            i += 1
+        if i + 1 < length and text[i] == "0" and text[i + 1] in "xX":
+            i += 2
+            digits = i
+            while i < length and text[i] in "0123456789abcdefABCDEF":
+                i += 1
+            if i == digits:
+                raise self.error("bad hex number")
+            token = text[start:i]
+            self.i = i
             return int(token, 16)
-        if re.fullmatch(r"[+-]?\d+", token):
-            return int(token)
-        return float(token)
+        digits = False
+        while i < length and text[i].isdigit():
+            i += 1
+            digits = True
+        if i < length and text[i] == ".":
+            i += 1
+            while i < length and text[i].isdigit():
+                i += 1
+                digits = True
+        if not digits:
+            raise self.error("expected a value")
+        is_float = False
+        if i < length and text[i] in "eE":
+            j = i + 1
+            if j < length and text[j] in "+-":
+                j += 1
+            if j < length and text[j].isdigit():
+                is_float = True
+                i = j
+                while i < length and text[i].isdigit():
+                    i += 1
+        if "." in text[start:i]:
+            is_float = True
+        token = text[start:i]
+        self.i = i
+        return float(token) if is_float else int(token)
 
 
 def parse(source: str) -> Parsed:
