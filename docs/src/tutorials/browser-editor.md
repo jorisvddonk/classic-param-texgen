@@ -112,8 +112,9 @@ reload means the old file.
 
 ## 10. Paint a mask
 
-Masks are not numbers any more. Select a texture and press **+ mask**: a paint
-layer appears over the canvas.
+Masks are not numbers any more. Select a texture and press **+ mask**: the
+**MASK TOOLS** panel appears in the inspector (and the same controls in the
+toolbar): paint/stop, erase, clear, brush size. `B` toggles painting.
 
 - drag on the canvas to paint; the brush size is a slider, **erase** removes,
   **clear** empties the layer

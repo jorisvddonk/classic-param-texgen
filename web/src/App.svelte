@@ -302,6 +302,12 @@
              maskToRects(bits, meta.width, meta.height));
   }
 
+  function togglePaint() {
+    paintMode = !paintMode;
+    paintBits = null;
+    if (paintMode) showToast("painting mask — drag to paint, alt/right to erase");
+  }
+
   function clearMask() {
     const shape = maskShape();
     if (!shape || !shapePath) return;
@@ -520,6 +526,11 @@
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "y") {
       event.preventDefault();
       redo();
+      return;
+    }
+    if (event.key.toLowerCase() === "b" && !typing && isMask) {
+      event.preventDefault();
+      togglePaint();
       return;
     }
     if (event.key.toLowerCase() === "h" && !typing) {
@@ -920,7 +931,7 @@
               title="undo (⌘Z) — {past.length} step(s)">↶</button>
       <button class="icon" onclick={redo} disabled={!canRedo}
               title="redo (⇧⌘Z) — {future.length} step(s)">↷</button>
-      <span class="muted hint">space play · drag labels to scrub · H hides · ⌘/ctrl-click multi-selects</span>
+      <span class="muted hint">space play · drag numbers · H hide · B paint mask · ⌘-click multi-select</span>
       <span class="badge client">client-rendered</span>
       <a class="docs" href="/book/" target="_blank" rel="noreferrer">docs</a>
       {#if staticMode}<span class="badge">static</span>{/if}
@@ -972,6 +983,9 @@
             </svg>
           {/if}
         </div>
+        {#if paintMode && isMask}
+          <div class="painthint">painting · brush {brush} · alt/right-drag erases</div>
+        {/if}
         <div class="hud">
           {#if shapeRect || activeBox}
             {@const rect = previewRect ?? shapeRect ?? activeBox}
@@ -1113,6 +1127,27 @@
           {#if multi.length > 1}<span class="muted">{multi.length} selected</span>{/if}
         </div>
 
+        {#if isMask}
+          <section class="masktools">
+            <div class="maskhead">mask tools</div>
+            <div class="maskrow">
+              <button class:on={paintMode} onclick={togglePaint}>
+                {paintMode ? "stop painting" : "paint mask"}
+              </button>
+              <button class:on={eraser} onclick={() => (eraser = !eraser)}>erase</button>
+              <button onclick={clearMask}>clear</button>
+            </div>
+            <label class="brushrow">brush
+              <input type="range" min="1" max="12" bind:value={brush} />
+              <span class="muted">{brush}</span>
+            </label>
+            <p class="muted hintline">
+              drag on the canvas to paint · alt or right-drag erases · one undo
+              per stroke
+            </p>
+          </section>
+        {/if}
+
         {#if textureValue.ops?.[selectedOp]}
           <OpEditor op={textureValue.ops[selectedOp]}
                     path={[...rootPath, "ops", selectedOp]}
@@ -1215,6 +1250,25 @@
   .canvas.painting .overlay { pointer-events: none; opacity: .45; }
   .brush { display: flex; align-items: center; gap: 4px; font-size: 11px; }
   .brush input { width: 80px; }
+
+  .masktools { border: 1px solid #2b3542; border-radius: 6px; padding: 8px 10px;
+               margin: 10px 0; background: #10161d; display: flex;
+               flex-direction: column; gap: 6px; }
+  .maskhead { color: #7cc4ff; font-size: 11px; text-transform: uppercase;
+              letter-spacing: .06em; }
+  .maskrow { display: flex; gap: 6px; flex-wrap: wrap; }
+  .maskrow button { background: #1b222a; color: #cfe0f0; border: 1px solid #2b3542;
+                    border-radius: 4px; padding: 2px 8px; font: inherit;
+                    cursor: pointer; }
+  .maskrow button.on { border-color: #4a90d9; background: #16202b; color: #e6ebf2; }
+  .brushrow { display: flex; align-items: center; gap: 6px; font-size: 11px;
+              color: #7f8894; }
+  .brushrow input { flex: 1; }
+  .hintline { font-size: 10px; margin: 0; line-height: 1.3; }
+  .painthint { position: absolute; top: 6px; left: 50%;
+               transform: translateX(-50%); background: #0b0f13cc;
+               color: #9fd0ff; font-size: 11px; padding: 2px 8px;
+               border-radius: 4px; z-index: 3; pointer-events: none; }
   .overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .overlay .shape { fill: rgba(74, 144, 217, .10); stroke: #4a90d9;
                     stroke-width: 0.5; cursor: move; }
