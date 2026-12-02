@@ -67,6 +67,19 @@ PASS — 228 frames, 64 textures, 155 ms
 So "pixel perfect" is checked, not asserted: Python ↔ TypeScript ↔ browser all
 agree on every byte.
 
+## Server-free bundle
+
+```sh
+texgen bundle manifests/misc-slots.json5 --out dist-web
+python3 -m http.server 8011 -d dist-web   # or any static host
+```
+
+The bundle contains the built editor plus `data/manifest.json5`,
+`data/palette.256` and `data/golden.json`. Open it from any static server and
+everything — gallery, preview, playback, the verify tab — runs in the browser,
+with editing disabled ("static" badge). Verified: 64 textures, 228 frames,
+PASS in 142 ms.
+
 ## Editor
 
 ```sh

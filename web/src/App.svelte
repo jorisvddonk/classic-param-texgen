@@ -38,10 +38,26 @@
     return res;
   };
 
+  let staticMode = false;
+
+  async function fetchManifest() {
+    const api = await fetch("/api/manifest");
+    if (api.ok) {
+      const meta = await api.json();
+      return { text: meta.text, value: meta.value, hash: meta.hash,
+               paletteURL: "/api/palette.bin", goldenURL: "/api/golden" };
+    }
+    staticMode = true;
+    const text = await (await fetch("data/manifest.json5")).text();
+    return { text, value: null, hash: null, paletteURL: "data/palette.256",
+             goldenURL: "data/golden.json" };
+  }
+
   onMount(async () => {
     try {
       await loadAll(false);
-      golden = await fetch("/api/golden").then(r => (r.ok ? r.json() : null))
+      const meta = staticMode ? { goldenURL: "data/golden.json" } : { goldenURL: "/api/golden" };
+      golden = await fetch(meta.goldenURL).then(r => (r.ok ? r.json() : null))
         .catch(() => null);
     } catch (e) {
       error = String(e);
@@ -51,14 +67,16 @@
   onDestroy(() => stop());
 
   async function loadAll(keepSelection) {
-    const [meta, paletteBytes] = await Promise.all([
-      api("/api/manifest").then(r => r.json()),
-      api("/api/palette.bin").then(r => r.arrayBuffer()),
-    ]);
+    const meta = await fetchManifest();
+    const paletteBytes = await fetch(meta.paletteURL).then(r => r.arrayBuffer());
     manifestText = meta.text;
-    hash = meta.hash;
-    table = tableFromBytes(new Uint8Array(paletteBytes),
-                           meta.value?.palette?.bits ?? 6);
+    if (meta.hash) {
+      hash = meta.hash;
+    } else {
+      hash = (await sha256(new TextEncoder().encode(manifestText))).slice(0, 16);
+    }
+    const bits = (meta.value?.palette?.bits) ?? 6;
+    table = tableFromBytes(new Uint8Array(paletteBytes), bits);
     build(manifestText);
     if (!keepSelection || !rendered[selected]) {
       selected = textures[0]?.name ?? null;
@@ -109,6 +127,11 @@
   }
 
   async function commit(payload) {
+    if (staticMode) {
+      status = "static bundle: editing disabled";
+      setTimeout(() => (status = ""), 1600);
+      return;
+    }
     busy = true;
     error = "";
     status = "";
@@ -355,6 +378,7 @@
         <span class="badge">alpha {textureMeta().alphaIndex}</span>
       {/if}
       <span class="badge client">client-rendered</span>
+      {#if staticMode}<span class="badge">static</span>{/if}
       <span class="spacer"></span>
       {#if status}<span class="ok">{status}</span>{/if}
       {#if busy}<span class="muted">working…</span>{/if}

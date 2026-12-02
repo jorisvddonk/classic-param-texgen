@@ -61,6 +61,41 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_bundle(args: argparse.Namespace) -> int:
+    """Write a static, server-free copy of the editor plus its data."""
+    import shutil
+
+    from . import json5edit
+
+    manifest_path = Path(args.manifest).resolve()
+    out = Path(args.out)
+    web_dist = Path(__file__).resolve().parent.parent.parent / "web" / "dist"
+    if not (web_dist / "index.html").exists():
+        raise SystemExit(f"build the web UI first: (cd web && npm run build)")
+    out.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(web_dist, out, dirs_exist_ok=True)
+    data = out / "data"
+    data.mkdir(exist_ok=True)
+
+    text = manifest_path.read_text()
+    spec = json.loads(__import__("json").dumps(load(manifest_path).palette.model_dump()))
+    if spec.get("file"):
+        source = Path(spec["file"])
+        if not source.is_absolute():
+            source = manifest_path.parent / source
+        (data / "palette.256").write_bytes(source.read_bytes())
+        text = json5edit.set_value(text, ("palette", "file"), "palette.256")
+    (data / "manifest.json5").write_text(text)
+
+    golden = manifest_path.with_suffix(".golden.json")
+    if args.golden:
+        golden = Path(args.golden)
+    if golden.exists():
+        (data / "golden.json").write_text(golden.read_text())
+    print(f"static bundle -> {out} (open index.html from any static server)")
+    return 0
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     from .server import serve
     serve(args.manifest, host=args.host, port=args.port)
@@ -92,6 +127,12 @@ def main(argv: list[str] | None = None) -> int:
 
     schema_parser = sub.add_parser("schema", help="print the manifest JSON Schema")
     schema_parser.set_defaults(func=cmd_schema)
+
+    bundle_parser = sub.add_parser("bundle", help="static, server-free editor")
+    bundle_parser.add_argument("manifest")
+    bundle_parser.add_argument("--out", default="dist-web")
+    bundle_parser.add_argument("--golden")
+    bundle_parser.set_defaults(func=cmd_bundle)
 
     serve_parser = sub.add_parser("serve", help="run the editor server")
     serve_parser.add_argument("manifest")
