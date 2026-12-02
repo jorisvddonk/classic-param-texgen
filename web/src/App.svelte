@@ -1058,5 +1058,5 @@
   .oplist .chip { width: 8px; height: 8px; border-radius: 2px;
                   display: inline-block; margin-right: 5px;
                   border: 1px solid #0a0d11; vertical-align: middle; }
-  .opactions { display: flex; gap: 6px; }
+  .opactions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 </style>
