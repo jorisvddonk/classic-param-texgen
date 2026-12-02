@@ -1169,6 +1169,7 @@ for (const idea of IDEAS) {
 // show all 25 themes before the second variant of any theme
 IDEAS.sort((a, b) => ((a.id % 20) * 25 + Math.floor(a.id / 20))
   - ((b.id % 20) * 25 + Math.floor(b.id / 20)));
+const IDEA_BY_ID = new Map(IDEAS.map(idea => [idea.id, idea]));
 (window as any).__tgIdeas = IDEAS;
 
 function mountExamples(root: HTMLElement) {
@@ -1199,14 +1200,25 @@ function mountExamples(root: HTMLElement) {
       if (!entry.isIntersecting) continue;
       const card = entry.target as HTMLElement;
       observer.unobserve(card);
-      const idea = IDEAS[Number(card.dataset.idea)];
+      const idea = IDEA_BY_ID.get(Number(card.dataset.idea));
       const canvas = card.querySelector("canvas") as HTMLCanvasElement;
       if (!idea || !canvas) continue;
       try {
         const manifest = parseManifest(idea.source);
         const table = tableFor(manifest);
         const rendered = renderAll(manifest, table);
-        drawFrame(canvas, rendered[Object.keys(rendered)[0]], table, 0);
+        const texture = rendered[Object.keys(rendered)[0]];
+        let best = 0, bestLuma = -1;
+        for (let f = 0; f < texture.frames.length; f++) {
+          const data = texture.frames[f];
+          let luma = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            const rgb = table.toRgb(data[i]);
+            luma += 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+          }
+          if (luma > bestLuma) { bestLuma = luma; best = f; }
+        }
+        drawFrame(canvas, texture, table, best);
       } catch (error) {
         card.classList.add("tg-idea-bad");
       }
