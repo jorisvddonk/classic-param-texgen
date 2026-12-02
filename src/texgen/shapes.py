@@ -71,7 +71,11 @@ def mask_of(width: int, height: int, shape: Shape) -> bytearray:
     elif shape.kind == "polygon":
         mask = poly_mask(width, height, shape.points)
     else:
-        mask = rect_mask(width, height, shape.rect, shape.corner, shape.radius)
+        # chamfer uses corner, round uses radius; a leftover value from the
+        # other kind must not leak into the shape
+        corner = shape.corner if shape.kind == "chamfer" else 0
+        radius = shape.radius if shape.kind == "round" else 0
+        mask = rect_mask(width, height, shape.rect, corner, radius)
     if shape.inset > 0:
         mask = erode(mask, width, height, shape.inset)
     return mask

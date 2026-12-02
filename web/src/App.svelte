@@ -644,6 +644,7 @@
   }
 
   function setValue(path, value) { commit({ updates: [[path, value]] }); }
+  function setMany(updates, inserts = []) { commit({ updates, insertKeys: inserts }); }
   function insertOp(path, index, value) { commit({ inserts: [[path, index, value]] }); }
   function deleteOp(path, index) { commit({ deletes: [[path, index]] }); }
 
@@ -1187,7 +1188,7 @@
         {#if textureValue.ops?.[selectedOp]}
           <OpEditor op={textureValue.ops[selectedOp]}
                     path={[...rootPath, "ops", selectedOp]}
-                    {setValue}
+                    {setValue} {setMany}
                     palette={{ colours: table.colours, bits: table.bits }} />
         {/if}
       </section>

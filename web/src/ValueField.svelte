@@ -9,13 +9,41 @@
   export let path;          // parent path (unused, kept for context)
   export let childPath;     // exact path of this value
   export let setValue;
+  export let setMany = null;
   export let palette;
+  export let sibling = null;
 
   $: shown = pretty(label);
   $: type = value === null || value === undefined ? "null"
     : Array.isArray(value) ? "array"
     : typeof value === "object" ? "object"
     : typeof value;
+
+  function chooseKind(next) {
+    // switching shape kind should show a difference immediately: seed the new
+    // kind's parameter from the old one instead of leaving it at zero
+    if (label === "kind" && options === SHAPES && sibling && setMany) {
+      const updates = [[childPath, next]];
+      const inserts = [];
+      const parent = childPath.slice(0, -1);
+      const ensure = (key, value) => {
+        if (Object.prototype.hasOwnProperty.call(sibling, key)) {
+          updates.push([[...parent, key], value]);
+        } else {
+          inserts.push([parent, key, value]);
+        }
+      };
+      if (next === "round" && !(sibling.radius > 0)) {
+        ensure("radius", Math.max(1, sibling.corner ?? 6));
+      }
+      if (next === "chamfer" && !(sibling.corner > 0)) {
+        ensure("corner", Math.max(1, sibling.radius ?? 6));
+      }
+      setMany(updates, inserts);
+      return;
+    }
+    setValue(childPath, next);
+  }
 
   function setBlank() {
     // null means "auto" for rows, zero elsewhere
@@ -96,7 +124,7 @@
   // props are not guaranteed to be set when the script runs, so decide the
   // initial state on the first reactive pass
   $: if (!touched) {
-    expanded = ["content", "border", "lines"].includes(label);
+    expanded = ["content", "shape", "border", "lines"].includes(label);
   }
 
   function toggle() {
@@ -189,7 +217,7 @@
   <div class="row">
     <label title={label}>{shown}</label>
     {#if options}
-      <select value={value} onchange={(e) => setValue(childPath, e.target.value)}>
+      <select value={value} onchange={(e) => chooseKind(e.target.value)}>
         {#each options as option}<option value={option}>{option}</option>{/each}
       </select>
     {:else}
@@ -205,8 +233,11 @@
     </button>
     {#if expanded}
       <div class="body">
-        {#each Object.entries(value) as [key, child]}
-          <ValueField label={key} {path} {setValue} {palette}
+        {#each Object.entries(value).filter(([key]) =>
+            !(label === "shape" && ((value.kind === "round" && key === "corner")
+              || (value.kind === "chamfer" && key === "radius")))) as [key, child]}
+          <ValueField label={key} {path} {setValue} {setMany} {palette}
+                      sibling={value}
                       value={child} childPath={[...childPath, key]} />
         {/each}
       </div>

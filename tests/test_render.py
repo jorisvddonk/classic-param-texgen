@@ -109,3 +109,37 @@ def test_ops_order_matters():
     ])
     assert (render(first, table())["t"].frames[0]
             != render(second, table())["t"].frames[0])
+
+
+def test_shape_kind_ignores_the_other_parameter():
+    """A stray radius on a chamfer (or corner on a round) must not leak in."""
+    base = {"kind": "chamfer", "rect": [4, 4, 12, 12], "corner": 2}
+    chamfer = manifest([solid([0, 0, 0]),
+                        {"paint": {"shape": dict(base),
+                                   "fill": {"kind": "flat", "colour": [200, 0, 0]}}}])
+    chamfer_radius = manifest([solid([0, 0, 0]),
+                               {"paint": {"shape": {**base, "radius": 5},
+                                          "fill": {"kind": "flat", "colour": [200, 0, 0]}}}])
+    assert (render(chamfer, table())["t"].frames[0]
+            == render(chamfer_radius, table())["t"].frames[0])
+
+    round_shape = {"kind": "round", "rect": [4, 4, 12, 12], "radius": 3}
+    plain = manifest([solid([0, 0, 0]),
+                      {"paint": {"shape": dict(round_shape),
+                                 "fill": {"kind": "flat", "colour": [0, 0, 200]}}}])
+    with_corner = manifest([solid([0, 0, 0]),
+                            {"paint": {"shape": {**round_shape, "corner": 6},
+                                       "fill": {"kind": "flat", "colour": [0, 0, 200]}}}])
+    assert render(plain, table())["t"].frames[0] == render(with_corner, table())["t"].frames[0]
+
+
+def test_round_and_chamfer_differ():
+    chamfer = manifest([solid([0, 0, 0]),
+                        {"paint": {"shape": {"kind": "chamfer", "rect": [4, 4, 12, 12],
+                                             "corner": 3},
+                                   "fill": {"kind": "flat", "colour": [200, 0, 0]}}}])
+    rounded = manifest([solid([0, 0, 0]),
+                        {"paint": {"shape": {"kind": "round", "rect": [4, 4, 12, 12],
+                                             "radius": 3},
+                                   "fill": {"kind": "flat", "colour": [200, 0, 0]}}}])
+    assert render(chamfer, table())["t"].frames[0] != render(rounded, table())["t"].frames[0]

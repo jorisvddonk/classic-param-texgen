@@ -284,8 +284,10 @@ export function shapeMask(width: number, height: number, shape: Shape): Uint8Arr
   } else if (shape.kind === "polygon") {
     mask = polyMask(width, height, shape.points ?? []);
   } else {
-    mask = rectMask(width, height, shape.rect as Rect, shape.corner ?? 0,
-                    shape.radius ?? 0);
+    // chamfer uses corner, round uses radius; ignore the other kind's value
+    const corner = shape.kind === "chamfer" ? (shape.corner ?? 0) : 0;
+    const radius = shape.kind === "round" ? (shape.radius ?? 0) : 0;
+    mask = rectMask(width, height, shape.rect as Rect, corner, radius);
   }
   const inset = shape.inset ?? 0;
   if (inset > 0) mask = erode(mask, width, height, inset);

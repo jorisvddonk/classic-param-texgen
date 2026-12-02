@@ -34,6 +34,13 @@ pixels and may exceed the canvas; drawing is clipped.
 - `mask` — the union of the `rects`. Intended for pixel-exact data exported from
   another tool, not for hand authoring.
 
+## chamfer vs round
+
+A shape uses only the parameter of its own kind: `chamfer` reads `corner`,
+`round` reads `radius`. A leftover value from the other kind is ignored, so
+switching kind always changes the silhouette. The editor hides the irrelevant
+field and seeds the new kind's value from the old one when it is still zero.
+
 ## Inset
 
 `inset` erodes the mask by N pixels. It is applied after the shape is

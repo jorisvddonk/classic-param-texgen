@@ -4,6 +4,7 @@
   export let op;
   export let path;
   export let setValue;
+  export let setMany;
   export let palette;
 
   $: kind = op && typeof op === "object" ? Object.keys(op)[0] : "?";
@@ -24,11 +25,11 @@
   <div class="kind">{kind}</div>
   {#if body && typeof body === "object"}
     {#each entries as [key, value]}
-      <ValueField label={key} {path} {setValue} {palette}
+      <ValueField label={key} {path} {setValue} {setMany} {palette}
                   value={value} childPath={[...path, kind, key]} />
     {/each}
   {:else if body !== null && body !== undefined}
-    <ValueField label={kind} {path} {setValue} {palette}
+    <ValueField label={kind} {path} {setValue} {setMany} {palette}
                 value={body} childPath={[...path, kind]} />
   {/if}
 </div>
