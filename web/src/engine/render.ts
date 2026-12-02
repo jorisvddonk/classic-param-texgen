@@ -1,7 +1,7 @@
 // Manifest -> frames, ported 1:1 from src/texgen/render.py.
 
 import { ColourTable, Field, bevel, bbox, grain, guideLines, paintBorder,
-         paintFill, seedOf, shapeMask } from "./core";
+         paintFill, paintTrim, seedOf, shapeMask } from "./core";
 import { paintContent } from "./content";
 import type { Manifest, Rect, Rendered, Texture } from "./types";
 
@@ -23,7 +23,17 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
   let alphaRects: Rect[] | null = null;
   let alphaIndex: number | null = texture.alpha_index ?? null;
 
-  const ops = texture.frame_ops?.[String(frame)] ?? texture.ops ?? [];
+  let ops = texture.frame_ops?.[String(frame)];
+  if (!ops) {
+    ops = [...(texture.ops ?? [])];
+    const patches = texture.frame_patches?.[String(frame)];
+    if (patches) {
+      for (const [index, replacement] of Object.entries(patches)) {
+        const at = Number(index);
+        if (at >= 0 && at < ops.length) ops[at] = replacement;
+      }
+    }
+  }
   for (const op of ops) {
     if ("paint" in op) {
       const paint = op.paint;
@@ -41,6 +51,7 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       paintFill(field, mask, paint.fill ?? { kind: "flat" }, box, seed,
                 frame, Math.max(1, texture.frames ?? 1));
       if (paint.border) paintBorder(field, mask, paint.border, box);
+      if (paint.trim?.length) paintTrim(field, mask, paint.trim);
       if (paint.content && paint.content.kind !== "none") {
         field.withMask(mask, () => {
           paintContent(field, paint.content!, box, frame,

@@ -25,6 +25,7 @@
 - [Shapes](reference/shapes.md)
 - [Fills](reference/fills.md)
 - [Borders](reference/borders.md)
+- [Trims](reference/trims.md)
 - [Content](reference/content.md)
 - [Palette and alpha](reference/palette.md)
 - [CLI](reference/cli.md)

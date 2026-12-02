@@ -4,8 +4,8 @@
  "manifest": "manifests/example.json5",
  "engine": "python",
  "counts": {
-  "textures": 3,
-  "frames": 14
+  "textures": 4,
+  "frames": 15
  },
  "textures": {
   "panel": {
@@ -16,11 +16,11 @@
     "30e812e1417790faa11acf830d8de8e603b6e85202042cc1e6a183b8dd0c3f68",
     "a3c6f2466f1a1218a270a06c4122e254407eaa083035733bab9beccf4cd28d3c",
     "fcf8ec32e27cf1e7477770e85e1f52c779fd1a48e8457e4f9c4471e4b2aa083d",
-    "a3e40dcc35341fda8033f1a2e759feaa920eda98d30850cb4c422215f2618555",
+    "1b7257707fcc95ab3b557be2bc7891d85242a500399fac555cfbe6a2e4829bcc",
     "b6d72b1d39141ec1dff593c98703a6747c2bd5524e87fe8c91f21bd0dcdb246f",
     "d4d6c9bd946cd70f87b953f94f366ff7d6434d62ba2996130f02d3b5a16a338e"
    ],
-   "sha256": "def6dc57003ae9447217094c62a43378e3c26179c5ef28708a12d4b1c2a3d4ce"
+   "sha256": "c692efdd7fb41a78fb203365bc8608ed7a6238b70a854b6f8e0f66d99967d0ef"
   },
   "lamp": {
    "width": 64,
@@ -45,6 +45,15 @@
     "5b5988423bf6baf89ed33b80ae69ae3edb9ddce88bfca7e4dd1ff3a014e1d508"
    ],
    "sha256": "e580e153297a06c7372b46fdcf5b985554f997ea0037b7338923807355b6bd13"
+  },
+  "polytrim": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "8078a63dcc46d74f067efc823c4a5bcb7411a7c1b4477a4d6ec2ee69b1fedda0"
+   ],
+   "sha256": "8078a63dcc46d74f067efc823c4a5bcb7411a7c1b4477a4d6ec2ee69b1fedda0"
   }
  }
 }

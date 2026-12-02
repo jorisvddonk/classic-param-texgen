@@ -68,6 +68,17 @@ class Border(BaseModel):
     clip: Rect | None = None
 
 
+class Trim(BaseModel):
+    """A coloured band measured inward (`in`) or outward (`out`) from a shape."""
+
+    side: Literal["in", "out"] = "in"
+    size: int = 2
+    colour: RGB = (0, 0, 0)
+    style: Literal["raised", "inset", "none"] = "none"
+    highlight: RGB = (92, 92, 84)
+    shadow: RGB = (6, 6, 6)
+
+
 class Content(BaseModel):
     kind: Literal[
         "none", "text", "glyphs", "wave", "bars", "chart", "keys",
@@ -87,6 +98,8 @@ class Paint(BaseModel):
     shape: Shape
     fill: Fill = Field(default_factory=Fill)
     border: Border | None = None
+    # coloured distance bands applied after the border, in list order
+    trim: list[Trim] = Field(default_factory=list)
     content: Content | None = None
     clip: Shape | None = None
 
@@ -163,6 +176,9 @@ class Texture(BaseModel):
     # per-frame override op lists: a frame present here renders from its own
     # list instead of `ops` (copy-on-write; empty dict = fully procedural)
     frame_ops: dict[int, list[OpUnion]] = Field(default_factory=dict)
+    # per-frame single-op overrides: frame -> {op index: replacement op};
+    # applied on top of `ops` when the frame has no full `frame_ops` entry
+    frame_patches: dict[int, dict[int, OpUnion]] = Field(default_factory=dict)
 
     @field_validator("frames")
     @classmethod

@@ -61,6 +61,9 @@ export const LABELS = {
   radius: "radius",
   inset: "inset",
   style: "style",
+  trim: "edge trims",
+  side: "side",
+  size: "band size",
   highlight: "highlight",
   shadow: "shadow",
   clip: "clip"

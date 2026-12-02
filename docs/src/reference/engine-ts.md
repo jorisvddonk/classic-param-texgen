@@ -50,6 +50,18 @@ Renders every texture. Each `Rendered` has `name`, `width`, `height`,
 One texture; needed when a texture's ops change but the rest of the manifest
 does not.
 
+### Shared, local and patched ops
+
+For each frame the renderer picks ops in this order:
+
+1. `frame_ops[frame]` if present (a full local list)
+2. `ops` with every entry from `frame_patches[frame]` swapped in at its index
+3. `ops`
+
+`paintTrim` measures 4-neighbour distance bands from the shape mask, matching
+the Python `trims.paint` byte for byte (both are covered by the golden
+validation).
+
 ### `frameRgba(rendered, table, frame): Uint8ClampedArray`
 
 RGBA pixels ready for `ImageData`; pixels equal to `alphaIndex` get alpha 0.

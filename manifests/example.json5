@@ -1,4 +1,5 @@
-// Two textures, no game knowledge: a panel with a chart, and a ribbed lamp.
+// Demo textures: a panel with a chart, a ribbed lamp, a plasma animation and
+// a polygon with layered edge trims.
 {
   version: 1,
   name: "example",
@@ -27,6 +28,32 @@
         { alpha: { index: 255, rects: [[0, 0, 3, 64], [61, 0, 64, 64],
                                        [0, 0, 64, 3], [0, 61, 64, 64]] } },
       ],
+      "frame_patches": {
+        "3": {
+          "1": {
+            "paint": {
+              "shape": {
+                "kind": "chamfer",
+                "rect": [
+                  4,
+                  4,
+                  60,
+                  60
+                ],
+                "corner": 8
+              },
+              "fill": {
+                "kind": "flat",
+                "colour": [
+                  40,
+                  12,
+                  12
+                ]
+              }
+            }
+          }
+        }
+      },
     },
     lamp: {
       frames: 2,
@@ -106,6 +133,100 @@
           }
         ]
       }
+    },
+    "polytrim": {
+      "frames": 1,
+      "seed": "polytrim",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                4,
+                6,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "polygon",
+              "points": [
+                [
+                  8,
+                  4
+                ],
+                [
+                  56,
+                  8
+                ],
+                [
+                  52,
+                  56
+                ],
+                [
+                  6,
+                  50
+                ]
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                18,
+                18,
+                18
+              ]
+            },
+            "trim": [
+              {
+                "side": "in",
+                "size": 48,
+                "colour": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "side": "in",
+                "size": 2,
+                "colour": [
+                  63,
+                  0,
+                  0
+                ]
+              },
+              {
+                "side": "out",
+                "size": 2,
+                "colour": [
+                  0,
+                  0,
+                  63
+                ],
+                "style": "raised",
+                "highlight": [
+                  30,
+                  30,
+                  63
+                ],
+                "shadow": [
+                  0,
+                  0,
+                  16
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
   },
 }

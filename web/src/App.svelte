@@ -56,6 +56,7 @@
   let paintBits = null;
   let paintCanvas = null;
   let painting = false;
+  let pickColour = false;     // click a pixel to build a mask from its colour
   let lastPaint = null;
   let query = "";
   $: visibleTextures = textures.filter(t =>
@@ -228,17 +229,17 @@
   function addMaskOp() {
     // keep alpha last: insert before it, otherwise the painted mask is never
     // visible
-    const ops = activeOps;
-    const alphaAt = ops.findIndex(op => op && op.alpha);
-    const index = alphaAt >= 0 ? alphaAt : ops.length;
-    commit({
-      inserts: [[opsPath, index, {
-        paint: {
-          shape: { kind: "mask", rects: [] },
-          fill: { kind: "flat", colour: [8, 9, 10] },
-        },
-      }]],
-    });
+    const op = {
+      paint: {
+        shape: { kind: "mask", rects: [] },
+        fill: { kind: "flat", colour: [8, 9, 10] },
+      },
+    };
+    const alphaAt = activeOps.findIndex(value => value && value.alpha);
+    const index = alphaAt >= 0 ? alphaAt : activeOps.length;
+    if (!structuralLocal(ops => { ops.splice(index, 0, op); return ops; })) {
+      commit({ inserts: [[opsPath, index, op]] });
+    }
     selectedOp = index;
     paintMode = true;
     showToast("mask op added — paint on the canvas", true);
@@ -316,6 +317,53 @@
              maskToRects(bits, meta.width, meta.height));
   }
 
+  function togglePickColour() {
+    pickColour = !pickColour;
+    if (pickColour) {
+      paintMode = false;
+      paintBits = null;
+      showToast("click a pixel to build a mask from its colour");
+    }
+  }
+
+  function pickPixel(event) {
+    if (!pickColour || !selected || !selectedRendered || !table) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const box = event.currentTarget.getBoundingClientRect();
+    const w = selectedRendered.width, h = selectedRendered.height;
+    const x = Math.min(w - 1, Math.max(0,
+      Math.floor((event.clientX - box.left) / box.width * w)));
+    const y = Math.min(h - 1, Math.max(0,
+      Math.floor((event.clientY - box.top) / box.height * h)));
+    const data = selectedRendered.frames[Math.min(frame,
+      selectedRendered.frames.length - 1)];
+    const index = data[y * w + x];
+    const bits = new Uint8Array(w * h);
+    let count = 0;
+    for (let i = 0; i < data.length; i++) {
+      if (data[i] === index) {
+        bits[i] = 1;
+        count++;
+      }
+    }
+    const rects = maskToRects(bits, w, h);
+    const op = {
+      paint: {
+        shape: { kind: "mask", rects },
+        fill: { kind: "flat", colour: table.toRgb(index) },
+      },
+    };
+    const alphaAt = activeOps.findIndex(value => value && value.alpha);
+    const at = alphaAt >= 0 ? alphaAt : activeOps.length;
+    if (!structuralLocal(ops => { ops.splice(at, 0, op); return ops; })) {
+      commit({ inserts: [[opsPath, at, op]] });
+    }
+    selectedOp = at;
+    pickColour = false;
+    showToast(`mask from palette ${index} · ${count} px`, true);
+  }
+
   function setOverlayMode(mode) {
     overlayMode = mode;
     localStorage.setItem("texgen.overlay", mode);
@@ -378,19 +426,114 @@
     return tex?.frame_ops?.[String(at)] ?? null;
   }
 
+  /** Merge per-op patches for one frame on top of the shared op list. */
+  function withPatches(ops, patches) {
+    if (!patches) return ops;
+    const copy = [...ops];
+    for (const [index, replacement] of Object.entries(patches)) {
+      const at = Number(index);
+      if (at >= 0 && at < copy.length) copy[at] = replacement;
+    }
+    return copy;
+  }
+
+  /** Inserts that give this frame a full local op list. */
+  function frameOpsInserts(list) {
+    const key = String(frame);
+    if (textureValue?.frame_ops) {
+      return [[[...rootPath, "frame_ops"], key, list]];
+    }
+    return [[rootPath, "frame_ops", {}],
+            [[...rootPath, "frame_ops"], key, list]];
+  }
+
+  /** Deletes that drop this frame's partial overrides, if any. */
+  function patchDeletePaths() {
+    const patches = textureValue?.frame_patches;
+    const frameKey = String(frame);
+    if (!patches?.[frameKey]) return [];
+    return Object.keys(patches).length === 1
+      ? [[...rootPath, "frame_patches"]]
+      : [[...rootPath, "frame_patches", frameKey]];
+  }
+
+  /**
+   * Path rewrite + inserts for a single-op copy-on-write edit: the first time
+   * a shared op is edited on this frame, its own copy lands in frame_patches
+   * and the edit is redirected there.
+   */
+  function patchPath(path, create = true) {
+    if (frameLocal || selectedOp === null || !textureValue) return null;
+    const base = [...rootPath, "ops", selectedOp];
+    if (path.length < base.length) return null;
+    for (let i = 0; i < base.length; i++) {
+      if (path[i] !== base[i]) return null;
+    }
+    const frameKey = String(frame);
+    const opKey = String(selectedOp);
+    const inserts = [];
+    if (create) {
+      const patches = textureValue.frame_patches;
+      if (!patches) inserts.push([rootPath, "frame_patches", {}]);
+      const framePatches = patches?.[frameKey];
+      if (!framePatches) {
+        inserts.push([[...rootPath, "frame_patches"], frameKey, {}]);
+      }
+      if (!framePatches?.[opKey]) {
+        inserts.push([[...rootPath, "frame_patches", frameKey], opKey,
+                      JSON.parse(JSON.stringify(activeOps[selectedOp]))]);
+      }
+    }
+    return {
+      path: [...rootPath, "frame_patches", frameKey, opKey,
+             ...path.slice(base.length)],
+      inserts,
+    };
+  }
+
+  function dedupeInserts(items) {
+    const seen = new Set();
+    const out = [];
+    for (const item of items) {
+      const key = JSON.stringify(item.slice(0, 2));
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(item);
+    }
+    return out;
+  }
+
+  /** Apply a structural change by giving the shared frame a full local list. */
+  function structuralLocal(mutate) {
+    if (frameLocal || !textureValue) return false;
+    const next = mutate(JSON.parse(JSON.stringify(activeOps)));
+    commit({ insertKeys: frameOpsInserts(next), deleteKeys: patchDeletePaths() });
+    return true;
+  }
+
   function makeFrameLocal() {
     if (!textureValue) return;
-    // copy-on-write: this frame gets its own deep copy of the shared op list,
-    // so painting it stops changing every other frame
-    const ops = JSON.parse(JSON.stringify(textureValue.ops ?? []));
-    const key = String(frame);
-    if (textureValue.frame_ops) {
-      commit({ insertKeys: [[[...rootPath, "frame_ops"], key, ops]] });
-    } else {
-      commit({ insertKeys: [[rootPath, "frame_ops", {}],
-                            [[...rootPath, "frame_ops"], key, ops]] });
-    }
+    // copy-on-write: the frame keeps its current look (including any per-op
+    // patches) and gets a full local list from here on
+    const ops = JSON.parse(JSON.stringify(activeOps));
+    commit({ insertKeys: frameOpsInserts(ops), deleteKeys: patchDeletePaths() });
     showToast(`frame ${frame} is local now — edits only affect this frame`, true);
+  }
+
+  function revertOpLocal() {
+    if (frameLocal || selectedOp === null || !textureValue) return;
+    const frameKey = String(frame);
+    const opKey = String(selectedOp);
+    const patches = textureValue.frame_patches;
+    const framePatches = patches?.[frameKey];
+    if (!framePatches || !(opKey in framePatches)) return;
+    const deletes = Object.keys(framePatches).length === 1
+      ? (Object.keys(patches).length === 1
+          ? [[...rootPath, "frame_patches"]]
+          : [[...rootPath, "frame_patches", frameKey]])
+      : [[...rootPath, "frame_patches", frameKey, opKey]];
+    commit({ deleteKeys: deletes });
+    showToast(`op ${selectedOp} shares the texture op again on frame ${frame}`);
   }
 
   function revertFrameLocal() {
@@ -412,9 +555,14 @@
   function pasteOps() {
     if (!clipboardOps.length) return;
     const start = activeOps.length;
-    const inserts = clipboardOps.map((op, k) => [opsPath, start + k,
-      JSON.parse(JSON.stringify(op))]);
-    commit({ inserts });
+    if (!structuralLocal(ops => {
+      ops.push(...clipboardOps.map(op => JSON.parse(JSON.stringify(op))));
+      return ops;
+    })) {
+      const inserts = clipboardOps.map((op, k) => [opsPath, start + k,
+        JSON.parse(JSON.stringify(op))]);
+      commit({ inserts });
+    }
     selectedOp = start;
     multi = clipboardOps.map((_, k) => start + k);
     showToast(`${clipboardOps.length} op(s) pasted`, true);
@@ -435,7 +583,12 @@
     const indices = selectedIndices().sort((a, b) => b - a);
     if (!indices.length) return;
     if (activeOps.length - indices.length < 1) return;
-    commit({ deletes: indices.map(index => [opsPath, index]) });
+    if (!structuralLocal(ops => {
+      for (const index of indices) ops.splice(index, 1);
+      return ops;
+    })) {
+      commit({ deletes: indices.map(index => [opsPath, index]) });
+    }
     multi = [];
     showToast(`${indices.length} op(s) removed`, true);
   }
@@ -463,6 +616,11 @@
     snapshot();
     try {
       let text = manifestText;
+      // insert keys first: a patch commit creates the object and then updates
+      // a value inside it in the same step
+      for (const [path, key, value] of payload.insertKeys ?? []) {
+        text = editInsertKey(text, path, key, value);
+      }
       for (const [path, value] of payload.updates ?? []) {
         text = editSet(text, path, value);
       }
@@ -474,9 +632,6 @@
       }
       for (const [path, from, to] of payload.moves ?? []) {
         text = editMove(text, path, from, to);
-      }
-      for (const [path, key, value] of payload.insertKeys ?? []) {
-        text = editInsertKey(text, path, key, value);
       }
       for (const path of payload.deleteKeys ?? []) {
         text = editDeleteKey(text, path);
@@ -583,6 +738,11 @@
       redo();
       return;
     }
+    if (event.key === "Escape" && pickColour) {
+      pickColour = false;
+      showToast("colour pick cancelled");
+      return;
+    }
     if (event.key.toLowerCase() === "b" && !typing && isMask) {
       event.preventDefault();
       togglePaint();
@@ -659,7 +819,10 @@
                                   [String(name === selected ? frame : 0)]: ops } };
       return renderAll({ ...manifest, textures: { [name]: copy } }, table)[name];
     }
-    const ops = (texture.ops ?? []).filter((_, index) => !hidden.has(index));
+    const frameIndex = name === selected ? frame : 0;
+    const base = withPatches(texture.ops ?? [],
+                             texture.frame_patches?.[String(frameIndex)]);
+    const ops = base.filter((_, index) => !hidden.has(index));
     const copy = { ...texture, ops };
     return renderAll({ ...manifest, textures: { [name]: copy } }, table)[name];
   }
@@ -677,7 +840,10 @@
 
   function addOp() {
     const index = activeOps.length;
-    insertOp(opsPath, index, opTemplate(newOpKind));
+    const op = opTemplate(newOpKind);
+    if (!structuralLocal(ops => { ops.push(op); return ops; })) {
+      insertOp(opsPath, index, op);
+    }
     selectedOp = index;
     showToast(`${newOpKind} added`, true);
   }
@@ -686,13 +852,49 @@
     if (!activeOps[selectedOp]) return;
     const copy = JSON.parse(JSON.stringify(activeOps[selectedOp]));
     const index = activeOps.length;
-    insertOp(opsPath, index, copy);
+    if (!structuralLocal(ops => {
+      ops.push(JSON.parse(JSON.stringify(copy)));
+      return ops;
+    })) {
+      insertOp(opsPath, index, copy);
+    }
     selectedOp = index;
     showToast("op duplicated", true);
   }
 
-  function setValue(path, value) { commit({ updates: [[path, value]] }); }
-  function setMany(updates, inserts = []) { commit({ updates, insertKeys: inserts }); }
+  function setValue(path, value) {
+    const patch = patchPath(path);
+    if (patch) {
+      commit({ updates: [[patch.path, value]], insertKeys: patch.inserts });
+    } else {
+      commit({ updates: [[path, value]] });
+    }
+  }
+
+  function setMany(updates, inserts = []) {
+    const rewritten = [];
+    const insertKeys = [];
+    for (const [path, value] of updates) {
+      const patch = patchPath(path);
+      if (patch) {
+        insertKeys.push(...patch.inserts);
+        rewritten.push([patch.path, value]);
+      } else {
+        rewritten.push([path, value]);
+      }
+    }
+    // missing-field inserts also have to point inside the new patch object
+    for (const entry of inserts) {
+      const patch = patchPath(entry[0]);
+      if (patch) {
+        insertKeys.push(...patch.inserts);
+        insertKeys.push([patch.path, entry[1], entry[2]]);
+      } else {
+        insertKeys.push(entry);
+      }
+    }
+    commit({ updates: rewritten, insertKeys: dedupeInserts(insertKeys) });
+  }
   function insertOp(path, index, value) { commit({ inserts: [[path, index, value]] }); }
   function deleteOp(path, index) { commit({ deletes: [[path, index]] }); }
 
@@ -702,9 +904,16 @@
   $: meta = textures.find(t => t.name === selected) ?? null;
   $: rootPath = ["textures", selected];
   $: frameOps = textureValue?.frame_ops ?? null;
+  $: localFrames = new Set(Object.keys(frameOps ?? {}).map(Number));
   $: localFrameOps = frameOps?.[String(frame)] ?? null;
   $: frameLocal = !!localFrameOps;
-  $: activeOps = localFrameOps ?? textureValue?.ops ?? [];
+  $: framePatches = textureValue?.frame_patches ?? null;
+  $: framePatch = frameLocal ? null : framePatches?.[String(frame)] ?? null;
+  $: patchCount = framePatch ? Object.keys(framePatch).length : 0;
+  $: isSelectedOpLocal = !frameLocal && selectedOp !== null
+    && !!framePatch?.[String(selectedOp)];
+  $: activeOps = localFrameOps
+    ?? withPatches(textureValue?.ops ?? [], framePatch);
   $: opsPath = frameLocal
     ? [...rootPath, "frame_ops", String(frame)] : [...rootPath, "ops"];
   $: activeOp = activeOps[selectedOp] ?? null;
@@ -1069,8 +1278,15 @@
               {/each}
             </svg>
           {/if}
+          {#if pickColour}
+            <div class="picklayer"
+                 title="click a pixel to make a mask from its colour"
+                 onpointerdown={pickPixel}></div>
+          {/if}
         </div>
-        {#if paintMode && isMask}
+        {#if pickColour}
+          <div class="painthint">click a pixel · esc cancels</div>
+        {:else if paintMode && isMask}
           <div class="painthint">painting · brush {brush} · alt/right-drag erases</div>
         {/if}
         {#if selectedOp !== null}
@@ -1094,26 +1310,21 @@
       <button onclick={togglePlay} disabled={frameTotal < 2}>{playing ? "pause" : "play"}</button>
       <input type="range" min="0" max={Math.max(0, frameTotal - 1)} bind:value={frame} />
       <span class="muted">{frame + 1}/{frameTotal}</span>
-      {#if frameLocal}
-        <span class="localbadge" title="this frame has its own copy of the ops">
-          frame {frame} · local
-        </span>
-        <button class="tiny" onclick={revertFrameLocal}
-                title="delete this frame's copy and use the shared ops again">
-          revert to shared
-        </button>
-      {:else}
-        <button class="tiny" onclick={makeFrameLocal}
-                title="give this frame its own copy of the ops so edits stop affecting every frame">
-          make frame local
-        </button>
-      {/if}
-      <span class="muted">{playing ? "playing" : ""}</span>
     </div>
 
     <div class="names">
       {#each Array(frameTotal) as _, index}
-        <button class:active={index === frame} onclick={() => { stop(); frame = index; }}>{index}</button>
+        {@const patched = !localFrames.has(index)
+          && !!framePatches?.[String(index)]}
+        <button class:active={index === frame}
+                class:local={localFrames.has(index)}
+                class:patched={patched}
+                title={localFrames.has(index)
+                  ? `frame ${index} has its own ops`
+                  : patched
+                    ? `frame ${index} has ${Object.keys(framePatches[String(index)]).length} local op(s)`
+                    : `frame ${index} shares the texture ops`}
+                onclick={() => { stop(); frame = index; }}>{index}</button>
       {/each}
     </div>
   </main>
@@ -1159,7 +1370,7 @@
 
       <section class="fields">
         {#each Object.entries(textureValue) as [key, value]}
-          {#if key !== "ops" && key !== "frame_ops"}
+          {#if key !== "ops" && key !== "frame_ops" && key !== "frame_patches"}
             <div class="field">
               <label for={`f-${key}`}>{key}</label>
               {#if typeof value === "number"}
@@ -1182,6 +1393,37 @@
         {/each}
       </section>
 
+      <section class="frametools">
+        <div class="framehead">
+          <span>frame {frame + 1} of {frameTotal}</span>
+          <span class:localbadge={frameLocal || patchCount > 0}
+                class:sharedbadge={!frameLocal && patchCount === 0}>
+            {frameLocal ? "local"
+              : patchCount ? `${patchCount} local op${patchCount === 1 ? "" : "s"}`
+              : "shared"}
+          </span>
+        </div>
+        <div class="framerow">
+          <button onclick={frameLocal ? revertFrameLocal : makeFrameLocal}
+                  title={frameLocal
+                    ? "delete this frame's copy and use the shared ops again"
+                    : "give this frame its own copy of the ops so edits stop affecting every frame"}>
+            {frameLocal ? "revert to shared" : "make frame local"}
+          </button>
+          <button onclick={revertOpLocal} disabled={!isSelectedOpLocal}
+                  title="make the selected op shared again on this frame">
+            revert op
+          </button>
+        </div>
+        <p class="muted hintline">
+          {frameLocal
+            ? "edits here only affect this frame"
+            : patchCount
+              ? "only the highlighted ops are local to this frame"
+              : "editing one op makes just that op local to this frame"}
+        </p>
+      </section>
+
       <section class="ops">
         <div class="oplist">
           {#each activeOps as op, index}
@@ -1189,13 +1431,23 @@
                     class:multi={multi.length > 1 && multi.includes(index)}
                     class:dragging={dragIndex === index}
                     class:hidden={hiddenList[index]}
+                    class:localop={!frameLocal && !!framePatch?.[String(index)]}
+                    title={!frameLocal && framePatch?.[String(index)]
+                      ? `op ${index} is local to frame ${frame}` : null}
                     draggable="true"
                     onclick={(e) => selectOp(index, e)}
                     ondragstart={() => (dragIndex = index)}
                     ondragover={(e) => e.preventDefault()}
                     ondrop={() => {
                       if (dragIndex !== null && dragIndex !== index) {
-                        commit({ moves: [[opsPath, dragIndex, index]] });
+                        const from = dragIndex;
+                        if (!structuralLocal(ops => {
+                          const [moved] = ops.splice(from, 1);
+                          ops.splice(index, 0, moved);
+                          return ops;
+                        })) {
+                          commit({ moves: [[opsPath, from, index]] });
+                        }
                       }
                       dragIndex = null;
                     }}
@@ -1224,6 +1476,10 @@
           </select>
           <button onclick={() => addOp()}>+ op</button>
           <button onclick={addMaskOp} title="add a paintable mask layer">+ mask</button>
+          <button class:on={pickColour} onclick={togglePickColour}
+                  title="click a pixel to turn every pixel of its colour into a mask layer">
+            mask from colour
+          </button>
           <button onclick={() => duplicateOp()}>duplicate</button>
           <button onclick={copyOps} disabled={!activeOps.length}>copy</button>
           <button onclick={pasteOps} disabled={!clipboardOps.length}>paste</button>
@@ -1368,9 +1624,20 @@
               cursor: pointer; }
   .clearsel:hover { border-color: #4a90d9; }
 
-  .localbadge { background: #2a3a1c; color: #bfe08a; border: 1px solid #4d6a2c;
-                border-radius: 4px; padding: 0 6px; font-size: 11px;
-                line-height: 1.7; }
+  .localbadge, .sharedbadge { border-radius: 4px; padding: 0 6px;
+                font-size: 11px; line-height: 1.7; }
+  .localbadge { background: #2a3a1c; color: #bfe08a; border: 1px solid #4d6a2c; }
+  .sharedbadge { background: #161c24; color: #7f8894; border: 1px solid #2b3542; }
+  .frametools { border: 1px solid #232c36; border-radius: 6px; padding: 8px 10px;
+                margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
+  .framehead { display: flex; align-items: center; justify-content: space-between;
+               font-size: 11px; color: #b9c4d0; }
+  .framerow { display: flex; gap: 6px; }
+  .frametools button { background: #1b222a; color: #cfe0f0; border: 1px solid #2b3542;
+                       border-radius: 4px; padding: 2px 8px; font: inherit;
+                       cursor: pointer; }
+  .frametools button:hover:not(:disabled) { border-color: #4a90d9; }
+  .frametools button:disabled { opacity: .45; cursor: default; }
   .tiny { background: #1b222a; color: #cfe0f0; border: 1px solid #2b3542;
           border-radius: 4px; padding: 0 6px; font: 11px/1.6 inherit;
           cursor: pointer; }
@@ -1415,6 +1682,11 @@
     border-radius: 4px; padding: 2px 8px; font: inherit; cursor: pointer;
   }
   .names button.active { outline: 1px solid #4a90d9; }
+  .names button.local { border-color: #4d6a2c; background: #1d2617;
+                        color: #bfe08a; box-shadow: inset 0 -2px 0 #5d8a34; }
+  .names button.local.active { outline-color: #8fbf4a; }
+  .names button.patched { border-color: #3e5a33; color: #a9cf7a; }
+  .names button.patched.active { outline-color: #6f9a4a; }
 
   .inspector { border-left: 1px solid #1e242c; padding: 10px 12px; }
   .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
@@ -1453,9 +1725,15 @@
   .oplist button.dragging { opacity: .4; }
   .oplist button.hidden { opacity: .45; }
   .oplist button.multi { box-shadow: inset 2px 0 #ffca7a; }
+  .oplist button.localop { border-color: #4d6a2c; color: #cfeb9f;
+                           background: #1a2115; }
+  .oplist button.localop.active { border-color: #8fbf4a; }
   .oplist .eye { color: #7cc4ff; margin-right: 6px; cursor: pointer; }
   .oplist .chip { width: 8px; height: 8px; border-radius: 2px;
                   display: inline-block; margin-right: 5px;
                   border: 1px solid #0a0d11; vertical-align: middle; }
   .opactions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .opactions button.on { border-color: #4a90d9; background: #16202b; color: #e6ebf2; }
+
+  .picklayer { position: absolute; inset: 0; z-index: 6; cursor: crosshair; }
 </style>

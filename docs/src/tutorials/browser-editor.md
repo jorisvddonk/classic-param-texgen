@@ -154,22 +154,53 @@ texture without any op editor.
 - polygons and masks drag by their dashed outline and resize by the eight
   handles, like rectangles
 
-## 14. Give one frame its own ops
+## 14. Local edits without making the whole frame local
 
-Frames normally share a single op list; animation comes from the frame number.
-That means painting a mask edits what every frame renders. To make a frame
-independent, select it and press **make frame local** next to the frame slider:
+Frames normally share one op list; animation comes from the frame number.
+Editing an op on a frame now copies **just that op** for that frame, so the
+other ops stay shared:
 
-- the toolbar shows a green **frame N · local** badge
-- the op list and every edit now operate on that frame's copy
-- other frames keep using the shared list and are unchanged
-- **revert to shared** deletes the copy (if it was the last local frame the
-  whole `frame_ops` object goes away, leaving the file byte-identical)
+- the edited op row turns green
+- the frame button turns green (a full local frame) or gets a green outline
+  (some local ops)
+- the **frame tools** panel in the inspector shows `N local ops`
+- **revert op** drops the selected op's copy and shares it again
 
-The manifest records this as `frame_ops: { "N": [ ...ops ] }`. Make several
-frames local independently; each keeps its own list.
+The manifest records this as `frame_patches: { "N": { "op": { ...op } } }`.
 
-## 15. Verify every frame
+If you change the op list itself (add, remove, reorder, `+ mask`, mask from
+colour), the frame gets a full copy instead: `frame_ops: { "N": [ ...ops ] }`.
+The inspector badge reads `local`, and **revert to shared** deletes the copy.
+If it was the last local piece of frame data, the editor removes the empty
+object and the file goes back to its original bytes.
+
+## 15. Make a mask from a colour
+
+Press **mask from colour** in the op buttons, then click any pixel on the
+canvas. The editor collects every pixel of that palette index in the current
+frame, converts the runs to rectangles, and inserts a new mask layer with that
+colour as its fill. Escape cancels.
+
+The new layer is local to the frame if the frame was shared, so it does not
+touch other frames. From there it behaves like any mask: paint it, use it as a
+`clip`, or add `in`/`out` [trims](../reference/trims.md) to outline the shape.
+
+## 16. Stack coloured edges on one shape
+
+Select any `paint` op and press **+ edge trim** in its inspector. Each trim is a
+band that follows the shape:
+
+- `in` bands eat inward from the silhouette; a large size fills the whole
+  interior
+- `out` bands paint outside the silhouette
+- add as many bands as you like; later bands paint over earlier ones
+- `style: raised` or `inset` adds a lit edge using the highlight/shadow colours
+
+Try `in 48` black, `in 2` red, `out 2` blue on one polygon: a black polygon
+with a red inner outline and a blue outer outline from a single op. The
+[Trims reference](../reference/trims.md) has the manifest form.
+
+## 17. Verify every frame
 
 The **verify** tab renders every texture and compares SHA-256 per frame with
 the golden file. Edits change the output, so an edited manifest fails until you
@@ -180,5 +211,8 @@ bug.
 
 - The editor never writes: edits live in the tab until you download them.
 - Undo, redo and per-op visibility are local.
+- Editing one op on a shared frame only copies that op; whole-list changes
+  make the frame local.
+- A mask can be built from a clicked colour without retyping any geometry.
 - Reload is a guaranteed reset; the unload prompt protects you from doing it
   by accident.

@@ -36,6 +36,7 @@ allowed. The pydantic models in `src/texgen/model.py` are authoritative, and
     guides: [[3, 56, 61, 56]],
     ops: [ /* Op[] */ ],
     frame_ops: { 2: [ /* Op[] for frame 2 only */ ] },
+    frame_patches: { 3: { 2: { /* replacement Op for op 2 */ } } },
 } } }
 ```
 
@@ -47,7 +48,8 @@ allowed. The pydantic models in `src/texgen/model.py` are authoritative, and
 | `alpha_index` | int | none | index treated as transparent; excluded from quantisation |
 | `guides` | `[x0,y0,x1,y1][]` | `[]` | segments for the `lines` op |
 | `ops` | Op[] | `[]` | applied top to bottom |
-| `frame_ops` | `{ frame: Op[] }` | `{}` | per-frame override lists (copy-on-write) |
+| `frame_ops` | `{ frame: Op[] }` | `{}` | full per-frame override lists |
+| `frame_patches` | `{ frame: { op: Op } }` | `{}` | per-frame single-op overrides |
 
 The texture's `name` is its key; you cannot set it inside the object.
 
@@ -72,6 +74,24 @@ Keys are frame numbers written as strings, values are ordinary op lists. The
 editor calls this **make frame local** (and **revert to shared** to delete the
 copy), because painting a mask on a shared op list would otherwise change every
 frame at once.
+
+For a single op, `frame_patches` is the lighter form:
+
+```json5
+{ textures: { panel: {
+    frames: 6,
+    ops: [ /* shared */ ],
+    frame_patches: {
+      3: { 2: { paint: { /* this frame's version of op 2 */ } } },
+    },
+} } }
+```
+
+A frame with a `frame_ops` entry ignores `frame_patches`; otherwise the patches
+replace the matching indices of `ops` for that frame. The index is the position
+in the shared `ops` list, so structural edits to that list can shift it. The editor creates these
+automatically when you edit one op on a shared frame, and **revert op** removes
+the patch.
 
 ## Minimal valid manifest
 

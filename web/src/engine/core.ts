@@ -5,7 +5,7 @@
 // Python integers are arbitrary precision. Both are reproduced explicitly so
 // the port is byte-identical, not just visually close.
 
-import type { Border, Fill, Rect, Shape } from "./types";
+import type { Border, Fill, Rect, Shape, Trim } from "./types";
 
 export type Tri = [number, number, number];
 
@@ -421,6 +421,112 @@ export function paintBorder(field: Field, mask: Uint8Array, border: Border, box:
       } else {
         if (up || left) field.set(x, y, highlight);
         else if (down || right) field.set(x, y, shadow);
+      }
+    }
+  }
+}
+
+// ------------------------------------------------------------------- trims ----
+
+/** Distance to the nearest seed pixel, capped at `limit`; -1 = unreachable. */
+export function trimDistances(mask: Uint8Array, width: number, height: number,
+                              fromInside: boolean, limit: number): Int32Array {
+  const total = width * height;
+  const dist = new Int32Array(total).fill(-1);
+  const queue = new Int32Array(total);
+  let head = 0, tail = 0;
+  for (let i = 0; i < total; i++) {
+    if ((mask[i] !== 0) === fromInside) {
+      dist[i] = 0;
+      queue[tail++] = i;
+    }
+  }
+  while (head < tail) {
+    const index = queue[head++];
+    const current = dist[index];
+    if (current >= limit) continue;
+    const x = index % width;
+    let neighbour: number;
+    if (x > 0) {
+      neighbour = index - 1;
+      if (dist[neighbour] < 0) { dist[neighbour] = current + 1; queue[tail++] = neighbour; }
+    }
+    if (x + 1 < width) {
+      neighbour = index + 1;
+      if (dist[neighbour] < 0) { dist[neighbour] = current + 1; queue[tail++] = neighbour; }
+    }
+    if (index >= width) {
+      neighbour = index - width;
+      if (dist[neighbour] < 0) { dist[neighbour] = current + 1; queue[tail++] = neighbour; }
+    }
+    if (index + width < total) {
+      neighbour = index + width;
+      if (dist[neighbour] < 0) { dist[neighbour] = current + 1; queue[tail++] = neighbour; }
+    }
+  }
+  return dist;
+}
+
+export function paintTrim(field: Field, mask: Uint8Array, trims: Trim[]): void {
+  const width = field.width, height = field.height, total = width * height;
+  for (const trim of trims) {
+    const side = trim.side ?? "in";
+    const size = Math.max(0, Math.trunc(trim.size ?? 2));
+    if (size === 0) continue;
+    const dist = trimDistances(mask, width, height, side === "out", size);
+    const band = new Uint8Array(total);
+    const wanted = side === "out" ? 0 : 1;
+    let any = false;
+    for (let i = 0; i < total; i++) {
+      if (mask[i] === wanted && dist[i] > 0 && dist[i] <= size) {
+        band[i] = 1;
+        any = true;
+      }
+    }
+    if (!any) continue;
+
+    const colour = trim.colour ?? [0, 0, 0];
+    for (let i = 0; i < total; i++) {
+      if (!band[i]) continue;
+      const base = i * 3;
+      field.rgb[base] = colour[0];
+      field.rgb[base + 1] = colour[1];
+      field.rgb[base + 2] = colour[2];
+    }
+
+    const style = trim.style ?? "none";
+    if (style === "none") continue;
+
+    // shade the outermost edge of the band, like paintBorder does: raised
+    // lights the top/left, inset lights the bottom/right
+    const region = new Uint8Array(total);
+    for (let i = 0; i < total; i++) {
+      region[i] = side === "out" ? (mask[i] || band[i] ? 1 : 0) : mask[i];
+    }
+    const highlight = trim.highlight ?? [92, 92, 84];
+    const shadow = trim.shadow ?? [6, 6, 6];
+    for (let y = 0; y < height; y++) {
+      const base = y * width;
+      for (let x = 0; x < width; x++) {
+        const index = base + x;
+        if (!band[index]) continue;
+        const up = y === 0 || !region[index - width];
+        const left = x === 0 || !region[index - 1];
+        const down = y === height - 1 || !region[index + width];
+        const right = x === width - 1 || !region[index + 1];
+        let rgb: ArrayLike<number> | null = null;
+        if (style === "inset") {
+          if (up || left) rgb = shadow;
+          else if (down || right) rgb = highlight;
+        } else {
+          if (up || left) rgb = highlight;
+          else if (down || right) rgb = shadow;
+        }
+        if (!rgb) continue;
+        const at = index * 3;
+        field.rgb[at] = rgb[0];
+        field.rgb[at + 1] = rgb[1];
+        field.rgb[at + 2] = rgb[2];
       }
     }
   }

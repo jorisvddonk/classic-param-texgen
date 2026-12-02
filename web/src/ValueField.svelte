@@ -3,6 +3,7 @@
   import ValueField from "./ValueField.svelte";
   import NumberField from "./NumberField.svelte";
   import LinesField from "./LinesField.svelte";
+  import TrimField from "./TrimField.svelte";
 
   export let label;
   export let value;
@@ -104,6 +105,7 @@
     shade: [-64, 0, 1, true],
     shade_dark: [-64, 0, 1, true],
     brushed: [0, 0.4, 0.01, false],
+    size: [0, 512, 1, true],
     seed: [0, 99999, 1, true],
   };
 
@@ -158,6 +160,15 @@
   <div class="row-lines">
     <LinesField label="lines" value={value}
                 onchange={(next) => setValue(childPath, next)} />
+  </div>
+
+{:else if label === "trim" && Array.isArray(value)}
+  <div class="row-lines">
+    <div class="trimhead">
+      <span class="muted" title={label}>{shown}</span>
+      <span class="muted">{value.length} band{value.length === 1 ? "" : "s"}</span>
+    </div>
+    <TrimField value={value} onchange={(next) => setValue(childPath, next)} />
   </div>
 
 {:else if Array.isArray(value) && value.length === 4
@@ -286,4 +297,5 @@
   .rect > .muted { font-size: 11px; }
   .quartet { display: grid; gap: 2px; }
   .row-lines { grid-column: 1 / -1; }
+  .trimhead { display: flex; justify-content: space-between; align-items: baseline; }
 </style>

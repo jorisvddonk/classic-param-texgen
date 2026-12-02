@@ -205,3 +205,55 @@ def test_frame_ops_absent_changes_nothing():
     local = frame_local_manifest()
     # frame 0 is not overridden, so it must be byte-identical to the plain one
     assert render(local, table())["t"].frames[0] == render(plain, table())["t"].frames[0]
+
+
+def patched_manifest(patches, full=None):
+    return Manifest.model_validate({
+        "version": 1,
+        "canvas": {"width": 16, "height": 16},
+        "palette": {"colours": RAMP, "bits": 6},
+        "textures": {"t": {
+            "frames": 3,
+            "ops": [
+                {"paint": {"shape": {"kind": "whole"},
+                           "fill": {"kind": "flat", "colour": [10, 20, 30]}}},
+                {"paint": {"shape": {"kind": "rect", "rect": [4, 4, 12, 12]},
+                           "fill": {"kind": "flat", "colour": [40, 50, 60]}}},
+            ],
+            "frame_patches": patches,
+            "frame_ops": full or {},
+        }},
+    })
+
+
+def red_paint(colour):
+    return {"paint": {"shape": {"kind": "whole"},
+                      "fill": {"kind": "flat", "colour": colour}}}
+
+
+def test_frame_patch_overrides_a_single_op_for_one_frame():
+    plain = render(patched_manifest({}), table())["t"].frames
+    patched = render(patched_manifest({"1": {"0": red_paint([200, 0, 0])}}),
+                     table())["t"].frames
+    assert patched[0] == plain[0]
+    assert patched[2] == plain[2]
+    assert patched[1] != plain[1]
+    # the second (unpatched) op still draws its rectangle in the patched frame
+    assert patched[1][8 * 16 + 8] != patched[1][0]
+
+
+def test_frame_patch_out_of_range_is_ignored():
+    plain = render(patched_manifest({}), table())["t"].frames
+    patched = render(patched_manifest({"1": {"99": red_paint([200, 0, 0])}}),
+                     table())["t"].frames
+    assert patched == plain
+
+
+def test_full_frame_ops_wins_over_frame_patches():
+    full = [red_paint([200, 0, 0]), red_paint([0, 200, 0])]
+    with_patch = render(patched_manifest({"1": {"0": red_paint([0, 0, 200])}},
+                                        full={"1": full}), table())["t"].frames
+    full_only = render(patched_manifest({}, full={"1": full}),
+                       table())["t"].frames
+    # the full list renders as-is; the patch is not applied on top of it
+    assert with_patch[1] == full_only[1]

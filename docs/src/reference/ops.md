@@ -10,6 +10,7 @@ whole canvas. Order is significant: later ops cover earlier ones.
     shape: { kind: "rect", rect: [8, 8, 56, 56] },
     fill: { kind: "flat", colour: [40, 40, 40] },
     border: { width: 2, style: "raised" },
+    trim: [{ side: "in", size: 2, colour: [63, 0, 0] }],
     content: { kind: "glyphs" },
     clip: { kind: "rect", rect: [0, 0, 64, 64] },
   } }
@@ -20,6 +21,7 @@ whole canvas. Order is significant: later ops cover earlier ones.
 | `shape` | yes | the mask everything else is clipped to |
 | `fill` | no | paints inside the mask (default flat black) |
 | `border` | no | ring drawn outside the mask, following its silhouette |
+| `trim` | no | ordered `in`/`out` colour bands, see [Trims](trims.md) |
 | `content` | no | generated screen content, clipped to the mask |
 | `clip` | no | intersects the mask and becomes the content's layout box |
 

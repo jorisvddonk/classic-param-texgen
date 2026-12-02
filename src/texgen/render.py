@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field as dataclass_field
 
-from . import borders, content, effects, fills, shapes
+from . import borders, content, effects, fills, shapes, trims
 from .field import Field, seed_of
 from .model import (AlphaOp, BevelOp, GrainOp, LinesOp, Manifest, PaintOp,
                     Texture)
@@ -40,7 +40,12 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
     for frame in range(texture.frames):
         field = Field(width, height)
         alpha_spec = None
-        ops = texture.frame_ops.get(frame, texture.ops)
+        ops = texture.frame_ops.get(frame)
+        if ops is None:
+            ops = list(texture.ops)
+            for index, replacement in texture.frame_patches.get(frame, {}).items():
+                if 0 <= index < len(ops):
+                    ops[index] = replacement
         for op in ops:
             if isinstance(op, PaintOp):
                 paint = op.paint
@@ -60,6 +65,8 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
                             texture.frames)
                 if paint.border is not None:
                     borders.paint(field, mask, paint.border, box)
+                if paint.trim:
+                    trims.paint(field, mask, paint.trim)
                 if paint.content is not None and paint.content.kind != "none":
                     with field.clipped(mask):
                         content.paint(field, paint.content, box, frame,

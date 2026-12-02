@@ -42,6 +42,16 @@ export interface Border {
   clip?: Rect;
 }
 
+/** A coloured distance band inside (`in`) or outside (`out`) a shape. */
+export interface Trim {
+  side?: "in" | "out";
+  size?: number;
+  colour?: RGB;
+  style?: BorderStyle;
+  highlight?: RGB;
+  shadow?: RGB;
+}
+
 export interface Content {
   kind: ContentKind;
   ink?: RGB;
@@ -58,6 +68,8 @@ export interface Paint {
   shape: Shape;
   fill?: Fill;
   border?: Border | null;
+  // distance bands applied after the border, in list order
+  trim?: Trim[];
   content?: Content | null;
   clip?: Shape | null;
 }
@@ -81,6 +93,9 @@ export interface Texture {
   // per-frame override op lists: a frame present here renders from its own
   // list instead of `ops` (copy-on-write; absent = fully procedural)
   frame_ops?: Record<string, Op[]>;
+  // per-frame single-op overrides: frame -> { op index: replacement op };
+  // applied on top of `ops` when the frame has no full frame_ops entry
+  frame_patches?: Record<string, Record<string, Op>>;
 }
 
 export interface Manifest {
