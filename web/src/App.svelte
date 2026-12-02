@@ -16,6 +16,11 @@
   let busy = false;
   let showNumbers = true;
   let selectedOp = 0;
+  let dragIndex = null;
+
+  // canvas manipulation of the selected op's rectangle
+  let drag = null;            // {mode, handle, start:[x,y], rect:[x0,y0,x1,y1]}
+  let previewRect = null;     // live rect while dragging
 
   const api = async (path, options) => {
     const res = await fetch(path, options);
@@ -107,6 +112,13 @@
   function deleteOp(path, index) { commit({ deletes: [[path, index]] }); }
 
   $: textureValue = manifest && selected ? manifest.value.textures[selected] : null;
+  $: activeOp = textureValue?.ops?.[selectedOp] ?? null;
+  $: activeKind = activeOp ? opKind(activeOp) : null;
+  $: activeBody = activeOp && activeKind ? activeOp[activeKind] : null;
+  $: shapePath = activeBody?.shape
+    ? [...rootPath, "ops", selectedOp, activeKind, "shape"] : null;
+  $: shapeRect = activeBody?.shape?.rect ?? null;
+  $: editable = !!shapeRect && !drag;
   $: rootPath = ["textures", selected];
   $: if (textureValue && selectedOp >= (textureValue.ops?.length ?? 0)) {
     selectedOp = Math.max(0, (textureValue.ops?.length ?? 1) - 1);
@@ -131,6 +143,62 @@
         ? `paint · ${shape} · ${content}` : `paint · ${shape}`;
     }
     return kind;
+  }
+
+  function toTexture(event) {
+    const box = event.currentTarget.ownerSVGElement.getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width * 64;
+    const y = (event.clientY - box.top) / box.height * 64;
+    return [Math.max(0, Math.min(64, x)), Math.max(0, Math.min(64, y))];
+  }
+
+  function startDrag(event, mode, handle) {
+    if (!shapeRect) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const [x, y] = toTexture(event);
+    drag = { mode, handle, start: [x, y], rect: [...shapeRect] };
+    previewRect = [...shapeRect];
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", endDrag);
+  }
+
+  function onMove(event) {
+    if (!drag) return;
+    const box = event.target.ownerDocument
+      ? null : null;  // unused; coordinates come from the stage element
+    const stage = document.querySelector(".canvas");
+    if (!stage) return;
+    const bounds = stage.getBoundingClientRect();
+    const x = Math.max(0, Math.min(64, (event.clientX - bounds.left) / bounds.width * 64));
+    const y = Math.max(0, Math.min(64, (event.clientY - bounds.top) / bounds.height * 64));
+    const dx = Math.round(x - drag.start[0]);
+    const dy = Math.round(y - drag.start[1]);
+    let [x0, y0, x1, y1] = drag.rect;
+    if (drag.mode === "move") {
+      x0 += dx; x1 += dx; y0 += dy; y1 += dy;
+      if (x0 < 0) { x1 -= x0; x0 = 0; }
+      if (y0 < 0) { y1 -= y0; y0 = 0; }
+      if (x1 > 64) { x0 -= x1 - 64; x1 = 64; }
+      if (y1 > 64) { y0 -= y1 - 64; y1 = 64; }
+    } else {
+      if (drag.handle.includes("w")) x0 = Math.max(0, Math.min(x1 - 1, x0 + dx));
+      if (drag.handle.includes("e")) x1 = Math.min(64, Math.max(x0 + 1, x1 + dx));
+      if (drag.handle.includes("n")) y0 = Math.max(0, Math.min(y1 - 1, y0 + dy));
+      if (drag.handle.includes("s")) y1 = Math.min(64, Math.max(y0 + 1, y1 + dy));
+    }
+    previewRect = [x0, y0, x1, y1];
+  }
+
+  function endDrag() {
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", endDrag);
+    const rect = previewRect;
+    const before = drag?.rect;
+    drag = null;
+    previewRect = null;
+    if (!rect || !before || !shapePath) return;
+    if (rect.some((v, i) => v !== before[i])) setValue([...shapePath, "rect"], rect);
   }
 
   function paletteInfo(rgb) {
@@ -192,7 +260,32 @@
 
     <div class="stage" style={`--zoom:${zoom}`}>
       {#if selected}
-        <img src={previewURL()} alt={selected} width={64 * zoom} height={64 * zoom} />
+        <div class="canvas" style={`width:${64 * zoom}px;height:${64 * zoom}px`}>
+          <img src={previewURL()} alt={selected} width={64 * zoom} height={64 * zoom} />
+          {#if shapeRect}
+            {@const rect = previewRect ?? shapeRect}
+            <svg class="overlay" viewBox="0 0 64 64" preserveAspectRatio="none">
+              <rect class="shape" x={rect[0]} y={rect[1]}
+                    width={rect[2] - rect[0]} height={rect[3] - rect[1]}
+                    onpointerdown={(e) => startDrag(e, "move")} />
+              {#each ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as handle}
+                {@const hx = handle.includes("w") ? rect[0] : handle.includes("e") ? rect[2] : (rect[0] + rect[2]) / 2}
+                {@const hy = handle.includes("n") ? rect[1] : handle.includes("s") ? rect[3] : (rect[1] + rect[3]) / 2}
+                <rect class="handle" x={hx - 1.2} y={hy - 1.2} width="2.4" height="2.4"
+                      onpointerdown={(e) => startDrag(e, "resize", handle)} />
+              {/each}
+            </svg>
+          {/if}
+        </div>
+        <div class="hud">
+          {#if shapeRect}
+            {@const rect = previewRect ?? shapeRect}
+            {rect[0]},{rect[1]} → {rect[2]},{rect[3]}
+            ({rect[2] - rect[0]}×{rect[3] - rect[1]})
+          {:else}
+            no rect on this op
+          {/if}
+        </div>
       {/if}
     </div>
 
@@ -246,7 +339,19 @@
       <section class="ops">
         <div class="oplist">
           {#each textureValue.ops ?? [] as op, index}
-            <button class:active={index === selectedOp} onclick={() => (selectedOp = index)}>
+            <button class:active={index === selectedOp}
+                    class:dragging={dragIndex === index}
+                    draggable="true"
+                    onclick={() => (selectedOp = index)}
+                    ondragstart={() => (dragIndex = index)}
+                    ondragover={(e) => e.preventDefault()}
+                    ondrop={() => {
+                      if (dragIndex !== null && dragIndex !== index) {
+                        commit({ moves: [[[...rootPath, "ops"], dragIndex, index]] });
+                      }
+                      dragIndex = null;
+                    }}
+                    ondragend={() => (dragIndex = null)}>
               <b>{index}</b> {opLabel(op)}
             </button>
           {/each}
@@ -313,7 +418,25 @@
     background: repeating-conic-gradient(#161b21 0 25%, #10151a 0 50%) 0 0 / 16px 16px;
     border: 1px solid #1e242c; border-radius: 6px; min-height: 0;
   }
-  .stage img { image-rendering: pixelated; box-shadow: 0 0 0 1px #2a3340; }
+  .stage img { image-rendering: pixelated; box-shadow: 0 0 0 1px #2a3340; display: block; }
+  .canvas { position: relative; }
+  .overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .overlay .shape {
+    fill: rgba(74, 144, 217, .10);
+    stroke: #4a90d9;
+    stroke-width: 0.5;
+    cursor: move;
+  }
+  .overlay .handle {
+    fill: #e6f0fb;
+    stroke: #1b222a;
+    stroke-width: 0.35;
+    cursor: nwse-resize;
+  }
+  .hud { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
+         background: #0b0f13cc; color: #b9c4d0; font-size: 11px;
+         padding: 2px 8px; border-radius: 4px; }
+  .oplist button.dragging { opacity: .4; }
 
   .frames { display: flex; align-items: center; gap: 10px; }
   .frames input[type=range] { flex: 1; }

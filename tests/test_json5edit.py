@@ -70,3 +70,17 @@ def test_apply_several_edits():
 
 def test_comments_helper_ignores_strings():
     assert json5edit.comments('{"a": "// not a comment"} // yes') == ["// yes"]
+
+
+def test_move_value_carries_comments():
+    # move the last op ("bevel") before the first ("paint", which has a comment)
+    moved = json5edit.move_value(SOURCE, ("textures", "panel", "ops"), 1, 0)
+    ops = json5edit.parse(moved).value["textures"]["panel"]["ops"]
+    assert "bevel" in ops[0]
+    assert "paint" in ops[1]
+    assert "// first op" in moved
+    assert "/* one texture */" in moved
+
+
+def test_move_value_noop():
+    assert json5edit.move_value(SOURCE, ("textures", "panel", "ops"), 0, 0) == SOURCE

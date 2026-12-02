@@ -30,8 +30,10 @@ texgen serve manifests/example.json5        # http://127.0.0.1:8765
 - Inspector walks the manifest itself: numbers, colours, enums, booleans and
   JSON for structured values. Colours show the nearest palette entry and how
   far off it is.
-- Op list with add/remove; every edit renders server-side and refreshes the
-  preview.
+- Direct manipulation: the selected paint op's shape is overlaid on the
+  canvas; drag it to move, drag the eight handles to resize (pixel-snapped and
+  clamped). Ops can be dragged to reorder. Every edit renders server-side and
+  refreshes the preview.
 - Edits are **spliced into the file**, so comments, ordering and formatting in
   a hand-written manifest survive (`texgen.json5edit`).
 

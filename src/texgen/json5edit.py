@@ -278,6 +278,43 @@ def delete_value(source: str, path: tuple, index: int) -> str:
     return source[:start] + source[end:]
 
 
+def move_value(source: str, path: tuple, source_index: int, target: int) -> str:
+    """Reorder an array item, carrying its text (and comments) with it."""
+    if source_index == target:
+        return source
+    parsed = parse(source)
+    items = _children(parsed, path)
+    if not 0 <= source_index < len(items):
+        raise JSON5Error(f"no item {source_index} at {path}")
+    start, end = items[source_index]
+    snippet = source[start:end]
+    tail = source[end:]
+    comma = re.match(r"\s*,", tail)
+    if comma:
+        trimmed = source[:start] + source[end + comma.end():]
+    else:
+        head = source[:start]
+        previous = re.search(r",\s*$", head)
+        if previous:
+            trimmed = source[:previous.start()] + source[end:]
+        else:
+            trimmed = source[:start] + source[end:]
+    return _insert_snippet(trimmed, path, target, snippet)
+
+
+def _insert_snippet(source: str, path: tuple, index: int, snippet: str) -> str:
+    parsed = parse(source)
+    start, end = _array_span(parsed, path)
+    items = _children(parsed, path)
+    indent = _indent_of(source, start) + "  "
+    if not items:
+        return (source[:start + 1] + f"\n{indent}{snippet},\n"
+                + _indent_of(source, start) + source[end - 1:])
+    index = max(0, min(index, len(items) - 1))
+    insert_at = items[index][0]
+    return source[:insert_at] + f"{snippet},\n{indent}" + source[insert_at:]
+
+
 def _children(parsed: Parsed, path: tuple) -> list[tuple[int, int]]:
     """Spans of the array's direct children, in order."""
     depth = len(path)

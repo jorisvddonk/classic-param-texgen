@@ -64,7 +64,7 @@ class Project:
         self.rendered = render(self.manifest, self.table)
         self.hash = self._hash(self.text)
 
-    def apply(self, updates, inserts=(), deletes=()) -> dict:
+    def apply(self, updates, inserts=(), deletes=(), moves=()) -> dict:
         text = self.text
         for path, value in updates:
             text = json5edit.set_value(text, tuple(path), value)
@@ -72,6 +72,9 @@ class Project:
             text = json5edit.insert_value(text, tuple(path), int(index), value)
         for path, index in deletes:
             text = json5edit.delete_value(text, tuple(path), int(index))
+        for path, source_index, target in moves:
+            text = json5edit.move_value(text, tuple(path), int(source_index),
+                                        int(target))
         candidate = self.path.with_suffix(".json5.tmp")
         candidate.write_text(text)
         try:
@@ -155,8 +158,9 @@ def create_app(path: str | Path) -> FastAPI:
         updates = body.get("updates", [])
         inserts = body.get("inserts", [])
         deletes = body.get("deletes", [])
+        moves = body.get("moves", [])
         try:
-            return project.apply(updates, inserts, deletes)
+            return project.apply(updates, inserts, deletes, moves)
         except (json5edit.JSON5Error, ValueError) as error:
             raise HTTPException(422, str(error)) from error
         except FileNotFoundError as error:

@@ -72,3 +72,22 @@ def test_schema_and_textures(client):
     assert "textures" in api.get("/api/schema").json()["properties"]
     names = [t["name"] for t in api.get("/api/textures").json()["textures"]]
     assert names == ["box"]
+
+
+def test_move_ops(client):
+    api, path = client
+    api.post("/api/edit", json={"inserts": [
+        [["textures", "box", "ops"], 1,
+         {"bevel": {"strength": 0.1}}],
+        [["textures", "box", "ops"], 2,
+         {"grain": {"amount": 0.05}}],
+    ]})
+    response = api.post("/api/edit", json={
+        "moves": [[["textures", "box", "ops"], 2, 0]],
+    })
+    assert response.status_code == 200, response.text
+    from texgen import json5edit as edit
+
+    ops = edit.parse(path.read_text()).value["textures"]["box"]["ops"]
+    assert "grain" in ops[0]
+    assert "// keep this comment" in path.read_text()
