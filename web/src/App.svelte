@@ -1023,7 +1023,7 @@
                       border: 1px solid #2b3542; border-radius: 4px;
                       font: inherit; padding: 1px 4px; }
   .opactions button.danger { border-color: #5a2b2b; color: #ffb4b4; }
-  .toast { position: fixed; right: 18px; top: 56px;
+  .toast { position: fixed; right: 18px; bottom: 18px;
            background: #16202b; border: 1px solid #2b3542; border-radius: 6px;
            padding: 6px 12px; display: flex; gap: 10px; align-items: center;
            box-shadow: 0 6px 20px #0008; z-index: 10; }
