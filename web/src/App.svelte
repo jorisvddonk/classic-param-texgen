@@ -44,6 +44,7 @@
   let toastTimer = null;
   let newOpKind = "paint";
   let multi = [];             // selected op indices
+  let overlayMode = "show";   // show | border | hide (persisted)
   let clipboardOps = [];
   let hovered = null;
 
@@ -88,6 +89,10 @@
   }
 
   onMount(async () => {
+    const saved = localStorage.getItem("texgen.overlay");
+    if (saved === "show" || saved === "border" || saved === "hide") {
+      overlayMode = saved;
+    }
     try {
       await loadAll(false);
       const meta = staticMode ? { goldenURL: "data/golden.json" } : { goldenURL: "/api/golden" };
@@ -187,7 +192,15 @@
   }
 
   function selectedIndices() {
-    return multi.length ? [...multi] : [selectedOp];
+    if (multi.length) return [...multi];
+    return selectedOp === null ? [] : [selectedOp];
+  }
+
+  function clearSelection() {
+    selectedOp = null;
+    multi = [];
+    paintMode = false;
+    showToast("selection cleared");
   }
 
   function renameTexture(next) {
@@ -302,6 +315,11 @@
              maskToRects(bits, meta.width, meta.height));
   }
 
+  function setOverlayMode(mode) {
+    overlayMode = mode;
+    localStorage.setItem("texgen.overlay", mode);
+  }
+
   function togglePaint() {
     paintMode = !paintMode;
     paintBits = null;
@@ -385,6 +403,7 @@
 
   function deleteSelected() {
     const indices = selectedIndices().sort((a, b) => b - a);
+    if (!indices.length) return;
     if ((textureValue.ops?.length ?? 0) - indices.length < 1) return;
     commit({ deletes: indices.map(index => [[...rootPath, "ops"], index]) });
     multi = [];
@@ -466,8 +485,10 @@
     selectedRendered = rendered[selected] ?? null;
     frameTotal = selectedRendered?.frames.length ?? 1;
     meta = textures.find(t => t.name === selected) ?? null;
-    selectedOp = Math.max(0, Math.min(selectedOp,
-      (textureValue?.ops?.length ?? 1) - 1));
+    if (selectedOp !== null) {
+      selectedOp = Math.max(0, Math.min(selectedOp,
+        (textureValue?.ops?.length ?? 1) - 1));
+    }
     frame = Math.min(frame, Math.max(0, frameTotal - 1));
     renderMs = performance.now() - started;
   }
@@ -574,7 +595,7 @@
 
   function toggleOp(index, event) {
     if (event) event.stopPropagation();
-    if (!selected) return;
+    if (!selected || index === null || index === undefined) return;
     const set = hiddenFor(selected);
     set.has(index) ? set.delete(index) : set.add(index);
     hiddenOps = new Map(hiddenOps);
@@ -647,7 +668,8 @@
   $: refreshHiddenKey = `${selected}:${textureValue?.ops?.length ?? 0}`;
   $: if (refreshHiddenKey) refreshHidden();
 
-  $: if (textureValue && selectedOp >= (textureValue.ops?.length ?? 0)) {
+  $: if (textureValue && selectedOp !== null
+         && selectedOp >= (textureValue.ops?.length ?? 0)) {
     selectedOp = Math.max(0, (textureValue.ops?.length ?? 1) - 1);
   }
 
@@ -927,6 +949,15 @@
           <button class="icon" onclick={clearMask}>clear</button>
         {/if}
       {/if}
+      <span class="seg" title="how the selection is drawn">
+        <span class="muted">selection</span>
+        <button class:on={overlayMode === "show"}
+                onclick={() => setOverlayMode("show")}>show</button>
+        <button class:on={overlayMode === "border"}
+                onclick={() => setOverlayMode("border")}>border</button>
+        <button class:on={overlayMode === "hide"}
+                onclick={() => setOverlayMode("hide")}>hide</button>
+      </span>
       <button class="icon" onclick={undo} disabled={!canUndo}
               title="undo (⌘Z) — {past.length} step(s)">↶</button>
       <button class="icon" onclick={redo} disabled={!canRedo}
@@ -969,7 +1000,8 @@
           {/if}
           {#if activeBox || shapeRect}
             {@const rect = previewRect ?? shapeRect ?? activeBox}
-            <svg class="overlay" viewBox="0 0 64 64" preserveAspectRatio="none">
+            <svg class={`overlay mode-${overlayMode}`} viewBox="0 0 64 64"
+                 preserveAspectRatio="none">
               <rect class="shape" class:static={!shapeRect}
                     x={rect[0]} y={rect[1]}
                     width={rect[2] - rect[0]} height={rect[3] - rect[1]}
@@ -985,6 +1017,10 @@
         </div>
         {#if paintMode && isMask}
           <div class="painthint">painting · brush {brush} · alt/right-drag erases</div>
+        {/if}
+        {#if selectedOp !== null}
+          <button class="clearsel" onclick={clearSelection}
+                  title="deselect the current op">clear selection</button>
         {/if}
         <div class="hud">
           {#if shapeRect || activeBox}
@@ -1251,6 +1287,18 @@
   .brush { display: flex; align-items: center; gap: 4px; font-size: 11px; }
   .brush input { width: 80px; }
 
+  .seg { display: flex; align-items: center; gap: 4px; font-size: 11px;
+         color: #7f8894; }
+  .seg button { background: #1b222a; color: #cfe0f0; border: 1px solid #2b3542;
+                border-radius: 4px; padding: 0 6px; font: 11px/1.6 inherit;
+                cursor: pointer; }
+  .seg button.on { border-color: #4a90d9; color: #e6ebf2; background: #16202b; }
+  .clearsel { position: absolute; right: 8px; bottom: 8px; z-index: 4;
+              background: #1b222acc; color: #cfe0f0; border: 1px solid #2b3542;
+              border-radius: 4px; padding: 2px 8px; font: 11px/1.5 inherit;
+              cursor: pointer; }
+  .clearsel:hover { border-color: #4a90d9; }
+
   .masktools { border: 1px solid #2b3542; border-radius: 6px; padding: 8px 10px;
                margin: 10px 0; background: #10161d; display: flex;
                flex-direction: column; gap: 6px; }
@@ -1274,6 +1322,8 @@
                     stroke-width: 0.5; cursor: move; }
   .overlay .shape.static { fill: rgba(74, 144, 217, .04);
                            stroke-dasharray: 1.6 1.2; cursor: default; }
+  .overlay.mode-border .shape { fill: transparent; }
+  .overlay.mode-hide { display: none; }
   .overlay .handle { fill: #e6f0fb; stroke: #1b222a; stroke-width: 0.35;
                      cursor: nwse-resize; }
   .hud { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);

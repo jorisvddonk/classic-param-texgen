@@ -133,7 +133,20 @@ toolbar): paint/stop, erase, clear, brush size. `B` toggles painting.
 - the texture name in the header is editable: renaming changes the manifest key
   (values and comments untouched), refuses duplicates, and is undoable
 
-## 12. Move around the image
+## 12. Control how the selection is drawn
+
+The translucent blue shape overlay changes how the texture looks while you are
+judging it. The toolbar has a three-way switch:
+
+- **show** — tinted shape plus border and handles
+- **border** — outline and handles only, no fill
+- **hide** — nothing on the canvas (click an op row to bring it back)
+
+The choice is remembered between sessions. **clear selection** (bottom right of
+the canvas) deselects the current op entirely, so the inspector shows the
+texture without any op editor.
+
+## 13. Move around the image
 
 - mouse wheel over the canvas zooms (1×–16×), the +/- buttons do the same
 - gallery thumbnails play their animation while hovered, so you can spot the
@@ -141,7 +154,7 @@ toolbar): paint/stop, erase, clear, brush size. `B` toggles painting.
 - polygons and masks drag by their dashed outline and resize by the eight
   handles, like rectangles
 
-## 13. Verify every frame
+## 14. Verify every frame
 
 The **verify** tab renders every texture and compares SHA-256 per frame with
 the golden file. Edits change the output, so an edited manifest fails until you
