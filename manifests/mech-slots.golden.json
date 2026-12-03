@@ -4,189 +4,225 @@
  "manifest": "manifests/mech-slots.json5",
  "engine": "python",
  "counts": {
-  "textures": 20,
-  "frames": 20
+  "textures": 24,
+  "frames": 24
  },
  "textures": {
-  "d1_rock_lunar": {
+  "fine_1": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "68dafdbe1c832b7e1d7f15940feef1af0986aea97fccb438682be6a38a4485b1"
+    "590f5110fc8553f85bee2715eaaf30c1bf693454b9f6a4edd0dd69d084fc798e"
    ],
-   "sha256": "68dafdbe1c832b7e1d7f15940feef1af0986aea97fccb438682be6a38a4485b1"
+   "sha256": "590f5110fc8553f85bee2715eaaf30c1bf693454b9f6a4edd0dd69d084fc798e"
   },
-  "d1_rock_volcanic": {
+  "fine_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "ecb7a2269d13a54b3ab969d80ad6975f20d6141978ebed1d28c835fb2b3b0334"
+    "b46bc43c57865721c99a01a575f791ffb5502be26d0caa608f11e8ec25b8b1d1"
    ],
-   "sha256": "ecb7a2269d13a54b3ab969d80ad6975f20d6141978ebed1d28c835fb2b3b0334"
+   "sha256": "b46bc43c57865721c99a01a575f791ffb5502be26d0caa608f11e8ec25b8b1d1"
   },
-  "d1_rock_ice": {
+  "cobble_1": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "831b9ddb5ac7816b9ecccadc10f1ed46ee27199e965ba557ebef6516d90f3ac6"
+    "03397a9d5293bd594ed0d97624725c262944c9bcf4bcc8ae0eafd61e13e0edcd"
    ],
-   "sha256": "831b9ddb5ac7816b9ecccadc10f1ed46ee27199e965ba557ebef6516d90f3ac6"
+   "sha256": "03397a9d5293bd594ed0d97624725c262944c9bcf4bcc8ae0eafd61e13e0edcd"
   },
-  "d1_rock_organic": {
+  "cobble_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "f9117b713c0cc4f2422b6856b4b2eb836a6ce4bf3d9e20fc5708099054ba5029"
+    "e975f4c647aa5d5b8cec1d21c91e8af4c42d1a85b2931fcb6835e2b376323d3f"
    ],
-   "sha256": "f9117b713c0cc4f2422b6856b4b2eb836a6ce4bf3d9e20fc5708099054ba5029"
+   "sha256": "e975f4c647aa5d5b8cec1d21c91e8af4c42d1a85b2931fcb6835e2b376323d3f"
   },
-  "d1_rock_basalt": {
+  "crater_1": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "2569f9581944c627da201ceffed4f2c3aa52ddce0025661d2e57fa775b5da96a"
+    "71f72e90f828a05708cb5c4725d7cbb19f66e419d6b7fffa193b528b28f6d363"
    ],
-   "sha256": "2569f9581944c627da201ceffed4f2c3aa52ddce0025661d2e57fa775b5da96a"
+   "sha256": "71f72e90f828a05708cb5c4725d7cbb19f66e419d6b7fffa193b528b28f6d363"
   },
-  "d1_rock_lunar_cracked": {
+  "crater_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "7b1b25b36a7c68b3e6562f7b74e44e96b7f016ba03769985e174b520d0ce0050"
+    "4cbf346452485acf4dee1414605327b0e36dc6cbb83e97408f0e247da5a5ea1a"
    ],
-   "sha256": "7b1b25b36a7c68b3e6562f7b74e44e96b7f016ba03769985e174b520d0ce0050"
+   "sha256": "4cbf346452485acf4dee1414605327b0e36dc6cbb83e97408f0e247da5a5ea1a"
   },
-  "d1_rock_tech": {
+  "strata_1": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "60295b07c372b5a6440c7ba21357451c4394e626a1d1ec9c50c66998c96b93d8"
+    "cee41b17cda77c41ea8cbcb317b167b21585ed54cb5cbf71339fbb67ae1c0483"
    ],
-   "sha256": "60295b07c372b5a6440c7ba21357451c4394e626a1d1ec9c50c66998c96b93d8"
+   "sha256": "cee41b17cda77c41ea8cbcb317b167b21585ed54cb5cbf71339fbb67ae1c0483"
   },
-  "d1_rock_copper": {
+  "strata_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "d354cc1298c273ef3f6854ec223f13f2e832d0fa3cac6c67e7f34d8b6e74f5d2"
+    "e47e37f640b933f063f3410cd54847bbd4f61f3b1a5576148680c8f9a48b32c1"
    ],
-   "sha256": "d354cc1298c273ef3f6854ec223f13f2e832d0fa3cac6c67e7f34d8b6e74f5d2"
+   "sha256": "e47e37f640b933f063f3410cd54847bbd4f61f3b1a5576148680c8f9a48b32c1"
   },
-  "d1_rock_grey": {
+  "fractured_1": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "03f580eb6d2dc4af7af4af0996d15d2bb1b81b3453cf8cde55f46d1e626ea4c9"
+    "3fd7ed9e7326a8c2b9225cc3f1163272809b7a937fefb1560784ff2f08226cb7"
    ],
-   "sha256": "03f580eb6d2dc4af7af4af0996d15d2bb1b81b3453cf8cde55f46d1e626ea4c9"
+   "sha256": "3fd7ed9e7326a8c2b9225cc3f1163272809b7a937fefb1560784ff2f08226cb7"
   },
-  "d1_rock_blue": {
+  "fractured_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "6a2a074b83909b0446c7b895bdcf0cb3e32f1c583a8acd07ebac6fb2c3ba9dfb"
+    "71d7f53f5b5615cc8c64b66828543cac44bd41f85983a879b0d938074dc50fa0"
    ],
-   "sha256": "6a2a074b83909b0446c7b895bdcf0cb3e32f1c583a8acd07ebac6fb2c3ba9dfb"
+   "sha256": "71d7f53f5b5615cc8c64b66828543cac44bd41f85983a879b0d938074dc50fa0"
   },
-  "d1_metal_panel": {
+  "crystal_1": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "627685252c123bc5b55ff26069b13a881205a7a847f3e3c6e65df3b72d482e94"
+    "9ae4fd837446c1637b196587282717d1a95986e6ead27c5cd15f77a28bf3bb7a"
    ],
-   "sha256": "627685252c123bc5b55ff26069b13a881205a7a847f3e3c6e65df3b72d482e94"
+   "sha256": "9ae4fd837446c1637b196587282717d1a95986e6ead27c5cd15f77a28bf3bb7a"
   },
-  "d1_metal_pipe": {
+  "crystal_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "83553f7a9044dce35e1ad79896e9711ef7d55d485bd47b91f698ba2f1ecc3c22"
+    "fd753be6a77ceb64bbafb7838495f60d09557051174139b68046da5104f8149e"
    ],
-   "sha256": "83553f7a9044dce35e1ad79896e9711ef7d55d485bd47b91f698ba2f1ecc3c22"
+   "sha256": "fd753be6a77ceb64bbafb7838495f60d09557051174139b68046da5104f8149e"
   },
-  "d1_metal_grate": {
+  "hull_1": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "e78ebc499a49a672a9f5969f492573d14c2bf4078df6910779399eab9f10cbb7"
+    "b2c15c9c3477803f13dcaeea9b4122d5c5fcbba3e94eca3c0a222ac911c49116"
    ],
-   "sha256": "e78ebc499a49a672a9f5969f492573d14c2bf4078df6910779399eab9f10cbb7"
+   "sha256": "b2c15c9c3477803f13dcaeea9b4122d5c5fcbba3e94eca3c0a222ac911c49116"
   },
-  "d1_steel_plate": {
+  "hull_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "90691cebe4962a50e52a86c8b17d312c0bd7b452c00a8f3e4e29a30d5d290df2"
+    "d7b04aca01c1678c834fb2106535cdb40fab2dc3ce087bf28b9d40464ca19305"
    ],
-   "sha256": "90691cebe4962a50e52a86c8b17d312c0bd7b452c00a8f3e4e29a30d5d290df2"
+   "sha256": "d7b04aca01c1678c834fb2106535cdb40fab2dc3ce087bf28b9d40464ca19305"
   },
-  "d1_rusted_plate": {
+  "pipe_1": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "f5bebb0653d7db6e6ce0f83c2b14df093382c661101af9c95dfee76048aa9f7c"
+    "144758533dad7e107268c291817d5455ab9cc24fb2e1f7ffffa4e21538a34c2a"
    ],
-   "sha256": "f5bebb0653d7db6e6ce0f83c2b14df093382c661101af9c95dfee76048aa9f7c"
+   "sha256": "144758533dad7e107268c291817d5455ab9cc24fb2e1f7ffffa4e21538a34c2a"
   },
-  "d1_metal_panel_dark": {
+  "pipe_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "ef6dbf01207f961108401fdbcd0dbf68a89da2a360970ea550a711ea414ac640"
+    "7eebfed266e08ed7bc1061caa1542b7dce008ef38ab190ddb4dce49237427b96"
    ],
-   "sha256": "ef6dbf01207f961108401fdbcd0dbf68a89da2a360970ea550a711ea414ac640"
+   "sha256": "7eebfed266e08ed7bc1061caa1542b7dce008ef38ab190ddb4dce49237427b96"
   },
-  "d1_metal_vent": {
+  "louver_1": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "396e001f75f9c05d78e5d91aa4103b09bdb192a8b65717f93d78fb0e68c03bf2"
+    "63da17bfde1a14949a7eb16001780d4bcbb0344b9fdb30f26beede701f49451b"
    ],
-   "sha256": "396e001f75f9c05d78e5d91aa4103b09bdb192a8b65717f93d78fb0e68c03bf2"
+   "sha256": "63da17bfde1a14949a7eb16001780d4bcbb0344b9fdb30f26beede701f49451b"
   },
-  "d1_metal_hex": {
+  "louver_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "d58fe13b64bfcd50e43448d01fd003d928fd17fa1436da18c9c5e703e09a0aec"
+    "2ab7c2268e391a2036d50c2e1af0f9b1b6c10e7a18048a02b31babec4b153866"
    ],
-   "sha256": "d58fe13b64bfcd50e43448d01fd003d928fd17fa1436da18c9c5e703e09a0aec"
+   "sha256": "2ab7c2268e391a2036d50c2e1af0f9b1b6c10e7a18048a02b31babec4b153866"
   },
-  "d1_steel_dark": {
+  "grate_1": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "e60c7f2e2dad676517d5092d0e514fa6ba286d958f692173d3ed2e1390785ea8"
+    "dfb34804395b8e17bd76287187c00366c5e0a01d93d94ec92597f321085f0619"
    ],
-   "sha256": "e60c7f2e2dad676517d5092d0e514fa6ba286d958f692173d3ed2e1390785ea8"
+   "sha256": "dfb34804395b8e17bd76287187c00366c5e0a01d93d94ec92597f321085f0619"
   },
-  "d1_rusted_grate": {
+  "grate_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "0357b3b51da6c82f56a8648b583321b6819d3638246fd0db472117bd528a509e"
+    "6a4853788740b133df455ffaba90b202368acb11eb7b9bd1b920383cdbea81a4"
    ],
-   "sha256": "0357b3b51da6c82f56a8648b583321b6819d3638246fd0db472117bd528a509e"
+   "sha256": "6a4853788740b133df455ffaba90b202368acb11eb7b9bd1b920383cdbea81a4"
+  },
+  "tread_1": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "128ba87d0c4b89a8a977288b319cd45a0456b4355c25d037566e7e49c493d41e"
+   ],
+   "sha256": "128ba87d0c4b89a8a977288b319cd45a0456b4355c25d037566e7e49c493d41e"
+  },
+  "tread_2": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "681de0fc45c60513e1ef39f0041ab3e99a7e0b8839b5c400e763e9202eff01e8"
+   ],
+   "sha256": "681de0fc45c60513e1ef39f0041ab3e99a7e0b8839b5c400e763e9202eff01e8"
+  },
+  "rust_1": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "070b0c59eb97ee8b1a9b82117b54d431a7fffc361ef96576321e35ddafcb8876"
+   ],
+   "sha256": "070b0c59eb97ee8b1a9b82117b54d431a7fffc361ef96576321e35ddafcb8876"
+  },
+  "rust_2": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "5fdf7f6f8502e191d253138d4413f75a9aeaca2a735be65127866962eda79fe5"
+   ],
+   "sha256": "5fdf7f6f8502e191d253138d4413f75a9aeaca2a735be65127866962eda79fe5"
   }
  }
 }

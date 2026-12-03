@@ -1697,44 +1697,128 @@ const SURFACE_THEMES = [
 ];
 
 const ROCK_THEMES = [
-  // Rock: fine mottled grain measured from the -- rock rock samples.
-  { name: "rock Lunar Rock", recipe: "rock",
-    adjectives: ["Lunar", "Grey", "Dust", "Pale", "Rough"],
+  // Six structurally different rock archetypes drawn from the -- rock catalogue.
+  { name: "Fine Rock", recipe: "fine",
+    adjectives: ["Lunar", "Dust", "Grey", "Blue", "Rough"],
     nouns: ["Wall", "Floor"],
-    base: [52, 58, 50], mid: [122, 130, 114], dark: [28, 32, 28] },
-  { name: "rock Volcanic Rock", recipe: "rock",
-    adjectives: ["Volcanic", "Molten", "Scorched", "Red", "Cracked"],
+    palettes: [
+      [[46, 52, 44], [112, 120, 104], [26, 30, 26]],
+      [[44, 50, 56], [108, 120, 132], [24, 28, 32]],
+      [[58, 50, 42], [132, 116, 98], [28, 24, 20]],
+      [[54, 44, 56], [124, 104, 128], [26, 22, 28]],
+      [[34, 36, 34], [92, 96, 92], [16, 18, 16]],
+    ] },
+  { name: "Cobble Rock", recipe: "cobble",
+    adjectives: ["Cobbled", "Blocky", "Seamed", "Worn", "Paved"],
     nouns: ["Wall", "Floor"],
-    base: [58, 32, 22], mid: [150, 72, 42], dark: [26, 12, 10],
-    oxide: 0.22 },
-  { name: "rock Ice Rock", recipe: "rock",
-    adjectives: ["Ice", "Frozen", "Blue", "Cold", "Glacial"],
+    palettes: [
+      [[70, 64, 52], [132, 124, 106], [34, 30, 24]],
+      [[76, 60, 50], [142, 116, 96], [36, 28, 22]],
+      [[62, 58, 60], [126, 120, 124], [30, 28, 30]],
+      [[58, 64, 48], [120, 132, 100], [28, 30, 22]],
+      [[52, 54, 58], [110, 116, 124], [24, 26, 30]],
+    ] },
+  { name: "Crater Rock", recipe: "crater",
+    adjectives: ["Cratered", "Pitted", "Volcanic", "Scarred", "Blasted"],
     nouns: ["Wall", "Floor"],
-    base: [46, 56, 62], mid: [128, 146, 156], dark: [24, 30, 36] },
-  { name: "rock Organic Rock", recipe: "rock",
-    adjectives: ["Organic", "Moss", "Alien", "Olive", "Wet"],
+    palettes: [
+      [[52, 44, 38], [128, 112, 96], [26, 22, 18]],
+      [[64, 38, 28], [150, 88, 58], [30, 18, 12]],
+      [[44, 54, 62], [120, 140, 152], [22, 28, 34]],
+      [[46, 56, 38], [116, 132, 84], [24, 30, 20]],
+      [[36, 36, 34], [96, 94, 88], [18, 18, 16]],
+    ] },
+  { name: "Strata Rock", recipe: "strata",
+    adjectives: ["Layered", "Banded", "Strata", "Bedded", "Weathered"],
     nouns: ["Wall", "Floor"],
-    base: [46, 56, 38], mid: [116, 132, 84], dark: [24, 30, 20] },
-  { name: "rock Basalt Rock", recipe: "rock",
-    adjectives: ["Basalt", "Dark", "Deep", "Hard", "Black"],
+    palettes: [
+      [[64, 56, 46], [146, 128, 104], [30, 26, 20]],
+      [[70, 50, 40], [156, 110, 80], [32, 22, 16]],
+      [[50, 56, 64], [118, 132, 146], [24, 28, 34]],
+      [[58, 62, 44], [132, 138, 96], [28, 30, 20]],
+      [[44, 42, 40], [110, 106, 100], [20, 20, 18]],
+    ] },
+  { name: "Fractured Rock", recipe: "fractured",
+    adjectives: ["Fractured", "Veined", "Shattered", "Cracked", "Broken"],
     nouns: ["Wall", "Floor"],
-    base: [34, 34, 30], mid: [96, 92, 84], dark: [16, 16, 14] },
-  // Metal: large bright plates with thin seams, as in the -- rock metal set.
-  { name: "rock Metal Panel", recipe: "plates",
-    adjectives: ["Panel", "Riveted", "Plated", "Seamed", "Grey"],
-    nouns: ["Wall", "Floor"], base: [132, 138, 142], dark: [26, 28, 32] },
-  { name: "rock Metal Pipe", recipe: "pipes",
+    palettes: [
+      [[40, 42, 40], [104, 108, 102], [18, 20, 18]],
+      [[56, 40, 34], [132, 96, 80], [26, 18, 14]],
+      [[36, 44, 52], [94, 120, 140], [16, 22, 28]],
+      [[40, 48, 36], [100, 120, 84], [18, 24, 16]],
+      [[50, 48, 44], [120, 116, 108], [22, 22, 20]],
+    ] },
+  { name: "Crystal Rock", recipe: "crystal",
+    adjectives: ["Crystal", "Faceted", "Glacial", "Quartz", "Shard"],
+    nouns: ["Wall", "Floor"],
+    palettes: [
+      [[40, 48, 58], [150, 170, 190], [18, 22, 30]],
+      [[54, 42, 64], [160, 130, 180], [24, 18, 30]],
+      [[64, 52, 32], [180, 150, 90], [28, 22, 14]],
+      [[36, 58, 50], [110, 180, 150], [16, 28, 24]],
+      [[52, 54, 58], [150, 154, 160], [22, 24, 28]],
+    ] },
+  // Six structurally different metal archetypes.
+  { name: "Hull Plates", recipe: "hull",
+    adjectives: ["Hull", "Panel", "Riveted", "Plated", "Sealed"],
+    nouns: ["Wall", "Floor"],
+    palettes: [
+      [[132, 138, 142], [26, 28, 32]],
+      [[118, 126, 138], [22, 26, 34]],
+      [[140, 132, 120], [30, 28, 24]],
+      [[108, 112, 116], [20, 22, 26]],
+      [[150, 154, 156], [30, 32, 36]],
+    ] },
+  { name: "Pipe Run", recipe: "pipe",
     adjectives: ["Pipe", "Conduit", "Coupled", "Service", "Heavy"],
-    nouns: ["Wall", "Floor"], base: [122, 128, 132], dark: [24, 26, 30] },
-  { name: "rock Metal Grate", recipe: "grate",
-    adjectives: ["Grate", "Vented", "Walkway", "Mesh", "Industrial"],
-    nouns: ["Wall", "Floor"], base: [112, 118, 122], dark: [20, 22, 26] },
-  { name: "rock Steel Plate", recipe: "steel",
-    adjectives: ["Steel", "Brushed", "Cold", "Armoured", "Bright"],
-    nouns: ["Plate", "Bulkhead"], base: [154, 160, 164], dark: [30, 32, 36] },
-  { name: "rock Rusted Plate", recipe: "rust",
-    adjectives: ["Rusted", "Oxide", "Worn", "Corroded", "Old"],
-    nouns: ["Plate", "Bulkhead"], base: [146, 96, 56], dark: [38, 24, 18] },
+    nouns: ["Wall", "Floor"],
+    palettes: [
+      [[122, 128, 132], [24, 26, 30]],
+      [[112, 120, 132], [22, 26, 34]],
+      [[132, 124, 112], [28, 26, 22]],
+      [[104, 108, 112], [20, 22, 26]],
+      [[138, 142, 144], [28, 30, 34]],
+    ] },
+  { name: "Louver Vent", recipe: "louver",
+    adjectives: ["Louvered", "Vented", "Slatted", "Cooling", "Intake"],
+    nouns: ["Wall", "Floor"],
+    palettes: [
+      [[112, 118, 122], [20, 22, 26]],
+      [[104, 112, 124], [18, 22, 30]],
+      [[124, 116, 104], [24, 22, 18]],
+      [[96, 100, 104], [18, 20, 24]],
+      [[128, 132, 134], [24, 26, 30]],
+    ] },
+  { name: "Grating", recipe: "grate",
+    adjectives: ["Grated", "Mesh", "Walkway", "Open", "Industrial"],
+    nouns: ["Wall", "Floor"],
+    palettes: [
+      [[118, 124, 128], [20, 22, 26]],
+      [[108, 116, 128], [18, 22, 30]],
+      [[128, 120, 108], [24, 22, 18]],
+      [[102, 106, 110], [18, 20, 24]],
+      [[134, 138, 140], [24, 26, 30]],
+    ] },
+  { name: "Treadplate", recipe: "tread",
+    adjectives: ["Tread", "Diamond", "Checked", "Deck", "Non-slip"],
+    nouns: ["Wall", "Floor"],
+    palettes: [
+      [[126, 132, 136], [24, 26, 30]],
+      [[116, 124, 136], [22, 26, 34]],
+      [[136, 128, 116], [28, 26, 22]],
+      [[110, 114, 118], [20, 22, 26]],
+      [[142, 146, 148], [26, 28, 32]],
+    ] },
+  { name: "Rusted Hull", recipe: "rust",
+    adjectives: ["Rusted", "Oxide", "Corroded", "Pitted", "Decayed"],
+    nouns: ["Plate", "Bulkhead"],
+    palettes: [
+      [[146, 96, 56], [38, 24, 18]],
+      [[156, 74, 44], [40, 18, 14]],
+      [[130, 92, 62], [34, 24, 20]],
+      [[120, 104, 60], [32, 28, 18]],
+      [[110, 70, 50], [28, 20, 16]],
+    ] },
 ];
 
 const ALL_THEMES = [...THEMES, ...MATERIALS, ...NATURAL_THEMES,
@@ -2129,99 +2213,225 @@ function rockPaint(fill: any, shape: any = { kind: "whole" }, extra: any = {}) {
   return { paint: { shape, fill, ...extra } };
 }
 
-// Contrasting rock: a fine 2x2 grain plus larger mottling, the way the --
-// rock rock slots read.  Grain is added as an effect so the underlying field
-// keeps broad shading instead of turning into pixel confetti.
-function d1RockOps(theme: any, random: () => number, id: number) {
-  const int = (lo: number, hi: number) => lo + Math.floor(random() * (hi - lo + 1));
-  const base = theme.base, mid = theme.mid, dark = theme.dark;
+function d1Int(random: () => number, lo: number, hi: number) {
+  return lo + Math.floor(random() * (hi - lo + 1));
+}
+
+function d1Fine(pal: number[][], random: () => number, id: number) {
+  const [base, mid, dark] = pal;
   const ops: any[] = [
-    rockPaint({ kind: "rock", colour: base, colour2: mid, colour3: dark,
-              cells: int(5, 8), contrast: 1.35 + random() * 0.45,
-              octaves: 4, roughness: 0.5 + random() * 0.12 }),
-    { grain: { amount: 0.06 + random() * 0.06, seed: id } },
+    rockPaint({ kind: "noise", colour: dark, colour2: mid,
+              cells: d1Int(random, 1, 3), contrast: 1.2 + random() * 0.5 }),
+    { grain: { amount: 0.04 + random() * 0.05, seed: id } },
   ];
-  // One or two mineral patches break the field without looking like plates.
-  const patches = random() < 0.55 ? int(1, 2) : 0;
-  for (let i = 0; i < patches; i++) {
-    const y = int(2, 40), h = int(8, 18), x = int(0, 40), w = int(12, 24);
-    ops.push(rockPaint({
-      kind: "rock", colour: rockShade(base, -10), colour2: rockShade(mid, -18),
-      colour3: dark, cells: int(3, 6), contrast: 1.1, octaves: 3,
-      roughness: 0.5,
-    }, { kind: "rect", rect: [x, y, Math.min(64, x + w), Math.min(64, y + h)] }));
+  if (random() < 0.55) {
+    const y = d1Int(random, 2, 40), h = d1Int(random, 6, 16);
+    const x = d1Int(random, 0, 40), w = d1Int(random, 10, 22);
+    ops.push(rockPaint({ kind: "noise", colour: dark, colour2: base,
+                       cells: d1Int(random, 3, 6), contrast: 1.1 },
+      { kind: "rect", rect: [x, y, Math.min(64, x + w), Math.min(64, y + h)] }));
   }
-  ops.push({ cracks: { amount: 0.12 + random() * 0.12, cells: int(8, 12),
-                       colour: dark, seed: id } });
-  const oxide = theme.oxide ?? 0.08;
-  if (random() < 0.7) {
-    ops.push({ oxide: { amount: oxide + random() * 0.10,
-                        colour: [170, 78, 34], scale: int(8, 12), seed: id } });
-  }
-  if (random() < 0.5) {
-    ops.push({ speckle: { amount: 0.02 + random() * 0.03, dark, light: mid,
-                          seed: id } });
-  }
-  ops.push({ relief: { strength: 0.35 + random() * 0.2, angle: int(25, 55) } });
+  ops.push({ relief: { strength: 0.2 + random() * 0.25, angle: d1Int(random, 0, 360) } });
   ops.push({ tile: { blend: 8 } });
   return ops;
 }
 
-// Metal: two large plate rows and columns with thin bevel seams, applied on
-// top of a vertical brushed base.  This is the dominant -- rock metal read.
-function d1PlateOps(theme: any, random: () => number, id: number) {
-  const int = (lo: number, hi: number) => lo + Math.floor(random() * (hi - lo + 1));
-  const pick = <T,>(list: T[]): T => list[Math.floor(random() * list.length)];
-  const base = theme.base, dark = theme.dark;
+function d1Cobble(pal: number[][], random: () => number, id: number) {
+  const [base, mid, dark] = pal;
+  const ops: any[] = [
+    rockPaint({ kind: "bricks", colour: mid, colour2: dark, cells: d1Int(random, 8, 12) }),
+    { grain: { amount: 0.04 + random() * 0.04, seed: id } },
+    { erode: { amount: 0.12 + random() * 0.14, scale: d1Int(random, 6, 10), seed: id } },
+    { oxide: { amount: 0.08 + random() * 0.14, colour: [160, 80, 36],
+               scale: d1Int(random, 8, 12), seed: id } },
+    { shots: { count: d1Int(random, 2, 7), size: d1Int(random, 2, 4),
+               colour: dark, rim: mid, seed: id } },
+    { relief: { strength: 0.7 + random() * 0.2, angle: 45 } },
+    { tile: { blend: 8 } },
+  ];
+  return ops;
+}
+
+function d1Crater(pal: number[][], random: () => number, id: number) {
+  const [base, mid, dark] = pal;
+  return [
+    rockPaint({ kind: "rock", colour: base, colour2: mid, colour3: dark,
+              cells: d1Int(random, 9, 15), contrast: 1.05 + random() * 0.25,
+              octaves: 4, roughness: 0.5 }),
+    { shots: { count: d1Int(random, 10, 24), size: d1Int(random, 3, 8),
+               colour: dark, rim: mid, seed: id } },
+    { grain: { amount: 0.03 + random() * 0.03, seed: id } },
+    { relief: { strength: 0.55 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    { tile: { blend: 8 } },
+  ];
+}
+
+function d1Strata(pal: number[][], random: () => number, id: number) {
+  const [base, mid, dark] = pal;
+  const vertical = random() < 0.25;
+  return [
+    rockPaint({ kind: "stripes", colour: mid, colour2: dark,
+              angle: vertical ? 0 : 90, cells: d1Int(random, 3, 7) }),
+    { erode: { amount: 0.14 + random() * 0.16, scale: d1Int(random, 5, 9), seed: id } },
+    { grain: { amount: 0.03 + random() * 0.03, seed: id } },
+    { oxide: { amount: 0.06 + random() * 0.10, colour: [150, 76, 34],
+               scale: d1Int(random, 7, 11), seed: id } },
+    { relief: { strength: 0.55 + random() * 0.2, angle: vertical ? 0 : 90 } },
+    { tile: { blend: 8 } },
+  ];
+}
+
+function d1Fractured(pal: number[][], random: () => number, id: number) {
+  const [base, mid, dark] = pal;
+  const cells = d1Int(random, 8, 14);
+  return [
+    rockPaint({ kind: "rock", colour: base, colour2: mid, colour3: dark,
+              cells: d1Int(random, 3, 6), contrast: 1.4 + random() * 0.4,
+              octaves: 4, roughness: 0.6 }),
+    { veins: { amount: 0.42 + random() * 0.28, colour: dark, cells, seed: id } },
+    { cracks: { amount: 0.10 + random() * 0.12, colour: dark,
+                cells: d1Int(random, 7, 11), seed: id } },
+    { grain: { amount: 0.03 + random() * 0.03, seed: id } },
+    { relief: { strength: 0.5 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    { tile: { blend: 8 } },
+  ];
+}
+
+function d1Crystal(pal: number[][], random: () => number, id: number) {
+  const [base, mid, dark] = pal;
+  const cells = d1Int(random, 9, 15);
+  return [
+    rockPaint({ kind: "crystal", colour: base, colour2: mid, colour3: dark, cells }),
+    { facet: { cells, strength: 0.5 + random() * 0.4, seed: id } },
+    { grain: { amount: 0.02, seed: id } },
+    { relief: { strength: 0.4 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    { tile: { blend: 8 } },
+  ];
+}
+
+function d1Hull(pal: number[][], random: () => number, id: number) {
+  const base = pal[0], dark = pal[pal.length - 1];
   const ops: any[] = [
     rockPaint({ kind: "steel", colour: rockShade(base, -42), colour2: rockShade(base, 30),
-              colour3: dark, cells: 4, contrast: 1.1 }),
-    { grain: { amount: 0.025 + random() * 0.02, seed: id } },
+              colour3: dark, cells: d1Int(random, 3, 6), contrast: 1.1 }),
+    { grain: { amount: 0.02 + random() * 0.02, seed: id } },
     { relief: { strength: 0.3, angle: 90 } },
   ];
-  const sx = 30 + int(-4, 6), sy = 28 + int(-4, 6);
+  const sx = 28 + d1Int(random, -5, 10), sy = 26 + d1Int(random, -5, 10);
   const xs = [0, sx, 64], ys = [0, sy, 64];
-  const inset = 1;
   for (let row = 0; row < 2; row++) {
     for (let col = 0; col < 2; col++) {
       if (random() < 0.18) continue;
-      const x0 = xs[col] + (col ? inset : 0);
-      const x1 = xs[col + 1] - (col < 1 ? inset : 0);
-      const y0 = ys[row] + (row ? inset : 0);
-      const y1 = ys[row + 1] - (row < 1 ? inset : 0);
-      const tone = rockShade(base, pick([-18, -8, 4, 14, -26]));
+      const x0 = xs[col] + (col ? 1 : 0), x1 = xs[col + 1] - (col < 1 ? 1 : 0);
+      const y0 = ys[row] + (row ? 1 : 0), y1 = ys[row + 1] - (row < 1 ? 1 : 0);
+      const tone = rockShade(base, [-18, -8, 4, 14, -26][d1Int(random, 0, 4)]);
       let kind = "panels";
-      if (theme.recipe === "pipes" && random() < 0.45) kind = "pipes";
-      else if (theme.recipe === "grate" && random() < 0.45) kind = "grate";
-      else if (random() < 0.10) kind = "vent";
-      const fill: any = { kind, colour: rockShade(base, -48), colour2: tone,
-                          colour3: dark, cells: Math.max(12, x1 - x0) };
-      if (theme.recipe === "rust") {
-        fill.kind = "rust";
-        fill.colour = rockShade(base, -36);
-        fill.colour2 = base;
-        fill.colour3 = rockShade(dark, 10);
-      }
-      ops.push(rockPaint(fill, { kind: "rect", rect: [x0, y0, x1, y1] },
+      const roll = random();
+      if (roll < 0.12) kind = "vent";
+      else if (roll < 0.20) kind = "grate";
+      ops.push(rockPaint({ kind, colour: rockShade(base, -48), colour2: tone,
+                         colour3: dark, cells: Math.max(12, x1 - x0) },
+        { kind: "rect", rect: [x0, y0, x1, y1] },
         { border: { width: 1, style: "bevel", colour: rockShade(base, -46),
                     highlight: rockShade(base, 52), shadow: [20, 22, 26] } }));
     }
   }
   if (random() < 0.7) {
-    ops.push({ scratches: { count: int(2, 5), length: int(8, 16),
+    ops.push({ scratches: { count: d1Int(random, 2, 5), length: d1Int(random, 8, 16),
                             colour: rockShade(base, 34), seed: id } });
   }
   if (random() < 0.55) {
-    ops.push({ stains: { count: int(1, 2), size: int(8, 13),
+    ops.push({ stains: { count: d1Int(random, 1, 2), size: d1Int(random, 8, 13),
                          colour: rockShade(dark, 6), amount: 0.25 + random() * 0.15,
                          seed: id } });
   }
-  if (theme.recipe === "rust" && random() < 0.7) {
-    ops.push({ oxide: { amount: 0.22 + random() * 0.16,
-                        colour: [160, 74, 30], scale: 10, seed: id } });
-  }
   ops.push({ tile: { blend: 8 } });
   return ops;
+}
+
+function d1Pipe(pal: number[][], random: () => number, id: number) {
+  const base = pal[0], dark = pal[pal.length - 1];
+  return [
+    rockPaint({ kind: "pipes", colour: rockShade(base, -50), colour2: rockShade(base, 22),
+              colour3: dark, cells: d1Int(random, 5, 9) }),
+    { grain: { amount: 0.02 + random() * 0.02, seed: id } },
+    { relief: { strength: 0.45 + random() * 0.15, angle: 90 } },
+    { tile: { blend: 8 } },
+  ];
+}
+
+function d1Louver(pal: number[][], random: () => number, id: number) {
+  const base = pal[0], dark = pal[pal.length - 1];
+  return [
+    rockPaint({ kind: "vent", colour: rockShade(base, -50), colour2: rockShade(base, 24),
+              colour3: dark, cells: d1Int(random, 4, 8) }),
+    { grain: { amount: 0.02 + random() * 0.02, seed: id } },
+    { scratches: { count: d1Int(random, 1, 4), length: d1Int(random, 8, 16),
+                   colour: rockShade(base, 30), seed: id } },
+    { relief: { strength: 0.5, angle: 90 } },
+    { tile: { blend: 8 } },
+  ];
+}
+
+function d1Grate(pal: number[][], random: () => number, id: number) {
+  const base = pal[0], dark = pal[pal.length - 1];
+  return [
+    rockPaint({ kind: "grate", colour: rockShade(base, -46), colour2: rockShade(base, 26),
+              colour3: [16, 18, 22], cells: d1Int(random, 4, 8) }),
+    { grain: { amount: 0.02 + random() * 0.02, seed: id } },
+    { stains: { count: d1Int(random, 1, 3), size: d1Int(random, 6, 11),
+                colour: rockShade(dark, 4), amount: 0.2 + random() * 0.15, seed: id } },
+    { relief: { strength: 0.5, angle: d1Int(random, 0, 360) } },
+    { tile: { blend: 8 } },
+  ];
+}
+
+function d1Tread(pal: number[][], random: () => number, id: number) {
+  const base = pal[0], dark = pal[pal.length - 1];
+  return [
+    rockPaint({ kind: "diamonds", colour: rockShade(base, -40), colour2: rockShade(base, 26),
+              cells: d1Int(random, 6, 10) }),
+    { grain: { amount: 0.02 + random() * 0.02, seed: id } },
+    { scratches: { count: d1Int(random, 2, 5), length: d1Int(random, 10, 18),
+                   colour: rockShade(base, 34), seed: id } },
+    { oxide: { amount: 0.05 + random() * 0.1, colour: [150, 74, 34],
+               scale: d1Int(random, 8, 12), seed: id } },
+    { relief: { strength: 0.8 + random() * 0.2, angle: 45 } },
+    { tile: { blend: 8 } },
+  ];
+}
+
+function d1Rust(pal: number[][], random: () => number, id: number) {
+  const base = pal[0], dark = pal[pal.length - 1];
+  return [
+    rockPaint({ kind: "rust", colour: rockShade(base, -30), colour2: base,
+              colour3: rockShade(dark, 8), cells: d1Int(random, 6, 10),
+              octaves: 4, roughness: 0.6 }),
+    { oxide: { amount: 0.2 + random() * 0.2, colour: [170, 78, 32],
+               scale: d1Int(random, 8, 12), seed: id } },
+    { shots: { count: d1Int(random, 6, 14), size: d1Int(random, 2, 5),
+               colour: rockShade(dark, -4), rim: base, seed: id } },
+    { grain: { amount: 0.03 + random() * 0.03, seed: id } },
+    { relief: { strength: 0.55 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    { tile: { blend: 8 } },
+  ];
+}
+
+function d1Ops(theme: any, pal: number[][], random: () => number, id: number) {
+  switch (theme.recipe) {
+    case "cobble": return d1Cobble(pal, random, id);
+    case "crater": return d1Crater(pal, random, id);
+    case "strata": return d1Strata(pal, random, id);
+    case "fractured": return d1Fractured(pal, random, id);
+    case "crystal": return d1Crystal(pal, random, id);
+    case "hull": return d1Hull(pal, random, id);
+    case "pipe": return d1Pipe(pal, random, id);
+    case "louver": return d1Louver(pal, random, id);
+    case "grate": return d1Grate(pal, random, id);
+    case "tread": return d1Tread(pal, random, id);
+    case "rust": return d1Rust(pal, random, id);
+    default: return d1Fine(pal, random, id);
+  }
 }
 
 function buildRockIdeas(startId: number): any[] {
@@ -2230,10 +2440,10 @@ function buildRockIdeas(startId: number): any[] {
     for (let n = 0; n < 10; n++) {
       const id = startId + themeIndex * 10 + n;
       const random = mulberry32(0xD1D1D1rock ^ (id * 2246822519));
+      const anyTheme = theme as any;
+      const pal = anyTheme.palettes[n % anyTheme.palettes.length];
       const name = `${theme.adjectives[n % 5]} ${theme.nouns[Math.floor(n / 5) % 2]}`;
-      const ops = theme.recipe === "rock"
-        ? d1RockOps(theme, random, id)
-        : d1PlateOps(theme, random, id);
+      const ops = d1Ops(anyTheme, pal, random, id);
       const manifest = {
         canvas: { width: 64, height: 64 },
         name: `${theme.name} — ${name}`,
@@ -2241,7 +2451,10 @@ function buildRockIdeas(startId: number): any[] {
         textures: { d1: { frames: 1, seed: `${theme.name}-${name}-${id}`, ops } },
       };
       ideas.push({ id, name, theme: theme.name,
-        description: `${theme.recipe === "rock" ? "rock" : "metal"} · fine rock surface`,
+        description: `${theme.recipe === "fine" || theme.recipe === "cobble"
+          || theme.recipe === "crater" || theme.recipe === "strata"
+          || theme.recipe === "fractured" || theme.recipe === "crystal"
+          ? "rock" : "metal"} · ${theme.recipe} rock surface`,
         manifest, source: JSON.stringify(manifest, null, 2) });
     }
   });
