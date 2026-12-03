@@ -2217,220 +2217,261 @@ function d1Int(random: () => number, lo: number, hi: number) {
   return lo + Math.floor(random() * (hi - lo + 1));
 }
 
-function d1Fine(pal: number[][], random: () => number, id: number) {
+function d1Fine(pal: number[][], random: () => number, id: number, n: number) {
   const [base, mid, dark] = pal;
+  const cells = [1, 2, 3, 4, 6, 8, 1, 2, 3, 5][n];
+  const contrast = 0.85 + (n % 5) * 0.22;
   const ops: any[] = [
-    rockPaint({ kind: "noise", colour: dark, colour2: mid,
-              cells: d1Int(random, 1, 3), contrast: 1.2 + random() * 0.5 }),
-    { grain: { amount: 0.04 + random() * 0.05, seed: id } },
+    rockPaint({ kind: "noise", colour: dark, colour2: mid, cells, contrast }),
+    { grain: { amount: 0.03 + random() * 0.04, seed: id } },
   ];
-  if (random() < 0.55) {
-    const y = d1Int(random, 2, 40), h = d1Int(random, 6, 16);
-    const x = d1Int(random, 0, 40), w = d1Int(random, 10, 22);
-    ops.push(rockPaint({ kind: "noise", colour: dark, colour2: base,
-                       cells: d1Int(random, 3, 6), contrast: 1.1 },
-      { kind: "rect", rect: [x, y, Math.min(64, x + w), Math.min(64, y + h)] }));
+  if (n === 1 || n === 4 || n === 7) {
+    ops.push({ shots: { count: 8 + n * 2, size: 2 + (n % 4),
+                        colour: dark, rim: mid, seed: id } });
+  } else if (n === 2 || n === 6) {
+    ops.push({ veins: { amount: 0.28 + (n % 4) * 0.12, colour: dark,
+                        cells: 8 + n, seed: id } });
+    ops.push({ cracks: { amount: 0.12, colour: dark, cells: 9, seed: id } });
+  } else if (n === 3 || n === 8) {
+    for (let i = 0; i < 2 + (n % 2); i++) {
+      const y = d1Int(random, 2, 38), h = d1Int(random, 8, 20);
+      const x = d1Int(random, 0, 38), w = d1Int(random, 12, 26);
+      ops.push(rockPaint({ kind: "noise", colour: dark, colour2: base,
+                         cells: Math.min(6, cells * 2), contrast: 1.3 },
+        { kind: "rect", rect: [x, y, Math.min(64, x + w), Math.min(64, y + h)] }));
+    }
+    ops.push({ shots: { count: 4, size: 2, colour: dark, rim: mid, seed: id } });
+  } else if (n === 5) {
+    ops.push({ oxide: { amount: 0.28, colour: [160, 80, 36], scale: 10, seed: id } });
+    ops.push({ shots: { count: 7, size: 3, colour: dark, rim: mid, seed: id } });
+  } else if (n === 9) {
+    ops.push({ veins: { amount: 0.5, colour: mid, cells: 12, seed: id } });
+    ops.push({ cracks: { amount: 0.2, colour: dark, cells: 7, seed: id } });
   }
-  ops.push({ relief: { strength: 0.2 + random() * 0.25, angle: d1Int(random, 0, 360) } });
+  ops.push({ relief: { strength: 0.2 + random() * 0.3, angle: d1Int(random, 0, 360) } });
   ops.push({ tile: { blend: 8 } });
   return ops;
 }
 
-function d1Cobble(pal: number[][], random: () => number, id: number) {
+function d1Cobble(pal: number[][], random: () => number, id: number, n: number) {
   const [base, mid, dark] = pal;
+  const cells = [6, 8, 10, 12, 7, 9, 11, 14, 8, 10][n];
+  const blocky = n >= 7;
   const ops: any[] = [
-    rockPaint({ kind: "bricks", colour: mid, colour2: dark, cells: d1Int(random, 8, 12) }),
-    { grain: { amount: 0.04 + random() * 0.04, seed: id } },
-    { erode: { amount: 0.12 + random() * 0.14, scale: d1Int(random, 6, 10), seed: id } },
-    { oxide: { amount: 0.08 + random() * 0.14, colour: [160, 80, 36],
-               scale: d1Int(random, 8, 12), seed: id } },
-    { shots: { count: d1Int(random, 2, 7), size: d1Int(random, 2, 4),
-               colour: dark, rim: mid, seed: id } },
-    { relief: { strength: 0.7 + random() * 0.2, angle: 45 } },
-    { tile: { blend: 8 } },
+    rockPaint({ kind: blocky ? "panels" : "bricks", colour: mid, colour2: dark,
+              colour3: dark, cells }),
+    { grain: { amount: 0.03 + random() * 0.03, seed: id } },
   ];
+  if (n % 3 === 0) {
+    ops.push({ erode: { amount: 0.26 + random() * 0.1, scale: 7, seed: id } });
+  } else if (n % 3 === 1) {
+    ops.push({ oxide: { amount: 0.24, colour: [160, 80, 36], scale: 10, seed: id } });
+    ops.push({ stains: { count: 2, size: 10, colour: dark, amount: 0.3, seed: id } });
+  } else {
+    ops.push({ shots: { count: 8, size: 4, colour: dark, rim: mid, seed: id } });
+    ops.push({ cracks: { amount: 0.18, colour: dark, cells: 10, seed: id } });
+  }
+  ops.push({ relief: { strength: 0.6 + random() * 0.3, angle: 45 } });
+  ops.push({ tile: { blend: 8 } });
   return ops;
 }
 
-function d1Crater(pal: number[][], random: () => number, id: number) {
+function d1Crater(pal: number[][], random: () => number, id: number, n: number) {
   const [base, mid, dark] = pal;
+  const counts = [4, 8, 12, 16, 20, 24, 6, 10, 14, 18];
+  const sizes = [2, 3, 4, 5, 6, 7, 8, 3, 5, 6];
   return [
     rockPaint({ kind: "rock", colour: base, colour2: mid, colour3: dark,
-              cells: d1Int(random, 9, 15), contrast: 1.05 + random() * 0.25,
+              cells: 8 + n, contrast: 1.0 + (n % 4) * 0.12,
               octaves: 4, roughness: 0.5 }),
-    { shots: { count: d1Int(random, 10, 24), size: d1Int(random, 3, 8),
-               colour: dark, rim: mid, seed: id } },
+    { shots: { count: counts[n], size: sizes[n], colour: dark, rim: mid, seed: id } },
     { grain: { amount: 0.03 + random() * 0.03, seed: id } },
-    { relief: { strength: 0.55 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    { relief: { strength: 0.5 + random() * 0.25, angle: d1Int(random, 0, 360) } },
     { tile: { blend: 8 } },
   ];
 }
 
-function d1Strata(pal: number[][], random: () => number, id: number) {
+function d1Strata(pal: number[][], random: () => number, id: number, n: number) {
   const [base, mid, dark] = pal;
-  const vertical = random() < 0.25;
-  return [
+  const vertical = n === 2 || n === 5 || n === 8;
+  const ops: any[] = [
     rockPaint({ kind: "stripes", colour: mid, colour2: dark,
-              angle: vertical ? 0 : 90, cells: d1Int(random, 3, 7) }),
-    { erode: { amount: 0.14 + random() * 0.16, scale: d1Int(random, 5, 9), seed: id } },
+              angle: vertical ? 0 : 90, cells: [2, 3, 4, 5, 6, 7, 8, 9, 10, 4][n] }),
+    { erode: { amount: 0.10 + (n % 5) * 0.06, scale: 5 + (n % 5), seed: id } },
     { grain: { amount: 0.03 + random() * 0.03, seed: id } },
-    { oxide: { amount: 0.06 + random() * 0.10, colour: [150, 76, 34],
-               scale: d1Int(random, 7, 11), seed: id } },
-    { relief: { strength: 0.55 + random() * 0.2, angle: vertical ? 0 : 90 } },
+    { oxide: { amount: 0.05 + (n % 4) * 0.05, colour: [150, 76, 34],
+               scale: 8 + (n % 4), seed: id } },
+    { relief: { strength: 0.5 + random() * 0.25, angle: vertical ? 0 : 90 } },
     { tile: { blend: 8 } },
   ];
+  if (n === 9) ops.push({ cracks: { amount: 0.2, colour: dark, cells: 9, seed: id } });
+  return ops;
 }
 
-function d1Fractured(pal: number[][], random: () => number, id: number) {
+function d1Fractured(pal: number[][], random: () => number, id: number, n: number) {
   const [base, mid, dark] = pal;
-  const cells = d1Int(random, 8, 14);
-  return [
+  const cells = [5, 7, 9, 11, 13, 15, 8, 10, 12, 16][n];
+  const amount = [0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.30, 0.50, 0.60, 0.80][n];
+  const ops: any[] = [
     rockPaint({ kind: "rock", colour: base, colour2: mid, colour3: dark,
-              cells: d1Int(random, 3, 6), contrast: 1.4 + random() * 0.4,
+              cells: 3 + (n % 4), contrast: 1.3 + (n % 5) * 0.12,
               octaves: 4, roughness: 0.6 }),
-    { veins: { amount: 0.42 + random() * 0.28, colour: dark, cells, seed: id } },
-    { cracks: { amount: 0.10 + random() * 0.12, colour: dark,
-                cells: d1Int(random, 7, 11), seed: id } },
+    { veins: { amount, colour: n >= 6 ? mid : dark, cells, seed: id } },
+    { cracks: { amount: 0.08 + (n % 4) * 0.05, colour: dark,
+                cells: 7 + (n % 5), seed: id } },
     { grain: { amount: 0.03 + random() * 0.03, seed: id } },
-    { relief: { strength: 0.5 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    { relief: { strength: 0.45 + random() * 0.25, angle: d1Int(random, 0, 360) } },
     { tile: { blend: 8 } },
   ];
+  if (n === 9) ops.push({ facet: { cells: 12, strength: 0.5, seed: id } });
+  return ops;
 }
 
-function d1Crystal(pal: number[][], random: () => number, id: number) {
+function d1Crystal(pal: number[][], random: () => number, id: number, n: number) {
   const [base, mid, dark] = pal;
-  const cells = d1Int(random, 9, 15);
+  const cells = [6, 8, 10, 12, 14, 16, 7, 9, 11, 13][n];
   return [
     rockPaint({ kind: "crystal", colour: base, colour2: mid, colour3: dark, cells }),
-    { facet: { cells, strength: 0.5 + random() * 0.4, seed: id } },
+    { facet: { cells, strength: 0.3 + (n % 5) * 0.14, seed: id } },
     { grain: { amount: 0.02, seed: id } },
-    { relief: { strength: 0.4 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    { relief: { strength: 0.35 + random() * 0.25, angle: d1Int(random, 0, 360) } },
     { tile: { blend: 8 } },
   ];
 }
 
-function d1Hull(pal: number[][], random: () => number, id: number) {
+function d1Hull(pal: number[][], random: () => number, id: number, n: number) {
   const base = pal[0], dark = pal[pal.length - 1];
   const ops: any[] = [
     rockPaint({ kind: "steel", colour: rockShade(base, -42), colour2: rockShade(base, 30),
-              colour3: dark, cells: d1Int(random, 3, 6), contrast: 1.1 }),
+              colour3: dark, cells: 3 + (n % 4), contrast: 1.1 }),
     { grain: { amount: 0.02 + random() * 0.02, seed: id } },
     { relief: { strength: 0.3, angle: 90 } },
   ];
-  const sx = 28 + d1Int(random, -5, 10), sy = 26 + d1Int(random, -5, 10);
-  const xs = [0, sx, 64], ys = [0, sy, 64];
-  for (let row = 0; row < 2; row++) {
-    for (let col = 0; col < 2; col++) {
-      if (random() < 0.18) continue;
-      const x0 = xs[col] + (col ? 1 : 0), x1 = xs[col + 1] - (col < 1 ? 1 : 0);
-      const y0 = ys[row] + (row ? 1 : 0), y1 = ys[row + 1] - (row < 1 ? 1 : 0);
+  let xs = [0, [32, 24, 40, 28, 36, 30, 26, 34, 38, 28][n], 64];
+  let ys = [0, [32, 40, 24, 28, 36, 26, 34, 30, 22, 38][n], 64];
+  if (n === 4 || n === 9) {
+    xs = [0, 21, 43, 64];
+    ys = [0, 21, 43, 64];
+  }
+  const rows = ys.length - 1, cols = xs.length - 1;
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      if (rows === 2 && cols === 2 && random() < 0.18) continue;
+      const x0 = xs[col] + (col ? 1 : 0), x1 = xs[col + 1] - (col < cols - 1 ? 1 : 0);
+      const y0 = ys[row] + (row ? 1 : 0), y1 = ys[row + 1] - (row < rows - 1 ? 1 : 0);
       const tone = rockShade(base, [-18, -8, 4, 14, -26][d1Int(random, 0, 4)]);
       let kind = "panels";
       const roll = random();
-      if (roll < 0.12) kind = "vent";
-      else if (roll < 0.20) kind = "grate";
+      if (roll < 0.14) kind = "vent";
+      else if (roll < 0.24) kind = "grate";
       ops.push(rockPaint({ kind, colour: rockShade(base, -48), colour2: tone,
-                         colour3: dark, cells: Math.max(12, x1 - x0) },
+                         colour3: dark, cells: Math.max(10, x1 - x0) },
         { kind: "rect", rect: [x0, y0, x1, y1] },
         { border: { width: 1, style: "bevel", colour: rockShade(base, -46),
                     highlight: rockShade(base, 52), shadow: [20, 22, 26] } }));
     }
   }
   if (random() < 0.7) {
-    ops.push({ scratches: { count: d1Int(random, 2, 5), length: d1Int(random, 8, 16),
+    ops.push({ scratches: { count: d1Int(random, 2, 6), length: d1Int(random, 8, 18),
                             colour: rockShade(base, 34), seed: id } });
   }
   if (random() < 0.55) {
-    ops.push({ stains: { count: d1Int(random, 1, 2), size: d1Int(random, 8, 13),
+    ops.push({ stains: { count: d1Int(random, 1, 3), size: d1Int(random, 8, 14),
                          colour: rockShade(dark, 6), amount: 0.25 + random() * 0.15,
                          seed: id } });
+  }
+  if (n === 6 || n === 8) {
+    ops.push({ oxide: { amount: 0.18, colour: [160, 76, 34], scale: 9, seed: id } });
   }
   ops.push({ tile: { blend: 8 } });
   return ops;
 }
 
-function d1Pipe(pal: number[][], random: () => number, id: number) {
+function d1Pipe(pal: number[][], random: () => number, id: number, n: number) {
   const base = pal[0], dark = pal[pal.length - 1];
   return [
     rockPaint({ kind: "pipes", colour: rockShade(base, -50), colour2: rockShade(base, 22),
-              colour3: dark, cells: d1Int(random, 5, 9) }),
+              colour3: dark, cells: [3, 4, 5, 6, 7, 8, 9, 10, 5, 7][n] }),
     { grain: { amount: 0.02 + random() * 0.02, seed: id } },
-    { relief: { strength: 0.45 + random() * 0.15, angle: 90 } },
+    { relief: { strength: 0.4 + random() * 0.2, angle: 90 } },
     { tile: { blend: 8 } },
   ];
 }
 
-function d1Louver(pal: number[][], random: () => number, id: number) {
+function d1Louver(pal: number[][], random: () => number, id: number, n: number) {
   const base = pal[0], dark = pal[pal.length - 1];
-  return [
+  const ops: any[] = [
     rockPaint({ kind: "vent", colour: rockShade(base, -50), colour2: rockShade(base, 24),
-              colour3: dark, cells: d1Int(random, 4, 8) }),
+              colour3: dark, cells: [3, 4, 5, 6, 7, 8, 9, 5, 6, 7][n] }),
     { grain: { amount: 0.02 + random() * 0.02, seed: id } },
     { scratches: { count: d1Int(random, 1, 4), length: d1Int(random, 8, 16),
                    colour: rockShade(base, 30), seed: id } },
     { relief: { strength: 0.5, angle: 90 } },
     { tile: { blend: 8 } },
   ];
+  if (n === 8) ops.push({ stains: { count: 2, size: 9, colour: rockShade(dark, 4),
+                                    amount: 0.3, seed: id } });
+  return ops;
 }
 
-function d1Grate(pal: number[][], random: () => number, id: number) {
+function d1Grate(pal: number[][], random: () => number, id: number, n: number) {
   const base = pal[0], dark = pal[pal.length - 1];
   return [
     rockPaint({ kind: "grate", colour: rockShade(base, -46), colour2: rockShade(base, 26),
-              colour3: [16, 18, 22], cells: d1Int(random, 4, 8) }),
+              colour3: [16, 18, 22], cells: [3, 4, 5, 6, 7, 8, 9, 5, 6, 7][n] }),
     { grain: { amount: 0.02 + random() * 0.02, seed: id } },
-    { stains: { count: d1Int(random, 1, 3), size: d1Int(random, 6, 11),
+    { stains: { count: d1Int(random, 1, 3), size: d1Int(random, 6, 12),
                 colour: rockShade(dark, 4), amount: 0.2 + random() * 0.15, seed: id } },
-    { relief: { strength: 0.5, angle: d1Int(random, 0, 360) } },
+    { relief: { strength: 0.45 + random() * 0.15, angle: d1Int(random, 0, 360) } },
     { tile: { blend: 8 } },
   ];
 }
 
-function d1Tread(pal: number[][], random: () => number, id: number) {
+function d1Tread(pal: number[][], random: () => number, id: number, n: number) {
   const base = pal[0], dark = pal[pal.length - 1];
   return [
     rockPaint({ kind: "diamonds", colour: rockShade(base, -40), colour2: rockShade(base, 26),
-              cells: d1Int(random, 6, 10) }),
+              cells: [5, 6, 7, 8, 9, 10, 11, 12, 6, 8][n] }),
     { grain: { amount: 0.02 + random() * 0.02, seed: id } },
-    { scratches: { count: d1Int(random, 2, 5), length: d1Int(random, 10, 18),
+    { scratches: { count: d1Int(random, 2, 6), length: d1Int(random, 10, 18),
                    colour: rockShade(base, 34), seed: id } },
-    { oxide: { amount: 0.05 + random() * 0.1, colour: [150, 74, 34],
-               scale: d1Int(random, 8, 12), seed: id } },
-    { relief: { strength: 0.8 + random() * 0.2, angle: 45 } },
+    { oxide: { amount: 0.04 + (n % 4) * 0.05, colour: [150, 74, 34],
+               scale: 8 + (n % 4), seed: id } },
+    { relief: { strength: 0.75 + random() * 0.25, angle: n % 2 ? 135 : 45 } },
     { tile: { blend: 8 } },
   ];
 }
 
-function d1Rust(pal: number[][], random: () => number, id: number) {
+function d1Rust(pal: number[][], random: () => number, id: number, n: number) {
   const base = pal[0], dark = pal[pal.length - 1];
   return [
     rockPaint({ kind: "rust", colour: rockShade(base, -30), colour2: base,
-              colour3: rockShade(dark, 8), cells: d1Int(random, 6, 10),
+              colour3: rockShade(dark, 8), cells: [4, 5, 6, 7, 8, 9, 10, 6, 8, 5][n],
               octaves: 4, roughness: 0.6 }),
-    { oxide: { amount: 0.2 + random() * 0.2, colour: [170, 78, 32],
-               scale: d1Int(random, 8, 12), seed: id } },
-    { shots: { count: d1Int(random, 6, 14), size: d1Int(random, 2, 5),
-               colour: rockShade(dark, -4), rim: base, seed: id } },
+    { oxide: { amount: 0.15 + (n % 5) * 0.06, colour: [170, 78, 32],
+               scale: 8 + (n % 4), seed: id } },
+    { shots: { count: [6, 10, 14, 8, 12, 16, 9, 11, 13, 7][n],
+               size: 2 + (n % 4), colour: rockShade(dark, -4), rim: base, seed: id } },
     { grain: { amount: 0.03 + random() * 0.03, seed: id } },
-    { relief: { strength: 0.55 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    { relief: { strength: 0.5 + random() * 0.25, angle: d1Int(random, 0, 360) } },
     { tile: { blend: 8 } },
   ];
 }
 
-function d1Ops(theme: any, pal: number[][], random: () => number, id: number) {
+function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n: number) {
   switch (theme.recipe) {
-    case "cobble": return d1Cobble(pal, random, id);
-    case "crater": return d1Crater(pal, random, id);
-    case "strata": return d1Strata(pal, random, id);
-    case "fractured": return d1Fractured(pal, random, id);
-    case "crystal": return d1Crystal(pal, random, id);
-    case "hull": return d1Hull(pal, random, id);
-    case "pipe": return d1Pipe(pal, random, id);
-    case "louver": return d1Louver(pal, random, id);
-    case "grate": return d1Grate(pal, random, id);
-    case "tread": return d1Tread(pal, random, id);
-    case "rust": return d1Rust(pal, random, id);
-    default: return d1Fine(pal, random, id);
+    case "cobble": return d1Cobble(pal, random, id, n);
+    case "crater": return d1Crater(pal, random, id, n);
+    case "strata": return d1Strata(pal, random, id, n);
+    case "fractured": return d1Fractured(pal, random, id, n);
+    case "crystal": return d1Crystal(pal, random, id, n);
+    case "hull": return d1Hull(pal, random, id, n);
+    case "pipe": return d1Pipe(pal, random, id, n);
+    case "louver": return d1Louver(pal, random, id, n);
+    case "grate": return d1Grate(pal, random, id, n);
+    case "tread": return d1Tread(pal, random, id, n);
+    case "rust": return d1Rust(pal, random, id, n);
+    default: return d1Fine(pal, random, id, n);
   }
 }
 
@@ -2443,7 +2484,7 @@ function buildRockIdeas(startId: number): any[] {
       const anyTheme = theme as any;
       const pal = anyTheme.palettes[n % anyTheme.palettes.length];
       const name = `${theme.adjectives[n % 5]} ${theme.nouns[Math.floor(n / 5) % 2]}`;
-      const ops = d1Ops(anyTheme, pal, random, id);
+      const ops = d1Ops(anyTheme, pal, random, id, n);
       const manifest = {
         canvas: { width: 64, height: 64 },
         name: `${theme.name} — ${name}`,
