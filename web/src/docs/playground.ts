@@ -2557,23 +2557,31 @@ function d1MagmaPulse(pal: number[][], random: () => number, id: number, n: numb
 }
 
 function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n: number) {
+  let ops: any[];
   switch (theme.recipe) {
-    case "cobble": return d1Cobble(pal, random, id, n);
-    case "crater": return d1Crater(pal, random, id, n);
-    case "strata": return d1Strata(pal, random, id, n);
-    case "fractured": return d1Fractured(pal, random, id, n);
-    case "crystal": return d1Crystal(pal, random, id, n);
-    case "hull": return d1Hull(pal, random, id, n);
-    case "pipe": return d1Pipe(pal, random, id, n);
-    case "louver": return d1Louver(pal, random, id, n);
-    case "grate": return d1Grate(pal, random, id, n);
-    case "tread": return d1Tread(pal, random, id, n);
-    case "rust": return d1Rust(pal, random, id, n);
-    case "lavaRock": return d1LavaRock(pal, random, id, n);
-    case "lavaFlow": return d1LavaFlow(pal, random, id, n);
-    case "magmaPulse": return d1MagmaPulse(pal, random, id, n);
-    default: return d1Fine(pal, random, id, n);
+    case "cobble": ops = d1Cobble(pal, random, id, n); break;
+    case "crater": ops = d1Crater(pal, random, id, n); break;
+    case "strata": ops = d1Strata(pal, random, id, n); break;
+    case "fractured": ops = d1Fractured(pal, random, id, n); break;
+    case "crystal": ops = d1Crystal(pal, random, id, n); break;
+    case "hull": ops = d1Hull(pal, random, id, n); break;
+    case "pipe": ops = d1Pipe(pal, random, id, n); break;
+    case "louver": ops = d1Louver(pal, random, id, n); break;
+    case "grate": ops = d1Grate(pal, random, id, n); break;
+    case "tread": ops = d1Tread(pal, random, id, n); break;
+    case "rust": ops = d1Rust(pal, random, id, n); break;
+    case "lavaRock": ops = d1LavaRock(pal, random, id, n); break;
+    case "lavaFlow": ops = d1LavaFlow(pal, random, id, n); break;
+    case "magmaPulse": ops = d1MagmaPulse(pal, random, id, n); break;
+    default: ops = d1Fine(pal, random, id, n); break;
   }
+  // Ordered dithering spreads each flat tone over nearby palette entries, the
+  // way the original 64x64 art used 4x4 dither instead of a handful of flats.
+  const lava = ["lavaRock", "lavaFlow", "magmaPulse"].includes(theme.recipe);
+  const dither = { dither: { levels: lava ? 8 : 20 } };
+  const tileAt = ops.findIndex((op) => "tile" in op);
+  if (tileAt >= 0) ops.splice(tileAt, 0, dither); else ops.push(dither);
+  return ops;
 }
 
 function buildRockIdeas(startId: number): any[] {

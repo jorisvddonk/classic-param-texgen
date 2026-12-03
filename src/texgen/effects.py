@@ -398,7 +398,7 @@ def _smoothstep(t: float) -> float:
     return t * t * (3.0 - 2.0 * t)
 
 
-def _quiet_cut(source: list[list[float]], w: int, h: int, axis: int) -> int:
+def _quiet_cut(source: list[list[float]], w: int, h: int, axis: int, blend: int) -> int:
     """The adjacent column/row pair with the least colour difference.
 
     Blending the edge bands toward a half-shifted copy whose seam falls on
@@ -406,7 +406,8 @@ def _quiet_cut(source: list[list[float]], w: int, h: int, axis: int) -> int:
     """
     n = w if axis == 0 else h
     best, best_cost = 1, None
-    for i in range(1, n):
+    candidates = list(range(1, min(blend, n - 1) + 1)) + list(range(max(1, n - blend), n))
+    for i in candidates:
         cost = 0.0
         if axis == 0:
             for y in range(h):
@@ -429,8 +430,8 @@ def tile(field: Field, spec: Tile) -> None:
     w, h = field.width, field.height
     blend = max(1, min(spec.blend, w // 2, h // 2))
     source = [list(px) for px in field.rgb]
-    ox = _quiet_cut(source, w, h, 0)
-    oy = _quiet_cut(source, w, h, 1)
+    ox = _quiet_cut(source, w, h, 0, blend)
+    oy = _quiet_cut(source, w, h, 1, blend)
     for y in range(h):
         my = (_smoothstep(y / blend) if y < blend
               else _smoothstep((h - 1 - y) / blend) if y >= h - blend else 1.0)

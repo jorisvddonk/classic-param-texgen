@@ -1816,10 +1816,13 @@ function smoothstep(t: number): number {
   return t * t * (3 - 2 * t);
 }
 
-function quietCut(source: Int32Array, w: number, h: number, axis: number): number {
+function quietCut(source: Int32Array, w: number, h: number, axis: number, blend: number): number {
   const n = axis === 0 ? w : h;
   let best = 1, bestCost = Infinity;
-  for (let i = 1; i < n; i++) {
+  const candidates: number[] = [];
+  for (let i = 1; i <= Math.min(blend, n - 1); i++) candidates.push(i);
+  for (let i = Math.max(1, n - blend); i < n; i++) candidates.push(i);
+  for (const i of candidates) {
     let cost = 0;
     if (axis === 0) {
       for (let y = 0; y < h; y++) {
@@ -1845,8 +1848,8 @@ export function tileEffect(field: Field, blendIn = 8): void {
   const w = field.width, h = field.height;
   const blend = Math.max(1, Math.min(blendIn, Math.trunc(w / 2), Math.trunc(h / 2)));
   const source = new Int32Array(field.rgb);
-  const ox = quietCut(source, w, h, 0);
-  const oy = quietCut(source, w, h, 1);
+  const ox = quietCut(source, w, h, 0, blend);
+  const oy = quietCut(source, w, h, 1, blend);
   for (let y = 0; y < h; y++) {
     const my = y < blend ? smoothstep(y / blend)
       : y >= h - blend ? smoothstep((h - 1 - y) / blend) : 1;

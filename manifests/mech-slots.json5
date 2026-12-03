@@ -49,6 +49,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -119,6 +124,11 @@
           "relief": {
             "strength": 0.42756530495137457,
             "angle": 217
+          }
+        },
+        {
+          "dither": {
+            "levels": 20
           }
         },
         {
@@ -202,6 +212,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -282,6 +297,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -348,6 +368,11 @@
           "relief": {
             "strength": 0.6464182303816766,
             "angle": 14
+          }
+        },
+        {
+          "dither": {
+            "levels": 20
           }
         },
         {
@@ -420,6 +445,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -484,6 +514,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -545,6 +580,11 @@
           "relief": {
             "strength": 0.5680453680835695,
             "angle": 90
+          }
+        },
+        {
+          "dither": {
+            "levels": 20
           }
         },
         {
@@ -624,6 +664,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -700,6 +745,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -756,6 +806,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -809,6 +864,11 @@
           "relief": {
             "strength": 0.42030313709094,
             "angle": 2
+          }
+        },
+        {
+          "dither": {
+            "levels": 20
           }
         },
         {
@@ -1091,6 +1151,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -1294,6 +1359,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -1343,6 +1413,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -1389,6 +1464,11 @@
           "relief": {
             "strength": 0.48376436505763454,
             "angle": 90
+          }
+        },
+        {
+          "dither": {
+            "levels": 20
           }
         },
         {
@@ -1453,6 +1533,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -1511,6 +1596,11 @@
           "relief": {
             "strength": 0.5,
             "angle": 90
+          }
+        },
+        {
+          "dither": {
+            "levels": 20
           }
         },
         {
@@ -1576,6 +1666,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -1635,6 +1730,11 @@
           "relief": {
             "strength": 0.5,
             "angle": 289
+          }
+        },
+        {
+          "dither": {
+            "levels": 20
           }
         },
         {
@@ -1706,6 +1806,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -1771,6 +1876,11 @@
           "relief": {
             "strength": 0.9991623553849214,
             "angle": 45
+          }
+        },
+        {
+          "dither": {
+            "levels": 20
           }
         },
         {
@@ -1854,6 +1964,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -1934,6 +2049,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 20
+          }
+        },
+        {
           "tile": {
             "blend": 8
           }
@@ -1981,6 +2101,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 8
+          }
+        },
+        {
           "tile": {
             "blend": 6
           }
@@ -2025,6 +2150,11 @@
             "amount": 4,
             "scale": 9,
             "seed": 3121
+          }
+        },
+        {
+          "dither": {
+            "levels": 8
           }
         },
         {
@@ -2120,6 +2250,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 8
+          }
+        },
+        {
           "tile": {
             "blend": 6
           }
@@ -2212,6 +2347,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 8
+          }
+        },
+        {
           "tile": {
             "blend": 6
           }
@@ -2269,6 +2409,11 @@
           }
         },
         {
+          "dither": {
+            "levels": 8
+          }
+        },
+        {
           "tile": {
             "blend": 6
           }
@@ -2323,6 +2468,11 @@
             "speed": 1.0,
             "direction": 1,
             "mode": "cycle"
+          }
+        },
+        {
+          "dither": {
+            "levels": 8
           }
         },
         {

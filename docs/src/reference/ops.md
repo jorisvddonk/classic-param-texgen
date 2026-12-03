@@ -127,8 +127,8 @@ repainting any pixels.
 ## Tiling
 
 `tile` makes a texture wrap. It finds the quietest adjacent column and row
-pair (the least colour difference), shifts a copy so the wrap seam falls on
-that pair, then cross-fades the outer `blend` pixels into that copy with a
+pair within the outer blend band (the least colour difference), shifts a
+copy so the wrap seam falls on that pair, then cross-fades the outer `blend` pixels into that copy with a
 smoothstep mask. Because the edge samples a normal adjacent pair instead of a
 flat average, the texture keeps its detail and the seam is no stronger than an
 ordinary pixel-to-pixel step. `blend` controls the feather width.
