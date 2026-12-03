@@ -393,29 +393,58 @@ def stains(field: Field, spec: Stains) -> None:
                                             for c in range(3)]
 
 
+def _smoothstep(t: float) -> float:
+    t = max(0.0, min(1.0, t))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _quiet_cut(source: list[list[float]], w: int, h: int, axis: int) -> int:
+    """The adjacent column/row pair with the least colour difference.
+
+    Blending the edge bands toward a half-shifted copy whose seam falls on
+    this quiet pair keeps detail and makes the wrapped edge continuous.
+    """
+    n = w if axis == 0 else h
+    best, best_cost = 1, None
+    for i in range(1, n):
+        cost = 0.0
+        if axis == 0:
+            for y in range(h):
+                a, b = y * w + i - 1, y * w + i
+                cost += (abs(source[a][0] - source[b][0])
+                         + abs(source[a][1] - source[b][1])
+                         + abs(source[a][2] - source[b][2]))
+        else:
+            for x in range(w):
+                a, b = (i - 1) * w + x, i * w + x
+                cost += (abs(source[a][0] - source[b][0])
+                         + abs(source[a][1] - source[b][1])
+                         + abs(source[a][2] - source[b][2]))
+        if best_cost is None or cost < best_cost:
+            best, best_cost = i, cost
+    return best
+
+
 def tile(field: Field, spec: Tile) -> None:
     w, h = field.width, field.height
     blend = max(1, min(spec.blend, w // 2, h // 2))
     source = [list(px) for px in field.rgb]
+    ox = _quiet_cut(source, w, h, 0)
+    oy = _quiet_cut(source, w, h, 1)
     for y in range(h):
-        left = source[y * w]
-        right = source[y * w + w - 1]
-        avg = mix(left, right, 0.5)
-        for x in range(blend):
-            f = (blend - x) / blend
-            field.rgb[y * w + x] = [clamp(c) for c in mix(source[y * w + x], avg, f)]
-            rx = w - 1 - x
-            field.rgb[y * w + rx] = [clamp(c) for c in mix(source[y * w + rx], avg, f)]
-    source = [list(px) for px in field.rgb]
-    for x in range(w):
-        top = source[x]
-        bottom = source[(h - 1) * w + x]
-        avg = mix(top, bottom, 0.5)
-        for y in range(blend):
-            f = (blend - y) / blend
-            field.rgb[y * w + x] = [clamp(c) for c in mix(source[y * w + x], avg, f)]
-            by = h - 1 - y
-            field.rgb[by * w + x] = [clamp(c) for c in mix(source[by * w + x], avg, f)]
+        my = (_smoothstep(y / blend) if y < blend
+              else _smoothstep((h - 1 - y) / blend) if y >= h - blend else 1.0)
+        for x in range(w):
+            mx = (_smoothstep(x / blend) if x < blend
+                  else _smoothstep((w - 1 - x) / blend) if x >= w - blend else 1.0)
+            m = mx * my
+            if m >= 0.999:
+                continue
+            sx, sy = (x + ox) % w, (y + oy) % h
+            original = source[y * w + x]
+            shifted = source[sy * w + sx]
+            field.rgb[y * w + x] = [clamp(original[c] * m + shifted[c] * (1.0 - m))
+                                    for c in range(3)]
 
 
 def palette_shift(indices: bytearray, spec: PaletteShift, frame: int,

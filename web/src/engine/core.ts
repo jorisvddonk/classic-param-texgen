@@ -1811,36 +1811,54 @@ export function stainsEffect(field: Field, count = 4, size = 12,
   }
 }
 
+function smoothstep(t: number): number {
+  t = Math.max(0, Math.min(1, t));
+  return t * t * (3 - 2 * t);
+}
+
+function quietCut(source: Int32Array, w: number, h: number, axis: number): number {
+  const n = axis === 0 ? w : h;
+  let best = 1, bestCost = Infinity;
+  for (let i = 1; i < n; i++) {
+    let cost = 0;
+    if (axis === 0) {
+      for (let y = 0; y < h; y++) {
+        const a = (y * w + i - 1) * 3, b = (y * w + i) * 3;
+        cost += Math.abs(source[a] - source[b])
+          + Math.abs(source[a + 1] - source[b + 1])
+          + Math.abs(source[a + 2] - source[b + 2]);
+      }
+    } else {
+      for (let x = 0; x < w; x++) {
+        const a = ((i - 1) * w + x) * 3, b = (i * w + x) * 3;
+        cost += Math.abs(source[a] - source[b])
+          + Math.abs(source[a + 1] - source[b + 1])
+          + Math.abs(source[a + 2] - source[b + 2]);
+      }
+    }
+    if (cost < bestCost) { bestCost = cost; best = i; }
+  }
+  return best;
+}
+
 export function tileEffect(field: Field, blendIn = 8): void {
   const w = field.width, h = field.height;
   const blend = Math.max(1, Math.min(blendIn, Math.trunc(w / 2), Math.trunc(h / 2)));
-  let source = new Int32Array(field.rgb);
+  const source = new Int32Array(field.rgb);
+  const ox = quietCut(source, w, h, 0);
+  const oy = quietCut(source, w, h, 1);
   for (let y = 0; y < h; y++) {
-    const li = y * w * 3, ri = (y * w + w - 1) * 3;
-    const avg: Tri = [(source[li] + source[ri]) / 2,
-                      (source[li + 1] + source[ri + 1]) / 2,
-                      (source[li + 2] + source[ri + 2]) / 2];
-    for (let x = 0; x < blend; x++) {
-      const f = (blend - x) / blend;
-      const a = (y * w + x) * 3, b = (y * w + w - 1 - x) * 3;
+    const my = y < blend ? smoothstep(y / blend)
+      : y >= h - blend ? smoothstep((h - 1 - y) / blend) : 1;
+    for (let x = 0; x < w; x++) {
+      const mx = x < blend ? smoothstep(x / blend)
+        : x >= w - blend ? smoothstep((w - 1 - x) / blend) : 1;
+      const m = mx * my;
+      if (m >= 0.999) continue;
+      const at = (y * w + x) * 3;
+      const st = (((y + oy) % h) * w + ((x + ox) % w)) * 3;
       for (let c = 0; c < 3; c++) {
-        field.rgb[a + c] = clamp(source[a + c] + (avg[c] - source[a + c]) * f);
-        field.rgb[b + c] = clamp(source[b + c] + (avg[c] - source[b + c]) * f);
-      }
-    }
-  }
-  source = new Int32Array(field.rgb);
-  for (let x = 0; x < w; x++) {
-    const ti = x * 3, bi = ((h - 1) * w + x) * 3;
-    const avg: Tri = [(source[ti] + source[bi]) / 2,
-                      (source[ti + 1] + source[bi + 1]) / 2,
-                      (source[ti + 2] + source[bi + 2]) / 2];
-    for (let y = 0; y < blend; y++) {
-      const f = (blend - y) / blend;
-      const a = (y * w + x) * 3, b = ((h - 1 - y) * w + x) * 3;
-      for (let c = 0; c < 3; c++) {
-        field.rgb[a + c] = clamp(source[a + c] + (avg[c] - source[a + c]) * f);
-        field.rgb[b + c] = clamp(source[b + c] + (avg[c] - source[b + c]) * f);
+        field.rgb[at + c] = clamp(source[at + c] * m + source[st + c] * (1 - m));
       }
     }
   }
