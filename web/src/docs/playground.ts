@@ -2491,7 +2491,7 @@ function d1Rust(pal: number[][], random: () => number, id: number, n: number) {
 function d1LavaRock(pal: number[][], random: () => number, id: number, n: number) {
   const [, , hot] = pal;
   return [
-    rockPaint({ kind: "damage", colour: [36, 0, 0], colour2: [85, 16, 0],
+    rockPaint({ kind: "damage", colour: [24, 4, 0], colour2: [166, 89, 12],
               colour3: hot, cells: 10 + (n % 5),
               contrast: 1.05 + (n % 3) * 0.08, octaves: 4, roughness: 0.6 }),
     { warp: { amount: 3 + (n % 3), scale: 9, seed: id } },
@@ -2502,12 +2502,16 @@ function d1LavaRock(pal: number[][], random: () => number, id: number, n: number
 function d1LavaFlow(pal: number[][], random: () => number, id: number, n: number) {
   const [, , hot] = pal;
   return [
-    rockPaint({ kind: "damage", colour: [36, 0, 0], colour2: [113, 4, 4],
-              colour3: hot, cells: 9 + (n % 5), contrast: 0.9 + (n % 3) * 0.06,
-              octaves: 4, roughness: 0.6 }),
+    rockPaint({ kind: "damage", colour: [24, 4, 0], colour2: [166, 89, 12],
+              colour3: hot, cells: 9 + (n % 5),
+              contrast: 1.0 + (n % 3) * 0.06, octaves: 4, roughness: 0.6 }),
+    rockPaint({ kind: "damage", colour: [85, 16, 0], colour2: [178, 121, 20],
+              colour3: [251, 239, 105], cells: 8, contrast: 1.0,
+              octaves: 4, roughness: 0.6 },
+      { kind: "rect", rect: [0, 0, 64, 16 + (n % 3) * 4] }),
     { warp: { amount: 3 + (n % 3), scale: 8, seed: id } },
-    { paletteShift: { start: 183, length: 13, step: 1,
-                      speed: 0.55 + (n % 4) * 0.12, direction: 1, mode: "cycle" } },
+    { paletteShift: { start: 165, length: 11, step: 1,
+                      speed: 0.8 + (n % 3) * 0.1, direction: 1, mode: "cycle" } },
     { tile: { blend: 6 } },
   ];
 }
@@ -2515,12 +2519,12 @@ function d1LavaFlow(pal: number[][], random: () => number, id: number, n: number
 function d1MagmaPulse(pal: number[][], random: () => number, id: number, n: number) {
   const [, , hot] = pal;
   return [
-    rockPaint({ kind: "damage", colour: [36, 0, 0], colour2: [85, 16, 0],
+    rockPaint({ kind: "damage", colour: [24, 4, 0], colour2: [166, 89, 12],
               colour3: hot, cells: 5 + (n % 3),
               contrast: 1.0 + (n % 3) * 0.08, octaves: 4, roughness: 0.6 }),
     { warp: { amount: 2 + (n % 3), scale: 6, seed: id } },
-    { paletteShift: { start: 183, length: 9, step: 1,
-                      speed: 0.30 + (n % 3) * 0.10, direction: 1, mode: "cycle" } },
+    { paletteShift: { start: 165, length: 11, step: 1,
+                      speed: 1.0, direction: 1, mode: "cycle" } },
     { tile: { blend: 6 } },
   ];
 }

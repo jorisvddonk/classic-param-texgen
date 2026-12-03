@@ -1952,14 +1952,14 @@
             "fill": {
               "kind": "damage",
               "colour": [
-                36,
-                0,
+                24,
+                4,
                 0
               ],
               "colour2": [
-                85,
-                16,
-                0
+                166,
+                89,
+                12
               ],
               "colour3": [
                 255,
@@ -1999,14 +1999,14 @@
             "fill": {
               "kind": "damage",
               "colour": [
-                36,
-                0,
+                24,
+                4,
                 0
               ],
               "colour2": [
-                85,
-                16,
-                0
+                166,
+                89,
+                12
               ],
               "colour3": [
                 255,
@@ -2046,14 +2046,14 @@
             "fill": {
               "kind": "damage",
               "colour": [
-                36,
-                0,
+                24,
+                4,
                 0
               ],
               "colour2": [
-                113,
-                4,
-                4
+                166,
+                89,
+                12
               ],
               "colour3": [
                 255,
@@ -2061,7 +2061,42 @@
                 80
               ],
               "cells": 9,
-              "contrast": 0.9,
+              "contrast": 1.0,
+              "octaves": 4,
+              "roughness": 0.6
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                64,
+                16
+              ]
+            },
+            "fill": {
+              "kind": "damage",
+              "colour": [
+                85,
+                16,
+                0
+              ],
+              "colour2": [
+                178,
+                121,
+                20
+              ],
+              "colour3": [
+                251,
+                239,
+                105
+              ],
+              "cells": 8,
+              "contrast": 1.0,
               "octaves": 4,
               "roughness": 0.6
             }
@@ -2076,10 +2111,10 @@
         },
         {
           "paletteShift": {
-            "start": 183,
-            "length": 13,
+            "start": 165,
+            "length": 11,
             "step": 1,
-            "speed": 0.55,
+            "speed": 0.8,
             "direction": 1,
             "mode": "cycle"
           }
@@ -2103,14 +2138,14 @@
             "fill": {
               "kind": "damage",
               "colour": [
-                36,
-                0,
+                24,
+                4,
                 0
               ],
               "colour2": [
-                113,
-                4,
-                4
+                166,
+                89,
+                12
               ],
               "colour3": [
                 255,
@@ -2118,7 +2153,42 @@
                 80
               ],
               "cells": 10,
-              "contrast": 0.96,
+              "contrast": 1.06,
+              "octaves": 4,
+              "roughness": 0.6
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                64,
+                20
+              ]
+            },
+            "fill": {
+              "kind": "damage",
+              "colour": [
+                85,
+                16,
+                0
+              ],
+              "colour2": [
+                178,
+                121,
+                20
+              ],
+              "colour3": [
+                251,
+                239,
+                105
+              ],
+              "cells": 8,
+              "contrast": 1.0,
               "octaves": 4,
               "roughness": 0.6
             }
@@ -2133,10 +2203,10 @@
         },
         {
           "paletteShift": {
-            "start": 183,
-            "length": 13,
+            "start": 165,
+            "length": 11,
             "step": 1,
-            "speed": 0.67,
+            "speed": 0.9,
             "direction": 1,
             "mode": "cycle"
           }
@@ -2160,14 +2230,14 @@
             "fill": {
               "kind": "damage",
               "colour": [
-                36,
-                0,
+                24,
+                4,
                 0
               ],
               "colour2": [
-                85,
-                16,
-                0
+                166,
+                89,
+                12
               ],
               "colour3": [
                 255,
@@ -2190,10 +2260,10 @@
         },
         {
           "paletteShift": {
-            "start": 183,
-            "length": 9,
+            "start": 165,
+            "length": 11,
             "step": 1,
-            "speed": 0.3,
+            "speed": 1.0,
             "direction": 1,
             "mode": "cycle"
           }
@@ -2217,14 +2287,14 @@
             "fill": {
               "kind": "damage",
               "colour": [
-                36,
-                0,
+                24,
+                4,
                 0
               ],
               "colour2": [
-                85,
-                16,
-                0
+                166,
+                89,
+                12
               ],
               "colour3": [
                 255,
@@ -2247,10 +2317,10 @@
         },
         {
           "paletteShift": {
-            "start": 183,
-            "length": 9,
+            "start": 165,
+            "length": 11,
             "step": 1,
-            "speed": 0.4,
+            "speed": 1.0,
             "direction": 1,
             "mode": "cycle"
           }
