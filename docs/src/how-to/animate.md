@@ -48,6 +48,24 @@ texgen render manifests/example.json5 --out out --png
 ls out/png/panel.*.png
 ```
 
+## Tween any number
+
+Numeric parameters can be animated without adding new content kinds. Use a
+texture-level `animate` track:
+
+```json5
+{ frames: 12,
+  animate: [
+    { path: "ops.0.fill.offset_x", from: 0, to: 36,
+      duration: 11, ease: "linear" },
+    { path: "ops.0.fill.cells", from: 4, to: 12,
+      duration: 11, ease: "sine", pingpong: true },
+  ] }
+```
+
+`path` addresses any numeric field in the texture; list indices are numeric.
+See [Tweens](../reference/tweens.md) for easing, loops and the inspector panel.
+
 ## Scrub the frames yourself
 
 <div class="texgen-playground" data-samples="animations" data-texture="wave">

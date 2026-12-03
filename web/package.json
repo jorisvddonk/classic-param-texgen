@@ -23,7 +23,8 @@
     "validate:naturalops": "node tools/validate.mjs ../manifests/naturalops.json5 ../manifests/naturalops.golden.json",
     "validate:damageops": "node tools/validate.mjs ../manifests/damageops.json5 ../manifests/damageops.golden.json",
     "validate:plasmaterms": "node tools/validate.mjs ../manifests/plasmaterms.json5 ../manifests/plasmaterms.golden.json",
-    "validate:paletteanim": "node tools/validate.mjs ../manifests/paletteanim.json5 ../manifests/paletteanim.golden.json"
+    "validate:paletteanim": "node tools/validate.mjs ../manifests/paletteanim.json5 ../manifests/paletteanim.golden.json",
+    "validate:tweens": "node tools/validate.mjs ../manifests/tweens.json5 ../manifests/tweens.golden.json"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.0",

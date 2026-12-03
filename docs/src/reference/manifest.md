@@ -91,6 +91,7 @@ allowed. The pydantic models in `src/texgen/model.py` are authoritative, and
 | `ops` | Op[] | `[]` | applied top to bottom |
 | `frame_ops` | `{ frame: Op[] }` | `{}` | full per-frame override lists |
 | `frame_patches` | `{ frame: { op: Op } }` | `{}` | per-frame single-op overrides |
+| `animate` | `Tween[]` | `[]` | animate any numeric path, see [Tweens](tweens.md) |
 
 The texture's `name` is its key; you cannot set it inside the object.
 

@@ -158,6 +158,52 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
   return indices;
 }
 
+function easeTween(kind: string, u: number): number {
+  if (kind === "linear") return u;
+  if (kind === "sine") return 0.5 - 0.5 * Math.cos(Math.PI * u);
+  if (kind === "quad") return u * u;
+  if (kind === "cubic") return u * u * u;
+  return u < 1 ? 0 : 1;
+}
+
+function setTweenPath(container: any, parts: string[], value: number): void {
+  const part = parts[0];
+  const rest = parts.slice(1);
+  if (Array.isArray(container)) {
+    const index = Number(part);
+    if (!rest.length) {
+      const old = container[index];
+      container[index] = Number.isInteger(old) ? Math.round(value) : value;
+    } else setTweenPath(container[index], rest, value);
+    return;
+  }
+  if (container && typeof container === "object") {
+    const key = part in container ? part : Number(part) as any;
+    if (!(key in container)) return;
+    if (!rest.length) {
+      const old = container[key];
+      container[key] = Number.isInteger(old) ? Math.round(value) : value;
+    } else setTweenPath(container[key], rest, value);
+  }
+}
+
+function applyTweens(texture: Texture, frame: number): void {
+  for (const tween of texture.animate ?? []) {
+    const total = (tween.duration ?? 0) > 0
+      ? tween.duration! : Math.max(1, (texture.frames ?? 1) - 1);
+    let local = frame - (tween.delay ?? 0);
+    if (tween.loop ?? true) local = ((local % total) + total) % total;
+    else local = Math.max(0, Math.min(total, local));
+    let u = local / total;
+    if (tween.pingpong) u = u < 0.5 ? u * 2 : 2 - u * 2;
+    u = easeTween(tween.ease ?? "sine", u);
+    const value = tween.from + (tween.to - tween.from) * u;
+    try {
+      setTweenPath(texture, tween.path.split("."), value);
+    } catch { /* invalid path: ignore, like Python */ }
+  }
+}
+
 export function renderTexture(texture: Texture, table: ColourTable,
                               manifest: Manifest): Rendered {
   const frames = Math.max(1, texture.frames ?? 1);
@@ -169,7 +215,10 @@ export function renderTexture(texture: Texture, table: ColourTable,
     frames: [],
   };
   for (let frame = 0; frame < frames; frame++) {
-    rendered.frames.push(textFrame(texture, table, manifest, frame));
+    const tex = texture.animate?.length
+      ? JSON.parse(JSON.stringify(texture)) as Texture : texture;
+    if (tex.animate?.length) applyTweens(tex, frame);
+    rendered.frames.push(textFrame(tex, table, manifest, frame));
   }
   return rendered;
 }

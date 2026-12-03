@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "name": "tweens",
+  "canvas": {
+    "width": 64,
+    "height": 64
+  },
+  "palette": {
+    "file": "example-palette.256",
+    "bits": 6
+  },
+  "textures": {
+    "tween": {
+      "frames": 8,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                8,
+                8,
+                56,
+                56
+              ]
+            },
+            "fill": {
+              "kind": "paletteBands",
+              "colour": [
+                20,
+                20,
+                30
+              ],
+              "colour2": [
+                210,
+                50,
+                40
+              ],
+              "colour3": [
+                40,
+                190,
+                80
+              ],
+              "cells": 5,
+              "offset_x": 0
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                16,
+                48,
+                48
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "paletteBars",
+              "ink": [
+                220,
+                170,
+                40
+              ],
+              "ink2": [
+                50,
+                200,
+                160
+              ]
+            }
+          }
+        }
+      ],
+      "animate": [
+        {
+          "path": "ops.0.fill.offset_x",
+          "from": 0,
+          "to": 36,
+          "duration": 7,
+          "ease": "linear"
+        },
+        {
+          "path": "ops.0.fill.cells",
+          "from": 4,
+          "to": 10,
+          "duration": 7,
+          "ease": "sine"
+        },
+        {
+          "path": "ops.1.shape.rect.0",
+          "from": 8,
+          "to": 16,
+          "duration": 7,
+          "ease": "quad"
+        }
+      ]
+    },
+    "tween_loop": {
+      "frames": 6,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "hatchFlow",
+              "colour": [
+                20,
+                20,
+                30
+              ],
+              "colour2": [
+                210,
+                50,
+                40
+              ],
+              "colour3": [
+                40,
+                190,
+                80
+              ],
+              "cells": 6
+            }
+          }
+        }
+      ],
+      "animate": [
+        {
+          "path": "ops.0.fill.offset_y",
+          "from": 0,
+          "to": 24,
+          "duration": 5,
+          "ease": "linear",
+          "loop": true,
+          "pingpong": true
+        }
+      ]
+    }
+  }
+}

@@ -29,6 +29,7 @@
 - [Fills](reference/fills.md)
 - [Borders](reference/borders.md)
 - [Trims](reference/trims.md)
+- [Tweens](reference/tweens.md)
 - [Content](reference/content.md)
 - [Palette and alpha](reference/palette.md)
 - [CLI](reference/cli.md)

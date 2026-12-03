@@ -1,0 +1,42 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/tweens.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 2,
+  "frames": 14
+ },
+ "textures": {
+  "tween": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "c15477efd044be9d88e7cd5fc2183f33a6411e1051dbf58f5c7b514adae3ca26",
+    "ab20e14cb543bad8edb2a048ff797ff81b8a5991317495efba06cc7f299a7e3c",
+    "765c2f4f8a200b2c65142531b22b8ce58cdefb2ff855de362cd6af281125d11e",
+    "e67e25877e0515adf62885804d3ea489056e8e43cacfbba06d688a02d927246a",
+    "02cd54a7fe21360374b7620ee998371fdee51ad8a83c246863b5b7ff782664a7",
+    "41be7b24008ce4336902256015dc950c17cd11df858904cce7a2489c373a3564",
+    "90c8487c748e1bc7000ccbc08ae9e867147b9a5b8bbce5f8fac8aec91b16d3b1",
+    "04a2b9e0e6b92b63650ee4b23e2756e809561a919779735fe898204e1c1a45b7"
+   ],
+   "sha256": "3c61495028568769622b84749090e5832b4ba7021964b1379dbe28f21afd239f"
+  },
+  "tween_loop": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "f9b1d87932a9c2cc8aa6cfb824197d0c86cdc364a2efd50887465fcf43ade0f0",
+    "e2c0cd6fb820656c207d7fd3be40a3e1fe5c495750ec789367aee2ed4a637f11",
+    "6859857033e29ed1d5958d3e14f5dd76fc7e02c702b6edb3d9bfd387c5e850cd",
+    "f3b8b53320fcd7051b162caeb6193a13fd7f2b2acc3363af4932bf9b145a4689",
+    "1a728b0eca444c9bf069761b041d1ec3b231bc6c661750c4390a6d07988e0fc2",
+    "bc1a7025baef8510fca95adc228e9c5dcb28ecec20f92f290a48d8965e0567e1"
+   ],
+   "sha256": "068867dc63488818e5e852f3fc4131c0e20c8fef8487b62bb7a85bc7a9f6df46"
+  }
+ }
+}

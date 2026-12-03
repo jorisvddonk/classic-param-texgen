@@ -133,8 +133,10 @@ const AUTO_KEYS = [
   "bevel", "grain", "alpha", "blur", "sharpen", "tint", "duotone",
   "vignette", "glow", "emboss", "edges", "dither", "opacity", "passes",
   "levels", "threshold", "octaves", "roughness", "warp", "terms", "freq_x",
-  "freq_y", "phase", "seed", "cells", "start", "length", "step", "mode",
-  "rects",
+  "freq_y", "phase", "offset_x", "offset_y", "seed", "cells", "start",
+  "length", "step", "mode",
+  "rects", "animate", "path", "from", "to", "duration", "delay", "ease",
+  "loop", "pingpong",
 ];
 
 const AUTO_SHAPES = [
@@ -187,6 +189,7 @@ const AUTO_VALUES: Record<string, string[]> = {
   style: AUTO_STYLES,
   side: ["in", "out"],
   mode: ["cycle", "pingpong"],
+  ease: ["linear", "sine", "quad", "cubic", "step"],
   direction: ["up", "down", "left", "right"],
   decay: ["true", "false"],
   brushed: ["0", "0.02", "0.05", "0.1", "0.2"],
@@ -339,6 +342,23 @@ const SAMPLES: Record<string, Sample[]> = {
     sample("ticker", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "ticker", lines: ["TEXGEN  LIVE  FEED"], speed: 1.4 } })], 8),
     sample("paletteBars", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "paletteBars", ink: [220, 170, 40], ink2: [50, 200, 160] } })], 8),
     sample("paletteChase", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "paletteChase", ink: [220, 170, 40], ink2: [50, 200, 160] } })], 8),
+    { label: "tween", manifest: {
+        canvas: { width: 64, height: 64 },
+        textures: { demo: { frames: 12, ops: [
+          { paint: { shape: { kind: "whole" },
+                     fill: { kind: "paletteBands", colour: [10,10,20],
+                             colour2: [220,60,40], colour3: [40,200,90],
+                             cells: 5, offset_x: 0 } } },
+          { paint: { shape: { kind: "round", rect: [14,14,50,50], radius: 8 },
+                     fill: { kind: "flat", colour: [8,10,12] },
+                     content: { kind: "paletteBars", ink: [220,170,40],
+                                ink2: [50,200,160] } } },
+        ], animate: [
+          { path: "ops.0.fill.offset_x", from: 0, to: 36, duration: 11, ease: "linear" },
+          { path: "ops.0.fill.cells", from: 4, to: 12, duration: 11, ease: "sine", pingpong: true },
+          { path: "ops.1.shape.rect.0", from: 10, to: 18, duration: 11, ease: "quad" },
+        ] } },
+      } },
   ],
   screens: [
     sample("text", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "text", lines: ["SYSTEM", "READY"] } })]),

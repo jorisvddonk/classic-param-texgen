@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal, Union
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 RGB = tuple[int, int, int]
 Rect = tuple[int, int, int, int]
@@ -105,6 +105,8 @@ class Fill(BaseModel):
     freq_x: float = 1.0
     freq_y: float = 1.3
     phase: float = 0.0
+    offset_x: int = 0
+    offset_y: int = 0
     seed: int = 0
 
 
@@ -323,6 +325,19 @@ class Tile(BaseModel):
     blend: int = 8
 
 
+class Tween(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    path: str
+    from_value: float = Field(alias="from")
+    to_value: float = Field(alias="to")
+    duration: int = 0
+    delay: int = 0
+    ease: Literal["linear", "sine", "quad", "cubic", "step"] = "sine"
+    loop: bool = True
+    pingpong: bool = False
+
+
 class PaletteShift(BaseModel):
     start: int = 0
     length: int = 256
@@ -491,6 +506,8 @@ class Texture(BaseModel):
     # per-frame single-op overrides: frame -> {op index: replacement op};
     # applied on top of `ops` when the frame has no full `frame_ops` entry
     frame_patches: dict[int, dict[int, OpUnion]] = Field(default_factory=dict)
+    # generic numeric tweens: path is relative to the texture object
+    animate: list[Tween] = Field(default_factory=list)
 
     @field_validator("frames")
     @classmethod

@@ -790,7 +790,8 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
       } else if (kind === "paletteBands") {
         const cell = Math.max(2, fill.cells ?? 8);
         const offset = Math.trunc(progress * (fill.speed ?? 1) * cell * 4);
-        const band = Math.floor((x + y + offset) / cell) % 3;
+        const band = Math.floor((x + (fill.offset_x ?? 0) + y
+          + (fill.offset_y ?? 0) + offset) / cell) % 3;
         rgb = [colour, colour2, fill.colour3 ?? [0, 0, 0]][band];
       } else if (kind === "colorPulse") {
         const pulse = 0.5 + 0.5 * Math.sin(progress * (fill.speed ?? 1) * TAU
@@ -798,25 +799,32 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         rgb = mix(colour, colour2, pulse);
       } else if (kind === "mosaicShift") {
         const cell = Math.max(2, fill.cells ?? 8);
-        const sx = x + Math.trunc(progress * (fill.speed ?? 1) * cell * 2);
-        const sy = y - Math.trunc(progress * (fill.speed ?? 1) * cell * 2);
+        const sx = x + (fill.offset_x ?? 0)
+          + Math.trunc(progress * (fill.speed ?? 1) * cell * 2);
+        const sy = y + (fill.offset_y ?? 0)
+          - Math.trunc(progress * (fill.speed ?? 1) * cell * 2);
         const pick = Math.trunc(fbm(seed + 71, Math.floor(sx / cell),
           Math.floor(sy / cell), 1, 1, 0.5) * 3) % 3;
         rgb = [colour, colour2, fill.colour3 ?? [0, 0, 0]][pick];
       } else if (kind === "hatchFlow") {
         const cell = Math.max(2, fill.cells ?? 8);
-        const band = Math.floor((x + y + Math.trunc(progress * (fill.speed ?? 1) * 24)) / cell) % 3;
+        const band = Math.floor((x + (fill.offset_x ?? 0) + y
+          + (fill.offset_y ?? 0)
+          + Math.trunc(progress * (fill.speed ?? 1) * 24)) / cell) % 3;
         rgb = [colour, colour2, fill.colour3 ?? [0, 0, 0]][band];
       } else if (kind === "dotWave") {
         const cell = Math.max(2, fill.cells ?? 8);
-        const dx = ((x - x0) % cell + cell) % cell - cell / 2;
-        const dy = ((y - y0) % cell + cell) % cell - cell / 2;
-        const phase = 0.5 + 0.5 * Math.sin((x + y) * 0.2
+        const dx = ((x + (fill.offset_x ?? 0) - x0) % cell + cell) % cell - cell / 2;
+        const dy = ((y + (fill.offset_y ?? 0) - y0) % cell + cell) % cell - cell / 2;
+        const phase = 0.5 + 0.5 * Math.sin((x + (fill.offset_x ?? 0)
+          + y + (fill.offset_y ?? 0)) * 0.2
           + progress * (fill.speed ?? 1) * TAU);
         const radius = cell * (0.12 + phase * 0.32);
         rgb = dx * dx + dy * dy <= radius * radius ? colour2 : colour;
       } else if (kind === "paletteNoise") {
-        const n = fbm(seed + 73, x + progress * (fill.speed ?? 1) * 20, y,
+        const n = fbm(seed + 73, x + (fill.offset_x ?? 0)
+                      + progress * (fill.speed ?? 1) * 20,
+                      y + (fill.offset_y ?? 0),
                       Math.max(2, fill.cells ?? 8), fill.octaves ?? 3,
                       fill.roughness ?? 0.5);
         const pick = n < 0.36 ? 0 : n < 0.66 ? 1 : 2;
@@ -919,13 +927,15 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         if (Math.abs(n) > 0.72) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], 0.55);
       } else if (kind === "checker") {
         const cell = Math.max(1, fill.cells ?? 8);
-        rgb = (Math.floor((x - x0) / cell) + Math.floor((y - y0) / cell)) % 2
+        rgb = (Math.floor((x + (fill.offset_x ?? 0) - x0) / cell)
+          + Math.floor((y + (fill.offset_y ?? 0) - y0) / cell)) % 2
           ? colour2 : colour;
       } else if (kind === "stripes") {
         const angle = fill.angle ?? 0;
         const cos = Math.cos((angle * Math.PI) / 180);
         const sin = Math.sin((angle * Math.PI) / 180);
-        const u = (x - x0) * cos + (y - y0) * sin;
+        const u = (x + (fill.offset_x ?? 0) - x0) * cos
+          + (y + (fill.offset_y ?? 0) - y0) * sin;
         const step = Math.max(1, fill.cells ?? 8);
         rgb = Math.floor(u / step) % 2 ? colour2 : colour;
       } else if (kind === "dots") {

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field as dataclass_field
 
-from . import borders, content, effects, fills, shapes, trims
+from . import borders, content, effects, fills, shapes, trims, tweens
 from .field import Field, seed_of
 from .model import (AlphaOp, BevelOp, BlurOp, ContrastOp, DitherOp,
                     DuotoneOp, EdgesOp, EmbossOp, GlowOp, GrainOp, LinesOp,
@@ -42,13 +42,16 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
     result = Rendered(name=texture.name, width=width, height=height,
                       alpha_index=texture.alpha_index)
     for frame in range(texture.frames):
+        tex = texture.model_copy(deep=True) if texture.animate else texture
+        if tex.animate:
+            tweens.apply(tex, frame)
         field = Field(width, height)
         alpha_spec = None
         palette_specs = []
-        ops = texture.frame_ops.get(frame)
+        ops = tex.frame_ops.get(frame)
         if ops is None:
-            ops = list(texture.ops)
-            for index, replacement in texture.frame_patches.get(frame, {}).items():
+            ops = list(tex.ops)
+            for index, replacement in tex.frame_patches.get(frame, {}).items():
                 if 0 <= index < len(ops):
                     ops[index] = replacement
         for op in ops:
@@ -67,20 +70,20 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
                 if box[2] <= box[0]:
                     continue
                 fills.paint(field, mask, paint.fill, box, seed, frame,
-                            texture.frames)
+                            tex.frames)
                 if paint.border is not None:
                     borders.paint(field, mask, paint.border, box)
                 if paint.trim:
                     trims.paint(field, mask, paint.trim, frame,
-                                texture.frames)
+                                tex.frames)
                 if paint.content is not None and paint.content.kind != "none":
                     with field.clipped(mask):
                         content.paint(field, paint.content, box, frame,
-                                      texture.frames, seed)
+                                      tex.frames, seed)
             elif isinstance(op, BevelOp):
                 effects.bevel(field, op.bevel)
             elif isinstance(op, LinesOp):
-                effects.lines(field, op.lines, texture.guides)
+                effects.lines(field, op.lines, tex.guides)
             elif isinstance(op, GrainOp):
                 effects.grain(field, op.grain, seed)
             elif isinstance(op, BlurOp):

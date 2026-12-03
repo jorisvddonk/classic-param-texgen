@@ -131,30 +131,33 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
             elif fill.kind == "paletteBands":
                 cell = max(2, fill.cells)
                 offset = int(t * fill.speed * cell * 4)
-                band = ((x + y + offset) // cell) % 3
+                band = ((x + fill.offset_x + y + fill.offset_y + offset) // cell) % 3
                 colour = [fill.colour, colour2, fill.colour3][band]
             elif fill.kind == "colorPulse":
                 pulse = 0.5 + 0.5 * math.sin(t * fill.speed * 6.283185307179586 + fill.phase)
                 colour = mix(fill.colour, colour2, pulse)
             elif fill.kind == "mosaicShift":
                 cell = max(2, fill.cells)
-                sx = x + int(t * fill.speed * cell * 2)
-                sy = y - int(t * fill.speed * cell * 2)
+                sx = x + fill.offset_x + int(t * fill.speed * cell * 2)
+                sy = y + fill.offset_y - int(t * fill.speed * cell * 2)
                 pick = int(_fbm(seed + 71, sx // cell, sy // cell, 1.0, 1, 0.5) * 3) % 3
                 colour = [fill.colour, colour2, fill.colour3][pick]
             elif fill.kind == "hatchFlow":
                 cell = max(2, fill.cells)
-                band = ((x + y + int(t * fill.speed * 24)) // cell) % 3
+                band = ((x + fill.offset_x + y + fill.offset_y
+                         + int(t * fill.speed * 24)) // cell) % 3
                 colour = [fill.colour, colour2, fill.colour3][band]
             elif fill.kind == "dotWave":
                 cell = max(2, fill.cells)
-                cx = (x - x0) % cell - cell / 2.0
-                cy = (y - y0) % cell - cell / 2.0
-                phase = 0.5 + 0.5 * math.sin((x + y) * 0.2 + t * fill.speed * 6.283185307179586)
+                cx = (x + fill.offset_x - x0) % cell - cell / 2.0
+                cy = (y + fill.offset_y - y0) % cell - cell / 2.0
+                phase = 0.5 + 0.5 * math.sin((x + fill.offset_x + y + fill.offset_y) * 0.2
+                                             + t * fill.speed * 6.283185307179586)
                 radius = cell * (0.12 + phase * 0.32)
                 colour = colour2 if cx * cx + cy * cy <= radius * radius else fill.colour
             elif fill.kind == "paletteNoise":
-                n = _fbm(seed + 73, x + t * fill.speed * 20, y, max(2.0, fill.cells),
+                n = _fbm(seed + 73, x + fill.offset_x + t * fill.speed * 20,
+                         y + fill.offset_y, max(2.0, fill.cells),
                          fill.octaves, fill.roughness)
                 index = 0 if n < 0.36 else 1 if n < 0.66 else 2
                 colour = [fill.colour, colour2, fill.colour3][index]
@@ -263,12 +266,14 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                     colour = mix(colour, fill.colour3, 0.55)
             elif fill.kind == "checker":
                 cell = max(1, fill.cells)
-                cell_colour = (colour2 if ((x - x0) // cell + (y - y0) // cell) % 2
+                cell_colour = (colour2 if ((x + fill.offset_x - x0) // cell
+                                           + (y + fill.offset_y - y0) // cell) % 2
                                else fill.colour)
                 colour = cell_colour
             elif fill.kind == "stripes":
                 angle = math.radians(fill.angle)
-                u = (x - x0) * math.cos(angle) + (y - y0) * math.sin(angle)
+                u = ((x + fill.offset_x - x0) * math.cos(angle)
+                     + (y + fill.offset_y - y0) * math.sin(angle))
                 step = max(1, fill.cells)
                 colour = colour2 if int(math.floor(u / step)) % 2 else fill.colour
             elif fill.kind == "dots":

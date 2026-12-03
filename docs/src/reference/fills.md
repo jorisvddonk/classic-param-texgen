@@ -27,6 +27,7 @@ A fill paints inside a shape mask. It never changes the shape.
 | `freq_x` | float | `1.0` | plasma x frequency |
 | `freq_y` | float | `1.3` | plasma y frequency |
 | `phase` | float | `0.0` | plasma phase offset |
+| `offset_x`, `offset_y` | int | `0` | pattern coordinate offset; tweenable |
 | `roughness` | float | `0.5` | fBm octave falloff |
 | `warp` | float | `0.35` | domain warp for natural fills |
 

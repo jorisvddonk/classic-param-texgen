@@ -84,6 +84,8 @@ export interface Fill {
   freq_x?: number;
   freq_y?: number;
   phase?: number;
+  offset_x?: number;
+  offset_y?: number;
   seed?: number;
 }
 
@@ -164,6 +166,17 @@ export type Op =
                       speed?: number; direction?: number;
                       mode?: "cycle" | "pingpong"; rects?: Rect[] } };
 
+export interface Tween {
+  path: string;
+  from: number;
+  to: number;
+  duration?: number;
+  delay?: number;
+  ease?: "linear" | "sine" | "quad" | "cubic" | "step";
+  loop?: boolean;
+  pingpong?: boolean;
+}
+
 export interface Texture {
   name: string;
   frames?: number;
@@ -179,6 +192,8 @@ export interface Texture {
   // per-frame single-op overrides: frame -> { op index: replacement op };
   // applied on top of `ops` when the frame has no full frame_ops entry
   frame_patches?: Record<string, Record<string, Op>>;
+  // generic numeric tweens; paths are relative to this texture
+  animate?: Tween[];
 }
 
 export interface Manifest {

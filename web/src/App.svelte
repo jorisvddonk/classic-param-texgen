@@ -4,6 +4,7 @@
   import NumberField from "./NumberField.svelte";
   import TextureCanvas from "./TextureCanvas.svelte";
   import Thumb from "./Thumb.svelte";
+  import TweenEditor from "./TweenEditor.svelte";
   import { css, nearest } from "./fields.js";
   import { parseManifest, tableFromBytes, renderAll, sha256 } from "./engine/index";
   import { maskToRects, rectsToMask, stamp as stampMask, line as lineMask } from "./mask";
@@ -902,6 +903,14 @@
     showToast("op duplicated", true);
   }
 
+  function setTweens(next) {
+    if (textureValue?.animate) {
+      setValue([...rootPath, "animate"], next);
+    } else if (next.length) {
+      commit({ insertKeys: [[rootPath, "animate", next]] });
+    }
+  }
+
   function setValue(path, value) {
     const patch = patchPath(path);
     if (patch) {
@@ -957,6 +966,21 @@
   $: opsPath = frameLocal
     ? [...rootPath, "frame_ops", String(frame)] : [...rootPath, "ops"];
   $: activeOp = activeOps[selectedOp] ?? null;
+  $: tweenPath = (() => {
+    const base = frameLocal ? `frame_ops.${frame}` : "ops";
+    const index = selectedOp ?? 0;
+    if (activeOp && activeKind) {
+      if (activeKind === "paint" && activeOp.paint?.fill) {
+        const fill = activeOp.paint.fill;
+        return fill.kind === "flat"
+          ? `${base}.${index}.fill.colour.0`
+          : `${base}.${index}.fill.cells`;
+      }
+      if (activeKind === "paint" && activeOp.paint?.shape)
+        return `${base}.${index}.shape.rect.0`;
+    }
+    return `${base}.${index}.${activeKind ?? "paint"}.scale`;
+  })();
   $: activeKind = activeOp && typeof activeOp === "object" ? Object.keys(activeOp)[0] : null;
   $: activeBody = activeOp && activeKind ? activeOp[activeKind] : null;
   $: shapePath = activeBody?.shape
@@ -1410,7 +1434,8 @@
 
       <section class="fields">
         {#each Object.entries(textureValue) as [key, value]}
-          {#if key !== "ops" && key !== "frame_ops" && key !== "frame_patches"}
+          {#if key !== "ops" && key !== "frame_ops" && key !== "frame_patches"
+                && key !== "animate"}
             <div class="field">
               <label for={`f-${key}`}>{key}</label>
               {#if typeof value === "number"}
@@ -1431,6 +1456,16 @@
             </div>
           {/if}
         {/each}
+      </section>
+
+      <section class="tweenpanel">
+        <div class="framehead">
+          <span>numeric tweens</span>
+          <span class="muted">{textureValue.animate?.length ?? 0} track(s)</span>
+        </div>
+        <TweenEditor value={textureValue.animate ?? []}
+                     defaultPath={tweenPath} frames={frameTotal}
+                     onchange={setTweens} />
       </section>
 
       <section class="frametools">
@@ -1695,6 +1730,8 @@
                 margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
   .framehead { display: flex; align-items: center; justify-content: space-between;
                font-size: 11px; color: #b9c4d0; }
+  .tweenpanel { border: 1px solid #232c36; border-radius: 6px;
+                padding: 8px 10px; margin: 10px 0; }
   .framerow { display: flex; gap: 6px; }
   .frametools button { background: #1b222a; color: #cfe0f0; border: 1px solid #2b3542;
                        border-radius: 4px; padding: 2px 8px; font: inherit;
