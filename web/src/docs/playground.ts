@@ -66,6 +66,43 @@ function drawFrame(canvas: HTMLCanvasElement, rendered: any, table: any, frame: 
                                  rendered.width, rendered.height), 0, 0);
 }
 
+const hoverTimers = new WeakMap<HTMLElement, number>();
+
+function stopHoverPlay(node: HTMLElement) {
+  const timer = hoverTimers.get(node);
+  if (timer !== undefined) {
+    clearInterval(timer);
+    hoverTimers.delete(node);
+  }
+}
+
+function attachHoverPlay(node: HTMLElement, canvas: HTMLCanvasElement,
+                         rendered: any, table: any, restFrame: number) {
+  if (!rendered.frames || rendered.frames.length < 2) return;
+  const count = rendered.frames.length;
+  let frame = Math.max(0, Math.min(restFrame, count - 1));
+  const play = () => {
+    stopHoverPlay(node);
+    frame = (frame + 1) % count;
+    drawFrame(canvas, rendered, table, frame);
+    const timer = window.setInterval(() => {
+      frame = (frame + 1) % count;
+      drawFrame(canvas, rendered, table, frame);
+    }, 110);
+    hoverTimers.set(node, timer);
+  };
+  const stop = () => {
+    stopHoverPlay(node);
+    frame = Math.max(0, Math.min(restFrame, count - 1));
+    drawFrame(canvas, rendered, table, frame);
+  };
+  (node as any).__tgStopHover = stop;
+  node.addEventListener("pointerenter", play);
+  node.addEventListener("pointerleave", stop);
+  node.addEventListener("focus", play);
+  node.addEventListener("blur", stop);
+}
+
 function drawStrip(canvas: HTMLCanvasElement, table: any) {
   canvas.width = 256;
   canvas.height = 10;
@@ -738,18 +775,8 @@ function mountGallery(root: HTMLElement) {
       drawFrame(canvas, texture, table, 0);
       if (texture.frames.length > 1) {
         tile.dataset.animated = "1";
-        let visible = true;
-        let current = 0;
-        if ("IntersectionObserver" in window) {
-          new IntersectionObserver(entries => {
-            visible = entries[0].isIntersecting;
-          }, { threshold: 0.05 }).observe(tile);
-        }
-        setInterval(() => {
-          if (!visible || document.hidden) return;
-          current = (current + 1) % texture.frames.length;
-          drawFrame(canvas, texture, table, current);
-        }, 110);
+        tile.title = `${tile.title ? `${tile.title} · ` : ""}hover to play`;
+        attachHoverPlay(tile, canvas, texture, table, 0);
       }
     } catch (error) {
       canvas.remove();
@@ -2765,6 +2792,8 @@ function mountExamples(root: HTMLElement) {
           if (luma > bestLuma) { bestLuma = luma; best = f; }
         }
         drawFrame(canvas, texture, table, best);
+        attachHoverPlay(card, canvas, texture, table, best);
+        card.title = "hover to play · click to edit";
       } catch (error) {
         card.classList.add("tg-idea-bad");
       }
@@ -2777,6 +2806,9 @@ function mountExamples(root: HTMLElement) {
       && (!query || `${idea.name} ${idea.theme} ${idea.description}`
         .toLowerCase().includes(query)));
     count.textContent = `${shown.length} ideas`;
+    for (const old of [...grid.querySelectorAll<HTMLElement>(".tg-idea")]) {
+      (old as any).__tgStopHover?.();
+    }
     grid.innerHTML = "";
     for (const idea of shown) {
       const card = make<HTMLButtonElement>("button", "tg-idea");
@@ -2786,7 +2818,10 @@ function mountExamples(root: HTMLElement) {
       meta.append(make("b", "", idea.name), make("small", "", idea.theme),
                   make("em", "", idea.description));
       card.append(canvas, meta);
-      card.addEventListener("click", () => openIdea(idea));
+      card.addEventListener("click", () => {
+        (card as any).__tgStopHover?.();
+        openIdea(idea);
+      });
       grid.append(card);
       observer.observe(card);
     }
