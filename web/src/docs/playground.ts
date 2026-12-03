@@ -1819,6 +1819,36 @@ const ROCK_THEMES = [
       [[120, 104, 60], [32, 28, 18]],
       [[110, 70, 50], [28, 20, 16]],
     ] },
+  { name: "Lava Rock", recipe: "lavaRock",
+    adjectives: ["Cracked", "Molten", "Glowing", "Scorched", "Volcanic"],
+    nouns: ["Rock", "Wall"], frames: 1,
+    palettes: [
+      [[36, 16, 12], [110, 52, 34], [255, 150, 40]],
+      [[44, 20, 14], [140, 60, 30], [255, 180, 60]],
+      [[28, 12, 10], [96, 44, 28], [255, 120, 30]],
+      [[50, 24, 16], [160, 80, 40], [255, 200, 80]],
+      [[40, 14, 10], [120, 40, 24], [255, 100, 20]],
+    ] },
+  { name: "Lava Flow", recipe: "lavaFlow",
+    adjectives: ["Molten", "Flowing", "Radiant", "Bright", "Hot"],
+    nouns: ["Flow", "Pool"], frames: 8,
+    palettes: [
+      [[70, 8, 4], [240, 90, 12], [255, 210, 80]],
+      [[60, 6, 4], [230, 70, 10], [255, 190, 60]],
+      [[80, 10, 4], [255, 110, 20], [255, 230, 120]],
+      [[50, 4, 2], [200, 50, 8], [255, 160, 40]],
+      [[90, 16, 6], [255, 90, 16], [255, 220, 100]],
+    ] },
+  { name: "Magma Pulse", recipe: "magmaPulse",
+    adjectives: ["Pulsing", "Crusted", "Fissured", "Smouldering", "Deep"],
+    nouns: ["Crust", "Fissure"], frames: 8,
+    palettes: [
+      [[18, 6, 4], [210, 60, 8], [255, 190, 60]],
+      [[24, 8, 4], [230, 80, 10], [255, 210, 80]],
+      [[14, 4, 2], [180, 44, 6], [255, 160, 40]],
+      [[30, 12, 6], [240, 100, 20], [255, 220, 100]],
+      [[20, 6, 2], [200, 50, 4], [255, 170, 50]],
+    ] },
 ];
 
 const ALL_THEMES = [...THEMES, ...MATERIALS, ...NATURAL_THEMES,
@@ -2458,6 +2488,45 @@ function d1Rust(pal: number[][], random: () => number, id: number, n: number) {
   ];
 }
 
+function d1LavaRock(pal: number[][], random: () => number, id: number, n: number) {
+  const [base, mid, hot] = pal;
+  return [
+    rockPaint({ kind: "rock", colour: base, colour2: mid, colour3: [12, 8, 7],
+              cells: 6 + (n % 4), contrast: 1.3 + (n % 4) * 0.12,
+              octaves: 4, roughness: 0.6 }),
+    { veins: { amount: 0.35 + (n % 5) * 0.08, colour: hot, cells: 7 + n, seed: id } },
+    { glow: { radius: 2, amount: 0.45 + (n % 3) * 0.12, colour: hot } },
+    { cracks: { amount: 0.08 + (n % 4) * 0.04, colour: [10, 6, 5],
+                cells: 8 + (n % 4), seed: id } },
+    { relief: { strength: 0.3 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    { tile: { blend: 6 } },
+  ];
+}
+
+function d1LavaFlow(pal: number[][], random: () => number, id: number, n: number) {
+  const [base, mid, hot] = pal;
+  return [
+    rockPaint({ kind: "lava", colour: base, colour2: mid, colour3: hot,
+              cells: 5 + (n % 4), warp: 0.35 + (n % 3) * 0.08,
+              octaves: 4, roughness: 0.55, speed: 0.6 + (n % 5) * 0.18 }),
+    { glow: { radius: 2, amount: 0.45 + (n % 3) * 0.10, colour: hot } },
+    { contrast: { amount: 0.12 + (n % 3) * 0.06 } },
+    { tile: { blend: 6 } },
+  ];
+}
+
+function d1MagmaPulse(pal: number[][], random: () => number, id: number, n: number) {
+  const [base, mid, hot] = pal;
+  return [
+    rockPaint({ kind: "magma", colour: base, colour2: mid, colour3: hot,
+              cells: 7 + (n % 5), contrast: 1.3 + (n % 4) * 0.12,
+              octaves: 4, roughness: 0.6, speed: 0.55 + (n % 4) * 0.18 }),
+    { glow: { radius: 2, amount: 0.40 + (n % 3) * 0.12, colour: hot } },
+    { relief: { strength: 0.3 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    { tile: { blend: 6 } },
+  ];
+}
+
 function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n: number) {
   switch (theme.recipe) {
     case "cobble": return d1Cobble(pal, random, id, n);
@@ -2471,6 +2540,9 @@ function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n:
     case "grate": return d1Grate(pal, random, id, n);
     case "tread": return d1Tread(pal, random, id, n);
     case "rust": return d1Rust(pal, random, id, n);
+    case "lavaRock": return d1LavaRock(pal, random, id, n);
+    case "lavaFlow": return d1LavaFlow(pal, random, id, n);
+    case "magmaPulse": return d1MagmaPulse(pal, random, id, n);
     default: return d1Fine(pal, random, id, n);
   }
 }
@@ -2485,17 +2557,19 @@ function buildRockIdeas(startId: number): any[] {
       const pal = anyTheme.palettes[n % anyTheme.palettes.length];
       const name = `${theme.adjectives[n % 5]} ${theme.nouns[Math.floor(n / 5) % 2]}`;
       const ops = d1Ops(anyTheme, pal, random, id, n);
+      const frames = anyTheme.frames > 1 ? 6 + (n % 4) : 1;
       const manifest = {
         canvas: { width: 64, height: 64 },
         name: `${theme.name} — ${name}`,
         palette: { file: "grey-palette.256", bits: 6 },
-        textures: { d1: { frames: 1, seed: `${theme.name}-${name}-${id}`, ops } },
+        textures: { d1: { frames, seed: `${theme.name}-${name}-${id}`, ops } },
       };
+      const family = ["fine", "cobble", "crater", "strata",
+                      "fractured", "crystal"].includes(anyTheme.recipe) ? "rock"
+        : ["lavaRock", "lavaFlow", "magmaPulse"].includes(anyTheme.recipe) ? "lava"
+        : "metal";
       ideas.push({ id, name, theme: theme.name,
-        description: `${theme.recipe === "fine" || theme.recipe === "cobble"
-          || theme.recipe === "crater" || theme.recipe === "strata"
-          || theme.recipe === "fractured" || theme.recipe === "crystal"
-          ? "rock" : "metal"} · ${theme.recipe} rock surface`,
+        description: `${family} · ${anyTheme.recipe} rock surface${frames > 1 ? ` · ${frames}f` : ""}`,
         manifest, source: JSON.stringify(manifest, null, 2) });
     }
   });

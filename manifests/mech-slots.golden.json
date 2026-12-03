@@ -4,8 +4,8 @@
  "manifest": "manifests/mech-slots.json5",
  "engine": "python",
  "counts": {
-  "textures": 24,
-  "frames": 24
+  "textures": 30,
+  "frames": 58
  },
  "textures": {
   "fine_1": {
@@ -223,6 +223,88 @@
     "5fdf7f6f8502e191d253138d4413f75a9aeaca2a735be65127866962eda79fe5"
    ],
    "sha256": "5fdf7f6f8502e191d253138d4413f75a9aeaca2a735be65127866962eda79fe5"
+  },
+  "lavaRock_1": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "e6b084afe18156334963792fce8ddc2fb81dc2fb2d314493336c543023b96e09"
+   ],
+   "sha256": "e6b084afe18156334963792fce8ddc2fb81dc2fb2d314493336c543023b96e09"
+  },
+  "lavaRock_2": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "b9cc61ea89511183b52a451cbe0affb84cf3d08965c2a280628fe131ed77ea12"
+   ],
+   "sha256": "b9cc61ea89511183b52a451cbe0affb84cf3d08965c2a280628fe131ed77ea12"
+  },
+  "lavaFlow_1": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "accf8547eb091d4e6731d98f01db8aff35bced68f0d2580f6f309dcd3c66bc38",
+    "acf36dfa633086a8084b7e36280675d4723c54bbee4d51e615895d79ffdd6b3d",
+    "89bd7c1359620f987316bc8494b834a689705f70c33f3aa15cd4a194e3943be4",
+    "9039e1b38ba09f234d926aa57878fe87094f19a660353829a78bf52c62b93543",
+    "f19626039e2e6d0cd172f186eea471b57d3e54f949d350cf92c01421a5b51c78",
+    "a6d1ef8fcf8464ca2f72de196a2f6cbf17c426babdf51e167cc0b45371f53c03",
+    "2f97640593e1e670f561b0ef19a49e5f71334f31396527e2518c04fc2af298f2",
+    "51f4344ecc0d55e3b1303087531d5697d79c6a806561a2f896345dd68f7da787"
+   ],
+   "sha256": "91ea87eb0793aeb840db111f141300beceb93c0add22df74a80d073defd23664"
+  },
+  "lavaFlow_2": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "ed0399b700980058be65e89dc50e26be51e55fc5b3c7ccde7c96d991aac231f5",
+    "c88153b2eb5f11520742afcd3c4833aa3075b956ad300ca50bf32acb5c746eac",
+    "b82d6172e47ef901047bf6f6e386a8a8bd1b62e04ed7f1fcc1ad2e38e8c62de1",
+    "69c69e0477e98ce46fc12556553fae378657def83d0c11294f6406d936b22c31",
+    "f7e35147eb79acdd93c1ed3980ac7e533d48ed6c7e0abc0e4005af1665633c3e",
+    "521bf4b2614198dbe07ae608a0d1576356065dbd5ece0119b7a84a7df7f761c8",
+    "f5443cb0a68e2de7b5f7a0b3c3075fff82fa6b72f87c8e7386d9b2b1a92625c6",
+    "02062f89254f164ec0b28149cbcc239a7b74955fb8722d2fdec97f067339aaf9"
+   ],
+   "sha256": "b4e93eab2252c2130469e8045787e00d05a4b8b07033e63c40067ddb838dc759"
+  },
+  "magmaPulse_1": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "a3510d967291ab1667aba7f651daccf57caafe8e16197570ea5e8ff330bc5581",
+    "3fe7938fb6477bcfc85da611707d5010a77ecfd40efd0c11041590c3b49c752f",
+    "9a02bd125959b5001531515e47d44098bda7fcd567a22e651a69598a82572cf6",
+    "775518187df948de4095c1f1199752aed33808291bcda8754d47a5881bccc8be",
+    "11a5e0dbb9122a810ce3b363c034bfafb1fad0769ede0acd00396e1f1a304c67",
+    "d5f8fe3db139124ff53502c1bca2e67dd0cda3614e3becaff17954fb1ed951b6",
+    "9e9eb79b774f03b1a058b6fbc19ff724433d6358bd7e4108ce74a960f2e051a5",
+    "d41b563d99e8580d171d30fc5a15b3a11a09e920ac7c161b578cee0d74dc05ea"
+   ],
+   "sha256": "45707c0e1319b3d655afc507ae6d875bb160089a530386ffea8754e81cb890ad"
+  },
+  "magmaPulse_2": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "432d87e762a099d8bea9644cae1cfc6091333dbf9e0508b2dac6ea6dc49544e3",
+    "63c43ad8a6d47caf1da1c91338a3b3859caba1a7664c440d55dc3e4d2c4eae96",
+    "7596d15ac19fe053bfd852e8496e5dc4ef73f43e439c0a29506abd182ef0473f",
+    "82c0878cf1beeb97a795bcb376044acd0a90186c3a14b368bbb501c3ddc5d508",
+    "34f74794ba2b12e3ddf5ea46aa426d1bbe16cb76dd7392bd4163d4af02f66e6e",
+    "44515e5fb8c7f3496a79ba3ce997dc0208670cef3c229b0e6913f8988a7b115a",
+    "3bb8066727db1e526a1ff5c51556d912902c1aa3ac10e3bca4fabf2b094acb96",
+    "5318068ebb2b3cf8ab36db93963f72ad115715c4db2d5ec1d825137d925330ef"
+   ],
+   "sha256": "c395e807d6e36d127f5c89a9728f71f581870dacf0653f36d6b8ecf3326a7858"
   }
  }
 }
