@@ -851,6 +851,422 @@
           }
         }
       ]
+    },
+    "shape_tshape": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                12
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "tshape",
+              "rect": [
+                8,
+                8,
+                56,
+                56
+              ],
+              "thickness": 30
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                60,
+                140,
+                190
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "shape_lshape": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                12
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "lshape",
+              "rect": [
+                8,
+                8,
+                56,
+                56
+              ],
+              "thickness": 30
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                60,
+                140,
+                190
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "shape_ushape": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                12
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ushape",
+              "rect": [
+                8,
+                8,
+                56,
+                56
+              ],
+              "thickness": 26
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                60,
+                140,
+                190
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "shape_hshape": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                12
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "hshape",
+              "rect": [
+                8,
+                8,
+                56,
+                56
+              ],
+              "thickness": 26
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                60,
+                140,
+                190
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "shape_semicircle": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                12
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "semicircle",
+              "rect": [
+                8,
+                8,
+                56,
+                56
+              ],
+              "direction": "up"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                60,
+                140,
+                190
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "shape_quarter": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                12
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "quarter",
+              "rect": [
+                8,
+                8,
+                56,
+                56
+              ],
+              "direction": "up"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                60,
+                140,
+                190
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "shape_pentagon": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                12
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "pentagon",
+              "rect": [
+                8,
+                8,
+                56,
+                56
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                60,
+                140,
+                190
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "shape_heptagon": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                12
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "heptagon",
+              "rect": [
+                8,
+                8,
+                56,
+                56
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                60,
+                140,
+                190
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "shape_nonagon": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                12
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "nonagon",
+              "rect": [
+                8,
+                8,
+                56,
+                56
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                60,
+                140,
+                190
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "shape_decagon": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                12
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "decagon",
+              "rect": [
+                8,
+                8,
+                56,
+                56
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                60,
+                140,
+                190
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

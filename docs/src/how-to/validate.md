@@ -48,7 +48,11 @@ cd web && npm run validate
 npm run validate:example
 npm run validate:shapes    # 20 extended shapes
 npm run validate:fills     # 20 extended fills
-npm run validate:content   # 20 animations + 20 screens
+npm run validate:content   # 40 original content kinds
+npm run validate:animations2 # 21 guidance/hazard animations
+npm run validate:borders   # 10 border styles
+npm run validate:trims     # 10 trim styles
+npm run validate:ops       # 10 filter ops
 ```
 
 A pass prints:

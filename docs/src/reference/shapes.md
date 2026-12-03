@@ -7,7 +7,7 @@ the same geometry model.
 { kind: "chamfer", rect: [2, 2, 62, 62], corner: 10, inset: 0 }
 ```
 
-## All 26 kinds, rendered live
+## All 36 kinds, rendered live
 
 <div class="texgen-gallery" data-gallery="shapes"></div>
 
@@ -44,13 +44,13 @@ pixels and may exceed the canvas; drawing is clipped.
 
 ### Extended family
 
-Twenty more kinds share the same `rect` box and rasteriser:
+Thirty more kinds share the same `rect` box and rasteriser:
 
 | group | kinds |
 | --- | --- |
-| curves | `ellipse`, `ring`, `capsule`, `arch`, `blob` |
-| regular polygons | `regular`, `diamond`, `triangle`, `hexagon`, `octagon` |
-| decorated | `star`, `gear`, `cross`, `arrow`, `chevron` |
+| curves | `ellipse`, `ring`, `capsule`, `arch`, `blob`, `semicircle`, `quarter` |
+| regular polygons | `regular`, `diamond`, `triangle`, `pentagon`, `hexagon`, `heptagon`, `octagon`, `nonagon`, `decagon` |
+| decorated | `star`, `gear`, `cross`, `arrow`, `chevron`, `tshape`, `lshape`, `ushape`, `hshape` |
 | patterns | `frame`, `grid`, `stripes`, `checker`, `waveplate` |
 
 | field | type | default | used by |

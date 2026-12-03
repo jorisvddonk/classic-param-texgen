@@ -4,8 +4,8 @@
  "manifest": "manifests/shapes.json5",
  "engine": "python",
  "counts": {
-  "textures": 20,
-  "frames": 20
+  "textures": 30,
+  "frames": 30
  },
  "textures": {
   "shape_ellipse": {
@@ -187,6 +187,96 @@
     "7e0142913d29179a1e984f4380974209ede05e9d28c852954cb9eefa5ef1a022"
    ],
    "sha256": "7e0142913d29179a1e984f4380974209ede05e9d28c852954cb9eefa5ef1a022"
+  },
+  "shape_tshape": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "f3f0f193ff44df1c1c8ab275c56f8270fb153066f70ec9ad0626b80a0485050e"
+   ],
+   "sha256": "f3f0f193ff44df1c1c8ab275c56f8270fb153066f70ec9ad0626b80a0485050e"
+  },
+  "shape_lshape": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "68d84285910bddf7cb8c8aae006f7a138b4950fab1d04743ac7f16808b200745"
+   ],
+   "sha256": "68d84285910bddf7cb8c8aae006f7a138b4950fab1d04743ac7f16808b200745"
+  },
+  "shape_ushape": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "4dd873d1dcc19cdf48bca38a43f32534080ceb07343e1995c0a2f42b6720c803"
+   ],
+   "sha256": "4dd873d1dcc19cdf48bca38a43f32534080ceb07343e1995c0a2f42b6720c803"
+  },
+  "shape_hshape": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "3eeee23ebfa0344df80f4463976de64890da69567adabdbeb78a4bd1db836cfe"
+   ],
+   "sha256": "3eeee23ebfa0344df80f4463976de64890da69567adabdbeb78a4bd1db836cfe"
+  },
+  "shape_semicircle": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "1989b6eebb8989ca6859f0ec482cf052707cc3848a42cfc98bd426bf2a284645"
+   ],
+   "sha256": "1989b6eebb8989ca6859f0ec482cf052707cc3848a42cfc98bd426bf2a284645"
+  },
+  "shape_quarter": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "c60dbf53e08bfb55fa609135f5b44fe50d4e92a3f086eef238b70bc9acd3d7ff"
+   ],
+   "sha256": "c60dbf53e08bfb55fa609135f5b44fe50d4e92a3f086eef238b70bc9acd3d7ff"
+  },
+  "shape_pentagon": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "3a348f5e12559407b7fc311b2a6db72d7e1fdca3b2164a8ae1fb1d4ba302026f"
+   ],
+   "sha256": "3a348f5e12559407b7fc311b2a6db72d7e1fdca3b2164a8ae1fb1d4ba302026f"
+  },
+  "shape_heptagon": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "6c66675915e3c06ef6c51d99b2a8822623426ed3402247123554748737675db7"
+   ],
+   "sha256": "6c66675915e3c06ef6c51d99b2a8822623426ed3402247123554748737675db7"
+  },
+  "shape_nonagon": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "df54c7d114c80cd002d15a17f2abbddfa80f3314d458f6430ff022a3af9abaff"
+   ],
+   "sha256": "df54c7d114c80cd002d15a17f2abbddfa80f3314d458f6430ff022a3af9abaff"
+  },
+  "shape_decagon": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "121ed0261a5d4e1675744db0c866e93ff9a9f5782404843fabf8e5fe432c1ac3"
+   ],
+   "sha256": "121ed0261a5d4e1675744db0c866e93ff9a9f5782404843fabf8e5fe432c1ac3"
   }
  }
 }

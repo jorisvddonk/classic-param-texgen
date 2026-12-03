@@ -1,0 +1,375 @@
+{
+  "version": 1,
+  "name": "ops",
+  "canvas": {
+    "width": 64,
+    "height": 64
+  },
+  "palette": {
+    "file": "example-palette.256",
+    "bits": 6
+  },
+  "textures": {
+    "op_blur": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "brushed",
+              "colour": [
+                70,
+                110,
+                150
+              ],
+              "brushed": 0.06
+            }
+          }
+        },
+        {
+          "blur": {
+            "radius": 2,
+            "passes": 1
+          }
+        }
+      ]
+    },
+    "op_sharpen": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "brushed",
+              "colour": [
+                70,
+                110,
+                150
+              ],
+              "brushed": 0.06
+            }
+          }
+        },
+        {
+          "sharpen": {
+            "amount": 0.8
+          }
+        }
+      ]
+    },
+    "op_tint": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "brushed",
+              "colour": [
+                70,
+                110,
+                150
+              ],
+              "brushed": 0.06
+            }
+          }
+        },
+        {
+          "tint": {
+            "colour": [
+              200,
+              120,
+              40
+            ],
+            "amount": 0.45
+          }
+        }
+      ]
+    },
+    "op_duotone": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "brushed",
+              "colour": [
+                70,
+                110,
+                150
+              ],
+              "brushed": 0.06
+            }
+          }
+        },
+        {
+          "duotone": {
+            "colour": [
+              8,
+              12,
+              40
+            ],
+            "colour2": [
+              240,
+              220,
+              120
+            ]
+          }
+        }
+      ]
+    },
+    "op_contrast": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "brushed",
+              "colour": [
+                70,
+                110,
+                150
+              ],
+              "brushed": 0.06
+            }
+          }
+        },
+        {
+          "contrast": {
+            "amount": 0.6
+          }
+        }
+      ]
+    },
+    "op_emboss": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "brushed",
+              "colour": [
+                70,
+                110,
+                150
+              ],
+              "brushed": 0.06
+            }
+          }
+        },
+        {
+          "emboss": {
+            "strength": 1.2
+          }
+        }
+      ]
+    },
+    "op_edges": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "brushed",
+              "colour": [
+                70,
+                110,
+                150
+              ],
+              "brushed": 0.06
+            }
+          }
+        },
+        {
+          "edges": {
+            "threshold": 22,
+            "colour": [
+              220,
+              240,
+              255
+            ]
+          }
+        }
+      ]
+    },
+    "op_dither": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "brushed",
+              "colour": [
+                70,
+                110,
+                150
+              ],
+              "brushed": 0.06
+            }
+          }
+        },
+        {
+          "dither": {
+            "levels": 3
+          }
+        }
+      ]
+    },
+    "op_vignette": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "brushed",
+              "colour": [
+                70,
+                110,
+                150
+              ],
+              "brushed": 0.06
+            }
+          }
+        },
+        {
+          "vignette": {
+            "amount": 0.7,
+            "colour": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "op_glow": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "chamfer",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ],
+              "corner": 8
+            },
+            "fill": {
+              "kind": "brushed",
+              "colour": [
+                70,
+                110,
+                150
+              ],
+              "brushed": 0.06
+            }
+          }
+        },
+        {
+          "glow": {
+            "radius": 2,
+            "amount": 0.8,
+            "colour": [
+              120,
+              180,
+              255
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

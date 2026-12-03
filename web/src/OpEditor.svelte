@@ -10,9 +10,10 @@
   $: kind = op && typeof op === "object" ? Object.keys(op)[0] : "?";
   $: body = kind === "?" ? null : op[kind];
   // content first: it is what people actually edit on a screen op
-  const ORDER = ["content", "shape", "fill", "trim", "border", "clip", "strength",
-                 "clamp", "gap", "shade", "amount", "clean_above", "index",
-                 "rects"];
+  const ORDER = ["content", "shape", "fill", "trim", "border", "clip",
+                 "radius", "passes", "colour", "colour2", "amount",
+                 "strength", "threshold", "levels", "clamp", "gap", "shade",
+                 "clean_above", "index", "rects"];
  
   function addTrim() {
     setMany([], [[[...path, kind], "trim", [{

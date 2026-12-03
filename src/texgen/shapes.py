@@ -387,4 +387,84 @@ def _extended_mask(width: int, height: int, shape: Shape) -> bytearray | None:
     if kind == "chevron":
         return _chevron_mask(width, height, rect, max(2, shape.thickness // 5),
                              shape.direction)
+    if kind in ("tshape", "lshape", "ushape", "hshape"):
+        return _arm_mask(width, height, rect, shape.thickness, kind)
+    if kind == "semicircle":
+        return _half_mask(width, height, rect, shape.direction, False)
+    if kind == "quarter":
+        return _half_mask(width, height, rect, shape.direction, True)
+    if kind == "pentagon":
+        return poly_mask(width, height, _poly_points(rect, 5, shape.angle - 90))
+    if kind == "heptagon":
+        return poly_mask(width, height, _poly_points(rect, 7, shape.angle - 90))
+    if kind == "nonagon":
+        return poly_mask(width, height, _poly_points(rect, 9, shape.angle - 90))
+    if kind == "decagon":
+        return poly_mask(width, height, _poly_points(rect, 10, shape.angle - 90))
     return None
+
+
+def _arm_mask(width: int, height: int, rect: Rect, thickness: int,
+              kind: str) -> bytearray:
+    x0, y0, x1, y1 = rect
+    w, h = x1 - x0, y1 - y0
+    bar = max(1, min(w, h) * max(4, thickness) // 100)
+    mask = bytearray(width * height)
+    for y in range(max(0, y0), min(height, y1)):
+        base = y * width
+        for x in range(max(0, x0), min(width, x1)):
+            local_x, local_y = x - x0, y - y0
+            if kind == "tshape":
+                hit = local_y < bar or abs(local_x - w // 2) < bar // 2
+            elif kind == "lshape":
+                hit = local_x < bar or local_y >= h - bar
+            elif kind == "ushape":
+                hit = (local_x < bar or local_x >= w - bar
+                       or local_y >= h - bar)
+            else:  # hshape
+                hit = local_x < bar or local_x >= w - bar or abs(local_y - h // 2) < bar // 2
+            if hit:
+                mask[base + x] = 1
+    return mask
+
+
+def _half_mask(width: int, height: int, rect: Rect, direction: str,
+               quarter: bool) -> bytearray:
+    full = _ellipse_mask(width, height, rect)
+    x0, y0, x1, y1 = rect
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    mask = bytearray(width * height)
+    for y in range(max(0, y0), min(height, y1)):
+        base = y * width
+        for x in range(max(0, x0), min(width, x1)):
+            if not full[base + x]:
+                continue
+            left = x + 0.5 <= cx
+            top = y + 0.5 <= cy
+            if quarter:
+                keep = (left and top) if direction in ("up", "left") else \
+                       (not left and top) if direction == "right" else \
+                       (left and not top) if direction == "down" else \
+                       (not left and not top)
+                # explicit mapping: up=top-left, right=top-right,
+                # down=bottom-left, left=bottom-right
+                if direction == "up":
+                    keep = left and top
+                elif direction == "right":
+                    keep = (not left) and top
+                elif direction == "down":
+                    keep = left and (not top)
+                else:
+                    keep = (not left) and (not top)
+            else:
+                if direction == "up":
+                    keep = top
+                elif direction == "down":
+                    keep = not top
+                elif direction == "left":
+                    keep = left
+                else:
+                    keep = not left
+            if keep:
+                mask[base + x] = 1
+    return mask

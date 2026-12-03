@@ -6,8 +6,9 @@ from dataclasses import dataclass, field as dataclass_field
 
 from . import borders, content, effects, fills, shapes, trims
 from .field import Field, seed_of
-from .model import (AlphaOp, BevelOp, GrainOp, LinesOp, Manifest, PaintOp,
-                    Texture)
+from .model import (AlphaOp, BevelOp, BlurOp, ContrastOp, DitherOp,
+                    DuotoneOp, EdgesOp, EmbossOp, GlowOp, GrainOp, LinesOp,
+                    Manifest, PaintOp, SharpenOp, Texture, TintOp, VignetteOp)
 from .palette import ColourTable
 
 
@@ -66,7 +67,8 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
                 if paint.border is not None:
                     borders.paint(field, mask, paint.border, box)
                 if paint.trim:
-                    trims.paint(field, mask, paint.trim)
+                    trims.paint(field, mask, paint.trim, frame,
+                                texture.frames)
                 if paint.content is not None and paint.content.kind != "none":
                     with field.clipped(mask):
                         content.paint(field, paint.content, box, frame,
@@ -77,6 +79,26 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
                 effects.lines(field, op.lines, texture.guides)
             elif isinstance(op, GrainOp):
                 effects.grain(field, op.grain, seed)
+            elif isinstance(op, BlurOp):
+                effects.blur(field, op.blur)
+            elif isinstance(op, SharpenOp):
+                effects.sharpen(field, op.sharpen)
+            elif isinstance(op, TintOp):
+                effects.tint(field, op.tint)
+            elif isinstance(op, DuotoneOp):
+                effects.duotone(field, op.duotone)
+            elif isinstance(op, ContrastOp):
+                effects.contrast(field, op.contrast)
+            elif isinstance(op, EmbossOp):
+                effects.emboss(field, op.emboss)
+            elif isinstance(op, EdgesOp):
+                effects.edges(field, op.edges)
+            elif isinstance(op, DitherOp):
+                effects.dither(field, op.dither)
+            elif isinstance(op, VignetteOp):
+                effects.vignette(field, op.vignette)
+            elif isinstance(op, GlowOp):
+                effects.glow(field, op.glow)
             elif isinstance(op, AlphaOp):
                 alpha_spec = op.alpha
         exclude = texture.alpha_index

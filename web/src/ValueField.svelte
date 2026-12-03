@@ -1,6 +1,6 @@
 <script>
-  import { CONTENT, DIRECTIONS, FILLS, SHAPES, STYLES, css, nearest,
-           pretty } from "./fields.js";
+  import { BORDER_STYLES, CONTENT, DIRECTIONS, FILLS, SHAPES, STYLES,
+           TRIM_STYLES, css, nearest, pretty } from "./fields.js";
   import ValueField from "./ValueField.svelte";
   import NumberField from "./NumberField.svelte";
   import LinesField from "./LinesField.svelte";
@@ -22,41 +22,33 @@
     : typeof value;
 
   function chooseKind(next) {
-    // switching shape kind should show a difference immediately: seed the new
-    // kind's parameter from the old one instead of leaving it at zero
-    if (label === "kind" && options === SHAPES && sibling && setMany) {
-      const updates = [[childPath, next]];
-      const inserts = [];
-      const parent = childPath.slice(0, -1);
-      const ensure = (key, value) => {
-        if (Object.prototype.hasOwnProperty.call(sibling, key)) {
-          updates.push([[...parent, key], value]);
-        } else {
-          inserts.push([parent, key, value]);
-        }
-      };
+    // switching shape kind replaces the small shape object in one update;
+    // missing geometry is seeded so a new kind renders immediately
+    if (label === "kind" && options === SHAPES && sibling) {
+      const shape = { ...sibling, kind: next };
       const RECT_KINDS = new Set([
         "rect", "chamfer", "round", "ellipse", "ring", "regular", "star",
         "gear", "cross", "capsule", "arch", "diamond", "triangle", "hexagon",
         "octagon", "frame", "grid", "stripes", "checker", "waveplate", "arrow",
-        "blob", "chevron",
+        "blob", "chevron", "tshape", "lshape", "ushape", "hshape",
+        "semicircle", "quarter", "pentagon", "heptagon", "nonagon", "decagon",
       ]);
-      if (RECT_KINDS.has(next) && !sibling.rect) {
-        ensure("rect", [8, 8, 56, 56]);
+      if (RECT_KINDS.has(next) && !shape.rect) {
+        shape.rect = [8, 8, 56, 56];
       }
-      if (next === "polygon" && !(sibling.points?.length >= 3)) {
-        ensure("points", [[32, 6], [58, 32], [32, 58], [6, 32]]);
+      if (next === "polygon" && !(shape.points?.length >= 3)) {
+        shape.points = [[32, 6], [58, 32], [32, 58], [6, 32]];
       }
-      if (next === "mask" && !(sibling.rects?.length)) {
-        ensure("rects", [[24, 8, 40, 56], [8, 24, 56, 40]]);
+      if (next === "mask" && !(shape.rects?.length)) {
+        shape.rects = [[24, 8, 40, 56], [8, 24, 56, 40]];
       }
-      if (next === "round" && !(sibling.radius > 0)) {
-        ensure("radius", Math.max(1, sibling.corner ?? 6));
+      if (next === "round" && !(shape.radius > 0)) {
+        shape.radius = Math.max(1, shape.corner ?? 6);
       }
-      if (next === "chamfer" && !(sibling.corner > 0)) {
-        ensure("corner", Math.max(1, sibling.radius ?? 6));
+      if (next === "chamfer" && !(shape.corner > 0)) {
+        shape.corner = Math.max(1, shape.radius ?? 6);
       }
-      setMany(updates, inserts);
+      setValue(childPath.slice(0, -1), shape);
       return;
     }
     setValue(childPath, next);
@@ -75,7 +67,11 @@
   function optionsFor(path, value) {
     if (typeof value !== "string") return null;
     const text = path.join(".");
-    if (path[path.length - 1] === "style") return STYLES;
+    if (path[path.length - 1] === "style") {
+      if (text.includes("trim")) return TRIM_STYLES;
+      if (text.includes("border")) return BORDER_STYLES;
+      return STYLES;
+    }
     if (path[path.length - 1] === "direction") return DIRECTIONS;
     if (text.includes(".content.kind") || /\.kind$/.test(text) && text.includes("content"))
       return CONTENT;
@@ -114,15 +110,18 @@
     rows: [1, 16, 1, true],
     index: [0, 255, 1, true],
     speed: [0, 4, 0.05, false],
-    strength: [0, 0.3, 0.005, false],
+    strength: [0, 2, 0.02, false],
     clamp: [0, 40, 1, true],
     gap: [0, 255, 5, true],
-    amount: [0, 0.2, 0.002, false],
+    amount: [0, 1, 0.01, false],
     clean_above: [128, 255, 1, true],
     shade: [-64, 0, 1, true],
     shade_dark: [-64, 0, 1, true],
     brushed: [0, 0.4, 0.01, false],
     size: [0, 512, 1, true],
+    passes: [1, 8, 1, true],
+    levels: [2, 16, 1, true],
+    threshold: [0, 255, 1, false],
     sides: [3, 24, 1, true],
     teeth: [3, 32, 1, true],
     depth: [5, 100, 1, true],

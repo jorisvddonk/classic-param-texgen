@@ -893,6 +893,248 @@ export function paintContent(field: Field, content: Content, box: Rect,
       });
       return;
     }
+    case "chevronWipe": {
+      field.rect(x0, y0, x1, y1, [5, 8, 12]);
+      for (let k = 0; k < 7; k++) {
+        const x = x0 + Math.trunc(((t * speed + k / 7) % 1) * (w + 20)) - 10;
+        field.line(x, y0, x + 24, Math.trunc(cy), ink);
+        field.line(x + 24, Math.trunc(cy), x, y1, ink2);
+      }
+      return;
+    }
+    case "groundLights": {
+      field.rect(x0, y0, x1, y1, [4, 8, 10]);
+      for (let i = 0; i < 9; i++) {
+        const phase = (t * speed + i / 9) % 1;
+        const y = y1 - Math.trunc(phase * h);
+        const spread = 0.08 + phase * 0.38;
+        for (const side of [-1, 1]) {
+          field.disc(cx + side * w * spread, y, 1.7, i % 2 ? ink : ink2);
+        }
+      }
+      return;
+    }
+    case "dangerStrobe": {
+      field.rect(x0, y0, x1, y1, [18, 4, 4]);
+      const phase = Math.trunc(t * speed * 4) % 2;
+      for (let y = y0; y < y1; y += 8) {
+        if ((Math.trunc(y / 8) + phase) % 2 === 0) {
+          field.rect(x0, y, x1, y + 4, phase ? ink : ink2);
+        }
+      }
+      textCentre(field, Math.trunc(cx), Math.trunc(cy) - 3, "DANGER", ink2, 1, box);
+      return;
+    }
+    case "exitArrow": {
+      field.rect(x0, y0, x1, y1, [4, 10, 8]);
+      const pulse = Math.trunc(2 + 2 * Math.abs(Math.sin(t * speed * Math.PI)));
+      const tip = x1 - 8;
+      for (let offset = 0; offset < pulse * 3; offset += 3) {
+        const yy = Math.trunc(cy) + offset - pulse;
+        field.line(x0 + 8, yy, tip - 10, yy, ink);
+        field.line(tip - 10, yy - 8, tip, yy, ink2);
+        field.line(tip, yy, tip - 10, yy + 8, ink2);
+      }
+      textCentre(field, Math.trunc(cx), y1 - 12, "EXIT", ink2, 1, box);
+      return;
+    }
+    case "runway": {
+      field.rect(x0, y0, x1, y1, [5, 8, 10]);
+      const scroll = Math.trunc(t * speed * 48) % 12;
+      for (let i = -1; i < Math.trunc(h / 12) + 2; i++) {
+        const y = y0 + i * 12 + scroll;
+        if (y >= y0 && y < y1) field.rect(Math.trunc(cx) - 1, y, Math.trunc(cx) + 2, Math.min(y1, y + 6), ink);
+      }
+      for (let i = -1; i < Math.trunc(h / 12) + 2; i++) {
+        const y = y0 + i * 12 + scroll;
+        for (const side of [-1, 1]) field.disc(cx + side * w * 0.3, y, 1.2, ink2);
+      }
+      return;
+    }
+    case "beacon": {
+      field.rect(x0, y0, x1, y1, [4, 6, 12]);
+      const angle = t * speed * 6.283185307179586;
+      for (let k = 0; k < 4; k++) {
+        const a = angle - k * 0.05;
+        field.line(Math.trunc(cx), Math.trunc(cy),
+          Math.trunc(cx + Math.cos(a) * w * 0.55),
+          Math.trunc(cy + Math.sin(a) * h * 0.55), mix(ink2, ink, k / 4));
+      }
+      field.disc(cx, cy, 2.6, ink);
+      return;
+    }
+    case "chaseLights": {
+      field.rect(x0, y0, x1, y1, [4, 8, 10]);
+      const n = 24;
+      for (let i = 0; i < n; i++) {
+        const phase = (i / n + t * speed) % 1;
+        const along = Math.trunc(phase * (2 * (w + h)));
+        let px: number, py: number;
+        if (along < w) { px = x0 + along; py = y0 + 2; }
+        else if (along < w + h) { px = x1 - 2; py = y0 + (along - w); }
+        else if (along < 2 * w + h) { px = x1 - (along - w - h); py = y1 - 2; }
+        else { px = x0 + 2; py = y1 - (along - 2 * w - h); }
+        field.disc(px, py, 1.4, along % 12 < 6 ? ink : ink2);
+      }
+      return;
+    }
+    case "warningTriangles": {
+      field.rect(x0, y0, x1, y1, [20, 12, 2]);
+      const scroll = Math.trunc(t * speed * 34);
+      for (let i = 0; i < 5; i++) {
+        const x = x0 + ((i * 18 - scroll) % (w + 18) + (w + 18)) % (w + 18) - 9;
+        field.line(x, y0 + 4, x + 8, y0 + 20, ink);
+        field.line(x + 8, y0 + 20, x + 16, y0 + 4, ink);
+        field.line(x + 16, y0 + 4, x, y0 + 4, ink2);
+      }
+      for (let y = y0 + 28; y < y1; y += 8) field.rect(x0, y, x1, y + 2, ink2);
+      return;
+    }
+    case "ladderLights": {
+      field.rect(x0, y0, x1, y1, [4, 6, 10]);
+      const n = Math.max(4, content.rows ?? 8);
+      for (let i = 0; i < n; i++) {
+        const y = y0 + Math.trunc((i + 0.5) * h / n);
+        const on = Math.abs(Math.sin(i * 0.9 + t * speed * 4));
+        const col = on > 0.55 ? ink : ink2;
+        field.rect(x0 + 4, y, x1 - 4, y + 2, col);
+        field.disc(x0 + 4, y + 1, 1.2, col);
+        field.disc(x1 - 5, y + 1, 1.2, col);
+      }
+      return;
+    }
+    case "hazardTape": {
+      field.rect(x0, y0, x1, y1, [24, 18, 4]);
+      const offset = Math.trunc(t * speed * 32);
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          if ((x + y + offset) % 12 < 6) field.set(x, y, ink);
+        }
+      }
+      return;
+    }
+    case "scanGate": {
+      field.rect(x0, y0, x1, y1, [4, 8, 10]);
+      const y = y0 + Math.trunc((t * speed % 1) * h);
+      field.rect(x0, y, x1, y + 2, ink);
+      field.rect(x0, Math.max(y0, y - 4), x1, y, ink2);
+      field.rect(x0, y + 2, x1, Math.min(y1, y + 5), ink2);
+      return;
+    }
+    case "laneMarkers": {
+      field.rect(x0, y0, x1, y1, [6, 8, 10]);
+      const scroll = Math.trunc(t * speed * 28) % 14;
+      for (const lane of [0.33, 0.66]) {
+        const x = x0 + Math.trunc(w * lane);
+        for (let i = -1; i < Math.trunc(h / 14) + 2; i++) {
+          const y = y0 + i * 14 + scroll;
+          if (y >= y0 && y < y1) field.rect(x, y, x + 2, Math.min(y1, y + 7), ink);
+        }
+      }
+      return;
+    }
+    case "siren": {
+      const phase = Math.trunc(t * speed * 4) % 2;
+      field.rect(x0, y0, Math.trunc(cx), y1, phase ? ink : [16, 4, 6]);
+      field.rect(Math.trunc(cx), y0, x1, y1, phase ? ink2 : [4, 8, 20]);
+      textCentre(field, Math.trunc(cx), Math.trunc(cy) - 3, "ALERT", phase ? ink2 : ink, 1, box);
+      return;
+    }
+    case "lockOn": {
+      field.rect(x0, y0, x1, y1, [4, 8, 10]);
+      const pulse = Math.trunc(t * speed * 2) % 2;
+      const inset = 4 + pulse * 3;
+      const size = 10;
+      for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        const px = sx > 0 ? x0 + inset : x1 - inset;
+        const py = sy > 0 ? y0 + inset : y1 - inset;
+        field.line(px, py, px + sx * size, py, ink2);
+        field.line(px, py, px, py + sy * size, ink2);
+      }
+      field.disc(cx, cy, 2, ink);
+      return;
+    }
+    case "trafficLights": {
+      field.rect(x0, y0, x1, y1, [5, 6, 8]);
+      const cycle = Math.trunc(t * speed * 3) % 3;
+      const colours: Tri[] = [[60, 6, 6], [60, 48, 4], [6, 48, 10]];
+      for (let i = 0; i < 3; i++) {
+        const x = x0 + Math.trunc((i + 0.5) * w / 3);
+        field.disc(x, cy, 4, i === cycle ? [200, 20, 16] : colours[i]);
+      }
+      return;
+    }
+    case "edgeChase": {
+      field.rect(x0, y0, x1, y1, [4, 8, 10]);
+      const n = 32;
+      for (let i = 0; i < n; i++) {
+        const along = Math.trunc(((i / n + t * speed) % 1) * (2 * (w + h)));
+        let px: number, py: number;
+        if (along < w) { px = x0 + along; py = y0 + 1; }
+        else if (along < w + h) { px = x1 - 1; py = y0 + (along - w); }
+        else if (along < 2 * w + h) { px = x1 - (along - w - h); py = y1 - 1; }
+        else { px = x0 + 1; py = y1 - (along - 2 * w - h); }
+        field.disc(px, py, 1.2, i % 3 ? ink : ink2);
+      }
+      return;
+    }
+    case "pulseGrid": {
+      field.rect(x0, y0, x1, y1, [4, 7, 10]);
+      const cell = 8;
+      for (let gy = y0; gy < y1; gy += cell) {
+        for (let gx = x0; gx < x1; gx += cell) {
+          const phase = (((gx - x0 + gy - y0) / (w + h)) * 3 + t * speed) % 1;
+          if (phase < 0.28) field.rect(gx, gy, Math.min(x1, gx + cell - 1), Math.min(y1, gy + cell - 1), ink);
+          else if (phase < 0.42) field.rect(gx, gy, Math.min(x1, gx + cell - 1), Math.min(y1, gy + cell - 1), ink2);
+        }
+      }
+      return;
+    }
+    case "threshold": {
+      field.rect(x0, y0, x1, y1, [4, 8, 10]);
+      const pulse = 0.5 + 0.5 * Math.sin(t * speed * 6.283185307179586);
+      const thick = 2 + Math.trunc(pulse * 3);
+      field.rect(x0 + 2, y0, x0 + 2 + thick, y1, ink);
+      field.rect(x1 - 2 - thick, y0, x1 - 2, y1, ink);
+      field.rect(x0, y0 + 2, x1, y0 + 2 + thick, ink2);
+      textCentre(field, Math.trunc(cx), Math.trunc(cy), "THRESHOLD", ink, 1, box);
+      return;
+    }
+    case "bulletLights": {
+      field.rect(x0, y0, x1, y1, [4, 7, 10]);
+      for (let row = 0; row < 3; row++) {
+        const y = y0 + Math.trunc((row + 0.5) * h / 3);
+        for (let i = 0; i < 10; i++) {
+          const phase = ((i / 10 - t * speed * (1 + row * 0.2)) % 1 + 1) % 1;
+          const x = x0 + Math.trunc(phase * w);
+          field.rect(x, y, x + 3, y + 2, row !== 1 ? ink : ink2);
+        }
+      }
+      return;
+    }
+    case "landingStrip": {
+      field.rect(x0, y0, x1, y1, [5, 8, 10]);
+      const scroll = Math.trunc(t * speed * 40) % 10;
+      for (let i = -1; i < Math.trunc(h / 10) + 2; i++) {
+        const y = y0 + i * 10 + scroll;
+        if (y >= y0 && y < y1) field.rect(Math.trunc(cx) - 1, y, Math.trunc(cx) + 2, Math.min(y1, y + 5), ink);
+      }
+      for (const side of [-1, 1]) {
+        const x = Math.trunc(cx + side * w * 0.34);
+        for (let i = 0; i < h; i += 8) field.disc(x, y0 + i, 1, ink2);
+      }
+      return;
+    }
+    case "ticker": {
+      field.rect(x0, y0, x1, y1, [6, 8, 10]);
+      let message = (content.lines ?? []).length ? content.lines!.join(" ") : "TEXGEN TICKER";
+      message = message.toUpperCase() + "   ";
+      const width = message.length * 6;
+      const offset = Math.trunc((t * speed % 1) * width);
+      text(field, x0 - offset, Math.trunc(cy) - 3, message, ink, 1, box);
+      text(field, x0 - offset + width, Math.trunc(cy) - 3, message, ink, 1, box);
+      return;
+    }
     default:
       return;
   }

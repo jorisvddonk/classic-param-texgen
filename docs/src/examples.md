@@ -1,10 +1,10 @@
-# 500 ideas
+# 1500 ideas
 
 <div class="tg-hero">
 <div class="tg-kicker">examples vault</div>
-<h2>500 textures. Zero hand-written files.</h2>
-<p>Every idea is a complete manifest, generated from 25 deliberately different themes — deep space, haunted labs, candy shops, brutalist blocks, bioluminescent reefs, arcade cabinets, weather stations, dungeons, solar punk, vaporwave, nanotech, jungle ruins and more. Click any card to open its source in a live editor.</p>
-<div class="tg-chips"><span class="tg-chip">500 manifests</span><span class="tg-chip">25 themes</span><span class="tg-chip">click to edit</span><span class="tg-chip">copy / download</span></div>
+<h2>1500 textures. Zero hand-written files.</h2>
+<p>Every idea is a complete manifest, generated from 50 deliberately different themes. The first 500 are abstract worlds (deep space, haunted labs, candy shops, brutalist blocks, vaporwave, nanotech…). The next 1000 are material studies for a classic/Doom kind of world: rusted metal, brushed steel, cast iron, basalt columns, lava flow, magma crust, toxic sludge, concrete, hazard panels, alien flesh, bone, blood stone, fungal growth, ice, crystal, copper, chrome, carbon fibre, circuit plate, marble, obsidian and scorched earth. Click any card to open its source in a live editor.</p>
+<div class="tg-chips"><span class="tg-chip">1500 manifests</span><span class="tg-chip">50 themes</span><span class="tg-chip">click to edit</span><span class="tg-chip">copy / download</span></div>
 </div>
 
 <div class="texgen-examples"></div>

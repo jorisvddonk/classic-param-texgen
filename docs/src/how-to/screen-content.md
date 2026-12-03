@@ -43,7 +43,7 @@ measured plate shows through.
 | `crest` | round badge with "--" | `ink` |
 | `window` | coolant gradient with a moving band | — |
 | `camera` | a drone turning on the spot | — |
-| 20 animations | rain, warp, orbit, pulse, heartbeat, equalizer, matrix, tunnel, ripple, sparkle, comet, bounce, spin, marquee, glitch, vortex, wavebars, waterfall, radar, fireflies | `ink`, `ink2`, `speed`, `rows` |
+| 41 animations | rain, warp, orbit, pulse, heartbeat, equalizer, matrix, tunnel, ripple, sparkle, comet, bounce, spin, marquee, glitch, vortex, wavebars, waterfall, radar, fireflies, chevronWipe, groundLights, dangerStrobe, exitArrow, runway, beacon, chaseLights, warningTriangles, ladderLights, hazardTape, scanGate, laneMarkers, siren, lockOn, trafficLights, edgeChase, pulseGrid, threshold, bulletLights, landingStrip, ticker | `ink`, `ink2`, `speed`, `rows` |
 | 20 screens | terminal, dashboard, map, menu, login, barcode, gauge, score, compass, scope, telemetry, mail, chat, sheet, media, settings, status, countdown, progress, keypad | `lines`, `ink`, `ink2` |
 
 Full parameter list: [Content reference](../reference/content.md).

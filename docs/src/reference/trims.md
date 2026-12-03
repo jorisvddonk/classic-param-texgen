@@ -24,7 +24,7 @@ pickers. Large `in` sizes fill the whole interior; later trims then
 overwrite the edge bands, so the list reads outside-in (or inside-out) like
 layers.
 
-## Live trim gallery
+## 13 styles, live
 
 <div class="texgen-gallery" data-gallery="trims"></div>
 
@@ -38,7 +38,7 @@ black/red/blue example. The last tile is a raised inner rim.
 | `side` | `in` \| `out` | `in` | band inside or outside the shape |
 | `size` | int ≥ 0 | `2` | band thickness in pixels; `0` disables the entry |
 | `colour` | `[r,g,b]` | `[0, 0, 0]` | band body |
-| `style` | `raised` \| `inset` \| `none` | `none` | optional edge lighting |
+| `style` | 13 styles (see below) | `none` | optional edge lighting |
 | `highlight` | `[r,g,b]` | `[92, 92, 84]` | lit edge |
 | `shadow` | `[r,g,b]` | `[6, 6, 6]` | shaded edge |
 
@@ -96,6 +96,13 @@ outline or a colour key around a polygon without dilating the fill itself.
 - `raised`: the outer edge facing up/left is `highlight`, down/right is `shadow`
 - `inset`: the reverse
 - `none`: a flat band in `colour`
+- `bevel` / `groove` / `ridge`: lit, recessed and double-lit bands
+- `outline`: only the band edge
+- `double`: inner and outer rings, empty middle
+- `dashed` / `dotted`: broken indicator bands
+- `glow`: inner-to-outer fade
+- `gradient`: distance-based ramp
+- `pulse`: animated highlight, driven by the frame number
 
 Only the outermost edge of the band is shaded, so a large `in` trim acts as a
 flat fill with a one-pixel lit rim.

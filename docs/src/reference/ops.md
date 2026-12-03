@@ -7,8 +7,8 @@ whole canvas. Order is significant: later ops cover earlier ones.
 
 <div class="texgen-gallery" data-gallery="ops"></div>
 
-Hover a tile to see which op changed it. The difference between the two pairs is
-one extra op in the list.
+Hover a tile to see which op changed it. The gallery shows the original effects
+plus all ten filters on the same base plate.
 
 ## `paint`
 
@@ -67,6 +67,26 @@ pixels, `shade_dark` on dark ones; `width` is reserved.
 Adds deterministic per-pixel noise. Pixels brighter than `clean_above` are left
 untouched so white surrounds stay clean. `amount` is a fraction of full scale
 (`0.01` ≈ ±1.3 levels).
+
+## Filter ops
+
+Ten whole-canvas filters, applied in list order:
+
+| op | example | effect |
+| --- | --- | --- |
+| `blur` | `{ blur: { radius: 2, passes: 1 } }` | box blur |
+| `sharpen` | `{ sharpen: { amount: 0.8 } }` | unsharp edges |
+| `tint` | `{ tint: { colour: [220,120,40], amount: .45 } }` | colour wash |
+| `duotone` | `{ duotone: { colour: [8,12,40], colour2: [240,220,120] } }` | luma → two colours |
+| `contrast` | `{ contrast: { amount: 0.6 } }` | push away from mid-grey |
+| `emboss` | `{ emboss: { strength: 1.2 } }` | diagonal relief |
+| `edges` | `{ edges: { threshold: 22, colour: [220,240,255] } }` | edge detect |
+| `dither` | `{ dither: { levels: 3 } }` | ordered Bayer quantise |
+| `vignette` | `{ vignette: { amount: 0.7, colour: [0,0,0] } }` | darken corners |
+| `glow` | `{ glow: { radius: 2, amount: .8, colour: [120,180,255] } }` | bright bloom |
+
+All are deterministic and available to both engines; the **Ops** gallery above
+shows them on the same base plate.
 
 ## `alpha`
 

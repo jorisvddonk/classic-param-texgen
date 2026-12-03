@@ -10,14 +10,17 @@ export type ShapeKind =
   | "ellipse" | "ring" | "regular" | "star" | "gear" | "cross" | "capsule"
   | "arch" | "diamond" | "triangle" | "hexagon" | "octagon" | "frame"
   | "grid" | "stripes" | "checker" | "waveplate" | "arrow" | "blob"
-  | "chevron";
+  | "chevron" | "tshape" | "lshape" | "ushape" | "hshape" | "semicircle"
+  | "quarter" | "pentagon" | "heptagon" | "nonagon" | "decagon";
 export type FillKind =
   | "flat" | "profile" | "brushed" | "plasma" | "none"
   | "checker" | "stripes" | "dots" | "grid" | "rings" | "radial" | "swirl"
   | "noise" | "scanlines" | "carbon" | "hex" | "bricks" | "gradient"
   | "diamonds" | "waves" | "voronoi" | "circuit" | "halftone" | "camo"
   | "hologram";
-export type BorderStyle = "raised" | "inset" | "none";
+export type BorderStyle =
+  | "raised" | "inset" | "none" | "bevel" | "groove" | "ridge" | "outline"
+  | "double" | "dashed" | "dotted" | "glow" | "gradient" | "notch";
 export type ContentKind =
   | "none" | "text" | "glyphs" | "wave" | "bars" | "chart" | "keys"
   | "fire" | "static" | "broken" | "crest" | "window" | "camera" | "plasma"
@@ -30,7 +33,12 @@ export type ContentKind =
   | "terminal" | "dashboard" | "map" | "menu" | "login" | "barcode"
   | "gauge" | "score" | "compass" | "scope" | "telemetry" | "mail"
   | "chat" | "sheet" | "media" | "settings" | "status" | "countdown"
-  | "progress" | "keypad";
+  | "progress" | "keypad"
+  | "chevronWipe" | "groundLights" | "dangerStrobe" | "exitArrow" | "runway"
+  | "beacon" | "chaseLights" | "warningTriangles" | "ladderLights"
+  | "hazardTape" | "scanGate" | "laneMarkers" | "siren" | "lockOn"
+  | "trafficLights" | "edgeChase" | "pulseGrid" | "threshold"
+  | "bulletLights" | "landingStrip" | "ticker";
 
 export interface Shape {
   kind: ShapeKind;
@@ -112,7 +120,17 @@ export type Op =
   | { bevel: { strength?: number; clamp?: number; gap?: number } }
   | { lines: { width?: number; shade?: number; shade_dark?: number } }
   | { grain: { amount?: number; clean_above?: number } }
-  | { alpha: { index?: number; rects?: Rect[] } };
+  | { alpha: { index?: number; rects?: Rect[] } }
+  | { blur: { radius?: number; passes?: number } }
+  | { sharpen: { amount?: number } }
+  | { tint: { colour?: RGB; amount?: number } }
+  | { duotone: { colour?: RGB; colour2?: RGB } }
+  | { contrast: { amount?: number } }
+  | { emboss: { strength?: number } }
+  | { edges: { threshold?: number; colour?: RGB } }
+  | { dither: { levels?: number } }
+  | { vignette: { amount?: number; colour?: RGB } }
+  | { glow: { radius?: number; amount?: number; colour?: RGB } };
 
 export interface Texture {
   name: string;

@@ -117,6 +117,82 @@ function highlightCodeBlocks() {
   }
 }
 
+// ------------------------------------------------------------- autocomplete ----
+
+const AUTO_KEYS = [
+  "version", "name", "canvas", "width", "height", "palette", "file", "bits",
+  "colours", "textures", "frames", "seed", "alpha_index", "guides", "ops",
+  "frame_ops", "frame_patches", "paint", "shape", "fill", "border", "trim",
+  "content", "clip", "kind", "rect", "corner", "radius", "points", "rects",
+  "inset", "sides", "teeth", "depth", "thickness", "spacing", "waves",
+  "amplitude", "angle", "power", "direction", "colour", "colour2", "stops",
+  "brushed", "scale", "speed", "cells", "contrast", "style", "highlight",
+  "shadow", "ink", "ink2", "lines", "rows", "decay", "darken", "amount",
+  "clean_above", "shade", "shade_dark", "index", "strength", "clamp", "gap",
+  "bevel", "grain", "alpha", "blur", "sharpen", "tint", "duotone",
+  "vignette", "glow", "emboss", "edges", "dither", "opacity", "passes",
+  "levels", "threshold",
+];
+
+const AUTO_SHAPES = [
+  "whole", "rect", "chamfer", "round", "polygon", "mask", "ellipse", "ring",
+  "regular", "star", "gear", "cross", "capsule", "arch", "diamond",
+  "triangle", "hexagon", "octagon", "frame", "grid", "stripes", "checker",
+  "waveplate", "arrow", "blob", "chevron", "tshape", "lshape", "ushape",
+  "hshape", "semicircle", "quarter", "pentagon", "heptagon", "nonagon",
+  "decagon",
+];
+
+const AUTO_FILLS = [
+  "flat", "profile", "brushed", "plasma", "none", "checker", "stripes",
+  "dots", "grid", "rings", "radial", "swirl", "noise", "scanlines", "carbon",
+  "hex", "bricks", "gradient", "diamonds", "waves", "voronoi", "circuit",
+  "halftone", "camo", "hologram",
+];
+
+const AUTO_CONTENT = [
+  "none", "text", "glyphs", "wave", "bars", "chart", "keys", "fire", "static",
+  "broken", "crest", "window", "camera", "plasma", "rain", "warp", "orbit",
+  "pulse", "heartbeat", "equalizer", "matrix", "tunnel", "ripple", "sparkle",
+  "comet", "bounce", "spin", "marquee", "glitch", "vortex", "wavebars",
+  "waterfall", "radar", "fireflies", "terminal", "dashboard", "map", "menu",
+  "login", "barcode", "gauge", "score", "compass", "scope", "telemetry",
+  "mail", "chat", "sheet", "media", "settings", "status", "countdown",
+  "progress", "keypad", "chevronWipe", "groundLights", "dangerStrobe",
+  "exitArrow", "runway", "beacon", "chaseLights", "warningTriangles",
+  "ladderLights", "hazardTape", "scanGate", "laneMarkers", "siren", "lockOn",
+  "trafficLights", "edgeChase", "pulseGrid", "threshold", "bulletLights",
+  "landingStrip", "ticker",
+];
+
+const AUTO_OPS = [
+  "paint", "bevel", "lines", "grain", "alpha", "blur", "sharpen", "tint",
+  "duotone", "contrast", "emboss", "edges", "dither", "vignette", "glow",
+];
+
+const AUTO_STYLES = [
+  "none", "raised", "inset", "bevel", "groove", "ridge", "outline", "double",
+  "dashed", "dotted", "glow", "gradient", "pulse", "notch",
+];
+
+const AUTO_VALUES: Record<string, string[]> = {
+  kind: [...new Set([...AUTO_SHAPES, ...AUTO_FILLS, ...AUTO_CONTENT])],
+  style: AUTO_STYLES,
+  side: ["in", "out"],
+  direction: ["up", "down", "left", "right"],
+  decay: ["true", "false"],
+  brushed: ["0", "0.02", "0.05", "0.1", "0.2"],
+};
+
+function autoCompleteFor(kind: "key" | "value", prefix: string): string[] {
+  const pool = kind === "value"
+    ? AUTO_VALUES[prefixKey] ?? []
+    : AUTO_KEYS;
+  return pool.filter(item => item.startsWith(prefix)).slice(0, 10);
+}
+
+let prefixKey = "";
+
 // ----------------------------------------------------------------- samples ----
 type Sample = { label: string; manifest: any };
 const sample = (label: string, ops: any[], frames = 1): Sample => ({
@@ -160,6 +236,12 @@ const SAMPLES: Record<string, Sample[]> = {
     sample("mask cross", [sBg, sPlate({ kind: "mask", rects: [[24, 8, 40, 56], [8, 24, 56, 40]] }, { kind: "flat", colour: [60, 150, 200] })]),
     sample("inset", [sBg, sPlate({ kind: "chamfer", rect: [6, 6, 58, 58], corner: 10, inset: 4 }, { kind: "flat", colour: [60, 150, 200] })]),
     sample("whole", [sPlate({ kind: "whole" }, { kind: "flat", colour: [40, 90, 130] })]),
+    sample("tshape", [sBg, sPlate({ kind: "tshape", rect: [8, 8, 56, 56], thickness: 30 },
+                                  { kind: "flat", colour: [60, 150, 200] })]),
+    sample("semicircle", [sBg, sPlate({ kind: "semicircle", rect: [8, 8, 56, 56], direction: "up" },
+                                      { kind: "flat", colour: [60, 150, 200] })]),
+    sample("decagon", [sBg, sPlate({ kind: "decagon", rect: [8, 8, 56, 56] },
+                                   { kind: "flat", colour: [60, 150, 200] })]),
   ],
   fills: [
     sample("flat", [sBg, sPlate(sChamfer, { kind: "flat", colour: [52, 128, 178] })]),
@@ -167,6 +249,9 @@ const SAMPLES: Record<string, Sample[]> = {
     sample("brushed", [sBg, sPlate(sChamfer, { kind: "brushed", colour: [70, 132, 168], brushed: 0.12 })]),
     sample("plasma", [sPlate({ kind: "whole" }, { kind: "plasma", colour: [3, 6, 16], colour2: [44, 12, 56], scale: 1.3, speed: 0.9 })], 8),
     sample("combine", [sBg, sPlate(sChamfer, { kind: "brushed", colour: [60, 90, 120], brushed: 0.04 }), { grain: { amount: 0.02 } }]),
+    sample("checker", [sBg, sPlate(sChamfer, { kind: "checker", colour: [50, 120, 180], colour2: [220, 180, 60], cells: 9 })]),
+    sample("hologram", [sBg, sPlate(sChamfer, { kind: "hologram", colour: [30, 60, 120], colour2: [180, 240, 255], cells: 6 })]),
+    sample("voronoi", [sBg, sPlate(sChamfer, { kind: "voronoi", colour: [40, 60, 90], colour2: [200, 120, 60], cells: 12 })]),
   ],
   borders: [
     sample("raised", [sBg, sPlate(sRound, { kind: "flat", colour: [34, 38, 42] }, { border: { width: 3, style: "raised", colour: [40, 90, 140], highlight: [150, 210, 255], shadow: [8, 18, 30] } })]),
@@ -198,6 +283,9 @@ const SAMPLES: Record<string, Sample[]> = {
     sample("rain", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "rain", ink: [80, 220, 160] } })], 8),
     sample("radar", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "radar", ink: [80, 220, 160] } })], 8),
     sample("comet", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "comet", ink2: [220, 180, 60] } })], 8),
+    sample("chevronWipe", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "chevronWipe", ink: [220, 180, 60], ink2: [80, 220, 160] } })], 8),
+    sample("groundLights", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "groundLights", ink: [240, 180, 40] } })], 8),
+    sample("ticker", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "ticker", lines: ["TEXGEN  LIVE  FEED"], speed: 1.4 } })], 8),
   ],
   screens: [
     sample("text", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "text", lines: ["SYSTEM", "READY"] } })]),
@@ -272,6 +360,10 @@ const EXTRA_SHAPES: [string, any][] = [
   ["waveplate", { waves: 3, amplitude: 5 }],
   ["arrow", { thickness: 40, direction: "right" }],
   ["blob", { power: 3.5 }], ["chevron", { thickness: 30, direction: "down" }],
+  ["tshape", { thickness: 30 }], ["lshape", { thickness: 30 }],
+  ["ushape", { thickness: 26 }], ["hshape", { thickness: 26 }],
+  ["semicircle", { direction: "up" }], ["quarter", { direction: "up" }],
+  ["pentagon", {}], ["heptagon", {}], ["nonagon", {}], ["decagon", {}],
 ];
 
 for (const [kind, params] of EXTRA_SHAPES) {
@@ -340,6 +432,14 @@ const BORDER_GALLERY = [
       border: { width: 3, style: "inset", colour: [40, 90, 140],
                 highlight: [150, 210, 255], shadow: [8, 18, 30] },
     })]) },
+  ...["bevel", "groove", "ridge", "outline", "double", "dashed", "dotted",
+      "glow", "gradient", "notch"].map(style => ({
+        label: style, note: "border style",
+        manifest: one([bg, plate(round(12), flat([34, 38, 42]), {
+          border: { width: 5, style, colour: [40, 90, 140],
+                    highlight: [190, 220, 255], shadow: [4, 8, 16] },
+        })]),
+      })),
 ];
 
 const TRIM_SHAPE = { kind: "polygon",
@@ -370,6 +470,14 @@ const TRIM_GALLERY = [
       trim: [{ side: "in", size: 4, colour: [60, 64, 68], style: "raised",
                highlight: [190, 210, 230], shadow: [4, 6, 10] }],
     })]) },
+  ...["bevel", "groove", "ridge", "outline", "double", "dashed", "dotted",
+      "glow", "gradient", "pulse"].map(style => ({
+        label: style, note: "trim style",
+        manifest: one([bg, plate(round(12), flat([30, 32, 34]), {
+          trim: [{ side: "in", size: 5, colour: [60, 64, 68], style,
+                   highlight: [190, 210, 230], shadow: [4, 6, 10] }],
+        })], style === "pulse" ? 4 : 1),
+      })),
 ];
 
 const CONTENT_GALLERY = (() => {
@@ -419,6 +527,10 @@ const ANIMATION_NAMES = [
   "rain", "warp", "orbit", "pulse", "heartbeat", "equalizer", "matrix",
   "tunnel", "ripple", "sparkle", "comet", "bounce", "spin", "marquee",
   "glitch", "vortex", "wavebars", "waterfall", "radar", "fireflies",
+  "chevronWipe", "groundLights", "dangerStrobe", "exitArrow", "runway",
+  "beacon", "chaseLights", "warningTriangles", "ladderLights", "hazardTape",
+  "scanGate", "laneMarkers", "siren", "lockOn", "trafficLights", "edgeChase",
+  "pulseGrid", "threshold", "bulletLights", "landingStrip", "ticker",
 ];
 
 const SCREEN_NAMES = [
@@ -460,6 +572,16 @@ const OPS_GALLERY = [
   { label: "grain", note: "deterministic noise",
     manifest: one([bg, plate(round(), flat([52, 90, 120])),
                    { grain: { amount: 0.06, clean_above: 235 } }]) },
+  { label: "blur", note: "soft focus", manifest: one([bg, plate(round(), flat([52, 130, 180])), { blur: { radius: 2 } }]) },
+  { label: "sharpen", note: "crisp edges", manifest: one([bg, plate(round(), flat([52, 130, 180])), { sharpen: { amount: 0.8 } }]) },
+  { label: "tint", note: "colour wash", manifest: one([bg, plate(round(), flat([52, 90, 120])), { tint: { colour: [220, 120, 40], amount: 0.45 } }]) },
+  { label: "duotone", note: "two-colour map", manifest: one([bg, plate(round(), flat([52, 90, 120])), { duotone: { colour: [8, 12, 40], colour2: [240, 220, 120] } }]) },
+  { label: "contrast", note: "punchy", manifest: one([bg, plate(round(), flat([52, 90, 120])), { contrast: { amount: 0.6 } }]) },
+  { label: "emboss", note: "raised relief", manifest: one([bg, plate(round(), flat([52, 90, 120])), { emboss: { strength: 1.2 } }]) },
+  { label: "edges", note: "outline only", manifest: one([bg, plate(round(), flat([52, 90, 120])), { edges: { threshold: 20 } }]) },
+  { label: "dither", note: "ordered palette", manifest: one([bg, plate(round(), flat([52, 90, 120])), { dither: { levels: 3 } }]) },
+  { label: "vignette", note: "dark corners", manifest: one([bg, plate(round(), flat([52, 90, 120])), { vignette: { amount: 0.7 } }]) },
+  { label: "glow", note: "bloom", manifest: one([bg, plate(round(), flat([52, 90, 120])), { glow: { radius: 2, amount: 0.7 } }]) },
 ];
 
 const GALLERIES: Record<string, any[]> = {
@@ -620,8 +742,15 @@ function mountPlayground(root: HTMLElement) {
   editor.value = initial;
   editor.spellcheck = false;
   editor.setAttribute("aria-label", "manifest JSON5 editor");
-  stack.append(highlight, editor);
+  const autoBox = make("div", "tg-autocomplete");
+  autoBox.hidden = true;
+  stack.append(highlight, autoBox, editor);
   editorWrap.append(gutter, stack);
+  let autoItems: string[] = [];
+  let autoIndex = 0;
+  let autoStart = 0;
+  let autoKind: "key" | "value" = "key";
+  let autoKey = "";
 
   const previewPane = make("div", "tg-preview-pane");
   const controls = make("div", "tg-controls");
@@ -688,6 +817,102 @@ function mountPlayground(root: HTMLElement) {
     editor.value = text;
     updateGutter();
     renderNow();
+  }
+
+  function hideAuto() {
+    autoBox.hidden = true;
+    autoItems = [];
+  }
+
+  function autoContext() {
+    const caret = editor.selectionStart;
+    const before = editor.value.slice(0, caret);
+    const line = before.slice(before.lastIndexOf("\n") + 1);
+    const value = line.match(/(?:^|[,{])\s*(?:"([^"]+)"|([A-Za-z_$][\w$]*))\s*:\s*"?([A-Za-z0-9_-]*)$/);
+    if (value) {
+      const key = value[1] ?? value[2];
+      return { kind: "value" as const, key, prefix: value[3] ?? "",
+               start: caret - (value[3] ?? "").length };
+    }
+    const quotes = (before.match(/"/g) ?? []).length;
+    if (quotes % 2 === 1) return null;
+    const key = line.match(/(?:^|[,{])\s*(?:"([^"]*)"|([A-Za-z_$][\w$]*))$/);
+    if (key) {
+      const prefix = key[1] ?? key[2] ?? "";
+      return { kind: "key" as const, key: "", prefix,
+               start: caret - prefix.length };
+    }
+    return null;
+  }
+
+  function positionAuto() {
+    const caret = editor.selectionStart;
+    const before = editor.value.slice(0, caret);
+    const lines = before.split("\n");
+    const lineNo = lines.length - 1;
+    const col = lines[lines.length - 1].length;
+    const style = getComputedStyle(editor);
+    const size = parseFloat(style.fontSize) || 12;
+    const lineHeight = parseFloat(style.lineHeight) || size * 1.55;
+    const charWidth = size * 0.62;
+    const padX = parseFloat(style.paddingLeft) || 12;
+    const padY = parseFloat(style.paddingTop) || 10;
+    const stackBox = stack.getBoundingClientRect();
+    let left = padX + col * charWidth - editor.scrollLeft;
+    let top = padY + (lineNo + 1) * lineHeight - editor.scrollTop;
+    left = Math.max(4, Math.min(left, stackBox.width - 190));
+    if (top > stackBox.height - 120) top -= lineHeight * 7;
+    autoBox.style.left = `${left}px`;
+    autoBox.style.top = `${top}px`;
+  }
+
+  function showAuto(force = false) {
+    const context = autoContext();
+    if (!context) { hideAuto(); return; }
+    if (!force && context.prefix.length === 0) { hideAuto(); return; }
+    prefixKey = context.key;
+    autoKey = context.key;
+    autoKind = context.kind;
+    autoStart = context.start;
+    const items = autoCompleteFor(context.kind, context.prefix);
+    if (!items.length) { hideAuto(); return; }
+    autoItems = items;
+    autoIndex = 0;
+    autoBox.innerHTML = "";
+    items.forEach((item, index) => {
+      const row = make("button", "tg-auto-item", item);
+      row.type = "button";
+      if (index === 0) row.classList.add("active");
+      row.addEventListener("mousedown", event => {
+        event.preventDefault();
+        acceptAuto(index);
+      });
+      autoBox.append(row);
+    });
+    autoBox.hidden = false;
+    positionAuto();
+  }
+
+  function acceptAuto(index = autoIndex) {
+    const item = autoItems[index];
+    if (!item) return;
+    const caret = editor.selectionStart;
+    const after = editor.value.slice(caret);
+    const quoted = editor.value.slice(0, autoStart).endsWith('"');
+    const value = autoKind === "key"
+      ? `${item}: `
+      : (/^[0-9]/.test(item) ? item
+        : quoted ? item + (after.startsWith('"') ? "" : '"')
+        : `"${item}"`);
+    editor.value = editor.value.slice(0, autoStart) + value
+      + after;
+    const next = autoStart + value.length;
+    editor.setSelectionRange(next, next);
+    state.source = editor.value;
+    updateGutter();
+    hideAuto();
+    renderNow();
+    editor.focus();
   }
 
   function updateFrame() {
@@ -772,10 +997,40 @@ function mountPlayground(root: HTMLElement) {
   editor.addEventListener("input", () => {
     state.source = editor.value;
     updateGutter();
+    showAuto();
     schedule();
   });
-  editor.addEventListener("scroll", syncScroll);
+  editor.addEventListener("scroll", () => {
+    syncScroll();
+    hideAuto();
+  });
+  editor.addEventListener("blur", () => setTimeout(hideAuto, 120));
   editor.addEventListener("keydown", event => {
+    if (!autoBox.hidden) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        autoIndex = (autoIndex + (event.key === "ArrowDown" ? 1 : -1)
+          + autoItems.length) % autoItems.length;
+        [...autoBox.children].forEach((row, index) =>
+          row.classList.toggle("active", index === autoIndex));
+        return;
+      }
+      if (event.key === "Enter" || event.key === "Tab") {
+        event.preventDefault();
+        acceptAuto();
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        hideAuto();
+        return;
+      }
+    }
+    if ((event.metaKey || event.ctrlKey) && event.key === " ") {
+      event.preventDefault();
+      showAuto(true);
+      return;
+    }
     if (event.key === "Tab") {
       event.preventDefault();
       const start = editor.selectionStart;
@@ -1034,6 +1289,204 @@ function mulberry32(seed: number) {
   };
 }
 
+type MaterialTheme = Theme & { effects: string[]; animated?: boolean };
+
+const MATERIALS: MaterialTheme[] = [
+  { name: "Rusted Metal", adjectives: ["Rusted", "Corroded", "Oxide", "Flaking", "Seamed", "Bolted", "Scorched", "Weathered"], nouns: ["Bulkhead", "Plate", "Hull", "Panel", "Grate"],
+    palette: [[10, 8, 6], [92, 48, 22], [190, 108, 42], [26, 18, 12]], shapes: ["frame", "grid", "tshape"],
+    fills: ["noise", "camo", "carbon", "bricks"], contents: ["status"], effects: ["contrast", "emboss", "grain"] },
+  { name: "Brushed Steel", adjectives: ["Brushed", "Cold", "Rolled", "Polished", "Seamed", "Riveted", "Industrial", "Grey"], nouns: ["Deck", "Plate", "Hull", "Pillar", "Vent"],
+    palette: [[8, 10, 14], [78, 88, 100], [188, 200, 210], [24, 30, 38]], shapes: ["frame", "rect", "grid"],
+    fills: ["scanlines", "gradient", "noise", "stripes"], contents: ["dashboard", "telemetry"], effects: ["sharpen", "contrast", "emboss"] },
+  { name: "Cast Iron", adjectives: ["Cast", "Black", "Heavy", "Pitted", "Forged", "Sooty", "Rough", "Old"], nouns: ["Machine", "Plate", "Pipe", "Hull", "Bracket"],
+    palette: [[6, 6, 8], [54, 58, 62], [120, 126, 130], [18, 20, 24]], shapes: ["gear", "frame", "cross"],
+    fills: ["noise", "halftone", "dots", "carbon"], contents: [], effects: ["emboss", "grain", "contrast"] },
+  { name: "Pitted Rock", adjectives: ["Pitted", "Grey", "Cracked", "Dusty", "Layered", "Broken", "Chalk", "Dark"], nouns: ["Stone", "Wall", "Boulder", "Floor", "Cliff"],
+    palette: [[14, 12, 10], [66, 60, 52], [136, 126, 112], [30, 28, 24]], shapes: ["blob", "diamond", "frame"],
+    fills: ["noise", "camo", "voronoi", "halftone"], contents: [], effects: ["emboss", "grain", "contrast"] },
+  { name: "Basalt Columns", adjectives: ["Basalt", "Hex", "Volcanic", "Dark", "Columned", "Cracked", "Matte", "Cold"], nouns: ["Wall", "Floor", "Pillar", "Field", "Chamber"],
+    palette: [[6, 6, 8], [42, 44, 50], [96, 100, 110], [20, 22, 28]], shapes: ["hexagon", "grid", "frame"],
+    fills: ["hex", "noise", "camo", "bricks"], contents: [], effects: ["emboss", "grain"] },
+  { name: "Lava Flow", adjectives: ["Molten", "Lava", "Glowing", "Cracked", "Scorched", "Bright", "Hot", "Radiant"], nouns: ["Flow", "Crust", "River", "Pool", "Fissure"],
+    palette: [[20, 4, 2], [190, 50, 8], [255, 190, 60], [70, 12, 4]], shapes: ["blob", "waveplate", "ring"],
+    fills: ["plasma", "noise", "swirl", "waves"], contents: [], effects: ["glow", "contrast"], animated: true },
+  { name: "Magma Crust", adjectives: ["Magma", "Dark", "Crusted", "Glowing", "Veined", "Smouldering", "Jagged", "Deep"], nouns: ["Crust", "Rock", "Field", "Crack", "Basin"],
+    palette: [[12, 4, 2], [140, 30, 6], [255, 150, 40], [46, 10, 4]], shapes: ["blob", "diamond", "grid"],
+    fills: ["camo", "noise", "voronoi", "plasma"], contents: [], effects: ["glow", "emboss"], animated: true },
+  { name: "Toxic Sludge", adjectives: ["Toxic", "Green", "Bubbling", "Slimy", "Acid", "Oozing", "Radioactive", "Sickly"], nouns: ["Sludge", "Pool", "Barrel", "Drain", "Vat"],
+    palette: [[4, 12, 4], [40, 130, 24], [180, 240, 60], [14, 40, 10]], shapes: ["blob", "ring", "waveplate"],
+    fills: ["swirl", "noise", "voronoi", "waves"], contents: [], effects: ["glow", "contrast"], animated: true },
+  { name: "Concrete", adjectives: ["Grey", "Cracked", "Poured", "Dirty", "Seamed", "Brutal", "Dusty", "Flat"], nouns: ["Wall", "Floor", "Slab", "Pillar", "Bunker"],
+    palette: [[10, 10, 10], [88, 86, 80], [168, 164, 152], [34, 34, 30]], shapes: ["rect", "frame", "grid"],
+    fills: ["noise", "halftone", "bricks", "camo"], contents: [], effects: ["emboss", "grain", "vignette"] },
+  { name: "Hazard Panels", adjectives: ["Yellow", "Black", "Striped", "Warning", "Industrial", "Sealed", "Caution", "Heavy"], nouns: ["Panel", "Gate", "Stripe", "Deck", "Bulkhead"],
+    palette: [[14, 12, 4], [230, 190, 30], [250, 230, 90], [20, 20, 18]], shapes: ["arrow", "chevron", "frame"],
+    fills: ["stripes", "checker", "dither", "grid"], contents: ["status", "barcode"], effects: ["contrast", "emboss"] },
+  { name: "Tech Bulkhead", adjectives: ["Tech", "Sealed", "Riveted", "Armoured", "Navy", "Service", "Airlock", "Heavy"], nouns: ["Door", "Bulkhead", "Hatch", "Panel", "Frame"],
+    palette: [[8, 12, 18], [46, 76, 104], [120, 190, 225], [18, 28, 38]], shapes: ["frame", "tshape", "grid"],
+    fills: ["grid", "scanlines", "noise", "carbon"], contents: ["terminal", "dashboard", "barcode"], effects: ["bevel", "contrast", "emboss"] },
+  { name: "Alien Flesh", adjectives: ["Alien", "Fleshy", "Pulsing", "Veined", "Wet", "Pale", "Mutant", "Raw"], nouns: ["Flesh", "Organ", "Sac", "Growth", "Membrane"],
+    palette: [[40, 8, 20], [160, 50, 80], [240, 150, 170], [70, 20, 40]], shapes: ["blob", "ellipse", "ring"],
+    fills: ["voronoi", "swirl", "noise", "radial"], contents: [], effects: ["glow", "emboss"], animated: true },
+  { name: "Bone", adjectives: ["Bone", "Pale", "Cracked", "Ancient", "Dry", "Splintered", "Ivory", "Yellowed"], nouns: ["Wall", "Floor", "Pillar", "Rib", "Skull"],
+    palette: [[24, 20, 12], [160, 150, 120], [236, 228, 200], [50, 44, 30]], shapes: ["blob", "arch", "frame"],
+    fills: ["noise", "camo", "voronoi", "halftone"], contents: [], effects: ["emboss", "grain"] },
+  { name: "Blood Stone", adjectives: ["Blood", "Red", "Wet", "Dark", "Veined", "Grim", "Slick", "Old"], nouns: ["Stone", "Floor", "Altar", "Wall", "Pool"],
+    palette: [[22, 2, 4], [130, 16, 24], [220, 60, 60], [46, 8, 10]], shapes: ["diamond", "blob", "cross"],
+    fills: ["noise", "swirl", "voronoi", "radial"], contents: [], effects: ["glow", "contrast"] },
+  { name: "Fungal", adjectives: ["Fungal", "Spore", "Pale", "Glowing", "Damp", "Mossy", "Alien", "Soft"], nouns: ["Growth", "Floor", "Bloom", "Cave", "Mound"],
+    palette: [[8, 16, 8], [60, 150, 70], [200, 255, 140], [20, 44, 22]], shapes: ["blob", "ring", "ellipse"],
+    fills: ["dots", "noise", "voronoi", "swirl"], contents: [], effects: ["glow", "grain"], animated: true },
+  { name: "Sandstone", adjectives: ["Sand", "Desert", "Layered", "Warm", "Eroded", "Dune", "Gritty", "Sun"], nouns: ["Stone", "Wall", "Floor", "Cliff", "Brick"],
+    palette: [[30, 20, 8], [180, 130, 60], [240, 210, 150], [70, 48, 24]], shapes: ["waveplate", "rect", "frame"],
+    fills: ["waves", "bricks", "noise", "gradient"], contents: [], effects: ["emboss", "grain"] },
+  { name: "Ice", adjectives: ["Ice", "Frozen", "Blue", "Cracked", "Glacial", "Clear", "Cold", "Bright"], nouns: ["Wall", "Floor", "Shard", "Sheet", "Cavern"],
+    palette: [[8, 18, 32], [90, 160, 220], [230, 250, 255], [24, 48, 72]], shapes: ["diamond", "hexagon", "blob"],
+    fills: ["voronoi", "gradient", "noise", "scanlines"], contents: [], effects: ["glow", "sharpen"] },
+  { name: "Crystal", adjectives: ["Crystal", "Violet", "Faceted", "Glowing", "Sharp", "Prism", "Deep", "Bright"], nouns: ["Cluster", "Wall", "Chamber", "Shard", "Geode"],
+    palette: [[16, 8, 32], [100, 60, 180], [210, 180, 255], [32, 20, 60]], shapes: ["diamond", "hexagon", "star"],
+    fills: ["voronoi", "hex", "radial", "diamonds"], contents: [], effects: ["glow", "sharpen"] },
+  { name: "Copper", adjectives: ["Copper", "Warm", "Oxidised", "Polished", "Wired", "Old", "Seamed", "Shiny"], nouns: ["Coil", "Plate", "Pipe", "Panel", "Wire"],
+    palette: [[40, 16, 8], [180, 90, 40], [250, 180, 110], [70, 34, 16]], shapes: ["ring", "gear", "grid"],
+    fills: ["gradient", "stripes", "noise", "circuit"], contents: ["telemetry"], effects: ["sharpen", "contrast", "emboss"] },
+  { name: "Chrome", adjectives: ["Chrome", "Mirror", "Silver", "Sleek", "Polished", "Liquid", "Bright", "Cold"], nouns: ["Plate", "Hull", "Frame", "Trim", "Machine"],
+    palette: [[12, 14, 18], [120, 140, 160], [240, 250, 255], [40, 48, 60]], shapes: ["round", "capsule", "ring"],
+    fills: ["gradient", "scanlines", "radial", "waves"], contents: ["dashboard"], effects: ["sharpen", "contrast"] },
+  { name: "Carbon Fibre", adjectives: ["Carbon", "Woven", "Black", "Matte", "Light", "Racing", "Tech", "Grey"], nouns: ["Weave", "Panel", "Hull", "Frame", "Deck"],
+    palette: [[4, 4, 6], [40, 42, 48], [100, 104, 112], [16, 18, 22]], shapes: ["frame", "grid", "rect"],
+    fills: ["carbon", "checker", "noise", "grid"], contents: ["telemetry"], effects: ["sharpen", "emboss"] },
+  { name: "Circuit Plate", adjectives: ["Circuit", "Green", "Etched", "Data", "Powered", "Sealed", "Logic", "Bright"], nouns: ["Board", "Plate", "Array", "Bus", "Core"],
+    palette: [[4, 14, 8], [30, 140, 70], [150, 255, 170], [10, 34, 20]], shapes: ["grid", "frame", "cross"],
+    fills: ["circuit", "dots", "scanlines", "checker"], contents: ["terminal", "telemetry", "progress"], effects: ["glow", "sharpen"] },
+  { name: "Marble", adjectives: ["Marble", "White", "Veined", "Polished", "Ancient", "Grey", "Cold", "Lux"], nouns: ["Floor", "Wall", "Slab", "Pillar", "Hall"],
+    palette: [[30, 30, 32], [170, 170, 176], [245, 245, 245], [60, 60, 66]], shapes: ["frame", "rect", "octagon"],
+    fills: ["noise", "swirl", "gradient", "voronoi"], contents: [], effects: ["sharpen", "contrast"] },
+  { name: "Obsidian", adjectives: ["Obsidian", "Black", "Glassy", "Sharp", "Volcanic", "Slick", "Dark", "Mirror"], nouns: ["Wall", "Shard", "Floor", "Chamber", "Edge"],
+    palette: [[2, 2, 4], [34, 28, 44], [110, 96, 140], [12, 10, 18]], shapes: ["diamond", "blob", "frame"],
+    fills: ["noise", "gradient", "voronoi", "swirl"], contents: [], effects: ["glow", "sharpen"] },
+  { name: "Scorched Earth", adjectives: ["Scorched", "Ash", "Burnt", "Grey", "Cracked", "War", "Dusty", "Dead"], nouns: ["Ground", "Field", "Crater", "Road", "Wall"],
+    palette: [[12, 10, 8], [78, 66, 54], [150, 130, 108], [30, 26, 20]], shapes: ["blob", "waveplate", "diamond"],
+    fills: ["camo", "noise", "voronoi", "halftone"], contents: [], effects: ["grain", "contrast", "vignette"] },
+];
+
+const ALL_THEMES = [...THEMES, ...MATERIALS];
+
+function buildMaterialIdeas(startId: number): any[] {
+  const ideas: any[] = [];
+  MATERIALS.forEach((theme, themeIndex) => {
+    for (let n = 0; n < 40; n++) {
+      const id = startId + themeIndex * 40 + n;
+      const random = mulberry32(0x85EBCA6B ^ (id * 2246822519));
+      const pick = <T,>(list: T[]): T => list[Math.floor(random() * list.length)];
+      const int = (lo: number, hi: number) => lo + Math.floor(random() * (hi - lo + 1));
+      const name = `${theme.adjectives[n % 8]} ${theme.nouns[Math.floor(n / 8) % 5]}`;
+      const palette = theme.palette;
+      const base = palette[0], mid = palette[1], bright = palette[2], dark = palette[3];
+      const inset = int(3, 8);
+      const rect: [number, number, number, number] = [inset, inset, 64 - inset, 64 - inset];
+      const shapeKind = pick(theme.shapes);
+      const shape: any = { kind: shapeKind, rect };
+      if (["frame", "grid"].includes(shapeKind)) {
+        shape.thickness = int(14, 36);
+        if (shapeKind === "grid") shape.spacing = int(6, 12);
+      }
+      if (["tshape", "lshape", "ushape", "hshape"].includes(shapeKind)) shape.thickness = int(18, 42);
+      if (shapeKind === "blob") shape.power = 0.7 + random() * 3.5;
+      if (shapeKind === "star" || shapeKind === "gear") { shape.teeth = int(5, 14); shape.depth = int(30, 80); }
+      if (shapeKind === "arrow") { shape.thickness = int(25, 55); shape.direction = pick(["up", "down", "left", "right"]); }
+      if (shapeKind === "chevron") { shape.thickness = int(24, 55); shape.direction = pick(["up", "down"]); }
+      if (shapeKind === "hexagon" || shapeKind === "diamond" || shapeKind === "cross") shape.thickness = int(20, 50);
+
+      const fillKind = pick(theme.fills);
+      const fill: any = {
+        kind: fillKind, colour: mid, colour2: bright, cells: int(4, 14),
+        angle: int(0, 90), contrast: 1.2 + random() * 2.5,
+        scale: 0.8 + random() * 1.6, speed: 0.4 + random() * 1.6,
+      };
+      const ops: any[] = [];
+      ops.push({ paint: { shape: { kind: "whole" },
+        fill: random() < 0.4
+          ? { kind: pick(["noise", "camo", "carbon", "bricks"]), colour: dark, colour2: base, cells: int(5, 12) }
+          : { kind: "flat", colour: dark } } });
+
+      const main: any = { shape, fill };
+      const seam = int(0, 4);
+      if (seam === 1) {
+        main.border = { width: int(2, 6), style: pick(["bevel", "groove", "double", "dashed", "notch", "raised"]),
+          colour: mid, highlight: bright, shadow: base };
+      } else if (seam === 2) {
+        main.trim = [
+          { side: "in", size: 64, colour: base },
+          { side: "in", size: int(2, 5), colour: pick([mid, bright]), style: pick(["bevel", "groove", "ridge", "gradient"]) },
+          { side: "out", size: int(2, 4), colour: bright, style: pick(["raised", "glow", "pulse"]) },
+        ];
+      } else if (seam === 3) {
+        main.trim = [{ side: "in", size: int(3, 8), colour: mid,
+          style: pick(["double", "dashed", "dotted", "outline", "glow"]) }];
+      }
+      ops.push({ paint: main });
+
+      if (random() < 0.55) {
+        const detailShape = pick(["rect", "capsule", "round", "arrow", "cross", "gear", "diamond"]);
+        const detail: any = {
+          shape: { kind: detailShape, rect: [int(8, 18), int(8, 18), int(46, 58), int(46, 58)], thickness: int(20, 50), radius: 4 },
+          fill: { kind: pick(["flat", "stripes", "dots", "gradient", "checker"]),
+                  colour: bright, colour2: mid, cells: int(3, 8), angle: int(0, 90) },
+          border: { width: 2, style: pick(["raised", "inset", "bevel", "groove", "double"]),
+                    colour: dark, highlight: bright, shadow: base },
+        };
+        ops.push({ paint: detail });
+      }
+
+      if (theme.contents.length && random() < 0.32) {
+        const contentKind = pick(theme.contents);
+        ops.push({ paint: {
+          shape: { kind: "rect", rect: [int(12, 20), int(12, 20), int(44, 52), int(44, 52)] },
+          fill: { kind: "flat", colour: dark },
+          border: { width: 2, style: "inset", colour: base },
+          content: { kind: contentKind, ink: bright, ink2: mid,
+                     lines: contentKind === "terminal" ? ["> SYS", "OK"] : [],
+                     speed: 0.6 + random() * 1.8 },
+        } });
+      }
+
+      if (theme.effects.length) {
+        const effect = pick(theme.effects);
+        const params: any = {};
+        if (effect === "emboss") params.strength = 0.4 + random() * 1.6;
+        if (effect === "contrast") params.amount = 0.1 + random() * 0.7;
+        if (effect === "grain") params.amount = 0.01 + random() * 0.05;
+        if (effect === "glow") { params.radius = int(1, 3); params.amount = 0.2 + random() * 0.8; params.colour = bright; }
+        if (effect === "vignette") { params.amount = 0.2 + random() * 0.6; params.colour = base; }
+        ops.push({ [effect]: params });
+      }
+      if (random() < 0.3) {
+        const effect = pick(["blur", "sharpen", "tint", "duotone", "dither"]);
+        const params: any = {};
+        if (effect === "blur") { params.radius = 1; params.passes = 1; }
+        if (effect === "sharpen") params.amount = 0.2 + random() * 0.7;
+        if (effect === "tint") { params.colour = pick([mid, bright]); params.amount = 0.08 + random() * 0.22; }
+        if (effect === "duotone") { params.colour = base; params.colour2 = bright; }
+        if (effect === "dither") params.levels = int(3, 8);
+        ops.push({ [effect]: params });
+      }
+
+      const frames = theme.animated ? int(3, 8) : 1;
+      const manifest = {
+        canvas: { width: 64, height: 64 },
+        name: `${theme.name} — ${name}`,
+        textures: { material: { frames, seed: `${theme.name}-${name}-${id}`, ops } },
+      };
+      ideas.push({
+        id, name, theme: theme.name,
+        description: `${shapeKind} · ${fillKind}${frames > 1 ? ` · ${frames}f` : ""}`,
+        manifest, source: JSON.stringify(manifest, null, 2),
+      });
+    }
+  });
+  return ideas;
+}
+
 function buildIdeas() {
   const ideas: any[] = [];
   THEMES.forEach((theme, themeIndex) => {
@@ -1156,7 +1609,7 @@ function buildIdeas() {
       });
     }
   });
-  return ideas;
+  return [...ideas, ...buildMaterialIdeas(500)];
 }
 
 const IDEAS = buildIdeas();
@@ -1177,13 +1630,13 @@ function mountExamples(root: HTMLElement) {
   root.innerHTML = "";
 
   const header = make("div", "tg-exhead");
-  const count = make("b", "", "500 ideas");
+  const count = make("b", "", `${IDEAS.length} ideas`);
   const search = make<HTMLInputElement>("input", "tg-search");
-  search.placeholder = "search 500 ideas…";
+  search.placeholder = `search ${IDEAS.length} ideas…`;
   search.spellcheck = false;
   const themeSelect = make<HTMLSelectElement>("select", "tg-select");
   themeSelect.append(make("option", "", "all themes"));
-  for (const theme of THEMES) {
+  for (const theme of ALL_THEMES) {
     const option = make<HTMLOptionElement>("option", "", theme.name);
     option.value = theme.name;
     themeSelect.append(option);
@@ -1249,10 +1702,12 @@ function mountExamples(root: HTMLElement) {
   search.addEventListener("input", () => {
     query = search.value.trim().toLowerCase();
     refresh();
+    root.scrollIntoView({ block: "start" });
   });
   themeSelect.addEventListener("change", () => {
     theme = themeSelect.value === "all themes" ? "" : themeSelect.value;
     refresh();
+    root.scrollIntoView({ block: "start" });
   });
 
   refresh();

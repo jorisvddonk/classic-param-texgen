@@ -812,3 +812,238 @@ def paint(field: Field, content: Content, box: Rect, frame: int, frames: int,
             field.rect(bx, by, bx + w // 3 - 2, by + h // 4 - 2, ink_dim)
             text(field, bx + 3, by + 2, key, ink, clip=box)
         return
+
+    # ------------------------------------------------ hazard / guidance ----
+    if kind == "chevronWipe":
+        field.rect(x0, y0, x1, y1, (5, 8, 12))
+        for k in range(7):
+            x = x0 + int(((t * speed + k / 7) % 1.0) * (w + 20)) - 10
+            field.line(x, y0, x + 24, int(cy), ink)
+            field.line(x + 24, int(cy), x, y1, ink2)
+        return
+
+    if kind == "groundLights":
+        field.rect(x0, y0, x1, y1, (4, 8, 10))
+        for i in range(9):
+            phase = (t * speed + i / 9) % 1.0
+            y = y1 - int(phase * h)
+            spread = 0.08 + phase * 0.38
+            for side in (-1, 1):
+                field.disc(cx + side * w * spread, y, 1.7,
+                           ink if i % 2 else ink2)
+        return
+
+    if kind == "dangerStrobe":
+        field.rect(x0, y0, x1, y1, (18, 4, 4))
+        phase = int(t * speed * 4) % 2
+        for y in range(y0, y1, 8):
+            if (y // 8 + phase) % 2 == 0:
+                field.rect(x0, y, x1, y + 4, ink if phase else ink2)
+        text_centre(field, int(cx), int(cy) - 3, "DANGER", ink2, 1, box)
+        return
+
+    if kind == "exitArrow":
+        field.rect(x0, y0, x1, y1, (4, 10, 8))
+        pulse = int(2 + 2 * abs(math.sin(t * speed * 3.141592653589793)))
+        tip = x1 - 8
+        for offset in range(0, pulse * 3, 3):
+            yy = int(cy) + offset - pulse
+            field.line(x0 + 8, yy, tip - 10, yy, ink)
+            field.line(tip - 10, yy - 8, tip, yy, ink2)
+            field.line(tip, yy, tip - 10, yy + 8, ink2)
+        text_centre(field, int(cx), y1 - 12, "EXIT", ink2, 1, box)
+        return
+
+    if kind == "runway":
+        field.rect(x0, y0, x1, y1, (5, 8, 10))
+        scroll = int(t * speed * 48) % 12
+        for i in range(-1, h // 12 + 2):
+            y = y0 + i * 12 + scroll
+            if y0 <= y < y1:
+                field.rect(int(cx) - 1, y, int(cx) + 2, min(y1, y + 6), ink)
+        for i in range(-1, h // 12 + 2):
+            y = y0 + i * 12 + scroll
+            for side in (-1, 1):
+                field.disc(cx + side * w * 0.30, y, 1.2, ink2)
+        return
+
+    if kind == "beacon":
+        field.rect(x0, y0, x1, y1, (4, 6, 12))
+        angle = t * speed * 6.283185307179586
+        for k in range(4):
+            a = angle - k * 0.05
+            field.line(int(cx), int(cy), int(cx + math.cos(a) * w * 0.55),
+                       int(cy + math.sin(a) * h * 0.55),
+                       mix(ink2, ink, k / 4.0))
+        field.disc(cx, cy, 2.6, ink)
+        return
+
+    if kind == "chaseLights":
+        field.rect(x0, y0, x1, y1, (4, 8, 10))
+        n = 24
+        for i in range(n):
+            phase = (i / n + t * speed) % 1.0
+            along = int(phase * (2 * (w + h)))
+            if along < w:
+                px, py = x0 + along, y0 + 2
+            elif along < w + h:
+                px, py = x1 - 2, y0 + (along - w)
+            elif along < 2 * w + h:
+                px, py = x1 - (along - w - h), y1 - 2
+            else:
+                px, py = x0 + 2, y1 - (along - 2 * w - h)
+            field.disc(px, py, 1.4, ink if along % 12 < 6 else ink2)
+        return
+
+    if kind == "warningTriangles":
+        field.rect(x0, y0, x1, y1, (20, 12, 2))
+        scroll = int(t * speed * 34)
+        for i in range(5):
+            x = x0 + ((i * 18 - scroll) % (w + 18)) - 9
+            field.line(x, y0 + 4, x + 8, y0 + 20, ink)
+            field.line(x + 8, y0 + 20, x + 16, y0 + 4, ink)
+            field.line(x + 16, y0 + 4, x, y0 + 4, ink2)
+        for y in range(y0 + 28, y1, 8):
+            field.rect(x0, y, x1, y + 2, ink2)
+        return
+
+    if kind == "ladderLights":
+        field.rect(x0, y0, x1, y1, (4, 6, 10))
+        n = max(4, content.rows or 8)
+        for i in range(n):
+            y = y0 + int((i + 0.5) * h / n)
+            on = abs(math.sin(i * 0.9 + t * speed * 4))
+            col = ink if on > 0.55 else ink2
+            field.rect(x0 + 4, y, x1 - 4, y + 2, col)
+            field.disc(x0 + 4, y + 1, 1.2, col)
+            field.disc(x1 - 5, y + 1, 1.2, col)
+        return
+
+    if kind == "hazardTape":
+        field.rect(x0, y0, x1, y1, (24, 18, 4))
+        offset = int(t * speed * 32)
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                if (x + y + offset) % 12 < 6:
+                    field.set(x, y, ink)
+        return
+
+    if kind == "scanGate":
+        field.rect(x0, y0, x1, y1, (4, 8, 10))
+        y = y0 + int((t * speed % 1.0) * h)
+        field.rect(x0, y, x1, y + 2, ink)
+        field.rect(x0, max(y0, y - 4), x1, y, ink2)
+        field.rect(x0, y + 2, x1, min(y1, y + 5), ink2)
+        return
+
+    if kind == "laneMarkers":
+        field.rect(x0, y0, x1, y1, (6, 8, 10))
+        scroll = int(t * speed * 28) % 14
+        for lane in (0.33, 0.66):
+            x = x0 + int(w * lane)
+            for i in range(-1, h // 14 + 2):
+                y = y0 + i * 14 + scroll
+                if y0 <= y < y1:
+                    field.rect(x, y, x + 2, min(y1, y + 7), ink)
+        return
+
+    if kind == "siren":
+        phase = int(t * speed * 4) % 2
+        field.rect(x0, y0, int(cx), y1, ink if phase else (16, 4, 6))
+        field.rect(int(cx), y0, x1, y1, ink2 if phase else (4, 8, 20))
+        text_centre(field, int(cx), int(cy) - 3, "ALERT", ink2 if phase else ink, 1, box)
+        return
+
+    if kind == "lockOn":
+        field.rect(x0, y0, x1, y1, (4, 8, 10))
+        pulse = int(t * speed * 2) % 2
+        inset = 4 + pulse * 3
+        size = 10
+        for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+            px = x0 + inset if sx > 0 else x1 - inset
+            py = y0 + inset if sy > 0 else y1 - inset
+            field.line(px, py, px + sx * size, py, ink2)
+            field.line(px, py, px, py + sy * size, ink2)
+        field.disc(cx, cy, 2.0, ink)
+        return
+
+    if kind == "trafficLights":
+        field.rect(x0, y0, x1, y1, (5, 6, 8))
+        cycle = int(t * speed * 3) % 3
+        colours = [(60, 6, 6), (60, 48, 4), (6, 48, 10)]
+        for i in range(3):
+            x = x0 + int((i + 0.5) * w / 3)
+            col = (200, 20, 16) if i == cycle else colours[i]
+            field.disc(x, cy, 4.0, col)
+        return
+
+    if kind == "edgeChase":
+        field.rect(x0, y0, x1, y1, (4, 8, 10))
+        n = 32
+        for i in range(n):
+            along = int(((i / n + t * speed) % 1.0) * (2 * (w + h)))
+            if along < w:
+                px, py = x0 + along, y0 + 1
+            elif along < w + h:
+                px, py = x1 - 1, y0 + (along - w)
+            elif along < 2 * w + h:
+                px, py = x1 - (along - w - h), y1 - 1
+            else:
+                px, py = x0 + 1, y1 - (along - 2 * w - h)
+            field.disc(px, py, 1.2, ink if i % 3 else ink2)
+        return
+
+    if kind == "pulseGrid":
+        field.rect(x0, y0, x1, y1, (4, 7, 10))
+        cell = 8
+        for gy in range(y0, y1, cell):
+            for gx in range(x0, x1, cell):
+                phase = ((gx - x0 + gy - y0) / (w + h) * 3 + t * speed) % 1.0
+                if phase < 0.28:
+                    field.rect(gx, gy, min(x1, gx + cell - 1), min(y1, gy + cell - 1), ink)
+                elif phase < 0.42:
+                    field.rect(gx, gy, min(x1, gx + cell - 1), min(y1, gy + cell - 1), ink2)
+        return
+
+    if kind == "threshold":
+        field.rect(x0, y0, x1, y1, (4, 8, 10))
+        pulse = 0.5 + 0.5 * math.sin(t * speed * 6.283185307179586)
+        thick = 2 + int(pulse * 3)
+        field.rect(x0 + 2, y0, x0 + 2 + thick, y1, ink)
+        field.rect(x1 - 2 - thick, y0, x1 - 2, y1, ink)
+        field.rect(x0, y0 + 2, x1, y0 + 2 + thick, ink2)
+        text_centre(field, int(cx), int(cy), "THRESHOLD", ink, 1, box)
+        return
+
+    if kind == "bulletLights":
+        field.rect(x0, y0, x1, y1, (4, 7, 10))
+        for row in range(3):
+            y = y0 + int((row + 0.5) * h / 3)
+            for i in range(10):
+                phase = (i / 10 - t * speed * (1 + row * 0.2)) % 1.0
+                x = x0 + int(phase * w)
+                field.rect(x, y, x + 3, y + 2, ink if row != 1 else ink2)
+        return
+
+    if kind == "landingStrip":
+        field.rect(x0, y0, x1, y1, (5, 8, 10))
+        scroll = int(t * speed * 40) % 10
+        for i in range(-1, h // 10 + 2):
+            y = y0 + i * 10 + scroll
+            if y0 <= y < y1:
+                field.rect(int(cx) - 1, y, int(cx) + 2, min(y1, y + 5), ink)
+        for side in (-1, 1):
+            x = int(cx + side * w * 0.34)
+            for i in range(0, h, 8):
+                field.disc(x, y0 + i, 1.0, ink2)
+        return
+
+    if kind == "ticker":
+        field.rect(x0, y0, x1, y1, (6, 8, 10))
+        message = (" ".join(content.lines) if content.lines else "TEXGEN TICKER")
+        message = message.upper() + "   "
+        width = len(message) * 6
+        offset = int((t * speed % 1.0) * width)
+        text(field, x0 - offset, int(cy) - 3, message, ink, clip=box)
+        text(field, x0 - offset + width, int(cy) - 3, message, ink, clip=box)
+        return

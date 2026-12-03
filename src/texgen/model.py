@@ -33,6 +33,8 @@ class Shape(BaseModel):
         "ellipse", "ring", "regular", "star", "gear", "cross", "capsule",
         "arch", "diamond", "triangle", "hexagon", "octagon", "frame", "grid",
         "stripes", "checker", "waveplate", "arrow", "blob", "chevron",
+        "tshape", "lshape", "ushape", "hshape", "semicircle", "quarter",
+        "pentagon", "heptagon", "nonagon", "decagon",
     ] = "whole"
     rect: Rect | None = None
     corner: int = 0
@@ -58,7 +60,9 @@ class Shape(BaseModel):
             "rect", "chamfer", "round", "ellipse", "ring", "regular", "star",
             "gear", "cross", "capsule", "arch", "diamond", "triangle",
             "hexagon", "octagon", "frame", "grid", "stripes", "checker",
-            "waveplate", "arrow", "blob", "chevron",
+            "waveplate", "arrow", "blob", "chevron", "tshape", "lshape",
+            "ushape", "hshape", "semicircle", "quarter", "pentagon",
+            "heptagon", "nonagon", "decagon",
         }
         if self.kind in rect_kinds and self.rect is None:
             raise ValueError(f"shape {self.kind!r} needs rect")
@@ -94,7 +98,10 @@ class Fill(BaseModel):
 
 class Border(BaseModel):
     width: int = 2
-    style: Literal["raised", "inset", "none"] = "raised"
+    style: Literal[
+        "raised", "inset", "none", "bevel", "groove", "ridge", "outline",
+        "double", "dashed", "dotted", "glow", "gradient", "notch",
+    ] = "raised"
     colour: RGB = (26, 26, 24)
     highlight: RGB = (92, 92, 84)
     shadow: RGB = (6, 6, 6)
@@ -107,7 +114,10 @@ class Trim(BaseModel):
     side: Literal["in", "out"] = "in"
     size: int = 2
     colour: RGB = (0, 0, 0)
-    style: Literal["raised", "inset", "none"] = "none"
+    style: Literal[
+        "raised", "inset", "none", "bevel", "groove", "ridge", "outline",
+        "double", "dashed", "dotted", "glow", "gradient", "pulse",
+    ] = "none"
     highlight: RGB = (92, 92, 84)
     shadow: RGB = (6, 6, 6)
 
@@ -124,6 +134,12 @@ class Content(BaseModel):
         "terminal", "dashboard", "map", "menu", "login", "barcode", "gauge",
         "score", "compass", "scope", "telemetry", "mail", "chat", "sheet",
         "media", "settings", "status", "countdown", "progress", "keypad",
+        # hazard / guidance animations
+        "chevronWipe", "groundLights", "dangerStrobe", "exitArrow", "runway",
+        "beacon", "chaseLights", "warningTriangles", "ladderLights",
+        "hazardTape", "scanGate", "laneMarkers", "siren", "lockOn",
+        "trafficLights", "edgeChase", "pulseGrid", "threshold",
+        "bulletLights", "landingStrip", "ticker",
     ] = "none"
     ink: RGB = (200, 200, 200)
     ink2: RGB = (40, 190, 70)
@@ -162,6 +178,53 @@ class Grain(BaseModel):
     clean_above: float = 232.0
 
 
+class Blur(BaseModel):
+    radius: int = 1
+    passes: int = 1
+
+
+class Sharpen(BaseModel):
+    amount: float = 0.6
+
+
+class Tint(BaseModel):
+    colour: RGB = (40, 80, 140)
+    amount: float = 0.35
+
+
+class Duotone(BaseModel):
+    colour: RGB = (10, 20, 50)
+    colour2: RGB = (220, 200, 120)
+
+
+class Contrast(BaseModel):
+    amount: float = 0.3
+
+
+class Emboss(BaseModel):
+    strength: float = 0.8
+
+
+class Edges(BaseModel):
+    threshold: float = 28.0
+    colour: RGB = (220, 240, 255)
+
+
+class Dither(BaseModel):
+    levels: int = 4
+
+
+class Vignette(BaseModel):
+    amount: float = 0.55
+    colour: RGB = (0, 0, 0)
+
+
+class Glow(BaseModel):
+    radius: int = 2
+    amount: float = 0.5
+    colour: RGB = (120, 180, 255)
+
+
 class Alpha(BaseModel):
     index: int = 255
     rects: list[Rect] = Field(default_factory=list)
@@ -187,14 +250,58 @@ class AlphaOp(BaseModel):
     alpha: Alpha
 
 
+class BlurOp(BaseModel):
+    blur: Blur
+
+
+class SharpenOp(BaseModel):
+    sharpen: Sharpen
+
+
+class TintOp(BaseModel):
+    tint: Tint
+
+
+class DuotoneOp(BaseModel):
+    duotone: Duotone
+
+
+class ContrastOp(BaseModel):
+    contrast: Contrast
+
+
+class EmbossOp(BaseModel):
+    emboss: Emboss
+
+
+class EdgesOp(BaseModel):
+    edges: Edges
+
+
+class DitherOp(BaseModel):
+    dither: Dither
+
+
+class VignetteOp(BaseModel):
+    vignette: Vignette
+
+
+class GlowOp(BaseModel):
+    glow: Glow
+
+
 Op = Annotated[
-    Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp],
+    Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp, SharpenOp,
+          TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp, DitherOp,
+          VignetteOp, GlowOp],
     Field(discriminator=None),
 ]
 
 # pydantic needs a discriminator key or a smart union; the keys are unique, so
 # a left-to-right union is fine but we make it explicit for error messages.
-OpUnion = Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp]
+OpUnion = Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp,
+                SharpenOp, TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp,
+                DitherOp, VignetteOp, GlowOp]
 
 
 class DetectedLine(BaseModel):

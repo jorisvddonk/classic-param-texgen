@@ -27,13 +27,17 @@ box).
 
 Tiles with a moving picture are running the animation loop in your browser.
 
-## 20 animations
+## 41 animations
 
 <div class="texgen-gallery" data-gallery="animations"></div>
 
 `rain`, `warp`, `orbit`, `pulse`, `heartbeat`, `equalizer`, `matrix`, `tunnel`,
 `ripple`, `sparkle`, `comet`, `bounce`, `spin`, `marquee`, `glitch`, `vortex`,
-`wavebars`, `waterfall`, `radar`, `fireflies`.
+`wavebars`, `waterfall`, `radar`, `fireflies`, `chevronWipe`, `groundLights`,
+`dangerStrobe`, `exitArrow`, `runway`, `beacon`, `chaseLights`,
+`warningTriangles`, `ladderLights`, `hazardTape`, `scanGate`, `laneMarkers`,
+`siren`, `lockOn`, `trafficLights`, `edgeChase`, `pulseGrid`, `threshold`,
+`bulletLights`, `landingStrip`, `ticker`.
 
 ## 20 screens
 
@@ -147,6 +151,10 @@ it replaces the whole box.
 }
 </script>
 </div>
+
+### Scrolling text
+
+`marquee` and `ticker` scroll their `lines`; `speed` is the scroll multiplier — `0.5` is slow, `2` races. Both wrap seamlessly because they draw the message twice.
 
 ## Choosing a kind
 

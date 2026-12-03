@@ -2,7 +2,7 @@
 
 [Introduction](index.md)
 - [Texture lab](playground.md)
-- [500 ideas](examples.md)
+- [1500 ideas](examples.md)
 
 # Tutorials
 

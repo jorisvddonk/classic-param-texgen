@@ -9,7 +9,7 @@ chamfers, circles and polygons.
   clip: [7, 7, 57, 57] }
 ```
 
-## Three styles, live
+## 13 styles, live
 
 <div class="texgen-gallery" data-gallery="borders"></div>
 
@@ -21,7 +21,7 @@ bottom/right, `none` is a flat ring.
 | field | type | default | notes |
 | --- | --- | --- | --- |
 | `width` | int ≥ 0 | `2` | ring thickness in pixels; `0` disables |
-| `style` | `raised` \| `inset` \| `none` | `raised` | edge lighting |
+| `style` | 13 styles (see below) | `raised` | edge lighting |
 | `colour` | `[r,g,b]` | `[26, 26, 24]` | ring body |
 | `highlight` | `[r,g,b]` | `[92, 92, 84]` | lit edge |
 | `shadow` | `[r,g,b]` | `[6, 6, 6]` | shaded edge |
@@ -29,10 +29,18 @@ bottom/right, `none` is a flat ring.
 
 ## Styles
 
-- `raised`: the outer edge facing up/left is `highlight`, the one facing
-  down/right is `shadow`. Reads as a bezel standing proud of the plate.
+- `raised`: the outer edge facing up/left is `highlight`, down/right is `shadow`.
 - `inset`: the reverse, for a recessed screen.
 - `none`: a flat ring in `colour`.
+- `bevel`: lit edges plus a softly mixed body.
+- `groove`: recessed edges, darker body.
+- `ridge`: both outer edges highlighted.
+- `outline`: only the outer boundary, no filled ring.
+- `double`: two edge rings with a gap.
+- `dashed` / `dotted`: broken rings for warning strips.
+- `glow`: bright inner edge fading into the body.
+- `gradient`: vertical colour ramp.
+- `notch`: ring with square cut-outs every 8 pixels.
 
 ## Clipping
 

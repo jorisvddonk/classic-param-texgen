@@ -16,7 +16,7 @@ Distances use the same 4-neighbour steps as `dilate`/`erode`, so a band of
 
 from __future__ import annotations
 
-from .field import Field
+from .field import Field, mix
 from .model import Trim
 
 
@@ -65,7 +65,8 @@ def _distances(mask: bytearray, width: int, height: int, from_inside: bool,
     return dist
 
 
-def paint(field: Field, mask: bytearray, trims: list[Trim]) -> None:
+def paint(field: Field, mask: bytearray, trims: list[Trim],
+          frame: int = 0, frames: int = 1) -> None:
     width, height = field.width, field.height
     total = width * height
     for trim in trims:
@@ -83,21 +84,44 @@ def paint(field: Field, mask: bytearray, trims: list[Trim]) -> None:
         if not any(band):
             continue
 
-        colour = list(trim.colour)
-        for index in range(total):
-            if band[index]:
-                field.rgb[index] = colour
-
-        if trim.style == "none":
-            continue
-
-        # shade the outermost edge of the band, like `borders.paint` does for
-        # an outline: raised lights the top/left, inset lights the bottom/right
         region = mask
         if trim.side == "out":
             region = bytearray(1 if mask[i] or band[i] else 0 for i in range(total))
         highlight = list(trim.highlight)
         shadow = list(trim.shadow)
+        colour = list(trim.colour)
+        style = trim.style
+
+        if style in ("none", "raised", "inset"):
+            for index in range(total):
+                if band[index]:
+                    field.rgb[index] = colour
+            if style == "none":
+                continue
+            # shade the outermost edge of the band, like `borders.paint` does
+            for y in range(height):
+                base = y * width
+                for x in range(width):
+                    index = base + x
+                    if not band[index]:
+                        continue
+                    up = y == 0 or not region[index - width]
+                    left = x == 0 or not region[index - 1]
+                    down = y == height - 1 or not region[index + width]
+                    right = x == width - 1 or not region[index + 1]
+                    if style == "inset":
+                        if up or left:
+                            field.rgb[index] = shadow
+                        elif down or right:
+                            field.rgb[index] = highlight
+                    else:
+                        if up or left:
+                            field.rgb[index] = highlight
+                        elif down or right:
+                            field.rgb[index] = shadow
+            continue
+
+        # extended styles paint the band in one pass so they can skip pixels
         for y in range(height):
             base = y * width
             for x in range(width):
@@ -108,13 +132,45 @@ def paint(field: Field, mask: bytearray, trims: list[Trim]) -> None:
                 left = x == 0 or not region[index - 1]
                 down = y == height - 1 or not region[index + width]
                 right = x == width - 1 or not region[index + 1]
-                if trim.style == "inset":
+                edge = up or left or down or right
+                distance = dist[index]
+                rgb = colour
+                paint = True
+                if style == "bevel":
                     if up or left:
-                        field.rgb[index] = shadow
+                        rgb = highlight
                     elif down or right:
-                        field.rgb[index] = highlight
-                else:
+                        rgb = shadow
+                    else:
+                        rgb = list(mix(trim.colour, trim.highlight, 0.25))
+                elif style == "groove":
                     if up or left:
-                        field.rgb[index] = highlight
+                        rgb = shadow
                     elif down or right:
-                        field.rgb[index] = shadow
+                        rgb = highlight
+                    else:
+                        rgb = list(mix(trim.colour, trim.shadow, 0.30))
+                elif style == "ridge":
+                    rgb = highlight if edge else colour
+                elif style == "outline":
+                    paint = edge
+                    rgb = highlight
+                elif style == "double":
+                    paint = distance == 1 or distance == size
+                    rgb = highlight if distance == 1 else colour
+                elif style == "dashed":
+                    paint = (x + y) // 2 % 3 != 0
+                elif style == "dotted":
+                    paint = (x + y) % 4 == 0
+                    rgb = highlight
+                elif style == "glow":
+                    rgb = list(mix(trim.highlight, trim.colour,
+                                   0.15 + 0.65 * distance / max(1, size)))
+                elif style == "gradient":
+                    rgb = list(mix(trim.colour, trim.highlight,
+                                   distance / max(1, size)))
+                elif style == "pulse":
+                    on = (frame + distance + x // 2) % 2 == 0
+                    rgb = highlight if on else colour
+                if paint:
+                    field.rgb[index] = rgb

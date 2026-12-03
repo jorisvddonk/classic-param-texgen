@@ -1,0 +1,1274 @@
+{
+  "version": 1,
+  "name": "animations2",
+  "canvas": {
+    "width": 64,
+    "height": 64
+  },
+  "palette": {
+    "file": "example-palette.256",
+    "bits": 6
+  },
+  "textures": {
+    "chevronWipe": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "chevronWipe",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "groundLights": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "groundLights",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "dangerStrobe": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "dangerStrobe",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "exitArrow": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "exitArrow",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "runway": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "runway",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "beacon": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "beacon",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "chaseLights": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "chaseLights",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "warningTriangles": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "warningTriangles",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "ladderLights": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "ladderLights",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "hazardTape": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "hazardTape",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "scanGate": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "scanGate",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "laneMarkers": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "laneMarkers",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "siren": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "siren",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "lockOn": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "lockOn",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "trafficLights": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "trafficLights",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "edgeChase": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "edgeChase",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "pulseGrid": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "pulseGrid",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "threshold": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "threshold",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "bulletLights": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "bulletLights",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "landingStrip": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "landingStrip",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    },
+    "ticker": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                6,
+                8,
+                10
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                4,
+                60,
+                60
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                8,
+                10,
+                12
+              ]
+            },
+            "content": {
+              "kind": "ticker",
+              "ink": [
+                80,
+                220,
+                160
+              ],
+              "ink2": [
+                220,
+                180,
+                60
+              ],
+              "lines": [
+                "DANGER",
+                "EXIT 4"
+              ],
+              "speed": 1.2,
+              "rows": 6
+            }
+          }
+        }
+      ]
+    }
+  }
+}

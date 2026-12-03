@@ -483,6 +483,57 @@ function chevronMask(width: number, height: number, rect: Rect, thickness: numbe
   return mask;
 }
 
+function armMask(width: number, height: number, rect: Rect, thickness: number,
+                 kind: string): Uint8Array {
+  const [x0, y0, x1, y1] = rect;
+  const w = x1 - x0, h = y1 - y0;
+  const bar = Math.max(1, Math.floor(Math.min(w, h) * Math.max(4, thickness) / 100));
+  const mask = new Uint8Array(width * height);
+  for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+    const base = y * width;
+    for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+      const lx = x - x0, ly = y - y0;
+      let hit: boolean;
+      if (kind === "tshape") hit = ly < bar || Math.abs(lx - Math.floor(w / 2)) < Math.floor(bar / 2);
+      else if (kind === "lshape") hit = lx < bar || ly >= h - bar;
+      else if (kind === "ushape") hit = lx < bar || lx >= w - bar || ly >= h - bar;
+      else hit = lx < bar || lx >= w - bar || Math.abs(ly - Math.floor(h / 2)) < Math.floor(bar / 2);
+      if (hit) mask[base + x] = 1;
+    }
+  }
+  return mask;
+}
+
+function halfMask(width: number, height: number, rect: Rect, direction: string,
+                  quarter: boolean): Uint8Array {
+  const full = ellipseMask(width, height, rect);
+  const [x0, y0, x1, y1] = rect;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const mask = new Uint8Array(width * height);
+  for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+    const base = y * width;
+    for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+      if (!full[base + x]) continue;
+      const left = x + 0.5 <= cx;
+      const top = y + 0.5 <= cy;
+      let keep: boolean;
+      if (quarter) {
+        if (direction === "up") keep = left && top;
+        else if (direction === "right") keep = !left && top;
+        else if (direction === "down") keep = left && !top;
+        else keep = !left && !top;
+      } else {
+        if (direction === "up") keep = top;
+        else if (direction === "down") keep = !top;
+        else if (direction === "left") keep = left;
+        else keep = !left;
+      }
+      if (keep) mask[base + x] = 1;
+    }
+  }
+  return mask;
+}
+
 function blobMask(width: number, height: number, rect: Rect, power: number): Uint8Array {
   const [x0, y0, x1, y1] = rect;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
@@ -565,6 +616,20 @@ function extendedShapeMask(width: number, height: number, shape: Shape): Uint8Ar
       return chevronMask(width, height, rect,
         Math.max(2, Math.floor((shape.thickness ?? 40) / 5)),
         shape.direction ?? "right");
+    case "tshape": case "lshape": case "ushape": case "hshape":
+      return armMask(width, height, rect, shape.thickness ?? 30, shape.kind);
+    case "semicircle":
+      return halfMask(width, height, rect, shape.direction ?? "up", false);
+    case "quarter":
+      return halfMask(width, height, rect, shape.direction ?? "up", true);
+    case "pentagon":
+      return polyMask(width, height, polyPoints(rect, 5, (shape.angle ?? 0) - 90));
+    case "heptagon":
+      return polyMask(width, height, polyPoints(rect, 7, (shape.angle ?? 0) - 90));
+    case "nonagon":
+      return polyMask(width, height, polyPoints(rect, 9, (shape.angle ?? 0) - 90));
+    case "decagon":
+      return polyMask(width, height, polyPoints(rect, 10, (shape.angle ?? 0) - 90));
     default: return null;
   }
 }
@@ -826,6 +891,71 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
 
 // ----------------------------------------------------------------- borders ----
 
+function paintBorderExtended(field: Field, mask: Uint8Array, outer: Uint8Array,
+                            border: Border, box: Rect): void {
+  const style = border.style ?? "raised";
+  const width = Math.max(0, border.width ?? 2);
+  const colour = border.colour ?? [26, 26, 24];
+  const highlight = border.highlight ?? [92, 92, 84];
+  const shadow = border.shadow ?? [6, 6, 6];
+  let clip = border.clip;
+  if (!clip) {
+    const [x0, y0, x1, y1] = box;
+    clip = [x0 - width - 1, y0 - width - 1, x1 + width + 1, y1 + width + 1];
+  }
+  const w = field.width, h = field.height;
+  for (let y = 0; y < h; y++) {
+    const base = y * w;
+    for (let x = 0; x < w; x++) {
+      const index = base + x;
+      if (mask[index] || !outer[index]) continue;
+      if (x < clip[0] || x >= clip[2] || y < clip[1] || y >= clip[3]) continue;
+      const up = y === 0 || !outer[index - w];
+      const left = x === 0 || !outer[index - 1];
+      const down = y === h - 1 || !outer[index + w];
+      const right = x === w - 1 || !outer[index + 1];
+      const inner = (y > 0 && mask[index - w] !== 0)
+        || (x > 0 && mask[index - 1] !== 0)
+        || (y < h - 1 && mask[index + w] !== 0)
+        || (x < w - 1 && mask[index + 1] !== 0);
+      const edge = up || left || down || right;
+      let rgb: ArrayLike<number> = colour;
+      if (style === "bevel") {
+        if (up || left) rgb = highlight;
+        else if (down || right) rgb = shadow;
+        else rgb = mix(colour, highlight, 0.25);
+      } else if (style === "groove") {
+        if (up || left) rgb = shadow;
+        else if (down || right) rgb = highlight;
+        else rgb = mix(colour, shadow, 0.3);
+      } else if (style === "ridge") {
+        if (edge) rgb = highlight;
+      } else if (style === "outline") {
+        if (!edge) continue;
+        rgb = highlight;
+      } else if (style === "double") {
+        if (edge) rgb = highlight;
+        else if (inner) rgb = colour;
+        else continue;
+      } else if (style === "dashed") {
+        if (Math.floor((x + y) / 2) % 3 === 0) continue;
+      } else if (style === "dotted") {
+        if (!(x % 3 === 0 && y % 3 === 0)) continue;
+        rgb = highlight;
+      } else if (style === "glow") {
+        rgb = mix(highlight, colour, inner ? 0.5 : 0.15);
+      } else if (style === "gradient") {
+        const f = (y - clip[1]) / Math.max(1, clip[3] - clip[1]);
+        rgb = mix(colour, highlight, f);
+      } else if (style === "notch") {
+        if (x % 8 < 2 && y % 8 < 2) continue;
+        if (up || left) rgb = highlight;
+      }
+      field.set(x, y, rgb);
+    }
+  }
+}
+
 export function paintBorder(field: Field, mask: Uint8Array, border: Border, box: Rect): void {
   const width = Math.max(0, border.width ?? 2);
   const style = border.style ?? "raised";
@@ -842,6 +972,11 @@ export function paintBorder(field: Field, mask: Uint8Array, border: Border, box:
   const inside = (x: number, y: number) =>
     x >= clip![0] && x < clip![2] && y >= clip![1] && y < clip![3];
   const w = field.width, h = field.height;
+
+  if (style !== "raised" && style !== "inset") {
+    paintBorderExtended(field, mask, outer, border, box);
+    return;
+  }
 
   for (let y = 0; y < h; y++) {
     const base = y * w;
@@ -912,7 +1047,8 @@ export function trimDistances(mask: Uint8Array, width: number, height: number,
   return dist;
 }
 
-export function paintTrim(field: Field, mask: Uint8Array, trims: Trim[]): void {
+export function paintTrim(field: Field, mask: Uint8Array, trims: Trim[],
+                          frame = 0, frames = 1): void {
   const width = field.width, height = field.height, total = width * height;
   for (const trim of trims) {
     const side = trim.side ?? "in";
@@ -931,25 +1067,51 @@ export function paintTrim(field: Field, mask: Uint8Array, trims: Trim[]): void {
     if (!any) continue;
 
     const colour = trim.colour ?? [0, 0, 0];
-    for (let i = 0; i < total; i++) {
-      if (!band[i]) continue;
-      const base = i * 3;
-      field.rgb[base] = colour[0];
-      field.rgb[base + 1] = colour[1];
-      field.rgb[base + 2] = colour[2];
-    }
-
     const style = trim.style ?? "none";
-    if (style === "none") continue;
-
-    // shade the outermost edge of the band, like paintBorder does: raised
-    // lights the top/left, inset lights the bottom/right
     const region = new Uint8Array(total);
     for (let i = 0; i < total; i++) {
       region[i] = side === "out" ? (mask[i] || band[i] ? 1 : 0) : mask[i];
     }
     const highlight = trim.highlight ?? [92, 92, 84];
     const shadow = trim.shadow ?? [6, 6, 6];
+
+    if (style === "none" || style === "raised" || style === "inset") {
+      for (let i = 0; i < total; i++) {
+        if (!band[i]) continue;
+        const at = i * 3;
+        field.rgb[at] = colour[0];
+        field.rgb[at + 1] = colour[1];
+        field.rgb[at + 2] = colour[2];
+      }
+      if (style === "none") continue;
+      for (let y = 0; y < height; y++) {
+        const base = y * width;
+        for (let x = 0; x < width; x++) {
+          const index = base + x;
+          if (!band[index]) continue;
+          const up = y === 0 || !region[index - width];
+          const left = x === 0 || !region[index - 1];
+          const down = y === height - 1 || !region[index + width];
+          const right = x === width - 1 || !region[index + 1];
+          let rgb: ArrayLike<number> | null = null;
+          if (style === "inset") {
+            if (up || left) rgb = shadow;
+            else if (down || right) rgb = highlight;
+          } else {
+            if (up || left) rgb = highlight;
+            else if (down || right) rgb = shadow;
+          }
+          if (!rgb) continue;
+          const at = index * 3;
+          field.rgb[at] = rgb[0];
+          field.rgb[at + 1] = rgb[1];
+          field.rgb[at + 2] = rgb[2];
+        }
+      }
+      continue;
+    }
+
+    // extended styles paint in one pass so they can skip band pixels
     for (let y = 0; y < height; y++) {
       const base = y * width;
       for (let x = 0; x < width; x++) {
@@ -959,15 +1121,40 @@ export function paintTrim(field: Field, mask: Uint8Array, trims: Trim[]): void {
         const left = x === 0 || !region[index - 1];
         const down = y === height - 1 || !region[index + width];
         const right = x === width - 1 || !region[index + 1];
-        let rgb: ArrayLike<number> | null = null;
-        if (style === "inset") {
-          if (up || left) rgb = shadow;
-          else if (down || right) rgb = highlight;
-        } else {
+        const edge = up || left || down || right;
+        const distance = dist[index];
+        let rgb: ArrayLike<number> = colour;
+        let paint = true;
+        if (style === "bevel") {
           if (up || left) rgb = highlight;
           else if (down || right) rgb = shadow;
+          else rgb = mix(colour, highlight, 0.25);
+        } else if (style === "groove") {
+          if (up || left) rgb = shadow;
+          else if (down || right) rgb = highlight;
+          else rgb = mix(colour, shadow, 0.3);
+        } else if (style === "ridge") {
+          rgb = edge ? highlight : colour;
+        } else if (style === "outline") {
+          paint = edge;
+          rgb = highlight;
+        } else if (style === "double") {
+          paint = distance === 1 || distance === size;
+          rgb = distance === 1 ? highlight : colour;
+        } else if (style === "dashed") {
+          paint = Math.floor((x + y) / 2) % 3 !== 0;
+        } else if (style === "dotted") {
+          paint = (x + y) % 4 === 0;
+          rgb = highlight;
+        } else if (style === "glow") {
+          rgb = mix(highlight, colour, 0.15 + 0.65 * distance / Math.max(1, size));
+        } else if (style === "gradient") {
+          rgb = mix(colour, highlight, distance / Math.max(1, size));
+        } else if (style === "pulse") {
+          const on = (frame + distance + Math.floor(x / 2)) % 2 === 0;
+          rgb = on ? highlight : colour;
         }
-        if (!rgb) continue;
+        if (!paint) continue;
         const at = index * 3;
         field.rgb[at] = rgb[0];
         field.rgb[at + 1] = rgb[1];
@@ -978,6 +1165,183 @@ export function paintTrim(field: Field, mask: Uint8Array, trims: Trim[]): void {
 }
 
 // ----------------------------------------------------------------- effects ----
+
+function boxBlur(field: Field, radius: number, passes: number): void {
+  const r = Math.max(0, radius);
+  if (r === 0) return;
+  const w = field.width, h = field.height;
+  for (let pass = 0; pass < Math.max(1, passes); pass++) {
+    const src = new Int32Array(field.rgb);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let r0 = 0, g0 = 0, b0 = 0, count = 0;
+        for (let oy = -r; oy <= r; oy++) {
+          const yy = Math.min(h - 1, Math.max(0, y + oy));
+          for (let ox = -r; ox <= r; ox++) {
+            const xx = Math.min(w - 1, Math.max(0, x + ox));
+            const at = (yy * w + xx) * 3;
+            r0 += src[at]; g0 += src[at + 1]; b0 += src[at + 2];
+            count++;
+          }
+        }
+        const at = (y * w + x) * 3;
+        field.rgb[at] = Math.floor(r0 / count);
+        field.rgb[at + 1] = Math.floor(g0 / count);
+        field.rgb[at + 2] = Math.floor(b0 / count);
+      }
+    }
+  }
+}
+
+export function sharpen(field: Field, amount = 0.6): void {
+  const src = new Int32Array(field.rgb);
+  const w = field.width, h = field.height;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const own = (y * w + x) * 3;
+      let r0 = 0, g0 = 0, b0 = 0, count = 0;
+      for (let oy = -1; oy <= 1; oy++) {
+        const yy = Math.min(h - 1, Math.max(0, y + oy));
+        for (let ox = -1; ox <= 1; ox++) {
+          if (ox === 0 && oy === 0) continue;
+          const xx = Math.min(w - 1, Math.max(0, x + ox));
+          const at = (yy * w + xx) * 3;
+          r0 += src[at]; g0 += src[at + 1]; b0 += src[at + 2];
+          count++;
+        }
+      }
+      field.rgb[own] = clamp(src[own] + (src[own] - r0 / count) * amount);
+      field.rgb[own + 1] = clamp(src[own + 1] + (src[own + 1] - g0 / count) * amount);
+      field.rgb[own + 2] = clamp(src[own + 2] + (src[own + 2] - b0 / count) * amount);
+    }
+  }
+}
+
+export function tint(field: Field, colour: Tri, amount: number): void {
+  const a = Math.max(0, Math.min(1, amount));
+  for (let i = 0; i < field.rgb.length; i += 3) {
+    field.rgb[i] = clamp(field.rgb[i] + (colour[0] - field.rgb[i]) * a);
+    field.rgb[i + 1] = clamp(field.rgb[i + 1] + (colour[1] - field.rgb[i + 1]) * a);
+    field.rgb[i + 2] = clamp(field.rgb[i + 2] + (colour[2] - field.rgb[i + 2]) * a);
+  }
+}
+
+export function duotone(field: Field, colour: Tri, colour2: Tri): void {
+  for (let i = 0; i < field.rgb.length; i += 3) {
+    const f = Math.max(0, Math.min(1,
+      luma([field.rgb[i], field.rgb[i + 1], field.rgb[i + 2]]) / 255));
+    field.rgb[i] = clamp(colour[0] + (colour2[0] - colour[0]) * f);
+    field.rgb[i + 1] = clamp(colour[1] + (colour2[1] - colour[1]) * f);
+    field.rgb[i + 2] = clamp(colour[2] + (colour2[2] - colour[2]) * f);
+  }
+}
+
+export function contrast(field: Field, amount: number): void {
+  const factor = 1 + amount;
+  for (let i = 0; i < field.rgb.length; i++) {
+    field.rgb[i] = clamp(128 + (field.rgb[i] - 128) * factor);
+  }
+}
+
+export function emboss(field: Field, strength = 0.8): void {
+  const src = new Int32Array(field.rgb);
+  const w = field.width, h = field.height;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const at = (y * w + x) * 3;
+      const left = (y * w + Math.max(0, x - 1)) * 3;
+      const right = (y * w + Math.min(w - 1, x + 1)) * 3;
+      const up = (Math.max(0, y - 1) * w + x) * 3;
+      const down = (Math.min(h - 1, y + 1) * w + x) * 3;
+      const l = (i: number) => luma([src[i], src[i + 1], src[i + 2]]);
+      const delta = ((l(left) + l(up)) - (l(right) + l(down))) * strength;
+      field.rgb[at] = clamp(src[at] + delta);
+      field.rgb[at + 1] = clamp(src[at + 1] + delta);
+      field.rgb[at + 2] = clamp(src[at + 2] + delta);
+    }
+  }
+}
+
+export function edges(field: Field, threshold = 28, colour: Tri = [220, 240, 255]): void {
+  const src = new Int32Array(field.rgb);
+  const w = field.width, h = field.height;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const at = (y * w + x) * 3;
+      const here = luma([src[at], src[at + 1], src[at + 2]]);
+      const li = (y * w + Math.max(0, x - 1)) * 3;
+      const ui = (Math.max(0, y - 1) * w + x) * 3;
+      const left = luma([src[li], src[li + 1], src[li + 2]]);
+      const up = luma([src[ui], src[ui + 1], src[ui + 2]]);
+      if (Math.abs(here - left) + Math.abs(here - up) >= threshold) {
+        field.rgb[at] = colour[0];
+        field.rgb[at + 1] = colour[1];
+        field.rgb[at + 2] = colour[2];
+      }
+    }
+  }
+}
+
+export function dither(field: Field, levels = 4): void {
+  const n = Math.max(2, levels);
+  const bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+  const step = 255 / (n - 1);
+  for (let y = 0; y < field.height; y++) {
+    for (let x = 0; x < field.width; x++) {
+      const shift = (bayer[y % 4][x % 4] / 16 - 0.5) * step;
+      const at = (y * field.width + x) * 3;
+      for (let c = 0; c < 3; c++) {
+        field.rgb[at + c] = clamp(pyRound((field.rgb[at + c] + shift) / step) * step);
+      }
+    }
+  }
+}
+
+export function vignette(field: Field, amount = 0.55, colour: Tri = [0, 0, 0]): void {
+  const cx = field.width / 2, cy = field.height / 2;
+  const maxd = Math.max(1, Math.hypot(cx, cy));
+  for (let y = 0; y < field.height; y++) {
+    for (let x = 0; x < field.width; x++) {
+      const d = Math.hypot(x - cx, y - cy) / maxd;
+      const f = Math.max(0, 1 - amount * d * d);
+      const at = (y * field.width + x) * 3;
+      for (let c = 0; c < 3; c++) {
+        field.rgb[at + c] = clamp(field.rgb[at + c] * f + colour[c] * (1 - f));
+      }
+    }
+  }
+}
+
+export function glow(field: Field, radius = 2, amount = 0.5, colour: Tri = [120, 180, 255]): void {
+  const r = Math.max(1, radius);
+  const src = new Int32Array(field.rgb);
+  const w = field.width, h = field.height;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let total = 0, count = 0;
+      for (let oy = -r; oy <= r; oy++) {
+        const yy = Math.min(h - 1, Math.max(0, y + oy));
+        for (let ox = -r; ox <= r; ox++) {
+          const xx = Math.min(w - 1, Math.max(0, x + ox));
+          const at = (yy * w + xx) * 3;
+          total += Math.max(0, luma([src[at], src[at + 1], src[at + 2]]) - 110);
+          count++;
+        }
+      }
+      const strength = total / count / 145 * amount;
+      if (strength > 0) {
+        const at = (y * w + x) * 3;
+        field.rgb[at] = clamp(src[at] + colour[0] * strength);
+        field.rgb[at + 1] = clamp(src[at + 1] + colour[1] * strength);
+        field.rgb[at + 2] = clamp(src[at + 2] + colour[2] * strength);
+      }
+    }
+  }
+}
+
+export function blurEffect(field: Field, radius = 1, passes = 1): void {
+  boxBlur(field, radius, passes);
+}
 
 export function bevel(field: Field, strength = 0.06, limit = 10, gap = 110): void {
   const source = field.rgb.slice();

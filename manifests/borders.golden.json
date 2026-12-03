@@ -1,0 +1,102 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/borders.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 10,
+  "frames": 10
+ },
+ "textures": {
+  "border_bevel": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "92ec5b8127b95095ebb6bca2f413dc909eebfedd6d54b5a4f482900e96e334d8"
+   ],
+   "sha256": "92ec5b8127b95095ebb6bca2f413dc909eebfedd6d54b5a4f482900e96e334d8"
+  },
+  "border_groove": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "e50a47b8bca72c37322d6fd0755d728c8a71b9cbd7b339c27cf2e39834d7ddae"
+   ],
+   "sha256": "e50a47b8bca72c37322d6fd0755d728c8a71b9cbd7b339c27cf2e39834d7ddae"
+  },
+  "border_ridge": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "291398ee64dd07b5c1dd27a39d458fb12eb00e314d5add9406f9ebfc563aa5d9"
+   ],
+   "sha256": "291398ee64dd07b5c1dd27a39d458fb12eb00e314d5add9406f9ebfc563aa5d9"
+  },
+  "border_outline": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "1e272ce158f2681788107311f497eba04550cd0b630480273bab01d1eb071eec"
+   ],
+   "sha256": "1e272ce158f2681788107311f497eba04550cd0b630480273bab01d1eb071eec"
+  },
+  "border_double": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "98df5b2fb919ebb8dc02d2489d3fc5e614ce385f42a45b1555b41e30dab1a6af"
+   ],
+   "sha256": "98df5b2fb919ebb8dc02d2489d3fc5e614ce385f42a45b1555b41e30dab1a6af"
+  },
+  "border_dashed": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "b2b2e02b832a2b23cedb6d4d96fbc4e779fa7a6699ed8dcbc07b01af50d68c4f"
+   ],
+   "sha256": "b2b2e02b832a2b23cedb6d4d96fbc4e779fa7a6699ed8dcbc07b01af50d68c4f"
+  },
+  "border_dotted": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "14c974d824fc68a546608b1ed2435239765ca10c95b13d0a044ff0a0e62a6de1"
+   ],
+   "sha256": "14c974d824fc68a546608b1ed2435239765ca10c95b13d0a044ff0a0e62a6de1"
+  },
+  "border_glow": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "012003f776dc894b9d10d34015a44217b9115325968732bee23a897720c02be9"
+   ],
+   "sha256": "012003f776dc894b9d10d34015a44217b9115325968732bee23a897720c02be9"
+  },
+  "border_gradient": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "e406fa3ea57282ff9bc848e798154f97cc36310c28c3f75aa3c8de146d2e0a86"
+   ],
+   "sha256": "e406fa3ea57282ff9bc848e798154f97cc36310c28c3f75aa3c8de146d2e0a86"
+  },
+  "border_notch": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "5b9cdeedbbcd9f36b4b9f1122996ef44bc3770d1f6fd10ec6882067120f658e4"
+   ],
+   "sha256": "5b9cdeedbbcd9f36b4b9f1122996ef44bc3770d1f6fd10ec6882067120f658e4"
+  }
+ }
+}

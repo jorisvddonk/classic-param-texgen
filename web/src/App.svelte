@@ -835,6 +835,20 @@
     if (kind === "bevel") return { bevel: { strength: 0.06 } };
     if (kind === "lines") return { lines: { shade: -22 } };
     if (kind === "grain") return { grain: { amount: 0.01 } };
+    if (kind === "blur") return { blur: { radius: 1, passes: 1 } };
+    if (kind === "sharpen") return { sharpen: { amount: 0.6 } };
+    if (kind === "tint") return { tint: { colour: [40, 80, 140], amount: 0.35 } };
+    if (kind === "duotone") return { duotone: { colour: [10, 20, 50],
+                                                colour2: [220, 200, 120] } };
+    if (kind === "contrast") return { contrast: { amount: 0.3 } };
+    if (kind === "emboss") return { emboss: { strength: 0.8 } };
+    if (kind === "edges") return { edges: { threshold: 28,
+                                            colour: [220, 240, 255] } };
+    if (kind === "dither") return { dither: { levels: 4 } };
+    if (kind === "vignette") return { vignette: { amount: 0.55,
+                                                 colour: [0, 0, 0] } };
+    if (kind === "glow") return { glow: { radius: 2, amount: 0.5,
+                                          colour: [120, 180, 255] } };
     return { alpha: { index: textureValue?.alpha_index ?? 255, rects: [] } };
   }
 
@@ -1472,6 +1486,16 @@
             <option value="bevel">bevel</option>
             <option value="lines">lines</option>
             <option value="grain">grain</option>
+            <option value="blur">blur</option>
+            <option value="sharpen">sharpen</option>
+            <option value="tint">tint</option>
+            <option value="duotone">duotone</option>
+            <option value="contrast">contrast</option>
+            <option value="emboss">emboss</option>
+            <option value="edges">edges</option>
+            <option value="dither">dither</option>
+            <option value="vignette">vignette</option>
+            <option value="glow">glow</option>
             <option value="alpha">alpha</option>
           </select>
           <button onclick={() => addOp()}>+ op</button>

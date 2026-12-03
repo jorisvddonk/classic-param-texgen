@@ -12,6 +12,9 @@
 - **⛶ maximize** fills the window; `Esc` restores
 - **samples…** loads one of the built-in examples for this page
 - syntax highlighting follows JSON5 as you type
+- autocomplete suggests keys and values as you type; `Tab`/`Enter` accepts,
+  `Esc` dismisses, `Ctrl`/`Cmd`+`Space` forces suggestions
+- `Ctrl`/`Cmd`+`Enter` renders immediately
 - **render ⌘↵**, reset, copy and download
 - scrub frames, play, switch textures, hover a pixel for index + hex
 

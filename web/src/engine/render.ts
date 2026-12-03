@@ -1,7 +1,9 @@
 // Manifest -> frames, ported 1:1 from src/texgen/render.py.
 
-import { ColourTable, Field, bevel, bbox, grain, guideLines, paintBorder,
-         paintFill, paintTrim, seedOf, shapeMask } from "./core";
+import { ColourTable, Field, bevel, bbox, blurEffect, contrast, dither,
+         duotone, edges, emboss, glow, grain, guideLines, paintBorder,
+         paintFill, paintTrim, seedOf, sharpen, shapeMask, tint,
+         vignette } from "./core";
 import { paintContent } from "./content";
 import type { Manifest, Rect, Rendered, Texture } from "./types";
 
@@ -51,7 +53,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       paintFill(field, mask, paint.fill ?? { kind: "flat" }, box, seed,
                 frame, Math.max(1, texture.frames ?? 1));
       if (paint.border) paintBorder(field, mask, paint.border, box);
-      if (paint.trim?.length) paintTrim(field, mask, paint.trim);
+      if (paint.trim?.length) paintTrim(field, mask, paint.trim, frame,
+                                        Math.max(1, texture.frames ?? 1));
       if (paint.content && paint.content.kind !== "none") {
         field.withMask(mask, () => {
           paintContent(field, paint.content!, box, frame,
@@ -66,6 +69,28 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
                  texture.guides ?? []);
     } else if ("grain" in op) {
       grain(field, op.grain.amount ?? 0, op.grain.clean_above ?? 232, seed);
+    } else if ("blur" in op) {
+      blurEffect(field, op.blur.radius ?? 1, op.blur.passes ?? 1);
+    } else if ("sharpen" in op) {
+      sharpen(field, op.sharpen.amount ?? 0.6);
+    } else if ("tint" in op) {
+      tint(field, op.tint.colour ?? [40, 80, 140], op.tint.amount ?? 0.35);
+    } else if ("duotone" in op) {
+      duotone(field, op.duotone.colour ?? [10, 20, 50],
+              op.duotone.colour2 ?? [220, 200, 120]);
+    } else if ("contrast" in op) {
+      contrast(field, op.contrast.amount ?? 0.3);
+    } else if ("emboss" in op) {
+      emboss(field, op.emboss.strength ?? 0.8);
+    } else if ("edges" in op) {
+      edges(field, op.edges.threshold ?? 28, op.edges.colour ?? [220, 240, 255]);
+    } else if ("dither" in op) {
+      dither(field, op.dither.levels ?? 4);
+    } else if ("vignette" in op) {
+      vignette(field, op.vignette.amount ?? 0.55, op.vignette.colour ?? [0, 0, 0]);
+    } else if ("glow" in op) {
+      glow(field, op.glow.radius ?? 2, op.glow.amount ?? 0.5,
+           op.glow.colour ?? [120, 180, 255]);
     } else if ("alpha" in op) {
       alphaRects = op.alpha.rects ?? [];
       alphaIndex = op.alpha.index ?? 255;

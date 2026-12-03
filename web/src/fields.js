@@ -25,7 +25,9 @@ export const SHAPES = [
   "whole", "rect", "chamfer", "round", "polygon", "mask",
   "ellipse", "ring", "regular", "star", "gear", "cross", "capsule", "arch",
   "diamond", "triangle", "hexagon", "octagon", "frame", "grid", "stripes",
-  "checker", "waveplate", "arrow", "blob", "chevron",
+  "checker", "waveplate", "arrow", "blob", "chevron", "tshape", "lshape",
+  "ushape", "hshape", "semicircle", "quarter", "pentagon", "heptagon",
+  "nonagon", "decagon",
 ];
 export const FILLS = [
   "flat", "profile", "brushed", "plasma", "none",
@@ -42,8 +44,18 @@ export const CONTENT = [
   "terminal", "dashboard", "map", "menu", "login", "barcode", "gauge",
   "score", "compass", "scope", "telemetry", "mail", "chat", "sheet",
   "media", "settings", "status", "countdown", "progress", "keypad",
+  "chevronWipe", "groundLights", "dangerStrobe", "exitArrow", "runway",
+  "beacon", "chaseLights", "warningTriangles", "ladderLights", "hazardTape",
+  "scanGate", "laneMarkers", "siren", "lockOn", "trafficLights", "edgeChase",
+  "pulseGrid", "threshold", "bulletLights", "landingStrip", "ticker",
 ];
 export const STYLES = ["raised", "inset", "none"];
+export const BORDER_STYLES = ["raised", "inset", "none", "bevel", "groove",
+  "ridge", "outline", "double", "dashed", "dotted", "glow", "gradient",
+  "notch"];
+export const TRIM_STYLES = ["raised", "inset", "none", "bevel", "groove",
+  "ridge", "outline", "double", "dashed", "dotted", "glow", "gradient",
+  "pulse"];
 export const DIRECTIONS = ["right", "left", "up", "down"];
 
 // Human labels for manifest keys. The raw key stays in the tooltip so the
