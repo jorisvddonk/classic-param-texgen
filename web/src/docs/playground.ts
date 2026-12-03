@@ -1831,7 +1831,7 @@ const ROCK_THEMES = [
     ] },
   { name: "Lava Flow", recipe: "lavaFlow",
     adjectives: ["Molten", "Flowing", "Radiant", "Bright", "Hot"],
-    nouns: ["Flow", "Pool"], frames: 8,
+    nouns: ["Flow", "Pool"], frames: 16,
     palettes: [
       [[70, 8, 4], [240, 90, 12], [255, 210, 80]],
       [[60, 6, 4], [230, 70, 10], [255, 190, 60]],
@@ -1840,8 +1840,8 @@ const ROCK_THEMES = [
       [[90, 16, 6], [255, 90, 16], [255, 220, 100]],
     ] },
   { name: "Magma Pulse", recipe: "magmaPulse",
-    adjectives: ["Pulsing", "Crusted", "Fissured", "Smouldering", "Deep"],
-    nouns: ["Crust", "Fissure"], frames: 8,
+    adjectives: ["Pulsing", "Crusted", "Smouldering", "Ember", "Deep"],
+    nouns: ["Crust", "Ember"], frames: 16,
     palettes: [
       [[18, 6, 4], [210, 60, 8], [255, 190, 60]],
       [[24, 8, 4], [230, 80, 10], [255, 210, 80]],
@@ -2489,40 +2489,38 @@ function d1Rust(pal: number[][], random: () => number, id: number, n: number) {
 }
 
 function d1LavaRock(pal: number[][], random: () => number, id: number, n: number) {
-  const [base, mid, hot] = pal;
+  const [, , hot] = pal;
   return [
-    rockPaint({ kind: "rock", colour: base, colour2: mid, colour3: [12, 8, 7],
-              cells: 6 + (n % 4), contrast: 1.3 + (n % 4) * 0.12,
-              octaves: 4, roughness: 0.6 }),
-    { veins: { amount: 0.35 + (n % 5) * 0.08, colour: hot, cells: 7 + n, seed: id } },
-    { glow: { radius: 2, amount: 0.45 + (n % 3) * 0.12, colour: hot } },
-    { cracks: { amount: 0.08 + (n % 4) * 0.04, colour: [10, 6, 5],
-                cells: 8 + (n % 4), seed: id } },
-    { relief: { strength: 0.3 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    rockPaint({ kind: "damage", colour: [36, 0, 0], colour2: [85, 16, 0],
+              colour3: hot, cells: 10 + (n % 5),
+              contrast: 1.05 + (n % 3) * 0.08, octaves: 4, roughness: 0.6 }),
+    { warp: { amount: 3 + (n % 3), scale: 9, seed: id } },
     { tile: { blend: 6 } },
   ];
 }
 
 function d1LavaFlow(pal: number[][], random: () => number, id: number, n: number) {
-  const [base, mid, hot] = pal;
+  const [, , hot] = pal;
   return [
-    rockPaint({ kind: "lava", colour: base, colour2: mid, colour3: hot,
-              cells: 5 + (n % 4), warp: 0.35 + (n % 3) * 0.08,
-              octaves: 4, roughness: 0.55, speed: 0.6 + (n % 5) * 0.18 }),
-    { glow: { radius: 2, amount: 0.45 + (n % 3) * 0.10, colour: hot } },
-    { contrast: { amount: 0.12 + (n % 3) * 0.06 } },
+    rockPaint({ kind: "damage", colour: [36, 0, 0], colour2: [113, 4, 4],
+              colour3: hot, cells: 9 + (n % 5), contrast: 0.9 + (n % 3) * 0.06,
+              octaves: 4, roughness: 0.6 }),
+    { warp: { amount: 3 + (n % 3), scale: 8, seed: id } },
+    { paletteShift: { start: 183, length: 13, step: 1,
+                      speed: 0.55 + (n % 4) * 0.12, direction: 1, mode: "cycle" } },
     { tile: { blend: 6 } },
   ];
 }
 
 function d1MagmaPulse(pal: number[][], random: () => number, id: number, n: number) {
-  const [base, mid, hot] = pal;
+  const [, , hot] = pal;
   return [
-    rockPaint({ kind: "magma", colour: base, colour2: mid, colour3: hot,
-              cells: 7 + (n % 5), contrast: 1.3 + (n % 4) * 0.12,
-              octaves: 4, roughness: 0.6, speed: 0.55 + (n % 4) * 0.18 }),
-    { glow: { radius: 2, amount: 0.40 + (n % 3) * 0.12, colour: hot } },
-    { relief: { strength: 0.3 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    rockPaint({ kind: "damage", colour: [36, 0, 0], colour2: [85, 16, 0],
+              colour3: hot, cells: 5 + (n % 3),
+              contrast: 1.0 + (n % 3) * 0.08, octaves: 4, roughness: 0.6 }),
+    { warp: { amount: 2 + (n % 3), scale: 6, seed: id } },
+    { paletteShift: { start: 183, length: 9, step: 1,
+                      speed: 0.30 + (n % 3) * 0.10, direction: 1, mode: "cycle" } },
     { tile: { blend: 6 } },
   ];
 }
@@ -2557,7 +2555,7 @@ function buildRockIdeas(startId: number): any[] {
       const pal = anyTheme.palettes[n % anyTheme.palettes.length];
       const name = `${theme.adjectives[n % 5]} ${theme.nouns[Math.floor(n / 5) % 2]}`;
       const ops = d1Ops(anyTheme, pal, random, id, n);
-      const frames = anyTheme.frames > 1 ? 6 + (n % 4) : 1;
+      const frames = anyTheme.frames > 1 ? anyTheme.frames - (n % 3) * 2 : 1;
       const manifest = {
         canvas: { width: 64, height: 64 },
         name: `${theme.name} — ${name}`,

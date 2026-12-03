@@ -1950,68 +1950,34 @@
               "kind": "whole"
             },
             "fill": {
-              "kind": "rock",
+              "kind": "damage",
               "colour": [
                 36,
-                16,
-                12
+                0,
+                0
               ],
               "colour2": [
-                110,
-                52,
-                34
+                85,
+                16,
+                0
               ],
               "colour3": [
-                12,
-                8,
-                7
+                255,
+                150,
+                40
               ],
-              "cells": 6,
-              "contrast": 1.3,
+              "cells": 10,
+              "contrast": 1.05,
               "octaves": 4,
               "roughness": 0.6
             }
           }
         },
         {
-          "veins": {
-            "amount": 0.35,
-            "colour": [
-              255,
-              150,
-              40
-            ],
-            "cells": 7,
+          "warp": {
+            "amount": 3,
+            "scale": 9,
             "seed": 3120
-          }
-        },
-        {
-          "glow": {
-            "radius": 2,
-            "amount": 0.45,
-            "colour": [
-              255,
-              150,
-              40
-            ]
-          }
-        },
-        {
-          "cracks": {
-            "amount": 0.08,
-            "colour": [
-              10,
-              6,
-              5
-            ],
-            "cells": 8,
-            "seed": 3120
-          }
-        },
-        {
-          "relief": {
-            "strength": 0.4916712872924115,
-            "angle": 121
           }
         },
         {
@@ -2031,68 +1997,34 @@
               "kind": "whole"
             },
             "fill": {
-              "kind": "rock",
+              "kind": "damage",
               "colour": [
                 36,
-                16,
-                12
+                0,
+                0
               ],
               "colour2": [
-                110,
-                52,
-                34
+                85,
+                16,
+                0
               ],
               "colour3": [
-                12,
-                8,
-                7
+                255,
+                150,
+                40
               ],
-              "cells": 7,
-              "contrast": 1.42,
+              "cells": 11,
+              "contrast": 1.1300000000000001,
               "octaves": 4,
               "roughness": 0.6
             }
           }
         },
         {
-          "veins": {
-            "amount": 0.43,
-            "colour": [
-              255,
-              150,
-              40
-            ],
-            "cells": 8,
+          "warp": {
+            "amount": 4,
+            "scale": 9,
             "seed": 3121
-          }
-        },
-        {
-          "glow": {
-            "radius": 2,
-            "amount": 0.5700000000000001,
-            "colour": [
-              255,
-              150,
-              40
-            ]
-          }
-        },
-        {
-          "cracks": {
-            "amount": 0.12,
-            "colour": [
-              10,
-              6,
-              5
-            ],
-            "cells": 9,
-            "seed": 3121
-          }
-        },
-        {
-          "relief": {
-            "strength": 0.42576317095027905,
-            "angle": 356
           }
         },
         {
@@ -2103,7 +2035,7 @@
       ]
     },
     "lavaFlow_1": {
-      "frames": 8,
+      "frames": 12,
       "seed": "lavaFlow_1",
       "ops": [
         {
@@ -2112,44 +2044,44 @@
               "kind": "whole"
             },
             "fill": {
-              "kind": "lava",
+              "kind": "damage",
               "colour": [
-                70,
-                8,
-                4
+                36,
+                0,
+                0
               ],
               "colour2": [
-                240,
-                90,
-                12
+                113,
+                4,
+                4
               ],
               "colour3": [
                 255,
                 210,
                 80
               ],
-              "cells": 5,
-              "warp": 0.35,
+              "cells": 9,
+              "contrast": 0.9,
               "octaves": 4,
-              "roughness": 0.55,
-              "speed": 0.6
+              "roughness": 0.6
             }
           }
         },
         {
-          "glow": {
-            "radius": 2,
-            "amount": 0.45,
-            "colour": [
-              255,
-              210,
-              80
-            ]
+          "warp": {
+            "amount": 3,
+            "scale": 8,
+            "seed": 3130
           }
         },
         {
-          "contrast": {
-            "amount": 0.12
+          "paletteShift": {
+            "start": 183,
+            "length": 13,
+            "step": 1,
+            "speed": 0.55,
+            "direction": 1,
+            "mode": "cycle"
           }
         },
         {
@@ -2160,7 +2092,7 @@
       ]
     },
     "lavaFlow_2": {
-      "frames": 8,
+      "frames": 12,
       "seed": "lavaFlow_2",
       "ops": [
         {
@@ -2169,44 +2101,44 @@
               "kind": "whole"
             },
             "fill": {
-              "kind": "lava",
+              "kind": "damage",
               "colour": [
-                70,
-                8,
-                4
+                36,
+                0,
+                0
               ],
               "colour2": [
-                240,
-                90,
-                12
+                113,
+                4,
+                4
               ],
               "colour3": [
                 255,
                 210,
                 80
               ],
-              "cells": 6,
-              "warp": 0.43,
+              "cells": 10,
+              "contrast": 0.96,
               "octaves": 4,
-              "roughness": 0.55,
-              "speed": 0.78
+              "roughness": 0.6
             }
           }
         },
         {
-          "glow": {
-            "radius": 2,
-            "amount": 0.55,
-            "colour": [
-              255,
-              210,
-              80
-            ]
+          "warp": {
+            "amount": 4,
+            "scale": 8,
+            "seed": 3131
           }
         },
         {
-          "contrast": {
-            "amount": 0.18
+          "paletteShift": {
+            "start": 183,
+            "length": 13,
+            "step": 1,
+            "speed": 0.67,
+            "direction": 1,
+            "mode": "cycle"
           }
         },
         {
@@ -2217,7 +2149,7 @@
       ]
     },
     "magmaPulse_1": {
-      "frames": 8,
+      "frames": 12,
       "seed": "magmaPulse_1",
       "ops": [
         {
@@ -2226,45 +2158,44 @@
               "kind": "whole"
             },
             "fill": {
-              "kind": "magma",
+              "kind": "damage",
               "colour": [
-                18,
-                6,
-                4
+                36,
+                0,
+                0
               ],
               "colour2": [
-                210,
-                60,
-                8
+                85,
+                16,
+                0
               ],
               "colour3": [
                 255,
                 190,
                 60
               ],
-              "cells": 7,
-              "contrast": 1.3,
+              "cells": 5,
+              "contrast": 1.0,
               "octaves": 4,
-              "roughness": 0.6,
-              "speed": 0.55
+              "roughness": 0.6
             }
           }
         },
         {
-          "glow": {
-            "radius": 2,
-            "amount": 0.4,
-            "colour": [
-              255,
-              190,
-              60
-            ]
+          "warp": {
+            "amount": 2,
+            "scale": 6,
+            "seed": 3140
           }
         },
         {
-          "relief": {
-            "strength": 0.30792592729525,
-            "angle": 230
+          "paletteShift": {
+            "start": 183,
+            "length": 9,
+            "step": 1,
+            "speed": 0.3,
+            "direction": 1,
+            "mode": "cycle"
           }
         },
         {
@@ -2275,7 +2206,7 @@
       ]
     },
     "magmaPulse_2": {
-      "frames": 8,
+      "frames": 12,
       "seed": "magmaPulse_2",
       "ops": [
         {
@@ -2284,45 +2215,44 @@
               "kind": "whole"
             },
             "fill": {
-              "kind": "magma",
+              "kind": "damage",
               "colour": [
-                18,
-                6,
-                4
+                36,
+                0,
+                0
               ],
               "colour2": [
-                210,
-                60,
-                8
+                85,
+                16,
+                0
               ],
               "colour3": [
                 255,
                 190,
                 60
               ],
-              "cells": 8,
-              "contrast": 1.42,
+              "cells": 6,
+              "contrast": 1.08,
               "octaves": 4,
-              "roughness": 0.6,
-              "speed": 0.73
+              "roughness": 0.6
             }
           }
         },
         {
-          "glow": {
-            "radius": 2,
-            "amount": 0.52,
-            "colour": [
-              255,
-              190,
-              60
-            ]
+          "warp": {
+            "amount": 3,
+            "scale": 6,
+            "seed": 3141
           }
         },
         {
-          "relief": {
-            "strength": 0.37343016465567724,
-            "angle": 77
+          "paletteShift": {
+            "start": 183,
+            "length": 9,
+            "step": 1,
+            "speed": 0.4,
+            "direction": 1,
+            "mode": "cycle"
           }
         },
         {
