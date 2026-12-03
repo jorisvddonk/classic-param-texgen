@@ -184,14 +184,55 @@ const AUTO_VALUES: Record<string, string[]> = {
   brushed: ["0", "0.02", "0.05", "0.1", "0.2"],
 };
 
-function autoCompleteFor(kind: "key" | "value", prefix: string): string[] {
-  const pool = kind === "value"
-    ? AUTO_VALUES[prefixKey] ?? []
-    : AUTO_KEYS;
-  return pool.filter(item => item.startsWith(prefix)).slice(0, 10);
+const KEY_POOLS: Record<string, string[]> = {
+  shape: ["kind", "rect", "corner", "radius", "points", "rects", "inset",
+          "sides", "teeth", "depth", "thickness", "spacing", "waves",
+          "amplitude", "angle", "power", "direction"],
+  fill: ["kind", "colour", "colour2", "stops", "brushed", "scale", "speed",
+         "cells", "angle", "contrast", "seed"],
+  content: ["kind", "ink", "ink2", "lines", "speed", "scale", "rows", "decay",
+            "darken"],
+  border: ["width", "style", "colour", "highlight", "shadow", "clip"],
+  trim: ["side", "size", "colour", "style", "highlight", "shadow"],
+  paint: ["shape", "fill", "border", "trim", "content", "clip"],
+  texture: ["frames", "seed", "width", "height", "alpha_index", "guides", "ops",
+            "frame_ops", "frame_patches"],
+  manifest: ["version", "name", "canvas", "palette", "textures"],
+};
+
+function poolForContext(context: string): string[] {
+  return KEY_POOLS[context] ?? AUTO_KEYS;
 }
 
-let prefixKey = "";
+function kindPool(path: string[]): string[] {
+  const near = [...path].reverse().find(key =>
+    ["shape", "clip", "fill", "content"].includes(key));
+  if (near === "fill") return AUTO_FILLS;
+  if (near === "shape" || near === "clip") return AUTO_SHAPES;
+  if (near === "content") return AUTO_CONTENT;
+  return [...new Set([...AUTO_SHAPES, ...AUTO_FILLS, ...AUTO_CONTENT])];
+}
+
+function completionPool(kind: "key" | "value", key: string,
+                        path: string[]): string[] {
+  if (kind === "key") {
+    const near = [...path].reverse().find(entry => entry in KEY_POOLS);
+    return poolForContext(near ?? "");
+  }
+  if (key === "kind") return kindPool(path);
+  if (key === "style") {
+    if (path.includes("trim")) return TRIM_STYLES;
+    if (path.includes("border")) return BORDER_STYLES;
+    return AUTO_STYLES;
+  }
+  return AUTO_VALUES[key] ?? [];
+}
+
+function autoCompleteFor(kind: "key" | "value", prefix: string, key: string,
+                         path: string[]): string[] {
+  return completionPool(kind, key, path)
+    .filter(item => item.startsWith(prefix)).slice(0, 12);
+}
 
 // ----------------------------------------------------------------- samples ----
 type Sample = { label: string; manifest: any };
@@ -751,6 +792,9 @@ function mountPlayground(root: HTMLElement) {
   let autoStart = 0;
   let autoKind: "key" | "value" = "key";
   let autoKey = "";
+  let history = [initial];
+  let historyIndex = 0;
+  let historyTimer = 0 as any;
 
   const previewPane = make("div", "tg-preview-pane");
   const controls = make("div", "tg-controls");
@@ -777,11 +821,13 @@ function mountPlayground(root: HTMLElement) {
 
   const toolbar = make("div", "tg-toolbar");
   const renderBtn = make<HTMLButtonElement>("button", "tg-btn", "render ⌘↵");
+  const undoBtn = make<HTMLButtonElement>("button", "tg-btn", "undo");
+  const redoBtn = make<HTMLButtonElement>("button", "tg-btn", "redo");
   const resetBtn = make<HTMLButtonElement>("button", "tg-btn", "reset");
   const copyBtn = make<HTMLButtonElement>("button", "tg-btn", "copy");
   const downloadBtn = make<HTMLButtonElement>("button", "tg-btn", "download");
   const status = make("span", "tg-status", "live");
-  toolbar.append(renderBtn, resetBtn, copyBtn, downloadBtn, status);
+  toolbar.append(undoBtn, redoBtn, renderBtn, resetBtn, copyBtn, downloadBtn, status);
 
   editorPane.append(editorBar, editorWrap, toolbar);
   body.append(editorPane, previewPane);
@@ -812,11 +858,58 @@ function mountPlayground(root: HTMLElement) {
     syncScroll();
   }
 
-  function setSource(text: string) {
+  function updateHistoryButtons() {
+    undoBtn.disabled = historyIndex <= 0;
+    redoBtn.disabled = historyIndex >= history.length - 1;
+  }
+
+  function commitHistory() {
+    clearTimeout(historyTimer);
+    const current = editor.value;
+    if (current === history[historyIndex]) return;
+    history = history.slice(0, historyIndex + 1);
+    history.push(current);
+    historyIndex = history.length - 1;
+    updateHistoryButtons();
+  }
+
+  function scheduleHistory() {
+    clearTimeout(historyTimer);
+    historyTimer = setTimeout(commitHistory, 450);
+  }
+
+  function applySource(text: string, record = true) {
+    if (record) {
+      commitHistory();
+      if (text !== history[historyIndex]) {
+        history = history.slice(0, historyIndex + 1);
+        history.push(text);
+        historyIndex = history.length - 1;
+      }
+    }
     state.source = text;
     editor.value = text;
     updateGutter();
     renderNow();
+    updateHistoryButtons();
+  }
+
+  function setSource(text: string) {
+    applySource(text, true);
+  }
+
+  function undo() {
+    commitHistory();
+    if (historyIndex <= 0) return;
+    historyIndex--;
+    applySource(history[historyIndex], false);
+  }
+
+  function redo() {
+    commitHistory();
+    if (historyIndex >= history.length - 1) return;
+    historyIndex++;
+    applySource(history[historyIndex], false);
   }
 
   function hideAuto() {
@@ -824,15 +917,77 @@ function mountPlayground(root: HTMLElement) {
     autoItems = [];
   }
 
+  function contextPath(before: string): string[] {
+    const stack: { parent: string; last: string }[] = [{ parent: "", last: "" }];
+    let i = 0;
+    while (i < before.length) {
+      const ch = before[i];
+      if (ch === "/" && before[i + 1] === "/") {
+        while (i < before.length && before[i] !== "\n") i++;
+        continue;
+      }
+      if (ch === "/" && before[i + 1] === "*") {
+        i += 2;
+        while (i < before.length && !(before[i] === "*" && before[i + 1] === "/")) i++;
+        i += 2;
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        const quote = ch;
+        let j = i + 1;
+        let value = "";
+        while (j < before.length && before[j] !== quote) {
+          if (before[j] === "\\" && j + 1 < before.length) {
+            value += before[j + 1];
+            j += 2;
+          } else {
+            value += before[j++];
+          }
+        }
+        const after = before.slice(j + 1).match(/^\s*:/);
+        if (after) stack[stack.length - 1].last = value;
+        i = j + 1;
+        continue;
+      }
+      if (ch === "{" || ch === "[") {
+        stack.push({ parent: stack[stack.length - 1].last, last: "" });
+        i++;
+        continue;
+      }
+      if (ch === "}" || ch === "]") {
+        if (stack.length > 1) stack.pop();
+        i++;
+        continue;
+      }
+      if (ch === ":") {
+        i++;
+        continue;
+      }
+      if (/[A-Za-z_$]/.test(ch)) {
+        let j = i;
+        while (j < before.length && /[\w$]/.test(before[j])) j++;
+        const word = before.slice(i, j);
+        if (/^\s*:/.test(before.slice(j))) {
+          stack[stack.length - 1].last = word;
+        }
+        i = j;
+        continue;
+      }
+      i++;
+    }
+    return stack.map(frame => frame.parent).filter(Boolean);
+  }
+
   function autoContext() {
     const caret = editor.selectionStart;
     const before = editor.value.slice(0, caret);
     const line = before.slice(before.lastIndexOf("\n") + 1);
+    const path = contextPath(before);
     const value = line.match(/(?:^|[,{])\s*(?:"([^"]+)"|([A-Za-z_$][\w$]*))\s*:\s*"?([A-Za-z0-9_-]*)$/);
     if (value) {
       const key = value[1] ?? value[2];
       return { kind: "value" as const, key, prefix: value[3] ?? "",
-               start: caret - (value[3] ?? "").length };
+               start: caret - (value[3] ?? "").length, path };
     }
     const quotes = (before.match(/"/g) ?? []).length;
     if (quotes % 2 === 1) return null;
@@ -840,7 +995,10 @@ function mountPlayground(root: HTMLElement) {
     if (key) {
       const prefix = key[1] ?? key[2] ?? "";
       return { kind: "key" as const, key: "", prefix,
-               start: caret - prefix.length };
+               start: caret - prefix.length, path };
+    }
+    if (/^\s*$/.test(line) || /[{,]\s*$/.test(line)) {
+      return { kind: "key" as const, key: "", prefix: "", start: caret, path };
     }
     return null;
   }
@@ -866,16 +1024,16 @@ function mountPlayground(root: HTMLElement) {
     autoBox.style.top = `${top}px`;
   }
 
-  function showAuto(force = false) {
+  function showAuto(force = false): boolean {
     const context = autoContext();
-    if (!context) { hideAuto(); return; }
-    if (!force && context.prefix.length === 0) { hideAuto(); return; }
-    prefixKey = context.key;
+    if (!context) { hideAuto(); return false; }
+    if (!force && context.prefix.length === 0) { hideAuto(); return false; }
     autoKey = context.key;
     autoKind = context.kind;
     autoStart = context.start;
-    const items = autoCompleteFor(context.kind, context.prefix);
-    if (!items.length) { hideAuto(); return; }
+    const items = autoCompleteFor(context.kind, context.prefix,
+                                  context.key, context.path);
+    if (!items.length) { hideAuto(); return false; }
     autoItems = items;
     autoIndex = 0;
     autoBox.innerHTML = "";
@@ -891,6 +1049,7 @@ function mountPlayground(root: HTMLElement) {
     });
     autoBox.hidden = false;
     positionAuto();
+    return true;
   }
 
   function acceptAuto(index = autoIndex) {
@@ -912,6 +1071,7 @@ function mountPlayground(root: HTMLElement) {
     updateGutter();
     hideAuto();
     renderNow();
+    scheduleHistory();
     editor.focus();
   }
 
@@ -998,6 +1158,7 @@ function mountPlayground(root: HTMLElement) {
     state.source = editor.value;
     updateGutter();
     showAuto();
+    scheduleHistory();
     schedule();
   });
   editor.addEventListener("scroll", () => {
@@ -1006,6 +1167,17 @@ function mountPlayground(root: HTMLElement) {
   });
   editor.addEventListener("blur", () => setTimeout(hideAuto, 120));
   editor.addEventListener("keydown", event => {
+    const mod = event.metaKey || event.ctrlKey;
+    if (mod && event.key.toLowerCase() === "z") {
+      event.preventDefault();
+      event.shiftKey ? redo() : undo();
+      return;
+    }
+    if (mod && event.key.toLowerCase() === "y") {
+      event.preventDefault();
+      redo();
+      return;
+    }
     if (!autoBox.hidden) {
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
@@ -1031,13 +1203,15 @@ function mountPlayground(root: HTMLElement) {
       showAuto(true);
       return;
     }
-    if (event.key === "Tab") {
+    if (event.key === "Tab" && !event.shiftKey) {
       event.preventDefault();
+      if (showAuto(true)) return;
       const start = editor.selectionStart;
       const end = editor.selectionEnd;
       editor.setRangeText("  ", start, end, "end");
       state.source = editor.value;
       updateGutter();
+      scheduleHistory();
       schedule();
     }
     if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
@@ -1093,6 +1267,8 @@ function mountPlayground(root: HTMLElement) {
     if (state.playing) stop(); else start();
   });
   renderBtn.addEventListener("click", renderNow);
+  undoBtn.addEventListener("click", undo);
+  redoBtn.addEventListener("click", redo);
 
   resetBtn.addEventListener("click", () => {
     setSource(initial);
@@ -1294,31 +1470,31 @@ type MaterialTheme = Theme & { effects: string[]; animated?: boolean };
 const MATERIALS: MaterialTheme[] = [
   { name: "Rusted Metal", adjectives: ["Rusted", "Corroded", "Oxide", "Flaking", "Seamed", "Bolted", "Scorched", "Weathered"], nouns: ["Bulkhead", "Plate", "Hull", "Panel", "Grate"],
     palette: [[10, 8, 6], [92, 48, 22], [190, 108, 42], [26, 18, 12]], shapes: ["frame", "grid", "tshape"],
-    fills: ["noise", "camo", "carbon", "bricks"], contents: ["status"], effects: ["contrast", "emboss", "grain"] },
+    fills: ["brushed", "scanlines", "carbon", "noise"], contents: ["status"], effects: ["contrast", "emboss", "grain"] },
   { name: "Brushed Steel", adjectives: ["Brushed", "Cold", "Rolled", "Polished", "Seamed", "Riveted", "Industrial", "Grey"], nouns: ["Deck", "Plate", "Hull", "Pillar", "Vent"],
     palette: [[8, 10, 14], [78, 88, 100], [188, 200, 210], [24, 30, 38]], shapes: ["frame", "rect", "grid"],
-    fills: ["scanlines", "gradient", "noise", "stripes"], contents: ["dashboard", "telemetry"], effects: ["sharpen", "contrast", "emboss"] },
+    fills: ["brushed", "scanlines", "gradient", "noise"], contents: ["dashboard", "telemetry"], effects: ["sharpen", "contrast", "emboss"] },
   { name: "Cast Iron", adjectives: ["Cast", "Black", "Heavy", "Pitted", "Forged", "Sooty", "Rough", "Old"], nouns: ["Machine", "Plate", "Pipe", "Hull", "Bracket"],
     palette: [[6, 6, 8], [54, 58, 62], [120, 126, 130], [18, 20, 24]], shapes: ["gear", "frame", "cross"],
-    fills: ["noise", "halftone", "dots", "carbon"], contents: [], effects: ["emboss", "grain", "contrast"] },
+    fills: ["brushed", "noise", "carbon", "gradient"], contents: [], effects: ["emboss", "grain", "contrast"] },
   { name: "Pitted Rock", adjectives: ["Pitted", "Grey", "Cracked", "Dusty", "Layered", "Broken", "Chalk", "Dark"], nouns: ["Stone", "Wall", "Boulder", "Floor", "Cliff"],
     palette: [[14, 12, 10], [66, 60, 52], [136, 126, 112], [30, 28, 24]], shapes: ["blob", "diamond", "frame"],
-    fills: ["noise", "camo", "voronoi", "halftone"], contents: [], effects: ["emboss", "grain", "contrast"] },
+    fills: ["noise", "voronoi"], contents: [], effects: ["emboss", "grain", "contrast"] },
   { name: "Basalt Columns", adjectives: ["Basalt", "Hex", "Volcanic", "Dark", "Columned", "Cracked", "Matte", "Cold"], nouns: ["Wall", "Floor", "Pillar", "Field", "Chamber"],
     palette: [[6, 6, 8], [42, 44, 50], [96, 100, 110], [20, 22, 28]], shapes: ["hexagon", "grid", "frame"],
-    fills: ["hex", "noise", "camo", "bricks"], contents: [], effects: ["emboss", "grain"] },
+    fills: ["hex", "noise", "voronoi"], contents: [], effects: ["emboss", "grain"] },
   { name: "Lava Flow", adjectives: ["Molten", "Lava", "Glowing", "Cracked", "Scorched", "Bright", "Hot", "Radiant"], nouns: ["Flow", "Crust", "River", "Pool", "Fissure"],
     palette: [[20, 4, 2], [190, 50, 8], [255, 190, 60], [70, 12, 4]], shapes: ["blob", "waveplate", "ring"],
-    fills: ["plasma", "noise", "swirl", "waves"], contents: [], effects: ["glow", "contrast"], animated: true },
+    fills: ["plasma", "swirl"], contents: [], effects: ["glow", "contrast"], animated: true },
   { name: "Magma Crust", adjectives: ["Magma", "Dark", "Crusted", "Glowing", "Veined", "Smouldering", "Jagged", "Deep"], nouns: ["Crust", "Rock", "Field", "Crack", "Basin"],
     palette: [[12, 4, 2], [140, 30, 6], [255, 150, 40], [46, 10, 4]], shapes: ["blob", "diamond", "grid"],
-    fills: ["camo", "noise", "voronoi", "plasma"], contents: [], effects: ["glow", "emboss"], animated: true },
+    fills: ["noise", "camo", "voronoi", "plasma"], contents: [], effects: ["glow", "emboss"], animated: true },
   { name: "Toxic Sludge", adjectives: ["Toxic", "Green", "Bubbling", "Slimy", "Acid", "Oozing", "Radioactive", "Sickly"], nouns: ["Sludge", "Pool", "Barrel", "Drain", "Vat"],
     palette: [[4, 12, 4], [40, 130, 24], [180, 240, 60], [14, 40, 10]], shapes: ["blob", "ring", "waveplate"],
     fills: ["swirl", "noise", "voronoi", "waves"], contents: [], effects: ["glow", "contrast"], animated: true },
   { name: "Concrete", adjectives: ["Grey", "Cracked", "Poured", "Dirty", "Seamed", "Brutal", "Dusty", "Flat"], nouns: ["Wall", "Floor", "Slab", "Pillar", "Bunker"],
     palette: [[10, 10, 10], [88, 86, 80], [168, 164, 152], [34, 34, 30]], shapes: ["rect", "frame", "grid"],
-    fills: ["noise", "halftone", "bricks", "camo"], contents: [], effects: ["emboss", "grain", "vignette"] },
+    fills: ["noise", "camo", "voronoi"], contents: [], effects: ["emboss", "grain", "vignette"] },
   { name: "Hazard Panels", adjectives: ["Yellow", "Black", "Striped", "Warning", "Industrial", "Sealed", "Caution", "Heavy"], nouns: ["Panel", "Gate", "Stripe", "Deck", "Bulkhead"],
     palette: [[14, 12, 4], [230, 190, 30], [250, 230, 90], [20, 20, 18]], shapes: ["arrow", "chevron", "frame"],
     fills: ["stripes", "checker", "dither", "grid"], contents: ["status", "barcode"], effects: ["contrast", "emboss"] },
@@ -1336,10 +1512,10 @@ const MATERIALS: MaterialTheme[] = [
     fills: ["noise", "swirl", "voronoi", "radial"], contents: [], effects: ["glow", "contrast"] },
   { name: "Fungal", adjectives: ["Fungal", "Spore", "Pale", "Glowing", "Damp", "Mossy", "Alien", "Soft"], nouns: ["Growth", "Floor", "Bloom", "Cave", "Mound"],
     palette: [[8, 16, 8], [60, 150, 70], [200, 255, 140], [20, 44, 22]], shapes: ["blob", "ring", "ellipse"],
-    fills: ["dots", "noise", "voronoi", "swirl"], contents: [], effects: ["glow", "grain"], animated: true },
+    fills: ["swirl", "voronoi", "noise", "radial"], contents: [], effects: ["glow", "grain"], animated: true },
   { name: "Sandstone", adjectives: ["Sand", "Desert", "Layered", "Warm", "Eroded", "Dune", "Gritty", "Sun"], nouns: ["Stone", "Wall", "Floor", "Cliff", "Brick"],
     palette: [[30, 20, 8], [180, 130, 60], [240, 210, 150], [70, 48, 24]], shapes: ["waveplate", "rect", "frame"],
-    fills: ["waves", "bricks", "noise", "gradient"], contents: [], effects: ["emboss", "grain"] },
+    fills: ["waves", "noise", "gradient"], contents: [], effects: ["emboss", "grain"] },
   { name: "Ice", adjectives: ["Ice", "Frozen", "Blue", "Cracked", "Glacial", "Clear", "Cold", "Bright"], nouns: ["Wall", "Floor", "Shard", "Sheet", "Cavern"],
     palette: [[8, 18, 32], [90, 160, 220], [230, 250, 255], [24, 48, 72]], shapes: ["diamond", "hexagon", "blob"],
     fills: ["voronoi", "gradient", "noise", "scanlines"], contents: [], effects: ["glow", "sharpen"] },
@@ -1348,16 +1524,16 @@ const MATERIALS: MaterialTheme[] = [
     fills: ["voronoi", "hex", "radial", "diamonds"], contents: [], effects: ["glow", "sharpen"] },
   { name: "Copper", adjectives: ["Copper", "Warm", "Oxidised", "Polished", "Wired", "Old", "Seamed", "Shiny"], nouns: ["Coil", "Plate", "Pipe", "Panel", "Wire"],
     palette: [[40, 16, 8], [180, 90, 40], [250, 180, 110], [70, 34, 16]], shapes: ["ring", "gear", "grid"],
-    fills: ["gradient", "stripes", "noise", "circuit"], contents: ["telemetry"], effects: ["sharpen", "contrast", "emboss"] },
+    fills: ["gradient", "stripes", "noise"], contents: ["telemetry"], effects: ["sharpen", "contrast", "emboss"] },
   { name: "Chrome", adjectives: ["Chrome", "Mirror", "Silver", "Sleek", "Polished", "Liquid", "Bright", "Cold"], nouns: ["Plate", "Hull", "Frame", "Trim", "Machine"],
     palette: [[12, 14, 18], [120, 140, 160], [240, 250, 255], [40, 48, 60]], shapes: ["round", "capsule", "ring"],
-    fills: ["gradient", "scanlines", "radial", "waves"], contents: ["dashboard"], effects: ["sharpen", "contrast"] },
+    fills: ["gradient", "scanlines", "noise"], contents: ["dashboard"], effects: ["sharpen", "contrast"] },
   { name: "Carbon Fibre", adjectives: ["Carbon", "Woven", "Black", "Matte", "Light", "Racing", "Tech", "Grey"], nouns: ["Weave", "Panel", "Hull", "Frame", "Deck"],
     palette: [[4, 4, 6], [40, 42, 48], [100, 104, 112], [16, 18, 22]], shapes: ["frame", "grid", "rect"],
-    fills: ["carbon", "checker", "noise", "grid"], contents: ["telemetry"], effects: ["sharpen", "emboss"] },
+    fills: ["carbon", "checker", "noise"], contents: ["telemetry"], effects: ["sharpen", "emboss"] },
   { name: "Circuit Plate", adjectives: ["Circuit", "Green", "Etched", "Data", "Powered", "Sealed", "Logic", "Bright"], nouns: ["Board", "Plate", "Array", "Bus", "Core"],
     palette: [[4, 14, 8], [30, 140, 70], [150, 255, 170], [10, 34, 20]], shapes: ["grid", "frame", "cross"],
-    fills: ["circuit", "dots", "scanlines", "checker"], contents: ["terminal", "telemetry", "progress"], effects: ["glow", "sharpen"] },
+    fills: ["circuit", "dots", "scanlines", "noise"], contents: ["terminal", "telemetry", "progress"], effects: ["glow", "sharpen"] },
   { name: "Marble", adjectives: ["Marble", "White", "Veined", "Polished", "Ancient", "Grey", "Cold", "Lux"], nouns: ["Floor", "Wall", "Slab", "Pillar", "Hall"],
     palette: [[30, 30, 32], [170, 170, 176], [245, 245, 245], [60, 60, 66]], shapes: ["frame", "rect", "octagon"],
     fills: ["noise", "swirl", "gradient", "voronoi"], contents: [], effects: ["sharpen", "contrast"] },
@@ -1373,6 +1549,14 @@ const ALL_THEMES = [...THEMES, ...MATERIALS];
 
 function buildMaterialIdeas(startId: number): any[] {
   const ideas: any[] = [];
+  const metal = new Set(["Rusted Metal", "Brushed Steel", "Cast Iron", "Copper",
+                         "Chrome", "Carbon Fibre", "Circuit Plate"]);
+  const rock = new Set(["Pitted Rock", "Basalt Columns", "Concrete",
+                        "Sandstone", "Bone", "Scorched Earth"]);
+  const fluid = new Set(["Lava Flow", "Magma Crust", "Toxic Sludge",
+                         "Alien Flesh", "Fungal", "Blood Stone", "Ice",
+                         "Crystal", "Obsidian", "Marble"]);
+
   MATERIALS.forEach((theme, themeIndex) => {
     for (let n = 0; n < 40; n++) {
       const id = startId + themeIndex * 40 + n;
@@ -1382,104 +1566,164 @@ function buildMaterialIdeas(startId: number): any[] {
       const name = `${theme.adjectives[n % 8]} ${theme.nouns[Math.floor(n / 8) % 5]}`;
       const palette = theme.palette;
       const base = palette[0], mid = palette[1], bright = palette[2], dark = palette[3];
-      const inset = int(3, 8);
-      const rect: [number, number, number, number] = [inset, inset, 64 - inset, 64 - inset];
-      const shapeKind = pick(theme.shapes);
-      const shape: any = { kind: shapeKind, rect };
-      if (["frame", "grid"].includes(shapeKind)) {
-        shape.thickness = int(14, 36);
-        if (shapeKind === "grid") shape.spacing = int(6, 12);
-      }
-      if (["tshape", "lshape", "ushape", "hshape"].includes(shapeKind)) shape.thickness = int(18, 42);
-      if (shapeKind === "blob") shape.power = 0.7 + random() * 3.5;
-      if (shapeKind === "star" || shapeKind === "gear") { shape.teeth = int(5, 14); shape.depth = int(30, 80); }
-      if (shapeKind === "arrow") { shape.thickness = int(25, 55); shape.direction = pick(["up", "down", "left", "right"]); }
-      if (shapeKind === "chevron") { shape.thickness = int(24, 55); shape.direction = pick(["up", "down"]); }
-      if (shapeKind === "hexagon" || shapeKind === "diamond" || shapeKind === "cross") shape.thickness = int(20, 50);
+      const isMetal = metal.has(theme.name);
+      const isRock = rock.has(theme.name);
+      const isFluid = fluid.has(theme.name);
+      const isRust = theme.name === "Rusted Metal";
 
-      const fillKind = pick(theme.fills);
-      const fill: any = {
-        kind: fillKind, colour: mid, colour2: bright, cells: int(4, 14),
-        angle: int(0, 90), contrast: 1.2 + random() * 2.5,
-        scale: 0.8 + random() * 1.6, speed: 0.4 + random() * 1.6,
-      };
-      const ops: any[] = [];
-      ops.push({ paint: { shape: { kind: "whole" },
-        fill: random() < 0.4
-          ? { kind: pick(["noise", "camo", "carbon", "bricks"]), colour: dark, colour2: base, cells: int(5, 12) }
-          : { kind: "flat", colour: dark } } });
+      const fillSpec = (kind: string, colour: any, colour2: any) => ({
+        kind, colour, colour2,
+        cells: isRock ? int(2, 6) : int(3, 14), angle: int(0, 90),
+        contrast: isRock ? 0.9 + random() * 1.1 : 1.1 + random() * 2.8,
+        scale: 0.6 + random() * 1.8, speed: 0.35 + random() * 1.8,
+      });
+      const baseKind = pick(theme.fills);
+      const ops: any[] = [{
+        paint: { shape: { kind: "whole" },
+                 fill: fillSpec(baseKind,
+                                random() < 0.18 ? dark : (random() < 0.65 ? mid : base),
+                                random() < 0.55 ? mid : bright) },
+      }];
 
-      const main: any = { shape, fill };
-      const seam = int(0, 4);
-      if (seam === 1) {
-        main.border = { width: int(2, 6), style: pick(["bevel", "groove", "double", "dashed", "notch", "raised"]),
-          colour: mid, highlight: bright, shadow: base };
-      } else if (seam === 2) {
-        main.trim = [
-          { side: "in", size: 64, colour: base },
-          { side: "in", size: int(2, 5), colour: pick([mid, bright]), style: pick(["bevel", "groove", "ridge", "gradient"]) },
-          { side: "out", size: int(2, 4), colour: bright, style: pick(["raised", "glow", "pulse"]) },
-        ];
-      } else if (seam === 3) {
-        main.trim = [{ side: "in", size: int(3, 8), colour: mid,
-          style: pick(["double", "dashed", "dotted", "outline", "glow"]) }];
-      }
-      ops.push({ paint: main });
-
-      if (random() < 0.55) {
-        const detailShape = pick(["rect", "capsule", "round", "arrow", "cross", "gear", "diamond"]);
-        const detail: any = {
-          shape: { kind: detailShape, rect: [int(8, 18), int(8, 18), int(46, 58), int(46, 58)], thickness: int(20, 50), radius: 4 },
-          fill: { kind: pick(["flat", "stripes", "dots", "gradient", "checker"]),
-                  colour: bright, colour2: mid, cells: int(3, 8), angle: int(0, 90) },
-          border: { width: 2, style: pick(["raised", "inset", "bevel", "groove", "double"]),
-                    colour: dark, highlight: bright, shadow: base },
-        };
-        ops.push({ paint: detail });
-      }
-
-      if (theme.contents.length && random() < 0.32) {
-        const contentKind = pick(theme.contents);
+      // Fluid materials get irregular pools; rock/metal stay as continuous
+      // surfaces so they read as sheets, not icons or screens.
+      const patches = isFluid ? int(1, 3) : isRust ? int(1, 2) : 0;
+      for (let p = 0; p < patches; p++) {
+        const cx = int(14, 50), cy = int(14, 50);
+        const points: [number, number][] = [];
+        const vertices = int(7, 13);
+        const radius = int(7, 21);
+        for (let v = 0; v < vertices; v++) {
+          const angle = (Math.PI * 2 * v) / vertices + random() * 0.5;
+          const r = radius * (0.32 + random() * 0.75);
+          points.push([cx + Math.cos(angle) * r, cy + Math.sin(angle) * r]);
+        }
+        const overlayKind = pick(isFluid
+          ? ["plasma", "swirl", "voronoi", "noise", "waves"]
+          : isRust ? ["camo", "noise", "halftone"] : theme.fills);
         ops.push({ paint: {
-          shape: { kind: "rect", rect: [int(12, 20), int(12, 20), int(44, 52), int(44, 52)] },
-          fill: { kind: "flat", colour: dark },
-          border: { width: 2, style: "inset", colour: base },
-          content: { kind: contentKind, ink: bright, ink2: mid,
-                     lines: contentKind === "terminal" ? ["> SYS", "OK"] : [],
-                     speed: 0.6 + random() * 1.8 },
+          shape: { kind: "polygon", points },
+          fill: fillSpec(overlayKind,
+            random() < 0.5 ? mid : bright,
+            random() < 0.55 ? bright : base),
         } });
       }
 
-      if (theme.effects.length) {
-        const effect = pick(theme.effects);
-        const params: any = {};
-        if (effect === "emboss") params.strength = 0.4 + random() * 1.6;
-        if (effect === "contrast") params.amount = 0.1 + random() * 0.7;
-        if (effect === "grain") params.amount = 0.01 + random() * 0.05;
-        if (effect === "glow") { params.radius = int(1, 3); params.amount = 0.2 + random() * 0.8; params.colour = bright; }
-        if (effect === "vignette") { params.amount = 0.2 + random() * 0.6; params.colour = base; }
-        ops.push({ [effect]: params });
+      // riveted sheet-metal details (never screens or content)
+      if (isMetal && random() < 0.8) {
+        const rivets: [number, number, number, number][] = [];
+        const step = int(10, 20);
+        for (let y = int(4, 10); y < 61; y += step) {
+          for (let x = int(4, 10); x < 61; x += step) {
+            if (random() < 0.75) {
+              const size = int(1, 3);
+              rivets.push([x, y, x + size, y + size]);
+            }
+          }
+        }
+        if (rivets.length) {
+          ops.push({ paint: {
+            shape: { kind: "mask", rects: rivets },
+            fill: { kind: "flat", colour: random() < 0.7 ? mid : bright },
+          } });
+        }
       }
-      if (random() < 0.3) {
-        const effect = pick(["blur", "sharpen", "tint", "duotone", "dither"]);
+
+      // Bright veins for lava/flesh/ice, dark seams for rock and metal.
+      const veinRects: [number, number, number, number][] = [];
+      if (isFluid && random() < 0.75) {
+        const veins = int(1, 4);
+        const seen = new Set<string>();
+        for (let v = 0; v < veins; v++) {
+          const x0 = int(0, 63), y0 = int(0, 63);
+          const x1 = Math.max(0, Math.min(63, x0 + int(-24, 24)));
+          const y1 = Math.max(0, Math.min(63, y0 + int(-24, 24)));
+          const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+          for (let s = 0; s <= steps; s++) {
+            const t2 = steps === 0 ? 0 : s / steps;
+            const px = Math.round(x0 + (x1 - x0) * t2);
+            const py = Math.round(y0 + (y1 - y0) * t2);
+            const key = `${px},${py}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            veinRects.push([px, py, px + 1, py + 1]);
+          }
+        }
+        if (veinRects.length) {
+          ops.push({ paint: {
+            shape: { kind: "mask", rects: veinRects },
+            fill: { kind: "flat", colour: bright },
+          } });
+        }
+      }
+
+      const guides: [number, number, number, number][] = [];
+      if ((isRock || isMetal) && random() < 0.7) {
+        const cracks = int(1, 4);
+        for (let c = 0; c < cracks; c++) {
+          const x0 = int(0, 63), y0 = int(0, 63);
+          guides.push([
+            x0, y0,
+            Math.max(0, Math.min(63, x0 + int(-30, 30))),
+            Math.max(0, Math.min(63, y0 + int(-30, 30))),
+          ]);
+        }
+        ops.push({ lines: { shade: -int(5, 28), shade_dark: -int(3, 18) } });
+      }
+
+      const effectPool = isMetal
+        ? ["sharpen", "contrast", "emboss", "grain", "tint"]
+        : isRock
+          ? ["emboss", "grain", "contrast", "sharpen"]
+          : ["glow", "contrast", "emboss", "grain", "tint", "sharpen"];
+      const effects = [...new Set([...effectPool,
+        ...theme.effects.filter(effect => effectPool.includes(effect))])];
+      const chosen = new Set<string>();
+      while (chosen.size < int(2, 4)) chosen.add(pick(effects));
+      if (isFluid) chosen.add("glow");
+      if (isMetal) chosen.add(pick(["sharpen", "contrast", "emboss"]));
+      if (isRock) chosen.add(pick(["emboss", "grain"]));
+      for (const effect of chosen) {
         const params: any = {};
-        if (effect === "blur") { params.radius = 1; params.passes = 1; }
-        if (effect === "sharpen") params.amount = 0.2 + random() * 0.7;
-        if (effect === "tint") { params.colour = pick([mid, bright]); params.amount = 0.08 + random() * 0.22; }
-        if (effect === "duotone") { params.colour = base; params.colour2 = bright; }
+        if (effect === "emboss") params.strength = isRock
+          ? 0.4 + random() * 0.9 : 0.5 + random() * 1.6;
+        if (effect === "contrast") params.amount = isRock
+          ? 0.08 + random() * 0.28
+          : isMetal ? 0.1 + random() * 0.4 : 0.1 + random() * 0.7;
+        if (effect === "grain") params.amount = 0.01 + random() * 0.05;
+        if (effect === "glow") {
+          params.radius = int(1, 3); params.amount = 0.25 + random() * 0.8;
+          params.colour = bright;
+        }
+        if (effect === "vignette") {
+          params.amount = 0.15 + random() * 0.55; params.colour = base;
+        }
+        if (effect === "sharpen") params.amount = 0.25 + random() * 0.8;
         if (effect === "dither") params.levels = int(3, 8);
+        if (effect === "tint") {
+          params.colour = pick([mid, bright]); params.amount = 0.05 + random() * 0.18;
+        }
+        if (effect === "duotone") { params.colour = base; params.colour2 = bright; }
+        if (effect === "blur") { params.radius = 1; params.passes = 1; }
         ops.push({ [effect]: params });
       }
 
-      const frames = theme.animated ? int(3, 8) : 1;
+      const frames = theme.animated ? int(4, 8) : 1;
       const manifest = {
         canvas: { width: 64, height: 64 },
         name: `${theme.name} — ${name}`,
-        textures: { material: { frames, seed: `${theme.name}-${name}-${id}`, ops } },
+        textures: {
+          material: {
+            frames,
+            seed: `${theme.name}-${name}-${id}`,
+            guides,
+            ops,
+          },
+        },
       };
       ideas.push({
         id, name, theme: theme.name,
-        description: `${shapeKind} · ${fillKind}${frames > 1 ? ` · ${frames}f` : ""}`,
+        description: `${baseKind} surface${patches ? ` · ${patches} patch${patches === 1 ? "" : "es"}` : ""}${frames > 1 ? ` · ${frames}f` : ""}`,
         manifest, source: JSON.stringify(manifest, null, 2),
       });
     }
