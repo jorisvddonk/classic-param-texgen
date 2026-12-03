@@ -30,6 +30,7 @@ def load(name: str, path) -> Manifest:
     ("paletteanim.json5", 13),
     ("tweens.json5", 2),
     ("mech.json5", 9),
+    ("mech-slots.json5", 20),
 ])
 def test_extended_kind_manifest(name, count, tmp_path):
     from pathlib import Path

@@ -1,0 +1,3320 @@
+{
+  "version": 1,
+  "name": "mech-slots",
+  "canvas": {
+    "width": 64,
+    "height": 64
+  },
+  "palette": {
+    "file": "grey-palette.256",
+    "bits": 6
+  },
+  "textures": {
+    "d1_rock_lunar": {
+      "frames": 1,
+      "seed": "d1_rock_lunar",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                52,
+                58,
+                50
+              ],
+              "colour2": [
+                122,
+                130,
+                114
+              ],
+              "colour3": [
+                28,
+                32,
+                28
+              ],
+              "cells": 6,
+              "contrast": 1.7996898675929514,
+              "octaves": 4,
+              "roughness": 0.543590477004311
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.07053785614260553,
+            "seed": 1101
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.19553490450481675,
+            "cells": 8,
+            "colour": [
+              28,
+              32,
+              28
+            ],
+            "seed": 1101
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.5201839076731696,
+            "angle": 31
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_rock_volcanic": {
+      "frames": 1,
+      "seed": "d1_rock_volcanic",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                58,
+                32,
+                22
+              ],
+              "colour2": [
+                150,
+                72,
+                42
+              ],
+              "colour3": [
+                26,
+                12,
+                10
+              ],
+              "cells": 7,
+              "contrast": 1.4093491907776863,
+              "octaves": 4,
+              "roughness": 0.5827313294429681
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.11335095717956112,
+            "seed": 1102
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.16971793540226077,
+            "cells": 8,
+            "colour": [
+              26,
+              12,
+              10
+            ],
+            "seed": 1102
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.04021118771329482,
+            "dark": [
+              26,
+              12,
+              10
+            ],
+            "light": [
+              150,
+              72,
+              42
+            ],
+            "seed": 1102
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.4003254855643114,
+            "angle": 44
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_rock_ice": {
+      "frames": 1,
+      "seed": "d1_rock_ice",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                46,
+                56,
+                62
+              ],
+              "colour2": [
+                128,
+                146,
+                156
+              ],
+              "colour3": [
+                24,
+                30,
+                36
+              ],
+              "cells": 6,
+              "contrast": 1.5635275740831058,
+              "octaves": 4,
+              "roughness": 0.5562002216381422
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.11764896071373637,
+            "seed": 1103
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.14337772883116728,
+            "cells": 11,
+            "colour": [
+              24,
+              30,
+              36
+            ],
+            "seed": 1103
+          }
+        },
+        {
+          "oxide": {
+            "amount": 0.09915958547889511,
+            "colour": [
+              170,
+              78,
+              34
+            ],
+            "scale": 12,
+            "seed": 1103
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.030382723354784074,
+            "dark": [
+              24,
+              30,
+              36
+            ],
+            "light": [
+              128,
+              146,
+              156
+            ],
+            "seed": 1103
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.38006572314518616,
+            "angle": 42
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_rock_organic": {
+      "frames": 1,
+      "seed": "d1_rock_organic",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                46,
+                56,
+                38
+              ],
+              "colour2": [
+                116,
+                132,
+                84
+              ],
+              "colour3": [
+                24,
+                30,
+                20
+              ],
+              "cells": 6,
+              "contrast": 1.7751674897857528,
+              "octaves": 4,
+              "roughness": 0.5125232171389839
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.10955989521766314,
+            "seed": 1104
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                13,
+                17,
+                27,
+                35
+              ]
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                36,
+                46,
+                28
+              ],
+              "colour2": [
+                98,
+                114,
+                66
+              ],
+              "colour3": [
+                24,
+                30,
+                20
+              ],
+              "cells": 3,
+              "contrast": 1.1,
+              "octaves": 3,
+              "roughness": 0.5
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                3,
+                14,
+                19,
+                23
+              ]
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                36,
+                46,
+                28
+              ],
+              "colour2": [
+                98,
+                114,
+                66
+              ],
+              "colour3": [
+                24,
+                30,
+                20
+              ],
+              "cells": 4,
+              "contrast": 1.1,
+              "octaves": 3,
+              "roughness": 0.5
+            }
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.17333557014016485,
+            "cells": 11,
+            "colour": [
+              24,
+              30,
+              20
+            ],
+            "seed": 1104
+          }
+        },
+        {
+          "oxide": {
+            "amount": 0.12713789014442387,
+            "colour": [
+              170,
+              78,
+              34
+            ],
+            "scale": 8,
+            "seed": 1104
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.044496848411833226,
+            "dark": [
+              24,
+              30,
+              20
+            ],
+            "light": [
+              116,
+              132,
+              84
+            ],
+            "seed": 1104
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.527500395968208,
+            "angle": 48
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_rock_basalt": {
+      "frames": 1,
+      "seed": "d1_rock_basalt",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                34,
+                34,
+                30
+              ],
+              "colour2": [
+                96,
+                92,
+                84
+              ],
+              "colour3": [
+                16,
+                16,
+                14
+              ],
+              "cells": 8,
+              "contrast": 1.3894442347739022,
+              "octaves": 4,
+              "roughness": 0.5634686460329222
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.06721294015868927,
+            "seed": 1105
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                26,
+                28,
+                47,
+                40
+              ]
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                24,
+                24,
+                20
+              ],
+              "colour2": [
+                78,
+                74,
+                66
+              ],
+              "colour3": [
+                16,
+                16,
+                14
+              ],
+              "cells": 4,
+              "contrast": 1.1,
+              "octaves": 3,
+              "roughness": 0.5
+            }
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.2194417860237097,
+            "cells": 8,
+            "colour": [
+              16,
+              16,
+              14
+            ],
+            "seed": 1105
+          }
+        },
+        {
+          "oxide": {
+            "amount": 0.10188487603977261,
+            "colour": [
+              170,
+              78,
+              34
+            ],
+            "scale": 11,
+            "seed": 1105
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.0430518968505477,
+            "dark": [
+              16,
+              16,
+              14
+            ],
+            "light": [
+              96,
+              92,
+              84
+            ],
+            "seed": 1105
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.3586143038514797,
+            "angle": 40
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_rock_lunar_cracked": {
+      "frames": 1,
+      "seed": "d1_rock_lunar_cracked",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                52,
+                58,
+                50
+              ],
+              "colour2": [
+                122,
+                130,
+                114
+              ],
+              "colour3": [
+                28,
+                32,
+                28
+              ],
+              "cells": 6,
+              "contrast": 1.4997484704639739,
+              "octaves": 4,
+              "roughness": 0.6192108187989718
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.11780346906342776,
+            "seed": 1106
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                36,
+                10,
+                51,
+                27
+              ]
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                42,
+                48,
+                40
+              ],
+              "colour2": [
+                104,
+                112,
+                96
+              ],
+              "colour3": [
+                28,
+                32,
+                28
+              ],
+              "cells": 3,
+              "contrast": 1.1,
+              "octaves": 3,
+              "roughness": 0.5
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                36,
+                23,
+                48,
+                36
+              ]
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                42,
+                48,
+                40
+              ],
+              "colour2": [
+                104,
+                112,
+                96
+              ],
+              "colour3": [
+                28,
+                32,
+                28
+              ],
+              "cells": 6,
+              "contrast": 1.1,
+              "octaves": 3,
+              "roughness": 0.5
+            }
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.1346027932773815,
+            "cells": 8,
+            "colour": [
+              28,
+              32,
+              28
+            ],
+            "seed": 1106
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.036259221002765754,
+            "dark": [
+              28,
+              32,
+              28
+            ],
+            "light": [
+              122,
+              130,
+              114
+            ],
+            "seed": 1106
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.35545230742588685,
+            "angle": 26
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_rock_tech": {
+      "frames": 1,
+      "seed": "d1_rock_tech",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                48,
+                50,
+                52
+              ],
+              "colour2": [
+                120,
+                124,
+                128
+              ],
+              "colour3": [
+                24,
+                26,
+                30
+              ],
+              "cells": 7,
+              "contrast": 1.7018757020153057,
+              "octaves": 4,
+              "roughness": 0.5505841725904883
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.102019037392307,
+            "seed": 1107
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.22831253475911834,
+            "cells": 8,
+            "colour": [
+              24,
+              26,
+              30
+            ],
+            "seed": 1107
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.4191776160366313,
+            "angle": 42
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_rock_copper": {
+      "frames": 1,
+      "seed": "d1_rock_copper",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                70,
+                46,
+                34
+              ],
+              "colour2": [
+                150,
+                100,
+                72
+              ],
+              "colour3": [
+                34,
+                20,
+                14
+              ],
+              "cells": 5,
+              "contrast": 1.6345479256394024,
+              "octaves": 4,
+              "roughness": 0.566251176257354
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.11028196468555226,
+            "seed": 1108
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                11,
+                34,
+                30,
+                46
+              ]
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                60,
+                36,
+                24
+              ],
+              "colour2": [
+                132,
+                82,
+                54
+              ],
+              "colour3": [
+                34,
+                20,
+                14
+              ],
+              "cells": 3,
+              "contrast": 1.1,
+              "octaves": 3,
+              "roughness": 0.5
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                37,
+                45,
+                46
+              ]
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                60,
+                36,
+                24
+              ],
+              "colour2": [
+                132,
+                82,
+                54
+              ],
+              "colour3": [
+                34,
+                20,
+                14
+              ],
+              "cells": 3,
+              "contrast": 1.1,
+              "octaves": 3,
+              "roughness": 0.5
+            }
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.2214352983710522,
+            "cells": 11,
+            "colour": [
+              34,
+              20,
+              14
+            ],
+            "seed": 1108
+          }
+        },
+        {
+          "oxide": {
+            "amount": 0.2684730094886633,
+            "colour": [
+              170,
+              78,
+              34
+            ],
+            "scale": 9,
+            "seed": 1108
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.031161583043729568,
+            "dark": [
+              34,
+              20,
+              14
+            ],
+            "light": [
+              150,
+              100,
+              72
+            ],
+            "seed": 1108
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.4600092907264844,
+            "angle": 32
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_rock_grey": {
+      "frames": 1,
+      "seed": "d1_rock_grey",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                56,
+                56,
+                54
+              ],
+              "colour2": [
+                132,
+                132,
+                128
+              ],
+              "colour3": [
+                30,
+                30,
+                28
+              ],
+              "cells": 6,
+              "contrast": 1.7844315518976464,
+              "octaves": 4,
+              "roughness": 0.5752477530330944
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.09594723904411276,
+            "seed": 1109
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.218780616243336,
+            "cells": 10,
+            "colour": [
+              30,
+              30,
+              28
+            ],
+            "seed": 1109
+          }
+        },
+        {
+          "oxide": {
+            "amount": 0.07822519003817328,
+            "colour": [
+              170,
+              78,
+              34
+            ],
+            "scale": 12,
+            "seed": 1109
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.3641600398830922,
+            "angle": 53
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_rock_blue": {
+      "frames": 1,
+      "seed": "d1_rock_blue",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                36,
+                44,
+                54
+              ],
+              "colour2": [
+                96,
+                116,
+                132
+              ],
+              "colour3": [
+                18,
+                22,
+                30
+              ],
+              "cells": 6,
+              "contrast": 1.6329453761153434,
+              "octaves": 4,
+              "roughness": 0.5103164491059317
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.10431587371083334,
+            "seed": 1110
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                17,
+                5,
+                34,
+                17
+              ]
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                26,
+                34,
+                44
+              ],
+              "colour2": [
+                78,
+                98,
+                114
+              ],
+              "colour3": [
+                18,
+                22,
+                30
+              ],
+              "cells": 6,
+              "contrast": 1.1,
+              "octaves": 3,
+              "roughness": 0.5
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                36,
+                25,
+                53,
+                42
+              ]
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                26,
+                34,
+                44
+              ],
+              "colour2": [
+                78,
+                98,
+                114
+              ],
+              "colour3": [
+                18,
+                22,
+                30
+              ],
+              "cells": 5,
+              "contrast": 1.1,
+              "octaves": 3,
+              "roughness": 0.5
+            }
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.17227778681922604,
+            "cells": 8,
+            "colour": [
+              18,
+              22,
+              30
+            ],
+            "seed": 1110
+          }
+        },
+        {
+          "oxide": {
+            "amount": 0.13621651030991677,
+            "colour": [
+              170,
+              78,
+              34
+            ],
+            "scale": 8,
+            "seed": 1110
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.02373878156078072,
+            "dark": [
+              18,
+              22,
+              30
+            ],
+            "light": [
+              96,
+              116,
+              132
+            ],
+            "seed": 1110
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.3646453987011377,
+            "angle": 45
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_metal_panel": {
+      "frames": 1,
+      "seed": "d1_metal_panel",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                90,
+                96,
+                100
+              ],
+              "colour2": [
+                162,
+                168,
+                172
+              ],
+              "colour3": [
+                26,
+                28,
+                32
+              ],
+              "cells": 4,
+              "contrast": 1.1
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.039425245508666044,
+            "seed": 2101
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.3,
+            "angle": 90
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                35,
+                26
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                84,
+                90,
+                94
+              ],
+              "colour2": [
+                114,
+                120,
+                124
+              ],
+              "colour3": [
+                26,
+                28,
+                32
+              ],
+              "cells": 35
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                86,
+                92,
+                96
+              ],
+              "highlight": [
+                184,
+                190,
+                194
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                37,
+                0,
+                64,
+                26
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                84,
+                90,
+                94
+              ],
+              "colour2": [
+                106,
+                112,
+                116
+              ],
+              "colour3": [
+                26,
+                28,
+                32
+              ],
+              "cells": 27
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                86,
+                92,
+                96
+              ],
+              "highlight": [
+                184,
+                190,
+                194
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                28,
+                35,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                84,
+                90,
+                94
+              ],
+              "colour2": [
+                136,
+                142,
+                146
+              ],
+              "colour3": [
+                26,
+                28,
+                32
+              ],
+              "cells": 35
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                86,
+                92,
+                96
+              ],
+              "highlight": [
+                184,
+                190,
+                194
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "scratches": {
+            "count": 2,
+            "length": 15,
+            "colour": [
+              166,
+              172,
+              176
+            ],
+            "seed": 2101
+          }
+        },
+        {
+          "stains": {
+            "count": 2,
+            "size": 13,
+            "colour": [
+              32,
+              34,
+              38
+            ],
+            "amount": 0.30301753980642204,
+            "seed": 2101
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_metal_pipe": {
+      "frames": 1,
+      "seed": "d1_metal_pipe",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                80,
+                86,
+                90
+              ],
+              "colour2": [
+                152,
+                158,
+                162
+              ],
+              "colour3": [
+                24,
+                26,
+                30
+              ],
+              "cells": 4,
+              "contrast": 1.1
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.03100872542002607,
+            "seed": 2102
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.3,
+            "angle": 90
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                30,
+                28
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                74,
+                80,
+                84
+              ],
+              "colour2": [
+                96,
+                102,
+                106
+              ],
+              "colour3": [
+                24,
+                26,
+                30
+              ],
+              "cells": 30
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                76,
+                82,
+                86
+              ],
+              "highlight": [
+                174,
+                180,
+                184
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                30,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "pipes",
+              "colour": [
+                74,
+                80,
+                84
+              ],
+              "colour2": [
+                114,
+                120,
+                124
+              ],
+              "colour3": [
+                24,
+                26,
+                30
+              ],
+              "cells": 32
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                76,
+                82,
+                86
+              ],
+              "highlight": [
+                174,
+                180,
+                184
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "stains": {
+            "count": 1,
+            "size": 12,
+            "colour": [
+              30,
+              32,
+              36
+            ],
+            "amount": 0.3228604847323084,
+            "seed": 2102
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_metal_grate": {
+      "frames": 1,
+      "seed": "d1_metal_grate",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                70,
+                76,
+                80
+              ],
+              "colour2": [
+                142,
+                148,
+                152
+              ],
+              "colour3": [
+                20,
+                22,
+                26
+              ],
+              "cells": 4,
+              "contrast": 1.1
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.040560616117722346,
+            "seed": 2103
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.3,
+            "angle": 90
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                30,
+                23
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                64,
+                70,
+                74
+              ],
+              "colour2": [
+                116,
+                122,
+                126
+              ],
+              "colour3": [
+                20,
+                22,
+                26
+              ],
+              "cells": 30
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                66,
+                72,
+                76
+              ],
+              "highlight": [
+                164,
+                170,
+                174
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                64,
+                23
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                64,
+                70,
+                74
+              ],
+              "colour2": [
+                126,
+                132,
+                136
+              ],
+              "colour3": [
+                20,
+                22,
+                26
+              ],
+              "cells": 32
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                66,
+                72,
+                76
+              ],
+              "highlight": [
+                164,
+                170,
+                174
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                25,
+                30,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "grate",
+              "colour": [
+                64,
+                70,
+                74
+              ],
+              "colour2": [
+                94,
+                100,
+                104
+              ],
+              "colour3": [
+                20,
+                22,
+                26
+              ],
+              "cells": 30
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                66,
+                72,
+                76
+              ],
+              "highlight": [
+                164,
+                170,
+                174
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                25,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                64,
+                70,
+                74
+              ],
+              "colour2": [
+                86,
+                92,
+                96
+              ],
+              "colour3": [
+                20,
+                22,
+                26
+              ],
+              "cells": 32
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                66,
+                72,
+                76
+              ],
+              "highlight": [
+                164,
+                170,
+                174
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "scratches": {
+            "count": 5,
+            "length": 12,
+            "colour": [
+              146,
+              152,
+              156
+            ],
+            "seed": 2103
+          }
+        },
+        {
+          "stains": {
+            "count": 1,
+            "size": 9,
+            "colour": [
+              26,
+              28,
+              32
+            ],
+            "amount": 0.3708166081496322,
+            "seed": 2103
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_steel_plate": {
+      "frames": 1,
+      "seed": "d1_steel_plate",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                112,
+                118,
+                122
+              ],
+              "colour2": [
+                184,
+                190,
+                194
+              ],
+              "colour3": [
+                30,
+                32,
+                36
+              ],
+              "cells": 4,
+              "contrast": 1.1
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.028666267920193694,
+            "seed": 2104
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.3,
+            "angle": 90
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                27,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                106,
+                112,
+                116
+              ],
+              "colour2": [
+                128,
+                134,
+                138
+              ],
+              "colour3": [
+                30,
+                32,
+                36
+              ],
+              "cells": 27
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                108,
+                114,
+                118
+              ],
+              "highlight": [
+                206,
+                212,
+                216
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                29,
+                0,
+                64,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                106,
+                112,
+                116
+              ],
+              "colour2": [
+                158,
+                164,
+                168
+              ],
+              "colour3": [
+                30,
+                32,
+                36
+              ],
+              "cells": 35
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                108,
+                114,
+                118
+              ],
+              "highlight": [
+                206,
+                212,
+                216
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                33,
+                27,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                106,
+                112,
+                116
+              ],
+              "colour2": [
+                146,
+                152,
+                156
+              ],
+              "colour3": [
+                30,
+                32,
+                36
+              ],
+              "cells": 27
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                108,
+                114,
+                118
+              ],
+              "highlight": [
+                206,
+                212,
+                216
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_rusted_plate": {
+      "frames": 1,
+      "seed": "d1_rusted_plate",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                104,
+                54,
+                14
+              ],
+              "colour2": [
+                176,
+                126,
+                86
+              ],
+              "colour3": [
+                38,
+                24,
+                18
+              ],
+              "cells": 4,
+              "contrast": 1.1
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02792284944716912,
+            "seed": 2105
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.3,
+            "angle": 90
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                35,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "rust",
+              "colour": [
+                110,
+                60,
+                20
+              ],
+              "colour2": [
+                146,
+                96,
+                56
+              ],
+              "colour3": [
+                48,
+                34,
+                28
+              ],
+              "cells": 35
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                100,
+                50,
+                10
+              ],
+              "highlight": [
+                198,
+                148,
+                108
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                34,
+                35,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "rust",
+              "colour": [
+                110,
+                60,
+                20
+              ],
+              "colour2": [
+                146,
+                96,
+                56
+              ],
+              "colour3": [
+                48,
+                34,
+                28
+              ],
+              "cells": 35
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                100,
+                50,
+                10
+              ],
+              "highlight": [
+                198,
+                148,
+                108
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                37,
+                34,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "rust",
+              "colour": [
+                110,
+                60,
+                20
+              ],
+              "colour2": [
+                146,
+                96,
+                56
+              ],
+              "colour3": [
+                48,
+                34,
+                28
+              ],
+              "cells": 27
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                100,
+                50,
+                10
+              ],
+              "highlight": [
+                198,
+                148,
+                108
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "scratches": {
+            "count": 5,
+            "length": 13,
+            "colour": [
+              180,
+              130,
+              90
+            ],
+            "seed": 2105
+          }
+        },
+        {
+          "stains": {
+            "count": 1,
+            "size": 13,
+            "colour": [
+              44,
+              30,
+              24
+            ],
+            "amount": 0.2578325570704944,
+            "seed": 2105
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_metal_panel_dark": {
+      "frames": 1,
+      "seed": "d1_metal_panel_dark",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                74,
+                80,
+                84
+              ],
+              "colour2": [
+                146,
+                152,
+                156
+              ],
+              "colour3": [
+                22,
+                24,
+                28
+              ],
+              "cells": 4,
+              "contrast": 1.1
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.03262997875848045,
+            "seed": 2106
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.3,
+            "angle": 90
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                31,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                68,
+                74,
+                78
+              ],
+              "colour2": [
+                90,
+                96,
+                100
+              ],
+              "colour3": [
+                22,
+                24,
+                28
+              ],
+              "cells": 31
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                70,
+                76,
+                80
+              ],
+              "highlight": [
+                168,
+                174,
+                178
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                0,
+                64,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                68,
+                74,
+                78
+              ],
+              "colour2": [
+                108,
+                114,
+                118
+              ],
+              "colour3": [
+                22,
+                24,
+                28
+              ],
+              "cells": 31
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                70,
+                76,
+                80
+              ],
+              "highlight": [
+                168,
+                174,
+                178
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                34,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                68,
+                74,
+                78
+              ],
+              "colour2": [
+                130,
+                136,
+                140
+              ],
+              "colour3": [
+                22,
+                24,
+                28
+              ],
+              "cells": 31
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                70,
+                76,
+                80
+              ],
+              "highlight": [
+                168,
+                174,
+                178
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_metal_vent": {
+      "frames": 1,
+      "seed": "d1_metal_vent",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                86,
+                92,
+                96
+              ],
+              "colour2": [
+                158,
+                164,
+                168
+              ],
+              "colour3": [
+                24,
+                26,
+                30
+              ],
+              "cells": 4,
+              "contrast": 1.1
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.04051159322727876,
+            "seed": 2107
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.3,
+            "angle": 90
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                32,
+                33
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                80,
+                86,
+                90
+              ],
+              "colour2": [
+                142,
+                148,
+                152
+              ],
+              "colour3": [
+                24,
+                26,
+                30
+              ],
+              "cells": 32
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                82,
+                88,
+                92
+              ],
+              "highlight": [
+                180,
+                186,
+                190
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                34,
+                0,
+                64,
+                33
+              ]
+            },
+            "fill": {
+              "kind": "vent",
+              "colour": [
+                80,
+                86,
+                90
+              ],
+              "colour2": [
+                142,
+                148,
+                152
+              ],
+              "colour3": [
+                24,
+                26,
+                30
+              ],
+              "cells": 30
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                82,
+                88,
+                92
+              ],
+              "highlight": [
+                180,
+                186,
+                190
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                35,
+                32,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                80,
+                86,
+                90
+              ],
+              "colour2": [
+                142,
+                148,
+                152
+              ],
+              "colour3": [
+                24,
+                26,
+                30
+              ],
+              "cells": 32
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                82,
+                88,
+                92
+              ],
+              "highlight": [
+                180,
+                186,
+                190
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "scratches": {
+            "count": 4,
+            "length": 16,
+            "colour": [
+              162,
+              168,
+              172
+            ],
+            "seed": 2107
+          }
+        },
+        {
+          "stains": {
+            "count": 2,
+            "size": 13,
+            "colour": [
+              30,
+              32,
+              36
+            ],
+            "amount": 0.3895761786744659,
+            "seed": 2107
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_metal_hex": {
+      "frames": 1,
+      "seed": "d1_metal_hex",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                84,
+                90,
+                94
+              ],
+              "colour2": [
+                156,
+                162,
+                166
+              ],
+              "colour3": [
+                22,
+                24,
+                28
+              ],
+              "cells": 4,
+              "contrast": 1.1
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.0407843211132667,
+            "seed": 2108
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.3,
+            "angle": 90
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                35,
+                0,
+                64,
+                24
+              ]
+            },
+            "fill": {
+              "kind": "hexPlate",
+              "colour": [
+                78,
+                84,
+                88
+              ],
+              "colour2": [
+                118,
+                124,
+                128
+              ],
+              "colour3": [
+                22,
+                24,
+                28
+              ],
+              "cells": 12
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                80,
+                86,
+                90
+              ],
+              "highlight": [
+                178,
+                184,
+                188
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                26,
+                33,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "hexPlate",
+              "colour": [
+                78,
+                84,
+                88
+              ],
+              "colour2": [
+                100,
+                106,
+                110
+              ],
+              "colour3": [
+                22,
+                24,
+                28
+              ],
+              "cells": 12
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                80,
+                86,
+                90
+              ],
+              "highlight": [
+                178,
+                184,
+                188
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                35,
+                26,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                78,
+                84,
+                88
+              ],
+              "colour2": [
+                118,
+                124,
+                128
+              ],
+              "colour3": [
+                22,
+                24,
+                28
+              ],
+              "cells": 29
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                80,
+                86,
+                90
+              ],
+              "highlight": [
+                178,
+                184,
+                188
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "scratches": {
+            "count": 2,
+            "length": 16,
+            "colour": [
+              160,
+              166,
+              170
+            ],
+            "seed": 2108
+          }
+        },
+        {
+          "stains": {
+            "count": 2,
+            "size": 9,
+            "colour": [
+              28,
+              30,
+              34
+            ],
+            "amount": 0.2584070954530502,
+            "seed": 2108
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_steel_dark": {
+      "frames": 1,
+      "seed": "d1_steel_dark",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                84,
+                90,
+                94
+              ],
+              "colour2": [
+                156,
+                162,
+                166
+              ],
+              "colour3": [
+                24,
+                26,
+                30
+              ],
+              "cells": 4,
+              "contrast": 1.1
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.032912645718789726,
+            "seed": 2109
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.3,
+            "angle": 90
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                29,
+                30
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                78,
+                84,
+                88
+              ],
+              "colour2": [
+                100,
+                106,
+                110
+              ],
+              "colour3": [
+                24,
+                26,
+                30
+              ],
+              "cells": 29
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                80,
+                86,
+                90
+              ],
+              "highlight": [
+                178,
+                184,
+                188
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                31,
+                0,
+                64,
+                30
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                78,
+                84,
+                88
+              ],
+              "colour2": [
+                130,
+                136,
+                140
+              ],
+              "colour3": [
+                24,
+                26,
+                30
+              ],
+              "cells": 33
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                80,
+                86,
+                90
+              ],
+              "highlight": [
+                178,
+                184,
+                188
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                32,
+                29,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                78,
+                84,
+                88
+              ],
+              "colour2": [
+                140,
+                146,
+                150
+              ],
+              "colour3": [
+                24,
+                26,
+                30
+              ],
+              "cells": 29
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                80,
+                86,
+                90
+              ],
+              "highlight": [
+                178,
+                184,
+                188
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                31,
+                32,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                78,
+                84,
+                88
+              ],
+              "colour2": [
+                118,
+                124,
+                128
+              ],
+              "colour3": [
+                24,
+                26,
+                30
+              ],
+              "cells": 33
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                80,
+                86,
+                90
+              ],
+              "highlight": [
+                178,
+                184,
+                188
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "scratches": {
+            "count": 4,
+            "length": 10,
+            "colour": [
+              160,
+              166,
+              170
+            ],
+            "seed": 2109
+          }
+        },
+        {
+          "stains": {
+            "count": 2,
+            "size": 8,
+            "colour": [
+              30,
+              32,
+              36
+            ],
+            "amount": 0.2650689246032457,
+            "seed": 2109
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "d1_rusted_grate": {
+      "frames": 1,
+      "seed": "d1_rusted_grate",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                110,
+                62,
+                22
+              ],
+              "colour2": [
+                182,
+                134,
+                94
+              ],
+              "colour3": [
+                40,
+                26,
+                18
+              ],
+              "cells": 4,
+              "contrast": 1.1
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.027271996919394335,
+            "seed": 2110
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.3,
+            "angle": 90
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                31,
+                30,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "rust",
+              "colour": [
+                116,
+                68,
+                28
+              ],
+              "colour2": [
+                152,
+                104,
+                64
+              ],
+              "colour3": [
+                50,
+                36,
+                28
+              ],
+              "cells": 30
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                106,
+                58,
+                18
+              ],
+              "highlight": [
+                204,
+                156,
+                116
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "scratches": {
+            "count": 2,
+            "length": 13,
+            "colour": [
+              186,
+              138,
+              98
+            ],
+            "seed": 2110
+          }
+        },
+        {
+          "stains": {
+            "count": 2,
+            "size": 11,
+            "colour": [
+              46,
+              32,
+              24
+            ],
+            "amount": 0.33763625195021774,
+            "seed": 2110
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  }
+}

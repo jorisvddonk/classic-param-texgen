@@ -17,6 +17,8 @@ const root = resolve(web, "..");
 
 const palette = await readFile(join(root, "manifests", "example-palette.256"));
 const paletteB64 = palette.toString("base64");
+const d1Palette = await readFile(join(root, "manifests", "grey-palette.256"));
+const d1PaletteB64 = d1Palette.toString("base64");
 
 await build({
   entryPoints: [join(web, "src", "docs", "playground.ts")],
@@ -27,6 +29,7 @@ await build({
   legalComments: "none",
   define: {
     __PALETTE_B64__: JSON.stringify(paletteB64),
+    __GREY_PALETTE_B64__: JSON.stringify(d1PaletteB64),
   },
   outfile: join(root, "docs", "src", "playground.js"),
   logLevel: "warning",

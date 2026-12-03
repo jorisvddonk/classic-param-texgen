@@ -11,6 +11,7 @@ import {
 } from "../engine/index";
 
 declare const __PALETTE_B64__: string;
+declare const __GREY_PALETTE_B64__: string;
 
 type Tri = [number, number, number];
 
@@ -25,8 +26,11 @@ function bytesFromBase64(text: string): Uint8Array {
 
 const DEFAULT_BITS = 6;
 const DEFAULT_TABLE = tableFromBytes(bytesFromBase64(__PALETTE_B64__), DEFAULT_BITS);
+const GREY_TABLE = tableFromBytes(bytesFromBase64(__GREY_PALETTE_B64__), 6);
 
 function tableFor(manifest: any) {
+  const file = String(manifest?.palette?.file ?? "");
+  if (file.includes("d1-palette")) return GREY_TABLE;
   const colours = manifest?.palette?.colours;
   if (Array.isArray(colours) && colours.length === 256) {
     return tableFromColours(colours as Tri[], manifest.palette.bits ?? DEFAULT_BITS);
@@ -1692,8 +1696,49 @@ const SURFACE_THEMES = [
     fills: ["steel", "panels"] },
 ];
 
+const ROCK_THEMES = [
+  // Rock: fine mottled grain measured from the -- rock rock samples.
+  { name: "rock Lunar Rock", recipe: "rock",
+    adjectives: ["Lunar", "Grey", "Dust", "Pale", "Rough"],
+    nouns: ["Wall", "Floor"],
+    base: [52, 58, 50], mid: [122, 130, 114], dark: [28, 32, 28] },
+  { name: "rock Volcanic Rock", recipe: "rock",
+    adjectives: ["Volcanic", "Molten", "Scorched", "Red", "Cracked"],
+    nouns: ["Wall", "Floor"],
+    base: [58, 32, 22], mid: [150, 72, 42], dark: [26, 12, 10],
+    oxide: 0.22 },
+  { name: "rock Ice Rock", recipe: "rock",
+    adjectives: ["Ice", "Frozen", "Blue", "Cold", "Glacial"],
+    nouns: ["Wall", "Floor"],
+    base: [46, 56, 62], mid: [128, 146, 156], dark: [24, 30, 36] },
+  { name: "rock Organic Rock", recipe: "rock",
+    adjectives: ["Organic", "Moss", "Alien", "Olive", "Wet"],
+    nouns: ["Wall", "Floor"],
+    base: [46, 56, 38], mid: [116, 132, 84], dark: [24, 30, 20] },
+  { name: "rock Basalt Rock", recipe: "rock",
+    adjectives: ["Basalt", "Dark", "Deep", "Hard", "Black"],
+    nouns: ["Wall", "Floor"],
+    base: [34, 34, 30], mid: [96, 92, 84], dark: [16, 16, 14] },
+  // Metal: large bright plates with thin seams, as in the -- rock metal set.
+  { name: "rock Metal Panel", recipe: "plates",
+    adjectives: ["Panel", "Riveted", "Plated", "Seamed", "Grey"],
+    nouns: ["Wall", "Floor"], base: [132, 138, 142], dark: [26, 28, 32] },
+  { name: "rock Metal Pipe", recipe: "pipes",
+    adjectives: ["Pipe", "Conduit", "Coupled", "Service", "Heavy"],
+    nouns: ["Wall", "Floor"], base: [122, 128, 132], dark: [24, 26, 30] },
+  { name: "rock Metal Grate", recipe: "grate",
+    adjectives: ["Grate", "Vented", "Walkway", "Mesh", "Industrial"],
+    nouns: ["Wall", "Floor"], base: [112, 118, 122], dark: [20, 22, 26] },
+  { name: "rock Steel Plate", recipe: "steel",
+    adjectives: ["Steel", "Brushed", "Cold", "Armoured", "Bright"],
+    nouns: ["Plate", "Bulkhead"], base: [154, 160, 164], dark: [30, 32, 36] },
+  { name: "rock Rusted Plate", recipe: "rust",
+    adjectives: ["Rusted", "Oxide", "Worn", "Corroded", "Old"],
+    nouns: ["Plate", "Bulkhead"], base: [146, 96, 56], dark: [38, 24, 18] },
+];
+
 const ALL_THEMES = [...THEMES, ...MATERIALS, ...NATURAL_THEMES,
-                     ...MECH_THEMES, ...SURFACE_THEMES];
+                     ...MECH_THEMES, ...SURFACE_THEMES, ...ROCK_THEMES];
 
 function buildMaterialIdeas(startId: number): any[] {
   const ideas: any[] = [];
@@ -2076,6 +2121,133 @@ function mixColour(a: any, b: any, t: number) {
           a[2] + (b[2] - a[2]) * t];
 }
 
+function rockShade(colour: number[], delta: number): number[] {
+  return colour.map((v) => Math.max(0, Math.min(255, Math.round(v + delta))));
+}
+
+function rockPaint(fill: any, shape: any = { kind: "whole" }, extra: any = {}) {
+  return { paint: { shape, fill, ...extra } };
+}
+
+// Contrasting rock: a fine 2x2 grain plus larger mottling, the way the --
+// rock rock slots read.  Grain is added as an effect so the underlying field
+// keeps broad shading instead of turning into pixel confetti.
+function d1RockOps(theme: any, random: () => number, id: number) {
+  const int = (lo: number, hi: number) => lo + Math.floor(random() * (hi - lo + 1));
+  const base = theme.base, mid = theme.mid, dark = theme.dark;
+  const ops: any[] = [
+    rockPaint({ kind: "rock", colour: base, colour2: mid, colour3: dark,
+              cells: int(5, 8), contrast: 1.35 + random() * 0.45,
+              octaves: 4, roughness: 0.5 + random() * 0.12 }),
+    { grain: { amount: 0.06 + random() * 0.06, seed: id } },
+  ];
+  // One or two mineral patches break the field without looking like plates.
+  const patches = random() < 0.55 ? int(1, 2) : 0;
+  for (let i = 0; i < patches; i++) {
+    const y = int(2, 40), h = int(8, 18), x = int(0, 40), w = int(12, 24);
+    ops.push(rockPaint({
+      kind: "rock", colour: rockShade(base, -10), colour2: rockShade(mid, -18),
+      colour3: dark, cells: int(3, 6), contrast: 1.1, octaves: 3,
+      roughness: 0.5,
+    }, { kind: "rect", rect: [x, y, Math.min(64, x + w), Math.min(64, y + h)] }));
+  }
+  ops.push({ cracks: { amount: 0.12 + random() * 0.12, cells: int(8, 12),
+                       colour: dark, seed: id } });
+  const oxide = theme.oxide ?? 0.08;
+  if (random() < 0.7) {
+    ops.push({ oxide: { amount: oxide + random() * 0.10,
+                        colour: [170, 78, 34], scale: int(8, 12), seed: id } });
+  }
+  if (random() < 0.5) {
+    ops.push({ speckle: { amount: 0.02 + random() * 0.03, dark, light: mid,
+                          seed: id } });
+  }
+  ops.push({ relief: { strength: 0.35 + random() * 0.2, angle: int(25, 55) } });
+  ops.push({ tile: { blend: 8 } });
+  return ops;
+}
+
+// Metal: two large plate rows and columns with thin bevel seams, applied on
+// top of a vertical brushed base.  This is the dominant -- rock metal read.
+function d1PlateOps(theme: any, random: () => number, id: number) {
+  const int = (lo: number, hi: number) => lo + Math.floor(random() * (hi - lo + 1));
+  const pick = <T,>(list: T[]): T => list[Math.floor(random() * list.length)];
+  const base = theme.base, dark = theme.dark;
+  const ops: any[] = [
+    rockPaint({ kind: "steel", colour: rockShade(base, -42), colour2: rockShade(base, 30),
+              colour3: dark, cells: 4, contrast: 1.1 }),
+    { grain: { amount: 0.025 + random() * 0.02, seed: id } },
+    { relief: { strength: 0.3, angle: 90 } },
+  ];
+  const sx = 30 + int(-4, 6), sy = 28 + int(-4, 6);
+  const xs = [0, sx, 64], ys = [0, sy, 64];
+  const inset = 1;
+  for (let row = 0; row < 2; row++) {
+    for (let col = 0; col < 2; col++) {
+      if (random() < 0.18) continue;
+      const x0 = xs[col] + (col ? inset : 0);
+      const x1 = xs[col + 1] - (col < 1 ? inset : 0);
+      const y0 = ys[row] + (row ? inset : 0);
+      const y1 = ys[row + 1] - (row < 1 ? inset : 0);
+      const tone = rockShade(base, pick([-18, -8, 4, 14, -26]));
+      let kind = "panels";
+      if (theme.recipe === "pipes" && random() < 0.45) kind = "pipes";
+      else if (theme.recipe === "grate" && random() < 0.45) kind = "grate";
+      else if (random() < 0.10) kind = "vent";
+      const fill: any = { kind, colour: rockShade(base, -48), colour2: tone,
+                          colour3: dark, cells: Math.max(12, x1 - x0) };
+      if (theme.recipe === "rust") {
+        fill.kind = "rust";
+        fill.colour = rockShade(base, -36);
+        fill.colour2 = base;
+        fill.colour3 = rockShade(dark, 10);
+      }
+      ops.push(rockPaint(fill, { kind: "rect", rect: [x0, y0, x1, y1] },
+        { border: { width: 1, style: "bevel", colour: rockShade(base, -46),
+                    highlight: rockShade(base, 52), shadow: [20, 22, 26] } }));
+    }
+  }
+  if (random() < 0.7) {
+    ops.push({ scratches: { count: int(2, 5), length: int(8, 16),
+                            colour: rockShade(base, 34), seed: id } });
+  }
+  if (random() < 0.55) {
+    ops.push({ stains: { count: int(1, 2), size: int(8, 13),
+                         colour: rockShade(dark, 6), amount: 0.25 + random() * 0.15,
+                         seed: id } });
+  }
+  if (theme.recipe === "rust" && random() < 0.7) {
+    ops.push({ oxide: { amount: 0.22 + random() * 0.16,
+                        colour: [160, 74, 30], scale: 10, seed: id } });
+  }
+  ops.push({ tile: { blend: 8 } });
+  return ops;
+}
+
+function buildRockIdeas(startId: number): any[] {
+  const ideas: any[] = [];
+  ROCK_THEMES.forEach((theme, themeIndex) => {
+    for (let n = 0; n < 10; n++) {
+      const id = startId + themeIndex * 10 + n;
+      const random = mulberry32(0xD1D1D1rock ^ (id * 2246822519));
+      const name = `${theme.adjectives[n % 5]} ${theme.nouns[Math.floor(n / 5) % 2]}`;
+      const ops = theme.recipe === "rock"
+        ? d1RockOps(theme, random, id)
+        : d1PlateOps(theme, random, id);
+      const manifest = {
+        canvas: { width: 64, height: 64 },
+        name: `${theme.name} — ${name}`,
+        palette: { file: "grey-palette.256", bits: 6 },
+        textures: { d1: { frames: 1, seed: `${theme.name}-${name}-${id}`, ops } },
+      };
+      ideas.push({ id, name, theme: theme.name,
+        description: `${theme.recipe === "rock" ? "rock" : "metal"} · fine rock surface`,
+        manifest, source: JSON.stringify(manifest, null, 2) });
+    }
+  });
+  return ideas;
+}
+
 function buildIdeas() {
   const ideas: any[] = [];
   THEMES.forEach((theme, themeIndex) => {
@@ -2199,7 +2371,8 @@ function buildIdeas() {
     }
   });
   return [...ideas, ...buildMaterialIdeas(500), ...buildNaturalIdeas(1500),
-          ...buildMechIdeas(1600), ...buildSurfaceIdeas(1700)];
+          ...buildMechIdeas(1600), ...buildSurfaceIdeas(1700),
+          ...buildRockIdeas(1720)];
 }
 
 const IDEAS = buildIdeas();

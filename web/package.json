@@ -25,7 +25,8 @@
     "validate:plasmaterms": "node tools/validate.mjs ../manifests/plasmaterms.json5 ../manifests/plasmaterms.golden.json",
     "validate:paletteanim": "node tools/validate.mjs ../manifests/paletteanim.json5 ../manifests/paletteanim.golden.json",
     "validate:tweens": "node tools/validate.mjs ../manifests/tweens.json5 ../manifests/tweens.golden.json",
-    "validate:mech": "node tools/validate.mjs ../manifests/mech.json5 ../manifests/mech.golden.json"
+    "validate:mech": "node tools/validate.mjs ../manifests/mech.json5 ../manifests/mech.golden.json",
+    "validate:rock": "node tools/validate.mjs ../manifests/mech-slots.json5 ../manifests/mech-slots.golden.json"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.0",
