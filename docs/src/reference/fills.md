@@ -31,7 +31,7 @@ A fill paints inside a shape mask. It never changes the shape.
 | `roughness` | float | `0.5` | fBm octave falloff |
 | `warp` | float | `0.35` | domain warp for natural fills |
 
-## All 42 fills, live
+## All 49 fills, live
 
 <div class="texgen-gallery" data-gallery="fills"></div>
 
@@ -85,6 +85,12 @@ animation. With one frame it renders a still; with several it moves.
 
 `rock`, `lava`, `magma`, `ice`, `crystal`, `metal`, `rust`, `sand`, `marble`,
 `water`, `damage`.
+
+### Mech / deck patterns
+
+`panels`, `vent`, `pipes`, `grate`, `hexPlate`, plus grey `concrete` and
+`steel`. These build panel seams, rivets, louver slats, pipe runs, grates and
+hex plate, so a full surface reads as an industrial deck rather than a screen.
 
 ### Palette / primitive animations
 

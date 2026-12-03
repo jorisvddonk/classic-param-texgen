@@ -11,7 +11,7 @@ from .model import (AlphaOp, BevelOp, BlurOp, ContrastOp, DitherOp,
                     Manifest, PaintOp, SharpenOp, Texture, TintOp, VignetteOp,
                     WarpOp, ReliefOp, CracksOp, VeinsOp, ErodeOp, OxideOp,
                     SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
-                    TileOp, PaletteShiftOp)
+                    TileOp, PaletteShiftOp, RivetsOp, GreebleOp)
 from .palette import ColourTable
 
 
@@ -132,6 +132,10 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
                 effects.tile(field, op.tile)
             elif isinstance(op, PaletteShiftOp):
                 palette_specs.append(op.paletteShift)
+            elif isinstance(op, RivetsOp):
+                effects.rivets(field, op.rivets)
+            elif isinstance(op, GreebleOp):
+                effects.greeble(field, op.greeble)
             elif isinstance(op, AlphaOp):
                 alpha_spec = op.alpha
         exclude = texture.alpha_index

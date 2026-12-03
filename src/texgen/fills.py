@@ -103,6 +103,7 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
     w = max(1, x1 - x0)
     h = max(1, y1 - y0)
     colour2 = fill.colour2
+    colour3 = fill.colour3
     t = frame / (frames - 1) if frames > 1 else 0.5
 
     if fill.kind == "flat" and not fill.brushed:
@@ -128,6 +129,107 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                              plasma_colour(u, v, t, fill.speed, fill.terms,
                                            fill.freq_x, fill.freq_y,
                                            fill.phase))
+            elif fill.kind == "panels":
+                cell = max(4, fill.cells)
+                px, py = x + fill.offset_x, y + fill.offset_y
+                row = py // cell
+                shift = cell // 2 if row % 2 else 0
+                col = (px + shift) // cell
+                lx, ly = (px + shift) % cell, py % cell
+                shade = rnd(seed + col * 13, row * 29)
+                colour = mix(fill.colour, colour2, 0.22 + shade * 0.72)
+                if lx < 1 or ly < 1:
+                    colour = mix(colour, fill.colour3, 0.8)
+                elif lx < 2 or ly < 2:
+                    colour = mix(colour, colour2, 0.4)
+                if (lx - 2) ** 2 + (ly - 2) ** 2 <= 1.5:
+                    colour = mix(colour, colour2, 0.85)
+                elif (lx - (cell - 3)) ** 2 + (ly - (cell - 3)) ** 2 <= 1.5:
+                    colour = mix(colour, colour3, 0.6)
+            elif fill.kind == "vent":
+                cell = max(4, fill.cells)
+                px, py = x + fill.offset_x, y + fill.offset_y
+                band = py % cell
+                if band < cell * 0.58:
+                    f = 0.35 + 0.4 * (1.0 - band / (cell * 0.58))
+                    colour = mix(fill.colour, colour2, f)
+                    if band < 1:
+                        colour = mix(colour, colour2, 0.6)
+                    elif band > cell * 0.45:
+                        colour = mix(colour, fill.colour3, 0.45)
+                else:
+                    colour = mix(fill.colour3, fill.colour, 0.35)
+                if px % max(cell * 3, 8) < 2:
+                    colour = mix(colour, fill.colour3, 0.7)
+            elif fill.kind == "pipes":
+                cell = max(4, fill.cells)
+                px, py = x + fill.offset_x, y + fill.offset_y
+                period = cell * 2
+                local = px % period
+                if local < cell:
+                    f = local / max(1, cell - 1)
+                    shade = math.sin(f * 3.141592653589793)
+                    colour = mix(fill.colour, colour2, 0.18 + shade * 0.8)
+                    if 0.25 < f < 0.4:
+                        colour = mix(colour, colour3, 0.55)
+                    elif f > 0.82:
+                        colour = mix(colour, fill.colour3, 0.6)
+                else:
+                    colour = mix(fill.colour3, fill.colour, 0.3)
+                if py % max(cell * 3, 10) < 2:
+                    colour = mix(colour, colour2, 0.55)
+            elif fill.kind == "grate":
+                cell = max(4, fill.cells)
+                px, py = x + fill.offset_x, y + fill.offset_y
+                lx, ly = px % cell, py % cell
+                if lx < 2 or ly < 2:
+                    colour = mix(fill.colour, colour2, 0.55)
+                    if lx == 0 or ly == 0:
+                        colour = mix(colour, colour2, 0.75)
+                else:
+                    colour = mix(fill.colour3, fill.colour, 0.25)
+            elif fill.kind == "hexPlate":
+                cell = max(4, fill.cells)
+                px, py = x + fill.offset_x, y + fill.offset_y
+                row = py // cell
+                offset = cell // 2 if row % 2 else 0
+                col = (px + offset) // cell
+                cx = col * cell - offset + cell / 2
+                cy = row * cell + cell / 2
+                radius = math.hypot(px + 0.5 - cx, py + 0.5 - cy)
+                shade = rnd(seed + col * 11, row * 23)
+                colour = mix(fill.colour, colour2, 0.2 + shade * 0.75)
+                if radius > cell * 0.43:
+                    colour = mix(colour, fill.colour3, 0.8)
+                elif radius > cell * 0.35:
+                    colour = mix(colour, colour2, 0.35)
+                if radius < 1.8:
+                    colour = mix(colour, colour2, 0.8)
+            elif fill.kind == "concrete":
+                px, py = x + fill.offset_x, y + fill.offset_y
+                n = _fbm(seed + 81, px, py, max(2.0, fill.cells), fill.octaves,
+                         fill.roughness)
+                colour = mix(fill.colour, colour2,
+                             max(0.0, min(1.0, n * fill.contrast)))
+                pores = _fbm(seed + 83, px, py, max(2.0, fill.cells) * 1.9,
+                             2, 0.6)
+                if pores > 0.72:
+                    colour = mix(colour, fill.colour3, 0.7)
+                elif pores < 0.16:
+                    colour = mix(colour, colour2, 0.35)
+                cracks = _fbm(seed + 85, px, py, max(2.0, fill.cells) * 3.1,
+                              2, 0.55)
+                if abs(cracks - 0.5) < 0.025:
+                    colour = mix(colour, fill.colour3, 0.75)
+            elif fill.kind == "steel":
+                px, py = x + fill.offset_x, y + fill.offset_y
+                grain = _fbm(seed + 87, px, py, max(1.0, fill.cells), 3, 0.5)
+                streak = 0.5 + 0.5 * math.sin((py + grain * 5.0) * 0.75)
+                colour = mix(fill.colour, colour2,
+                             0.18 + streak * 0.58 + grain * 0.18)
+                scuff = rnd(seed + px * 13, py * 29)
+                if scuff > 0.965:
+                    colour = mix(colour, fill.colour3, 0.65)
             elif fill.kind == "paletteBands":
                 cell = max(2, fill.cells)
                 offset = int(t * fill.speed * cell * 4)

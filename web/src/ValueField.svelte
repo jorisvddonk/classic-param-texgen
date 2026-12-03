@@ -131,6 +131,7 @@
     length: [1, 256, 1, true],
     step: [0, 16, 1, true],
     direction: [-1, 1, 1, true],
+    spacing: [2, 64, 1, true],
     freq_x: [0, 8, 0.05, false],
     freq_y: [0, 8, 0.05, false],
     phase: [-6.28, 6.28, 0.05, false],

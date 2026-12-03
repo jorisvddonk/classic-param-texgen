@@ -44,7 +44,8 @@
               "cells": 5,
               "offset_x": 0
             }
-          }
+          },
+          "name": "hatch"
         },
         {
           "paint": {
@@ -83,7 +84,7 @@
       ],
       "animate": [
         {
-          "path": "ops.0.fill.offset_x",
+          "path": "ops.hatch.fill.offset_x",
           "from": 0,
           "to": 36,
           "duration": 7,

@@ -1,7 +1,9 @@
 # Ops
 
 A texture is an ordered list. Each op either paints or applies an effect to the
-whole canvas. Order is significant: later ops cover earlier ones.
+whole canvas. Order is significant: later ops cover earlier ones. Any op can
+carry an optional `name`, which can be used in [tweens](tweens.md) instead of
+its list index: `{ name: "hatch", paint: { … } }` → `ops.hatch.fill.cells`.
 
 ## Effects, live
 
@@ -105,6 +107,8 @@ Eight more ops for material work:
 | `shots` | `{ shots: { count: 6, size: 5, colour: [6,4,3], rim: [220,210,190] } }` | bullet holes with bright rims and cracks |
 | `scratches` | `{ scratches: { count: 12, length: 16, colour: [220,220,210] } }` | random surface scratches |
 | `stains` | `{ stains: { count: 4, size: 12, colour: [80,10,12], amount: .6 } }` | organic spills/blood/acid decals |
+| `rivets` | `{ rivets: { spacing: 12, size: 2 } }` | rows of rivet heads |
+| `greeble` | `{ greeble: { count: 18, size: 5 } }` | small mechanical blocks/details |
 | `tile` | `{ tile: { blend: 8 } }` | blend opposite edges into a seamless tile |
 
 ## Palette shift

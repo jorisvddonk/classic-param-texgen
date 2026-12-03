@@ -872,6 +872,13 @@
                                               colour: [80, 10, 12], amount: 0.6,
                                               seed: 1 } };
     if (kind === "tile") return { tile: { blend: 8 } };
+    if (kind === "rivets") return { rivets: { spacing: 12, size: 2,
+                                               colour: [150, 150, 145],
+                                               shadow: [20, 20, 22], seed: 1 } };
+    if (kind === "greeble") return { greeble: { count: 18, size: 5,
+                                                colour: [90, 90, 88],
+                                                highlight: [190, 190, 180],
+                                                seed: 1 } };
     if (kind === "paletteShift") return { paletteShift: { start: 0, length: 256,
                                                           step: 1, speed: 1,
                                                           direction: 1,
@@ -901,6 +908,16 @@
     }
     selectedOp = index;
     showToast("op duplicated", true);
+  }
+
+  function setOpName(name) {
+    if (selectedOp === null) return;
+    const parent = [...opsPath, selectedOp];
+    if (activeOp && Object.prototype.hasOwnProperty.call(activeOp, "name")) {
+      commit({ updates: [[[...parent, "name"], name]] });
+    } else {
+      commit({ insertKeys: [[parent, "name", name]] });
+    }
   }
 
   function setTweens(next) {
@@ -969,17 +986,18 @@
   $: tweenPath = (() => {
     const base = frameLocal ? `frame_ops.${frame}` : "ops";
     const index = selectedOp ?? 0;
+    const ref = activeOp?.name || index;
     if (activeOp && activeKind) {
       if (activeKind === "paint" && activeOp.paint?.fill) {
         const fill = activeOp.paint.fill;
         return fill.kind === "flat"
-          ? `${base}.${index}.fill.colour.0`
-          : `${base}.${index}.fill.cells`;
+          ? `${base}.${ref}.fill.colour.0`
+          : `${base}.${ref}.fill.cells`;
       }
       if (activeKind === "paint" && activeOp.paint?.shape)
-        return `${base}.${index}.shape.rect.0`;
+        return `${base}.${ref}.shape.rect.0`;
     }
-    return `${base}.${index}.${activeKind ?? "paint"}.scale`;
+    return `${base}.${ref}.${activeKind ?? "paint"}.scale`;
   })();
   $: activeKind = activeOp && typeof activeOp === "object" ? Object.keys(activeOp)[0] : null;
   $: activeBody = activeOp && activeKind ? activeOp[activeKind] : null;
@@ -1002,7 +1020,8 @@
   }
 
   function opKind(op) {
-    return op && typeof op === "object" ? Object.keys(op)[0] : "?";
+    if (!op || typeof op !== "object") return "?";
+    return Object.keys(op).find(key => key !== "name") ?? "?";
   }
 
   function shapeBox(shape) {
@@ -1038,10 +1057,11 @@
       const p = op.paint ?? {};
       const shape = p.shape?.kind ?? "?";
       const content = p.content?.kind;
-      return content && content !== "none"
+      const base = content && content !== "none"
         ? `paint · ${shape} · ${content}` : `paint · ${shape}`;
+      return op.name ? `${op.name} · ${base}` : base;
     }
-    return kind;
+    return op.name ? `${op.name} · ${kind}` : kind;
   }
 
   function hex(rgb) {
@@ -1570,6 +1590,8 @@
             <option value="stains">stains</option>
             <option value="tile">tile</option>
             <option value="paletteShift">palette shift</option>
+            <option value="rivets">rivets</option>
+            <option value="greeble">greeble</option>
             <option value="alpha">alpha</option>
           </select>
           <button onclick={() => addOp()}>+ op</button>
@@ -1610,7 +1632,7 @@
         {#if textureValue.ops?.[selectedOp]}
           <OpEditor op={activeOps[selectedOp]}
                     path={[...opsPath, selectedOp]}
-                    {setValue} {setMany}
+                    {setValue} {setMany} setName={setOpName}
                     palette={{ colours: table.colours, bits: table.bits }} />
         {/if}
       </section>

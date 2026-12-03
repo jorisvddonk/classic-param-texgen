@@ -5,9 +5,12 @@
   export let path;
   export let setValue;
   export let setMany;
+  export let setName = null;
   export let palette;
 
-  $: kind = op && typeof op === "object" ? Object.keys(op)[0] : "?";
+  $: kind = op && typeof op === "object"
+    ? Object.keys(op).find(key => key !== "name") ?? "?"
+    : "?";
   $: body = kind === "?" ? null : op[kind];
   // content first: it is what people actually edit on a screen op
   const ORDER = ["content", "shape", "fill", "trim", "border", "clip",
@@ -32,6 +35,14 @@
 
 <div class="op">
   <div class="kind">{kind}</div>
+  <div class="name-row">
+    <label>name</label>
+    <input value={op.name ?? ""} spellcheck="false"
+           placeholder="optional, for tween paths"
+           onchange={(e) => setName
+             ? setName(e.currentTarget.value)
+             : setMany([], [[path, "name", e.currentTarget.value]])} />
+  </div>
   {#if body && typeof body === "object"}
     {#each entries as [key, value]}
       <ValueField label={key} {path} {setValue} {setMany} {palette}
@@ -53,6 +64,12 @@
   .op { border: 1px solid #232c36; border-radius: 6px; padding: 8px 10px; }
   .kind { color: #ffca7a; font-size: 11px; text-transform: uppercase;
           letter-spacing: .06em; margin-bottom: 6px; }
+  .name-row { display: grid; grid-template-columns: 88px 1fr; gap: 8px;
+              align-items: center; margin-bottom: 6px; }
+  .name-row label { color: #7f8894; font-size: 11px; }
+  .name-row input { background: #121821; color: #e6ebf2;
+                    border: 1px solid #2b3542; border-radius: 4px;
+                    padding: 2px 6px; font: 11px/1.6 ui-monospace, monospace; }
   .addtrim { background: #1b222a; color: #cfe0f0; border: 1px solid #2b3542;
              border-radius: 4px; padding: 0 6px; font: 11px/1.7 inherit;
              cursor: pointer; margin-top: 4px; }

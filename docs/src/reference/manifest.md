@@ -75,7 +75,7 @@ allowed. The pydantic models in `src/texgen/model.py` are authoritative, and
     height: 64,
     alpha_index: 255,
     guides: [[3, 56, 61, 56]],
-    ops: [ /* Op[] */ ],
+    ops: [ /* Op[]; each may have name: "hatch" */ ],
     frame_ops: { 2: [ /* Op[] for frame 2 only */ ] },
     frame_patches: { 3: { 2: { /* replacement Op for op 2 */ } } },
 } } }

@@ -1,0 +1,93 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/mech.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 9,
+  "frames": 9
+ },
+ "textures": {
+  "fill_panels": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "f7bc826c859533afef92320d7a04e597b1aabac470b9fa1f58100d82fb15e424"
+   ],
+   "sha256": "f7bc826c859533afef92320d7a04e597b1aabac470b9fa1f58100d82fb15e424"
+  },
+  "fill_vent": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "f641d80f7bc6a4ab5b038117a3a1bb8cbc53248ea1b522acd7c393acf88eb3c8"
+   ],
+   "sha256": "f641d80f7bc6a4ab5b038117a3a1bb8cbc53248ea1b522acd7c393acf88eb3c8"
+  },
+  "fill_pipes": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "cff6f755cd27176da5e1dd63fb0df1b67de8e9f38f98282147f8807358fcc801"
+   ],
+   "sha256": "cff6f755cd27176da5e1dd63fb0df1b67de8e9f38f98282147f8807358fcc801"
+  },
+  "fill_grate": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "43a9d75de89d91dacc5233510e087182b1b5a40e7f10eb678814d7fcade7565c"
+   ],
+   "sha256": "43a9d75de89d91dacc5233510e087182b1b5a40e7f10eb678814d7fcade7565c"
+  },
+  "fill_hexPlate": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "14448d5fb4e6f8bf237c8ad942be9380eb50053aa10a1fca1897d0a34088eaa4"
+   ],
+   "sha256": "14448d5fb4e6f8bf237c8ad942be9380eb50053aa10a1fca1897d0a34088eaa4"
+  },
+  "fill_concrete": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "1106dac46cf0ff62baf93d419ed0fbc67b8d58a5df0ac6c248d36f09f298fc9d"
+   ],
+   "sha256": "1106dac46cf0ff62baf93d419ed0fbc67b8d58a5df0ac6c248d36f09f298fc9d"
+  },
+  "fill_steel": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "b856f277a5b55cdbd52237533a195ee67ed671d4acbaa226f0a37937ec6b7e84"
+   ],
+   "sha256": "b856f277a5b55cdbd52237533a195ee67ed671d4acbaa226f0a37937ec6b7e84"
+  },
+  "op_rivets": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "d02a7d2d0607b285b784d4e1ca01dd2ae1d414f1d1919bc5f4088bb899d94b71"
+   ],
+   "sha256": "d02a7d2d0607b285b784d4e1ca01dd2ae1d414f1d1919bc5f4088bb899d94b71"
+  },
+  "op_greeble": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "4900d98a23ca907ddcfbb5efceb6daa147594babf94455fac5e3a708233e7053"
+   ],
+   "sha256": "4900d98a23ca907ddcfbb5efceb6daa147594babf94455fac5e3a708233e7053"
+  }
+ }
+}

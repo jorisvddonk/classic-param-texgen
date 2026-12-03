@@ -6,22 +6,24 @@ Any numeric field can be animated with a tween track on the texture:
 {
   frames: 16,
   ops: [
-    { paint: { shape: { kind: "whole" },
+    { name: "hatch",
+      paint: { shape: { kind: "whole" },
                fill: { kind: "paletteBands", colour: [10,10,20],
                        colour2: [220,60,40], colour3: [40,200,90],
                        cells: 5, offset_x: 0 } } },
   ],
   animate: [
-    { path: "ops.0.fill.offset_x", from: 0, to: 36,
+    { path: "ops.hatch.fill.offset_x", from: 0, to: 36,
       duration: 15, ease: "linear" },
-    { path: "ops.0.fill.cells", from: 4, to: 12,
+    { path: "ops.hatch.fill.cells", from: 4, to: 12,
       duration: 15, ease: "sine", pingpong: true },
   ],
 }
 ```
 
 Paths are dotted and relative to the texture: list indices are numeric,
-dictionary keys are strings. Integers stay integers; floats stay floats. This
+dictionary keys are strings. Ops can be named (`{ name: "hatch", paint: … }`)
+and the name used instead of an index: `ops.hatch.fill.offset_x`. Integers stay integers; floats stay floats. This
 works for shape rects, fill scales/cells/offsets/speeds, content parameters,
 border/trim sizes and filter fields.
 
@@ -29,7 +31,7 @@ border/trim sizes and filter fields.
 
 | field | default | meaning |
 | --- | --- | --- |
-| `path` | — | `ops.0.fill.cells`, `ops.2.shape.rect.0`, … |
+| `path` | — | `ops.0.fill.cells`, `ops.hatch.fill.cells`, `ops.2.shape.rect.0`, … |
 | `from` | — | value at the start |
 | `to` | — | value at the end |
 | `duration` | `0` | frames; `0` uses `texture.frames - 1` |
@@ -54,7 +56,8 @@ path and values there; the canvas re-renders on every change.
     tween: {
       frames: 12,
       ops: [
-        { paint: { shape: { kind: "whole" },
+        { name: "hatch",
+          paint: { shape: { kind: "whole" },
                    fill: { kind: "paletteBands", colour: [10,10,20],
                            colour2: [220,60,40], colour3: [40,200,90],
                            cells: 5, offset_x: 0 } } },
@@ -64,7 +67,7 @@ path and values there; the canvas re-renders on every change.
                               ink2: [50,200,160] } } },
       ],
       animate: [
-        { path: "ops.0.fill.offset_x", from: 0, to: 36,
+        { path: "ops.hatch.fill.offset_x", from: 0, to: 36,
           duration: 11, ease: "linear" },
         { path: "ops.0.fill.cells", from: 4, to: 12,
           duration: 11, ease: "sine", pingpong: true },

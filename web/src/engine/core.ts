@@ -771,6 +771,7 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
   const h = Math.max(1, y1 - y0);
   const colour = fill.colour ?? [0, 0, 0];
   const colour2 = fill.colour2 ?? [0, 0, 0];
+  const colour3 = fill.colour3 ?? [0, 0, 0];
   const brushed = fill.brushed ?? 0;
   const progress = frames > 1 ? frame / (frames - 1) : 0.5;
 
@@ -787,6 +788,81 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
                   plasmaColour(u, v, t, fill.speed ?? 1, fill.terms ?? 15,
                                fill.freq_x ?? 1, fill.freq_y ?? 1.3,
                                fill.phase ?? 0));
+      } else if (kind === "panels") {
+        const cell = Math.max(4, fill.cells ?? 8);
+        const px = x + (fill.offset_x ?? 0), py = y + (fill.offset_y ?? 0);
+        const row = Math.floor(py / cell);
+        const shift = row % 2 ? Math.floor(cell / 2) : 0;
+        const col = Math.floor((px + shift) / cell);
+        const lx = (px + shift) % cell, ly = py % cell;
+        const shade = rnd(seed + col * 13, row * 29);
+        rgb = mix(colour, colour2, 0.22 + shade * 0.72);
+        if (lx < 1 || ly < 1) rgb = mix(rgb, colour3, 0.8);
+        else if (lx < 2 || ly < 2) rgb = mix(rgb, colour2, 0.4);
+        if ((lx - 2) ** 2 + (ly - 2) ** 2 <= 1.5) rgb = mix(rgb, colour2, 0.85);
+        else if ((lx - (cell - 3)) ** 2 + (ly - (cell - 3)) ** 2 <= 1.5) rgb = mix(rgb, colour3, 0.6);
+      } else if (kind === "vent") {
+        const cell = Math.max(4, fill.cells ?? 8);
+        const px = x + (fill.offset_x ?? 0), py = y + (fill.offset_y ?? 0);
+        const band = py % cell;
+        if (band < cell * 0.58) {
+          const f = 0.35 + 0.4 * (1 - band / (cell * 0.58));
+          rgb = mix(colour, colour2, f);
+          if (band < 1) rgb = mix(rgb, colour2, 0.6);
+          else if (band > cell * 0.45) rgb = mix(rgb, colour3, 0.45);
+        } else rgb = mix(colour3, colour, 0.35);
+        if (px % Math.max(cell * 3, 8) < 2) rgb = mix(rgb, colour3, 0.7);
+      } else if (kind === "pipes") {
+        const cell = Math.max(4, fill.cells ?? 8);
+        const px = x + (fill.offset_x ?? 0), py = y + (fill.offset_y ?? 0);
+        const period = cell * 2;
+        const local = px % period;
+        if (local < cell) {
+          const f = local / Math.max(1, cell - 1);
+          const shade = Math.sin(f * Math.PI);
+          rgb = mix(colour, colour2, 0.18 + shade * 0.8);
+          if (f > 0.25 && f < 0.4) rgb = mix(rgb, colour3, 0.55);
+          else if (f > 0.82) rgb = mix(rgb, colour3, 0.6);
+        } else rgb = mix(colour3, colour, 0.3);
+        if (py % Math.max(cell * 3, 10) < 2) rgb = mix(rgb, colour2, 0.55);
+      } else if (kind === "grate") {
+        const cell = Math.max(4, fill.cells ?? 8);
+        const px = x + (fill.offset_x ?? 0), py = y + (fill.offset_y ?? 0);
+        const lx = px % cell, ly = py % cell;
+        if (lx < 2 || ly < 2) {
+          rgb = mix(colour, colour2, 0.55);
+          if (lx === 0 || ly === 0) rgb = mix(rgb, colour2, 0.75);
+        } else rgb = mix(colour3, colour, 0.25);
+      } else if (kind === "hexPlate") {
+        const cell = Math.max(4, fill.cells ?? 8);
+        const px = x + (fill.offset_x ?? 0), py = y + (fill.offset_y ?? 0);
+        const row = Math.floor(py / cell);
+        const offset = row % 2 ? Math.floor(cell / 2) : 0;
+        const col = Math.floor((px + offset) / cell);
+        const cx = col * cell - offset + cell / 2;
+        const cy = row * cell + cell / 2;
+        const radius = Math.hypot(px + 0.5 - cx, py + 0.5 - cy);
+        const shade = rnd(seed + col * 11, row * 23);
+        rgb = mix(colour, colour2, 0.2 + shade * 0.75);
+        if (radius > cell * 0.43) rgb = mix(rgb, colour3, 0.8);
+        else if (radius > cell * 0.35) rgb = mix(rgb, colour2, 0.35);
+        if (radius < 1.8) rgb = mix(rgb, colour2, 0.8);
+      } else if (kind === "concrete") {
+        const px = x + (fill.offset_x ?? 0), py = y + (fill.offset_y ?? 0);
+        const n = fbm(seed + 81, px, py, Math.max(2, fill.cells ?? 8),
+                      fill.octaves ?? 3, fill.roughness ?? 0.5);
+        rgb = mix(colour, colour2, Math.max(0, Math.min(1, n * (fill.contrast ?? 1.6))));
+        const pores = fbm(seed + 83, px, py, Math.max(2, fill.cells ?? 8) * 1.9, 2, 0.6);
+        if (pores > 0.72) rgb = mix(rgb, colour3, 0.7);
+        else if (pores < 0.16) rgb = mix(rgb, colour2, 0.35);
+        const cracks = fbm(seed + 85, px, py, Math.max(2, fill.cells ?? 8) * 3.1, 2, 0.55);
+        if (Math.abs(cracks - 0.5) < 0.025) rgb = mix(rgb, colour3, 0.75);
+      } else if (kind === "steel") {
+        const px = x + (fill.offset_x ?? 0), py = y + (fill.offset_y ?? 0);
+        const grain = fbm(seed + 87, px, py, Math.max(1, fill.cells ?? 8), 3, 0.5);
+        const streak = 0.5 + 0.5 * Math.sin((py + grain * 5) * 0.75);
+        rgb = mix(colour, colour2, 0.18 + streak * 0.58 + grain * 0.18);
+        if (rnd(seed + px * 13, py * 29) > 0.965) rgb = mix(rgb, colour3, 0.65);
       } else if (kind === "paletteBands") {
         const cell = Math.max(2, fill.cells ?? 8);
         const offset = Math.trunc(progress * (fill.speed ?? 1) * cell * 4);
@@ -1793,6 +1869,51 @@ export function paletteShiftIndices(indices: Uint8Array, spec: any,
         if (index >= start && index < start + length) {
           indices[base + x] = start + (((index - start + shift) % length) + length) % length;
         }
+      }
+    }
+  }
+}
+
+export function rivetsEffect(field: Field, spacing = 12, size = 2,
+                             colour: Tri = [150, 150, 145],
+                             shadow: Tri = [20, 20, 22], seed = 0): void {
+  const w = field.width, h = field.height;
+  const step = Math.max(4, spacing), radius = Math.max(1, size);
+  for (let y = Math.floor(step / 2); y < h; y += step) {
+    for (let x = Math.floor(step / 2); x < w; x += step) {
+      for (let oy = -radius; oy <= radius; oy++) {
+        for (let ox = -radius; ox <= radius; ox++) {
+          if (ox * ox + oy * oy > radius * radius) continue;
+          const px = x + ox, py = y + oy;
+          if (px < 0 || py < 0 || px >= w || py >= h) continue;
+          const target = ox + oy < 0 ? colour : ox + oy > 0 ? shadow : colour;
+          const at = (py * w + px) * 3;
+          field.rgb[at] = clamp(field.rgb[at] + (target[0] - field.rgb[at]) * 0.75);
+          field.rgb[at + 1] = clamp(field.rgb[at + 1] + (target[1] - field.rgb[at + 1]) * 0.75);
+          field.rgb[at + 2] = clamp(field.rgb[at + 2] + (target[2] - field.rgb[at + 2]) * 0.75);
+        }
+      }
+    }
+  }
+}
+
+export function greebleEffect(field: Field, count = 18, size = 5,
+                              colour: Tri = [90, 90, 88],
+                              highlight: Tri = [190, 190, 180], seed = 0): void {
+  const w = field.width, h = field.height;
+  for (let i = 0; i < Math.max(0, count); i++) {
+    const x = Math.trunc(rnd(seed, i * 19 + 1) * w);
+    const y = Math.trunc(rnd(seed, i * 19 + 2) * h);
+    const bw = Math.max(1, Math.trunc(size * (0.4 + rnd(seed, i * 19 + 3))));
+    const bh = Math.max(1, Math.trunc(size * (0.4 + rnd(seed, i * 19 + 4))));
+    for (let py = Math.max(0, y); py < Math.min(h, y + bh); py++) {
+      for (let px = Math.max(0, x); px < Math.min(w, x + bw); px++) {
+        const edge = px === x || py === y;
+        const target = edge ? highlight : colour;
+        const at = (py * w + px) * 3;
+        field.rgb[at] = clamp(field.rgb[at] + (target[0] - field.rgb[at]) * 0.7);
+        field.rgb[at + 1] = clamp(field.rgb[at + 1] + (target[1] - field.rgb[at + 1]) * 0.7);
+        field.rgb[at + 2] = clamp(field.rgb[at + 2] + (target[2] - field.rgb[at + 2]) * 0.7);
       }
     }
   }

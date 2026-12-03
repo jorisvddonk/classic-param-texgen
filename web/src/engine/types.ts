@@ -20,7 +20,8 @@ export type FillKind =
   | "hologram" | "rock" | "lava" | "magma" | "ice" | "crystal" | "metal"
   | "rust" | "sand" | "marble" | "water" | "damage"
   | "paletteBands" | "colorPulse" | "mosaicShift" | "hatchFlow" | "dotWave"
-  | "paletteNoise";
+  | "paletteNoise" | "panels" | "vent" | "pipes" | "grate" | "hexPlate"
+  | "concrete" | "steel";
 export type BorderStyle =
   | "raised" | "inset" | "none" | "bevel" | "groove" | "ridge" | "outline"
   | "double" | "dashed" | "dotted" | "glow" | "gradient" | "notch";
@@ -134,7 +135,7 @@ export interface Paint {
   clip?: Shape | null;
 }
 
-export type Op =
+export type Op = (
   | { paint: Paint }
   | { bevel: { strength?: number; clamp?: number; gap?: number } }
   | { lines: { width?: number; shade?: number; shade_dark?: number } }
@@ -164,7 +165,12 @@ export type Op =
   | { tile: { blend?: number } }
   | { paletteShift: { start?: number; length?: number; step?: number;
                       speed?: number; direction?: number;
-                      mode?: "cycle" | "pingpong"; rects?: Rect[] } };
+                      mode?: "cycle" | "pingpong"; rects?: Rect[] } }
+  | { rivets: { spacing?: number; size?: number; colour?: RGB;
+                shadow?: RGB; seed?: number } }
+  | { greeble: { count?: number; size?: number; colour?: RGB;
+                 highlight?: RGB; seed?: number } }
+) & { name?: string };
 
 export interface Tween {
   path: string;

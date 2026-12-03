@@ -59,6 +59,7 @@ npm run validate:damageops    # shots/scratches/stains/tile
 npm run validate:plasmaterms  # plasma sine term/frequency variants
 npm run validate:paletteanim  # palette shift + primitive animations
 npm run validate:tweens       # generic numeric tween paths
+npm run validate:mech         # mech plating, vents, concrete and steel
 ```
 
 A pass prints:

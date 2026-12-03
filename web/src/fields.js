@@ -36,7 +36,8 @@ export const FILLS = [
   "voronoi", "circuit", "halftone", "camo", "hologram", "rock", "lava",
   "magma", "ice", "crystal", "metal", "rust", "sand", "marble", "water",
   "damage", "paletteBands", "colorPulse", "mosaicShift", "hatchFlow",
-  "dotWave", "paletteNoise",
+  "dotWave", "paletteNoise", "panels", "vent", "pipes", "grate",
+  "hexPlate", "concrete", "steel",
 ];
 export const CONTENT = [
   "none", "text", "glyphs", "wave", "bars", "chart", "keys", "fire",

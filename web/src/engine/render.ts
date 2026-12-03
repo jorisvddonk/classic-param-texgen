@@ -6,7 +6,7 @@ import { ColourTable, Field, bevel, bbox, blurEffect, contrast, dither,
          vignette, warpEffect, reliefEffect, cracksEffect, veinsEffect,
          erodeEffect, oxideEffect, speckleEffect, facetEffect, shotsEffect,
          scratchesEffect, stainsEffect, tileEffect,
-         paletteShiftIndices } from "./core";
+         paletteShiftIndices, rivetsEffect, greebleEffect } from "./core";
 import { paintContent } from "./content";
 import type { Manifest, Rect, Rendered, Texture } from "./types";
 
@@ -139,6 +139,15 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       tileEffect(field, op.tile.blend ?? 8);
     } else if ("paletteShift" in op) {
       paletteSpecs.push(op.paletteShift);
+    } else if ("rivets" in op) {
+      rivetsEffect(field, op.rivets.spacing ?? 12, op.rivets.size ?? 2,
+                   op.rivets.colour ?? [150, 150, 145],
+                   op.rivets.shadow ?? [20, 20, 22], op.rivets.seed ?? 0);
+    } else if ("greeble" in op) {
+      greebleEffect(field, op.greeble.count ?? 18, op.greeble.size ?? 5,
+                    op.greeble.colour ?? [90, 90, 88],
+                    op.greeble.highlight ?? [190, 190, 180],
+                    op.greeble.seed ?? 0);
     } else if ("alpha" in op) {
       alphaRects = op.alpha.rects ?? [];
       alphaIndex = op.alpha.index ?? 255;
@@ -187,6 +196,29 @@ function setTweenPath(container: any, parts: string[], value: number): void {
   }
 }
 
+function resolveTweenPath(texture: Texture, parts: string[]): string[] {
+  if (parts.length > 1 && parts[0] === "ops" && !/^-?\d+$/.test(parts[1])) {
+    const index = (texture.ops ?? []).findIndex(op => op.name === parts[1]);
+    if (index >= 0) return ["ops", String(index), ...parts.slice(2)];
+  }
+  if (parts.length > 2 && parts[0] === "frame_ops") {
+    const frame = Number(parts[1]);
+    const ops = texture.frame_ops?.[String(frame)] ?? [];
+    if (!/^-?\d+$/.test(parts[2])) {
+      const index = ops.findIndex(op => op.name === parts[2]);
+      if (index >= 0) return ["frame_ops", parts[1], String(index), ...parts.slice(3)];
+    }
+  }
+  if (parts.length > 2 && parts[0] === "frame_patches") {
+    const frame = Number(parts[1]);
+    const patches = texture.frame_patches?.[String(frame)] ?? {};
+    for (const [index, op] of Object.entries(patches)) {
+      if (op.name === parts[2]) return ["frame_patches", parts[1], index, ...parts.slice(3)];
+    }
+  }
+  return parts;
+}
+
 function applyTweens(texture: Texture, frame: number): void {
   for (const tween of texture.animate ?? []) {
     const total = (tween.duration ?? 0) > 0
@@ -199,7 +231,7 @@ function applyTweens(texture: Texture, frame: number): void {
     u = easeTween(tween.ease ?? "sine", u);
     const value = tween.from + (tween.to - tween.from) * u;
     try {
-      setTweenPath(texture, tween.path.split("."), value);
+      setTweenPath(texture, resolveTweenPath(texture, tween.path.split(".")), value);
     } catch { /* invalid path: ignore, like Python */ }
   }
 }

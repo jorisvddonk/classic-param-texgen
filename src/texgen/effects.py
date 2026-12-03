@@ -5,7 +5,8 @@ from __future__ import annotations
 from .field import Field, clamp, luma, mix, rnd
 from .model import (Alpha, Bevel, Blur, Contrast, Dither, Duotone, Edges,
                     Emboss, Glow, Grain, Lines, Sharpen, Tint, Vignette,
-                    Shots, Scratches, Stains, Tile, PaletteShift)
+                    Shots, Scratches, Stains, Tile, PaletteShift, Rivets,
+                    Greeble)
 
 
 def bevel(field: Field, spec: Bevel) -> None:
@@ -437,3 +438,41 @@ def palette_shift(indices: bytearray, spec: PaletteShift, frame: int,
                 index = indices[base + x]
                 if start <= index < start + length:
                     indices[base + x] = start + ((index - start + shift) % length)
+
+
+def rivets(field: Field, spec: Rivets) -> None:
+    import math
+
+    w, h = field.width, field.height
+    spacing = max(4, spec.spacing)
+    size = max(1, spec.size)
+    for y in range(spacing // 2, h, spacing):
+        for x in range(spacing // 2, w, spacing):
+            for oy in range(-size, size + 1):
+                for ox in range(-size, size + 1):
+                    if ox * ox + oy * oy > size * size:
+                        continue
+                    px, py = x + ox, y + oy
+                    if not (0 <= px < w and 0 <= py < h):
+                        continue
+                    target = (spec.colour if ox + oy < 0
+                              else spec.shadow if ox + oy > 0 else spec.colour)
+                    base = field.rgb[py * w + px]
+                    field.rgb[py * w + px] = [clamp(base[c] + (target[c] - base[c]) * 0.75)
+                                              for c in range(3)]
+
+
+def greeble(field: Field, spec: Greeble) -> None:
+    w, h = field.width, field.height
+    for i in range(max(0, spec.count)):
+        x = int(rnd(spec.seed, i * 19 + 1) * w)
+        y = int(rnd(spec.seed, i * 19 + 2) * h)
+        bw = max(1, int(spec.size * (0.4 + rnd(spec.seed, i * 19 + 3))))
+        bh = max(1, int(spec.size * (0.4 + rnd(spec.seed, i * 19 + 4))))
+        for py in range(max(0, y), min(h, y + bh)):
+            for px in range(max(0, x), min(w, x + bw)):
+                base = field.rgb[py * w + px]
+                edge = px == x or py == y
+                target = spec.highlight if edge else spec.colour
+                field.rgb[py * w + px] = [clamp(base[c] + (target[c] - base[c]) * 0.7)
+                                          for c in range(3)]

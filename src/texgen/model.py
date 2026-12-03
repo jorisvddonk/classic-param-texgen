@@ -85,6 +85,7 @@ class Fill(BaseModel):
         "rock", "lava", "magma", "ice", "crystal", "metal", "rust", "sand",
         "marble", "water", "damage", "paletteBands", "colorPulse",
         "mosaicShift", "hatchFlow", "dotWave", "paletteNoise",
+        "panels", "vent", "pipes", "grate", "hexPlate", "concrete", "steel",
     ] = "flat"
     colour: RGB = (0, 0, 0)
     colour2: RGB = (0, 0, 0)
@@ -298,6 +299,22 @@ class Facet(BaseModel):
     seed: int = 0
 
 
+class Rivets(BaseModel):
+    spacing: int = 12
+    size: int = 2
+    colour: RGB = (150, 150, 145)
+    shadow: RGB = (20, 20, 22)
+    seed: int = 0
+
+
+class Greeble(BaseModel):
+    count: int = 18
+    size: int = 5
+    colour: RGB = (90, 90, 88)
+    highlight: RGB = (190, 190, 180)
+    seed: int = 0
+
+
 class Shots(BaseModel):
     count: int = 6
     size: int = 5
@@ -353,116 +370,129 @@ class Alpha(BaseModel):
     rects: list[Rect] = Field(default_factory=list)
 
 
-class PaintOp(BaseModel):
+class OpBase(BaseModel):
+    # optional stable name, used by tween paths and the editor
+    name: str = ""
+
+
+class PaintOp(OpBase):
     paint: Paint
 
 
-class BevelOp(BaseModel):
+class BevelOp(OpBase):
     bevel: Bevel
 
 
-class LinesOp(BaseModel):
+class LinesOp(OpBase):
     lines: Lines
 
 
-class GrainOp(BaseModel):
+class GrainOp(OpBase):
     grain: Grain
 
 
-class AlphaOp(BaseModel):
+class AlphaOp(OpBase):
     alpha: Alpha
 
 
-class BlurOp(BaseModel):
+class BlurOp(OpBase):
     blur: Blur
 
 
-class SharpenOp(BaseModel):
+class SharpenOp(OpBase):
     sharpen: Sharpen
 
 
-class TintOp(BaseModel):
+class TintOp(OpBase):
     tint: Tint
 
 
-class DuotoneOp(BaseModel):
+class DuotoneOp(OpBase):
     duotone: Duotone
 
 
-class ContrastOp(BaseModel):
+class ContrastOp(OpBase):
     contrast: Contrast
 
 
-class EmbossOp(BaseModel):
+class EmbossOp(OpBase):
     emboss: Emboss
 
 
-class EdgesOp(BaseModel):
+class EdgesOp(OpBase):
     edges: Edges
 
 
-class DitherOp(BaseModel):
+class DitherOp(OpBase):
     dither: Dither
 
 
-class VignetteOp(BaseModel):
+class VignetteOp(OpBase):
     vignette: Vignette
 
 
-class GlowOp(BaseModel):
+class GlowOp(OpBase):
     glow: Glow
 
 
-class WarpOp(BaseModel):
+class WarpOp(OpBase):
     warp: Warp
 
 
-class ReliefOp(BaseModel):
+class ReliefOp(OpBase):
     relief: Relief
 
 
-class CracksOp(BaseModel):
+class CracksOp(OpBase):
     cracks: Cracks
 
 
-class VeinsOp(BaseModel):
+class VeinsOp(OpBase):
     veins: Veins
 
 
-class ErodeOp(BaseModel):
+class ErodeOp(OpBase):
     erode: Erode
 
 
-class OxideOp(BaseModel):
+class OxideOp(OpBase):
     oxide: Oxide
 
 
-class SpeckleOp(BaseModel):
+class SpeckleOp(OpBase):
     speckle: Speckle
 
 
-class FacetOp(BaseModel):
+class FacetOp(OpBase):
     facet: Facet
 
 
-class ShotsOp(BaseModel):
+class ShotsOp(OpBase):
     shots: Shots
 
 
-class ScratchesOp(BaseModel):
+class ScratchesOp(OpBase):
     scratches: Scratches
 
 
-class StainsOp(BaseModel):
+class StainsOp(OpBase):
     stains: Stains
 
 
-class TileOp(BaseModel):
+class TileOp(OpBase):
     tile: Tile
 
 
-class PaletteShiftOp(BaseModel):
+class PaletteShiftOp(OpBase):
     paletteShift: PaletteShift
+
+
+class RivetsOp(OpBase):
+    rivets: Rivets
+
+
+class GreebleOp(OpBase):
+    greeble: Greeble
 
 
 Op = Annotated[
@@ -470,7 +500,7 @@ Op = Annotated[
           TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp, DitherOp,
           VignetteOp, GlowOp, WarpOp, ReliefOp, CracksOp, VeinsOp, ErodeOp,
           OxideOp, SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
-          TileOp, PaletteShiftOp],
+          TileOp, PaletteShiftOp, RivetsOp, GreebleOp],
     Field(discriminator=None),
 ]
 
@@ -480,7 +510,8 @@ OpUnion = Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp,
                 SharpenOp, TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp,
                 DitherOp, VignetteOp, GlowOp, WarpOp, ReliefOp, CracksOp,
                 VeinsOp, ErodeOp, OxideOp, SpeckleOp, FacetOp, ShotsOp,
-                ScratchesOp, StainsOp, TileOp, PaletteShiftOp]
+                ScratchesOp, StainsOp, TileOp, PaletteShiftOp, RivetsOp,
+                GreebleOp]
 
 
 class DetectedLine(BaseModel):

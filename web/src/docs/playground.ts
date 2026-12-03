@@ -136,7 +136,7 @@ const AUTO_KEYS = [
   "freq_y", "phase", "offset_x", "offset_y", "seed", "cells", "start",
   "length", "step", "mode",
   "rects", "animate", "path", "from", "to", "duration", "delay", "ease",
-  "loop", "pingpong",
+  "loop", "pingpong", "name",
 ];
 
 const AUTO_SHAPES = [
@@ -155,6 +155,7 @@ const AUTO_FILLS = [
   "halftone", "camo", "hologram", "rock", "lava", "magma", "ice", "crystal",
   "metal", "rust", "sand", "marble", "water", "damage", "paletteBands",
   "colorPulse", "mosaicShift", "hatchFlow", "dotWave", "paletteNoise",
+  "panels", "vent", "pipes", "grate", "hexPlate", "concrete", "steel",
 ];
 
 const AUTO_CONTENT = [
@@ -176,7 +177,8 @@ const AUTO_OPS = [
   "paint", "bevel", "lines", "grain", "alpha", "blur", "sharpen", "tint",
   "duotone", "contrast", "emboss", "edges", "dither", "vignette", "glow",
   "warp", "relief", "cracks", "veins", "erode", "oxide", "speckle", "facet",
-  "shots", "scratches", "stains", "tile", "paletteShift",
+  "shots", "scratches", "stains", "tile", "paletteShift", "rivets",
+  "greeble",
 ];
 
 const AUTO_STYLES = [
@@ -484,6 +486,9 @@ const EXTRA_FILLS: [string, any][] = [
   ["paletteBands", { cells: 5 }], ["colorPulse", {}],
   ["mosaicShift", { cells: 8 }], ["hatchFlow", { cells: 5 }],
   ["dotWave", { cells: 9 }], ["paletteNoise", { cells: 7 }],
+  ["panels", { cells: 9 }], ["vent", { cells: 7 }], ["pipes", { cells: 8 }],
+  ["grate", { cells: 7 }], ["hexPlate", { cells: 9 }],
+  ["concrete", { cells: 6 }], ["steel", { cells: 7 }],
 ];
 
 for (const [kind, params] of EXTRA_FILLS) {
@@ -676,6 +681,8 @@ const OPS_GALLERY = [
   { label: "scratches", note: "surface damage", manifest: one([bg, plate(round(), flat([52, 90, 120])), { scratches: { count: 12 } }]) },
   { label: "stains", note: "spills and blood", manifest: one([bg, plate(round(), flat([52, 90, 120])), { stains: { count: 3, size: 10 } }]) },
   { label: "tile", note: "seamless edges", manifest: one([bg, plate(round(), flat([52, 90, 120])), { tile: { blend: 8 } }]) },
+  { label: "rivets", note: "riveted plate", manifest: one([bg, plate(round(), flat([52, 90, 120])), { rivets: { spacing: 10, size: 2 } }]) },
+  { label: "greeble", note: "small mechanical details", manifest: one([bg, plate(round(), flat([52, 90, 120])), { greeble: { count: 20, size: 5 } }]) },
 ];
 
 const GALLERIES: Record<string, any[]> = {
@@ -1641,7 +1648,52 @@ const NATURAL_THEMES = [
     fills: ["rock", "magma", "metal", "damage"] },
 ] as (MaterialTheme & { adjectives: string[]; nouns: string[] })[];
 
-const ALL_THEMES = [...THEMES, ...MATERIALS, ...NATURAL_THEMES];
+const MECH_THEMES = [
+  { name: "Reactor Deck", adjectives: ["Reactor", "Sealed", "Heavy", "Scorched", "Grey"],
+    nouns: ["Deck", "Bulkhead"], palette: [[14, 16, 18], [88, 96, 100], [176, 184, 184], [34, 38, 40]],
+    fills: ["panels", "vent", "steel"] },
+  { name: "Maintenance Shaft", adjectives: ["Service", "Dark", "Bolted", "Narrow", "Grimy"],
+    nouns: ["Shaft", "Ladder"], palette: [[16, 16, 16], [90, 90, 88], [170, 168, 160], [38, 38, 36]],
+    fills: ["panels", "pipes", "grate"] },
+  { name: "Hangar Bay", adjectives: ["Hangar", "Stripped", "Industrial", "Wide", "Steel"],
+    nouns: ["Bay", "Floor"], palette: [[20, 22, 24], [104, 110, 112], [190, 194, 190], [42, 46, 48]],
+    fills: ["steel", "panels", "grate"] },
+  { name: "Command Deck", adjectives: ["Command", "Clean", "Armoured", "Blue", "Lit"],
+    nouns: ["Deck", "Console"], palette: [[12, 16, 22], [76, 98, 116], [150, 200, 220], [30, 40, 50]],
+    fills: ["panels", "hexPlate", "steel"] },
+  { name: "Coolant Plant", adjectives: ["Coolant", "Wet", "Rusted", "Piped", "Cold"],
+    nouns: ["Plant", "Manifold"], palette: [[14, 22, 22], [72, 116, 116], [158, 210, 205], [30, 48, 48]],
+    fills: ["pipes", "panels", "steel"] },
+  { name: "Mining Rig", adjectives: ["Mining", "Dirty", "Rusted", "Heavy", "Ochre"],
+    nouns: ["Rig", "Shaft"], palette: [[22, 18, 12], [116, 90, 56], [200, 166, 108], [44, 34, 22]],
+    fills: ["panels", "grate", "steel"] },
+  { name: "Airlock", adjectives: ["Airlock", "Sealed", "Warning", "Steel", "White"],
+    nouns: ["Door", "Frame"], palette: [[18, 20, 22], [100, 108, 112], [206, 212, 210], [42, 46, 50]],
+    fills: ["panels", "steel", "vent"] },
+  { name: "Reactor Core", adjectives: ["Core", "Glowing", "Black", "Hot", "Shielded"],
+    nouns: ["Core", "Housing"], palette: [[18, 8, 6], [116, 34, 18], [255, 150, 40], [50, 18, 10]],
+    fills: ["panels", "pipes", "hexPlate"] },
+  { name: "Service Tunnel", adjectives: ["Service", "Low", "Dark", "Cabled", "Rusted"],
+    nouns: ["Tunnel", "Duct"], palette: [[12, 14, 16], [74, 80, 82], [146, 152, 150], [32, 36, 38]],
+    fills: ["panels", "pipes", "grate"] },
+  { name: "Robot Bay", adjectives: ["Robot", "Armoured", "Clean", "White", "Tech"],
+    nouns: ["Bay", "Cradle"], palette: [[20, 22, 26], [106, 116, 124], [210, 216, 218], [44, 50, 56]],
+    fills: ["panels", "hexPlate", "steel"] },
+];
+
+const GREY_PALETTE = Array.from({ length: 256 }, (_, i) => [i, i, i]);
+
+const SURFACE_THEMES = [
+  { name: "Grey Concrete", adjectives: ["Grey", "Poured", "Cracked", "Dusty", "Brutal"],
+    nouns: ["Concrete", "Slab"], palette: [[34, 34, 34], [116, 114, 108], [190, 188, 178], [20, 20, 20]],
+    fills: ["concrete"] },
+  { name: "Grey Steel", adjectives: ["Grey", "Brushed", "Riveted", "Cold", "Industrial"],
+    nouns: ["Steel", "Plate"], palette: [[28, 30, 34], [120, 126, 132], [204, 210, 212], [18, 20, 24]],
+    fills: ["steel", "panels"] },
+];
+
+const ALL_THEMES = [...THEMES, ...MATERIALS, ...NATURAL_THEMES,
+                     ...MECH_THEMES, ...SURFACE_THEMES];
 
 function buildMaterialIdeas(startId: number): any[] {
   const ideas: any[] = [];
@@ -1924,6 +1976,106 @@ function buildNaturalIdeas(startId: number): any[] {
   return ideas;
 }
 
+function buildMechIdeas(startId: number): any[] {
+  const ideas: any[] = [];
+  MECH_THEMES.forEach((theme, themeIndex) => {
+    for (let n = 0; n < 10; n++) {
+      const id = startId + themeIndex * 10 + n;
+      const random = mulberry32(0xA5A5A5A5 ^ (id * 2246822519));
+      const pick = <T,>(list: T[]): T => list[Math.floor(random() * list.length)];
+      const int = (lo: number, hi: number) => lo + Math.floor(random() * (hi - lo + 1));
+      const name = `${theme.adjectives[n % 5]} ${theme.nouns[Math.floor(n / 5) % 2]}`;
+      const palette = theme.palette;
+      const base = palette[0], mid = palette[1], bright = palette[2], dark = palette[3];
+      const fillKind = pick(theme.fills);
+      const fill = { kind: fillKind, colour: base, colour2: mid,
+                     colour3: dark, cells: int(6, 12), contrast: 1.2 + random(),
+                     octaves: 4, roughness: 0.5, offset_x: 0, offset_y: 0 };
+      const ops: any[] = [{ paint: { shape: { kind: "whole" }, fill } }];
+      if (random() < 0.85) ops.push({ greeble: { count: int(10, 30),
+        size: int(3, 7), colour: mid, highlight: bright, seed: id } });
+      if (random() < 0.75) ops.push({ rivets: { spacing: int(8, 18),
+        size: int(1, 3), colour: bright, shadow: dark, seed: id } });
+      if (random() < 0.55) ops.push({ scratches: { count: int(8, 24),
+        length: int(8, 26), colour: mixColour(mid, bright, 0.4), seed: id } });
+      if (random() < 0.45) ops.push({ oxide: { amount: 0.25 + random() * 0.45,
+        colour: theme.name === "Mining Rig" ? [168, 82, 26] : [116, 62, 32],
+        scale: int(4, 12), seed: id } });
+      if (random() < 0.35) ops.push({ stains: { count: int(2, 5), size: int(6, 14),
+        colour: dark, amount: 0.35 + random() * 0.35, seed: id } });
+      if (random() < 0.35) ops.push({ shots: { count: int(2, 7), size: int(2, 5),
+        colour: dark, rim: mid, seed: id } });
+      ops.push({ relief: { strength: 0.5 + random() * 0.7, angle: int(0, 360) } });
+      ops.push({ contrast: { amount: 0.12 + random() * 0.35 } });
+      if (random() < 0.6) ops.push({ tile: { blend: int(4, 12) } });
+      const manifest = {
+        canvas: { width: 64, height: 64 },
+        name: `${theme.name} — ${name}`,
+        textures: { mech: { frames: 1, seed: `${theme.name}-${name}-${id}`, ops } },
+      };
+      ideas.push({ id, name, theme: theme.name,
+        description: `${fillKind} mech surface`,
+        manifest, source: JSON.stringify(manifest, null, 2) });
+    }
+  });
+  return ideas;
+}
+
+function buildSurfaceIdeas(startId: number): any[] {
+  const ideas: any[] = [];
+  SURFACE_THEMES.forEach((theme, themeIndex) => {
+    for (let n = 0; n < 10; n++) {
+      const id = startId + themeIndex * 10 + n;
+      const random = mulberry32(0x1B873593 ^ (id * 2246822519));
+      const pick = <T,>(list: T[]): T => list[Math.floor(random() * list.length)];
+      const int = (lo: number, hi: number) => lo + Math.floor(random() * (hi - lo + 1));
+      const name = `${theme.adjectives[n % 5]} ${theme.nouns[Math.floor(n / 5) % 2]}`;
+      const palette = theme.palette;
+      const base = palette[0], mid = palette[1], bright = palette[2], dark = palette[3];
+      const fillKind = pick(theme.fills);
+      const ops: any[] = [{ paint: { shape: { kind: "whole" },
+        fill: { kind: fillKind, colour: base, colour2: mid, colour3: dark,
+                cells: int(5, 10), contrast: 1.2 + random(), octaves: 4,
+                roughness: 0.5, offset_x: 0, offset_y: 0 } } }];
+      if (theme.name === "Grey Concrete") {
+        ops.push({ speckle: { amount: 0.05 + random() * 0.12, light: bright,
+                              dark: dark, seed: id } });
+        ops.push({ cracks: { amount: 0.25 + random() * 0.5, colour: dark,
+                             cells: int(6, 14), seed: id } });
+        ops.push({ stains: { count: int(2, 6), size: int(7, 16), colour: dark,
+                             amount: 0.25 + random() * 0.3, seed: id } });
+        ops.push({ relief: { strength: 0.4 + random() * 0.6, angle: int(0, 360) } });
+        ops.push({ grain: { amount: 0.015 + random() * 0.035 } });
+      } else {
+        ops.push({ rivets: { spacing: int(10, 18), size: int(1, 3),
+                             colour: bright, shadow: dark, seed: id } });
+        ops.push({ greeble: { count: int(8, 22), size: int(3, 6),
+                              colour: mid, highlight: bright, seed: id } });
+        ops.push({ scratches: { count: int(8, 22), length: int(10, 24),
+                                colour: mid, seed: id } });
+        ops.push({ relief: { strength: 0.4 + random() * 0.7, angle: int(0, 360) } });
+        ops.push({ contrast: { amount: 0.1 + random() * 0.3 } });
+      }
+      if (random() < 0.7) ops.push({ tile: { blend: int(4, 12) } });
+      const manifest = {
+        canvas: { width: 64, height: 64 },
+        name: `${theme.name} — ${name}`,
+        palette: { colours: GREY_PALETTE, bits: 8 },
+        textures: { surface: { frames: 1, seed: `${theme.name}-${name}-${id}`, ops } },
+      };
+      ideas.push({ id, name, theme: theme.name,
+        description: `${fillKind} surface`,
+        manifest, source: JSON.stringify(manifest, null, 2) });
+    }
+  });
+  return ideas;
+}
+
+function mixColour(a: any, b: any, t: number) {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t,
+          a[2] + (b[2] - a[2]) * t];
+}
+
 function buildIdeas() {
   const ideas: any[] = [];
   THEMES.forEach((theme, themeIndex) => {
@@ -2046,7 +2198,8 @@ function buildIdeas() {
       });
     }
   });
-  return [...ideas, ...buildMaterialIdeas(500), ...buildNaturalIdeas(1500)];
+  return [...ideas, ...buildMaterialIdeas(500), ...buildNaturalIdeas(1500),
+          ...buildMechIdeas(1600), ...buildSurfaceIdeas(1700)];
 }
 
 const IDEAS = buildIdeas();
