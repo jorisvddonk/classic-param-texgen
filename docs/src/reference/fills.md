@@ -10,7 +10,7 @@ A fill paints inside a shape mask. It never changes the shape.
 
 | field | type | default | notes |
 | --- | --- | --- | --- |
-| `kind` | `flat` \| `profile` \| `brushed` \| `plasma` \| `none` | `flat` | `none` paints nothing |
+| `kind` | 35 kinds, see below | `flat` | `none` paints nothing |
 | `colour` | `[r,g,b]` | `[0,0,0]` | 0..255 RGB |
 | `stops` | `[[pos, [r,g,b]], …]` | `[]` | `profile` only; `pos` is 0..1 of canvas height |
 | `brushed` | float ≥ 0 | `0` | jitter amount (fraction of 255) |
@@ -21,10 +21,20 @@ A fill paints inside a shape mask. It never changes the shape.
 | `cells` | int | `8` | pattern cell size for the extended fills |
 | `angle` | degrees | `0` | stripes / gradient direction |
 | `contrast` | float | `1.6` | noise/camo contrast |
+| `colour3` | `[r,g,b]` | `[0,0,0]` | third colour for natural fills |
+| `octaves` | int | `3` | fBm octave count |
+| `terms` | int bitmask | `15` | plasma sine terms: 1 x, 2 y, 4 diagonal, 8 radial |
+| `freq_x` | float | `1.0` | plasma x frequency |
+| `freq_y` | float | `1.3` | plasma y frequency |
+| `phase` | float | `0.0` | plasma phase offset |
+| `roughness` | float | `0.5` | fBm octave falloff |
+| `warp` | float | `0.35` | domain warp for natural fills |
 
-## All 25 fills, live
+## All 36 fills, live
 
 <div class="texgen-gallery" data-gallery="fills"></div>
+
+The gallery includes the ten natural material fills — hover a tile for its settings.
 
 ## `flat`
 
@@ -68,6 +78,21 @@ animation. With one frame it renders a still; with several it moves.
 ```json5
 { kind: "plasma", colour: [3, 6, 16], colour2: [40, 12, 52],
   scale: 1.2, speed: 0.8 }
+```
+
+### Natural material fills
+
+`rock`, `lava`, `magma`, `ice`, `crystal`, `metal`, `rust`, `sand`, `marble`,
+`water`, `damage`.
+
+These use fBm noise, Voronoi facets and domain warping instead of flat pattern
+cells. `damage` adds pits, scorch and chipped edges for worn metal/rock. `colour`, `colour2` and `colour3` are the base / highlight / vein colours.
+`octaves` and `roughness` control the noise, `warp` distorts the coordinates,
+and `lava`, `magma` and `water` animate with `speed`.
+
+```json5
+{ kind: "lava", colour: [24, 4, 2], colour2: [210, 60, 10],
+  colour3: [255, 210, 90], cells: 6, warp: 0.5, speed: 0.9 }
 ```
 
 ### Extended fills

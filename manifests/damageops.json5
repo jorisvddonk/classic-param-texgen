@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "name": "damage-ops",
+  "canvas": {
+    "width": 64,
+    "height": 64
+  },
+  "palette": {
+    "file": "example-palette.256",
+    "bits": 6
+  },
+  "textures": {
+    "dmg_shots": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "damage",
+              "colour": [
+                30,
+                26,
+                22
+              ],
+              "colour2": [
+                110,
+                90,
+                70
+              ],
+              "colour3": [
+                5,
+                5,
+                5
+              ],
+              "cells": 6
+            }
+          }
+        },
+        {
+          "shots": {
+            "count": 7,
+            "size": 5,
+            "colour": [
+              6,
+              4,
+              3
+            ],
+            "rim": [
+              220,
+              210,
+              190
+            ],
+            "seed": 2
+          }
+        }
+      ]
+    },
+    "dmg_scratches": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "damage",
+              "colour": [
+                30,
+                26,
+                22
+              ],
+              "colour2": [
+                110,
+                90,
+                70
+              ],
+              "colour3": [
+                5,
+                5,
+                5
+              ],
+              "cells": 6
+            }
+          }
+        },
+        {
+          "scratches": {
+            "count": 16,
+            "length": 18,
+            "colour": [
+              220,
+              220,
+              210
+            ],
+            "seed": 3
+          }
+        }
+      ]
+    },
+    "dmg_stains": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "damage",
+              "colour": [
+                30,
+                26,
+                22
+              ],
+              "colour2": [
+                110,
+                90,
+                70
+              ],
+              "colour3": [
+                5,
+                5,
+                5
+              ],
+              "cells": 6
+            }
+          }
+        },
+        {
+          "stains": {
+            "count": 4,
+            "size": 12,
+            "colour": [
+              80,
+              10,
+              12
+            ],
+            "amount": 0.7,
+            "seed": 4
+          }
+        }
+      ]
+    },
+    "dmg_tile": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "damage",
+              "colour": [
+                30,
+                26,
+                22
+              ],
+              "colour2": [
+                110,
+                90,
+                70
+              ],
+              "colour3": [
+                5,
+                5,
+                5
+              ],
+              "cells": 6
+            }
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  }
+}

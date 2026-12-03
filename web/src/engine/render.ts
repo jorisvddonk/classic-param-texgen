@@ -3,7 +3,9 @@
 import { ColourTable, Field, bevel, bbox, blurEffect, contrast, dither,
          duotone, edges, emboss, glow, grain, guideLines, paintBorder,
          paintFill, paintTrim, seedOf, sharpen, shapeMask, tint,
-         vignette } from "./core";
+         vignette, warpEffect, reliefEffect, cracksEffect, veinsEffect,
+         erodeEffect, oxideEffect, speckleEffect, facetEffect, shotsEffect,
+         scratchesEffect, stainsEffect, tileEffect } from "./core";
 import { paintContent } from "./content";
 import type { Manifest, Rect, Rendered, Texture } from "./types";
 
@@ -91,6 +93,48 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
     } else if ("glow" in op) {
       glow(field, op.glow.radius ?? 2, op.glow.amount ?? 0.5,
            op.glow.colour ?? [120, 180, 255]);
+    } else if ("warp" in op) {
+      warpEffect(field, op.warp.amount ?? 4, op.warp.scale ?? 10,
+                 op.warp.seed ?? 0);
+    } else if ("relief" in op) {
+      reliefEffect(field, op.relief.strength ?? 1, op.relief.angle ?? 45);
+    } else if ("cracks" in op) {
+      cracksEffect(field, op.cracks.amount ?? 0.8,
+                   op.cracks.colour ?? [4, 4, 4], op.cracks.cells ?? 8,
+                   op.cracks.seed ?? 0);
+    } else if ("veins" in op) {
+      veinsEffect(field, op.veins.amount ?? 0.8,
+                  op.veins.colour ?? [240, 220, 140], op.veins.cells ?? 8,
+                  op.veins.seed ?? 0);
+    } else if ("erode" in op) {
+      erodeEffect(field, op.erode.amount ?? 0.35, op.erode.scale ?? 7,
+                  op.erode.seed ?? 0);
+    } else if ("oxide" in op) {
+      oxideEffect(field, op.oxide.amount ?? 0.5,
+                  op.oxide.colour ?? [150, 70, 30], op.oxide.scale ?? 8,
+                  op.oxide.seed ?? 0);
+    } else if ("speckle" in op) {
+      speckleEffect(field, op.speckle.amount ?? 0.12,
+                    op.speckle.light ?? [220, 220, 210],
+                    op.speckle.dark ?? [8, 8, 8], op.speckle.seed ?? 0);
+    } else if ("facet" in op) {
+      facetEffect(field, op.facet.cells ?? 9, op.facet.strength ?? 0.6,
+                  op.facet.seed ?? 0);
+    } else if ("shots" in op) {
+      shotsEffect(field, op.shots.count ?? 6, op.shots.size ?? 5,
+                  op.shots.colour ?? [6, 4, 3],
+                  op.shots.rim ?? [220, 210, 190], op.shots.seed ?? 0);
+    } else if ("scratches" in op) {
+      scratchesEffect(field, op.scratches.count ?? 12,
+                      op.scratches.length ?? 16,
+                      op.scratches.colour ?? [220, 220, 210],
+                      op.scratches.seed ?? 0);
+    } else if ("stains" in op) {
+      stainsEffect(field, op.stains.count ?? 4, op.stains.size ?? 12,
+                   op.stains.colour ?? [80, 10, 12],
+                   op.stains.amount ?? 0.6, op.stains.seed ?? 0);
+    } else if ("tile" in op) {
+      tileEffect(field, op.tile.blend ?? 8);
     } else if ("alpha" in op) {
       alphaRects = op.alpha.rects ?? [];
       alphaIndex = op.alpha.index ?? 255;

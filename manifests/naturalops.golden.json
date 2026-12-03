@@ -1,0 +1,84 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/naturalops.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 8,
+  "frames": 8
+ },
+ "textures": {
+  "op_warp": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "01b3dc2346087760b3e348e0ca1366695e424a64776e016e7221c3843eecfad7"
+   ],
+   "sha256": "01b3dc2346087760b3e348e0ca1366695e424a64776e016e7221c3843eecfad7"
+  },
+  "op_relief": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "cdd3605ba96eada1b34b46b13b1c83b1bf1eb13caf0fb78e4b7761d481dd03e6"
+   ],
+   "sha256": "cdd3605ba96eada1b34b46b13b1c83b1bf1eb13caf0fb78e4b7761d481dd03e6"
+  },
+  "op_cracks": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "8476973c1361a89f6f74f7031b5e4b5b55dfa17ef5600f81d3b8d48e8a8f0991"
+   ],
+   "sha256": "8476973c1361a89f6f74f7031b5e4b5b55dfa17ef5600f81d3b8d48e8a8f0991"
+  },
+  "op_veins": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "ee439c744f03d89eb26e1833a41f3904f33427a3ba682ed2e659892f1dc2201c"
+   ],
+   "sha256": "ee439c744f03d89eb26e1833a41f3904f33427a3ba682ed2e659892f1dc2201c"
+  },
+  "op_erode": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "fe919e33ad65dbb07428562e2cf7fef0c8c3996758f3e797e99d4fc3faba806c"
+   ],
+   "sha256": "fe919e33ad65dbb07428562e2cf7fef0c8c3996758f3e797e99d4fc3faba806c"
+  },
+  "op_oxide": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "dfa9e6e18167268168e7c138df4ab2c5a3b78d4119bffd30597c5eff26c39e94"
+   ],
+   "sha256": "dfa9e6e18167268168e7c138df4ab2c5a3b78d4119bffd30597c5eff26c39e94"
+  },
+  "op_speckle": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "4bf95b407a81b45eaa04223a086b336b415f985cfdf8ccee7bf9e352b05f40aa"
+   ],
+   "sha256": "4bf95b407a81b45eaa04223a086b336b415f985cfdf8ccee7bf9e352b05f40aa"
+  },
+  "op_facet": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "5ee4f976a9db89c2ddf2c5f0807812cb4bda4a26d8d4919fe6043c8fe1be1efc"
+   ],
+   "sha256": "5ee4f976a9db89c2ddf2c5f0807812cb4bda4a26d8d4919fe6043c8fe1be1efc"
+  }
+ }
+}

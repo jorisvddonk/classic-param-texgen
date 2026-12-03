@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from .field import Field, clamp, luma, rnd
+from .field import Field, clamp, luma, mix, rnd
 from .model import (Alpha, Bevel, Blur, Contrast, Dither, Duotone, Edges,
-                    Emboss, Glow, Grain, Lines, Sharpen, Tint, Vignette)
+                    Emboss, Glow, Grain, Lines, Sharpen, Tint, Vignette,
+                    Shots, Scratches, Stains, Tile)
 
 
 def bevel(field: Field, spec: Bevel) -> None:
@@ -209,3 +210,208 @@ def glow(field: Field, spec: Glow) -> None:
                 px = source[y * w + x]
                 field.rgb[y * w + x] = [clamp(px[c] + spec.colour[c] * strength)
                                         for c in range(3)]
+
+
+def warp(field: Field, spec: Warp) -> None:
+    from .fills import _fbm
+
+    source = [list(px) for px in field.rgb]
+    w, h = field.width, field.height
+    for y in range(h):
+        for x in range(w):
+            dx = (_fbm(spec.seed, x, y, max(1.0, spec.scale), 3, 0.5) - 0.5) * spec.amount * 2
+            dy = (_fbm(spec.seed + 17, x, y, max(1.0, spec.scale), 3, 0.5) - 0.5) * spec.amount * 2
+            sx = min(w - 1, max(0, int(x + dx)))
+            sy = min(h - 1, max(0, int(y + dy)))
+            field.rgb[y * w + x] = list(source[sy * w + sx])
+
+
+def relief(field: Field, spec: Relief) -> None:
+    import math
+
+    source = [luma(px) for px in field.rgb]
+    w, h = field.width, field.height
+    dx = math.cos(math.radians(spec.angle))
+    dy = math.sin(math.radians(spec.angle))
+    for y in range(h):
+        for x in range(w):
+            left = source[y * w + max(0, x - 1)]
+            right = source[y * w + min(w - 1, x + 1)]
+            up = source[max(0, y - 1) * w + x]
+            down = source[min(h - 1, y + 1) * w + x]
+            delta = ((right - left) * dx + (down - up) * dy) * spec.strength
+            px = field.rgb[y * w + x]
+            field.rgb[y * w + x] = [clamp(px[c] + delta) for c in range(3)]
+
+
+def cracks(field: Field, spec: Cracks) -> None:
+    from .fills import _voronoi
+
+    w, h = field.width, field.height
+    for y in range(h):
+        for x in range(w):
+            d1, d2, _ = _voronoi(spec.seed, x, y, max(2.0, spec.cells))
+            if d2 - d1 < max(0.2, spec.amount * 2.2):
+                px = field.rgb[y * w + x]
+                field.rgb[y * w + x] = [clamp(px[c] + (spec.colour[c] - px[c]) * 0.8)
+                                        for c in range(3)]
+
+
+def veins(field: Field, spec: Veins) -> None:
+    from .fills import _voronoi
+
+    w, h = field.width, field.height
+    for y in range(h):
+        for x in range(w):
+            d1, d2, _ = _voronoi(spec.seed, x, y, max(2.0, spec.cells))
+            if d2 - d1 < max(0.2, spec.amount * 2.2):
+                px = field.rgb[y * w + x]
+                f = 0.55 + 0.45 * max(0.0, 1.0 - (d2 - d1))
+                field.rgb[y * w + x] = [clamp(px[c] + (spec.colour[c] - px[c]) * f)
+                                        for c in range(3)]
+
+
+def erode(field: Field, spec: Erode) -> None:
+    from .fills import _fbm
+
+    w, h = field.width, field.height
+    for y in range(h):
+        for x in range(w):
+            delta = (_fbm(spec.seed, x, y, max(1.0, spec.scale), 3, 0.55) - 0.5) * spec.amount * 255
+            px = field.rgb[y * w + x]
+            field.rgb[y * w + x] = [clamp(px[c] + delta) for c in range(3)]
+
+
+def oxide(field: Field, spec: Oxide) -> None:
+    from .fills import _fbm
+
+    w, h = field.width, field.height
+    for y in range(h):
+        for x in range(w):
+            n = _fbm(spec.seed, x, y, max(1.0, spec.scale), 3, 0.6)
+            threshold = 1.0 - max(0.01, spec.amount)
+            if n > threshold:
+                f = min(1.0, (n - threshold) / max(0.01, spec.amount))
+                px = field.rgb[y * w + x]
+                field.rgb[y * w + x] = [clamp(px[c] + (spec.colour[c] - px[c]) * f * 0.9)
+                                        for c in range(3)]
+
+
+def speckle(field: Field, spec: Speckle) -> None:
+    w, h = field.width, field.height
+    for y in range(h):
+        for x in range(w):
+            r = rnd(spec.seed + x * 13, y * 29)
+            if r >= spec.amount:
+                continue
+            colour = spec.dark if rnd(spec.seed + 7, x * 31 + y * 17) < 0.55 else spec.light
+            px = field.rgb[y * w + x]
+            field.rgb[y * w + x] = [clamp(px[c] + (colour[c] - px[c]) * 0.8)
+                                    for c in range(3)]
+
+
+def facet(field: Field, spec: Facet) -> None:
+    from .fills import _voronoi
+
+    w, h = field.width, field.height
+    for y in range(h):
+        for x in range(w):
+            d1, d2, cid = _voronoi(spec.seed, x, y, max(2.0, spec.cells))
+            shade = (rnd(spec.seed + 3, cid) - 0.5) * spec.strength * 120
+            if d2 - d1 < 0.7:
+                shade -= spec.strength * 35
+            px = field.rgb[y * w + x]
+            field.rgb[y * w + x] = [clamp(px[c] + shade) for c in range(3)]
+
+
+def shots(field: Field, spec: Shots) -> None:
+    import math
+    from .fills import _fbm
+
+    w, h = field.width, field.height
+    for i in range(max(0, spec.count)):
+        cx = int(rnd(spec.seed, i * 11 + 1) * w)
+        cy = int(rnd(spec.seed, i * 11 + 2) * h)
+        radius = max(1.0, spec.size * (0.45 + rnd(spec.seed, i * 11 + 3) * 0.9))
+        reach = int(radius + 2)
+        for y in range(max(0, cy - reach), min(h, cy + reach + 1)):
+            for x in range(max(0, cx - reach), min(w, cx + reach + 1)):
+                d = math.hypot(x - cx, y - cy)
+                if d <= radius:
+                    f = 0.85 * (1.0 - d / radius) + 0.15
+                    px = field.rgb[y * w + x]
+                    field.rgb[y * w + x] = [clamp(px[c] + (spec.colour[c] - px[c]) * f)
+                                            for c in range(3)]
+                elif d <= radius + 1.6:
+                    px = field.rgb[y * w + x]
+                    field.rgb[y * w + x] = [clamp(px[c] + (spec.rim[c] - px[c]) * 0.6)
+                                            for c in range(3)]
+        for k in range(3):
+            a = rnd(spec.seed + i, k * 7 + 4) * 6.283185307179586
+            length = radius * (1.2 + rnd(spec.seed + i, k * 7 + 5))
+            edge = min(0.65, 0.2 + _fbm(spec.seed + i, k, 0, 4, 2, 0.5))
+            field.line(cx, cy, int(cx + math.cos(a) * length),
+                       int(cy + math.sin(a) * length),
+                       mix(spec.colour, spec.rim, edge))
+
+
+def scratches(field: Field, spec: Scratches) -> None:
+    import math
+
+    w, h = field.width, field.height
+    for i in range(max(0, spec.count)):
+        x0 = int(rnd(spec.seed, i * 13 + 1) * w)
+        y0 = int(rnd(spec.seed, i * 13 + 2) * h)
+        a = rnd(spec.seed, i * 13 + 3) * 6.283185307179586
+        length = max(2.0, spec.length * (0.4 + rnd(spec.seed, i * 13 + 4)))
+        x1 = int(x0 + math.cos(a) * length)
+        y1 = int(y0 + math.sin(a) * length)
+        field.line(x0, y0, x1, y1, spec.colour)
+
+
+def stains(field: Field, spec: Stains) -> None:
+    import math
+    from .fills import _fbm
+
+    w, h = field.width, field.height
+    for i in range(max(0, spec.count)):
+        cx = int(rnd(spec.seed, i * 17 + 1) * w)
+        cy = int(rnd(spec.seed, i * 17 + 2) * h)
+        radius = max(2.0, spec.size * (0.5 + rnd(spec.seed, i * 17 + 3)))
+        reach = int(radius + 2)
+        for y in range(max(0, cy - reach), min(h, cy + reach + 1)):
+            for x in range(max(0, cx - reach), min(w, cx + reach + 1)):
+                d = math.hypot(x - cx, y - cy) / radius
+                if d > 1.2:
+                    continue
+                n = _fbm(spec.seed + i, x, y, 4.0, 3, 0.55)
+                if d < 0.75 + n * 0.35:
+                    f = spec.amount * max(0.0, 1.0 - d)
+                    px = field.rgb[y * w + x]
+                    field.rgb[y * w + x] = [clamp(px[c] + (spec.colour[c] - px[c]) * f)
+                                            for c in range(3)]
+
+
+def tile(field: Field, spec: Tile) -> None:
+    w, h = field.width, field.height
+    blend = max(1, min(spec.blend, w // 2, h // 2))
+    source = [list(px) for px in field.rgb]
+    for y in range(h):
+        left = source[y * w]
+        right = source[y * w + w - 1]
+        avg = mix(left, right, 0.5)
+        for x in range(blend):
+            f = (blend - x) / blend
+            field.rgb[y * w + x] = [clamp(c) for c in mix(source[y * w + x], avg, f)]
+            rx = w - 1 - x
+            field.rgb[y * w + rx] = [clamp(c) for c in mix(source[y * w + rx], avg, f)]
+    source = [list(px) for px in field.rgb]
+    for x in range(w):
+        top = source[x]
+        bottom = source[(h - 1) * w + x]
+        avg = mix(top, bottom, 0.5)
+        for y in range(blend):
+            f = (blend - y) / blend
+            field.rgb[y * w + x] = [clamp(c) for c in mix(source[y * w + x], avg, f)]
+            by = h - 1 - y
+            field.rgb[by * w + x] = [clamp(c) for c in mix(source[by * w + x], avg, f)]

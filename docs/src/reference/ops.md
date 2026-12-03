@@ -88,6 +88,50 @@ Ten whole-canvas filters, applied in list order:
 All are deterministic and available to both engines; the **Ops** gallery above
 shows them on the same base plate.
 
+## Natural finishing ops
+
+Eight more ops for material work:
+
+| op | example | effect |
+| --- | --- | --- |
+| `warp` | `{ warp: { amount: 4, scale: 10 } }` | domain distortion |
+| `relief` | `{ relief: { strength: 1.2, angle: 45 } }` | directional height light |
+| `cracks` | `{ cracks: { amount: .8, colour: [8,4,2], cells: 8 } }` | Voronoi fracture network |
+| `veins` | `{ veins: { amount: .8, colour: [240,220,140], cells: 8 } }` | bright cell edges |
+| `erode` | `{ erode: { amount: .35, scale: 7 } }` | noise erosion |
+| `oxide` | `{ oxide: { amount: .5, colour: [150,70,30], scale: 8 } }` | rust/corrosion patches |
+| `speckle` | `{ speckle: { amount: .12, light: [220,220,210], dark: [8,8,8] } }` | pits and flecks |
+| `facet` | `{ facet: { cells: 9, strength: .6 } }` | faceted crystal shading |
+| `shots` | `{ shots: { count: 6, size: 5, colour: [6,4,3], rim: [220,210,190] } }` | bullet holes with bright rims and cracks |
+| `scratches` | `{ scratches: { count: 12, length: 16, colour: [220,220,210] } }` | random surface scratches |
+| `stains` | `{ stains: { count: 4, size: 12, colour: [80,10,12], amount: .6 } }` | organic spills/blood/acid decals |
+| `tile` | `{ tile: { blend: 8 } }` | blend opposite edges into a seamless tile |
+
+## Tiling
+
+`tile` makes a texture wrap: opposite edges are blended toward a shared edge
+colour, then the same is done vertically. The result has exactly equal left/right
+and top/bottom columns, so it can repeat without seams. `blend` controls how
+many pixels are sacrificed to the seam.
+
+```json5
+{ tile: { blend: 8 } }
+```
+
+| field | ops | default |
+| --- | --- | --- |
+| `amount` | warp, cracks, veins, erode, oxide, speckle | varies |
+| `scale` | warp, erode, oxide | `7–10` |
+| `cells` | cracks, veins, facet | `8` |
+| `strength` | relief, facet | `0.6–1.0` |
+| `angle` | relief | `45` |
+| `colour` | cracks, veins, oxide | op-specific |
+| `light`, `dark` | speckle | light/dark flecks |
+| `seed` | warp, cracks, veins, erode, oxide, speckle, facet, shots, scratches, stains | `0` |
+| `count`, `size`, `length` | shots, scratches, stains | op-specific |
+| `rim` | shots | crater rim colour |
+| `blend` | tile | `8` |
+
 ## `alpha`
 
 ```json5

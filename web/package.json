@@ -18,7 +18,11 @@
     "validate:borders": "node tools/validate.mjs ../manifests/borders.json5 ../manifests/borders.golden.json",
     "validate:trims": "node tools/validate.mjs ../manifests/trims.json5 ../manifests/trims.golden.json",
     "validate:ops": "node tools/validate.mjs ../manifests/ops.json5 ../manifests/ops.golden.json",
-    "validate:animations2": "node tools/validate.mjs ../manifests/animations2.json5 ../manifests/animations2.golden.json"
+    "validate:animations2": "node tools/validate.mjs ../manifests/animations2.json5 ../manifests/animations2.golden.json",
+    "validate:naturalfills": "node tools/validate.mjs ../manifests/naturalfills.json5 ../manifests/naturalfills.golden.json",
+    "validate:naturalops": "node tools/validate.mjs ../manifests/naturalops.json5 ../manifests/naturalops.golden.json",
+    "validate:damageops": "node tools/validate.mjs ../manifests/damageops.json5 ../manifests/damageops.golden.json",
+    "validate:plasmaterms": "node tools/validate.mjs ../manifests/plasmaterms.json5 ../manifests/plasmaterms.golden.json"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.0",

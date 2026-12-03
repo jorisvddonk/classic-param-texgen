@@ -1,0 +1,374 @@
+{
+  "version": 1,
+  "name": "natural-fills",
+  "canvas": {
+    "width": 64,
+    "height": 64
+  },
+  "palette": {
+    "file": "example-palette.256",
+    "bits": 6
+  },
+  "textures": {
+    "fill_rock": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                12,
+                10,
+                8
+              ],
+              "colour2": [
+                150,
+                80,
+                40
+              ],
+              "colour3": [
+                250,
+                210,
+                120
+              ],
+              "cells": 7,
+              "contrast": 1.8,
+              "octaves": 4,
+              "roughness": 0.55,
+              "warp": 0.4,
+              "speed": 0.9
+            }
+          }
+        }
+      ]
+    },
+    "fill_lava": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "lava",
+              "colour": [
+                12,
+                10,
+                8
+              ],
+              "colour2": [
+                150,
+                80,
+                40
+              ],
+              "colour3": [
+                250,
+                210,
+                120
+              ],
+              "cells": 7,
+              "contrast": 1.8,
+              "octaves": 4,
+              "roughness": 0.55,
+              "warp": 0.4,
+              "speed": 0.9
+            }
+          }
+        }
+      ]
+    },
+    "fill_magma": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "magma",
+              "colour": [
+                12,
+                10,
+                8
+              ],
+              "colour2": [
+                150,
+                80,
+                40
+              ],
+              "colour3": [
+                250,
+                210,
+                120
+              ],
+              "cells": 7,
+              "contrast": 1.8,
+              "octaves": 4,
+              "roughness": 0.55,
+              "warp": 0.4,
+              "speed": 0.9
+            }
+          }
+        }
+      ]
+    },
+    "fill_ice": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "ice",
+              "colour": [
+                12,
+                10,
+                8
+              ],
+              "colour2": [
+                150,
+                80,
+                40
+              ],
+              "colour3": [
+                250,
+                210,
+                120
+              ],
+              "cells": 7,
+              "contrast": 1.8,
+              "octaves": 4,
+              "roughness": 0.55,
+              "warp": 0.4,
+              "speed": 0.9
+            }
+          }
+        }
+      ]
+    },
+    "fill_crystal": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "crystal",
+              "colour": [
+                12,
+                10,
+                8
+              ],
+              "colour2": [
+                150,
+                80,
+                40
+              ],
+              "colour3": [
+                250,
+                210,
+                120
+              ],
+              "cells": 7,
+              "contrast": 1.8,
+              "octaves": 4,
+              "roughness": 0.55,
+              "warp": 0.4,
+              "speed": 0.9
+            }
+          }
+        }
+      ]
+    },
+    "fill_metal": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "metal",
+              "colour": [
+                12,
+                10,
+                8
+              ],
+              "colour2": [
+                150,
+                80,
+                40
+              ],
+              "colour3": [
+                250,
+                210,
+                120
+              ],
+              "cells": 7,
+              "contrast": 1.8,
+              "octaves": 4,
+              "roughness": 0.55,
+              "warp": 0.4,
+              "speed": 0.9
+            }
+          }
+        }
+      ]
+    },
+    "fill_rust": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rust",
+              "colour": [
+                12,
+                10,
+                8
+              ],
+              "colour2": [
+                150,
+                80,
+                40
+              ],
+              "colour3": [
+                250,
+                210,
+                120
+              ],
+              "cells": 7,
+              "contrast": 1.8,
+              "octaves": 4,
+              "roughness": 0.55,
+              "warp": 0.4,
+              "speed": 0.9
+            }
+          }
+        }
+      ]
+    },
+    "fill_sand": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "sand",
+              "colour": [
+                12,
+                10,
+                8
+              ],
+              "colour2": [
+                150,
+                80,
+                40
+              ],
+              "colour3": [
+                250,
+                210,
+                120
+              ],
+              "cells": 7,
+              "contrast": 1.8,
+              "octaves": 4,
+              "roughness": 0.55,
+              "warp": 0.4,
+              "speed": 0.9
+            }
+          }
+        }
+      ]
+    },
+    "fill_marble": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "marble",
+              "colour": [
+                12,
+                10,
+                8
+              ],
+              "colour2": [
+                150,
+                80,
+                40
+              ],
+              "colour3": [
+                250,
+                210,
+                120
+              ],
+              "cells": 7,
+              "contrast": 1.8,
+              "octaves": 4,
+              "roughness": 0.55,
+              "warp": 0.4,
+              "speed": 0.9
+            }
+          }
+        }
+      ]
+    },
+    "fill_water": {
+      "frames": 4,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "water",
+              "colour": [
+                12,
+                10,
+                8
+              ],
+              "colour2": [
+                150,
+                80,
+                40
+              ],
+              "colour3": [
+                250,
+                210,
+                120
+              ],
+              "cells": 7,
+              "contrast": 1.8,
+              "octaves": 4,
+              "roughness": 0.55,
+              "warp": 0.4,
+              "speed": 0.9
+            }
+          }
+        }
+      ]
+    }
+  }
+}

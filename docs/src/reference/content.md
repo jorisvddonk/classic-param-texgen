@@ -20,6 +20,10 @@ box).
 | `rows` | int or null | auto | `glyphs` row count |
 | `decay` | bool | `false` | `text`: fade into static |
 | `scale` | float | `1.0` | `plasma` frequency |
+| `terms` | int bitmask | `15` | plasma sine terms: 1 x, 2 y, 4 diagonal, 8 radial |
+| `freq_x` | float | `1.0` | plasma x frequency |
+| `freq_y` | float | `1.3` | plasma y frequency |
+| `phase` | float | `0.0` | plasma phase offset |
 
 ## Every kind, live
 
@@ -116,8 +120,10 @@ with `t`, running lights and sensor eyes.
 ### `plasma`
 
 A full-screen plasma: summed sines mixed between `ink` and `ink2`, with `scale`
-for frequency. Unlike the other kinds it does not draw a dark background first;
-it replaces the whole box.
+for frequency. `terms` selects the sine set (1 = x, 2 = y, 4 = diagonal,
+8 = radial; combine with OR), `freq_x`/`freq_y` change the x/y frequencies, and
+`phase` offsets the wave. Unlike the other kinds it does not draw a dark
+background first; it replaces the whole box.
 
 ```json5
 { kind: "plasma", ink: [16, 8, 40], ink2: [110, 30, 120], scale: 1.2 }

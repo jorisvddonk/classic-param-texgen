@@ -17,7 +17,8 @@ export type FillKind =
   | "checker" | "stripes" | "dots" | "grid" | "rings" | "radial" | "swirl"
   | "noise" | "scanlines" | "carbon" | "hex" | "bricks" | "gradient"
   | "diamonds" | "waves" | "voronoi" | "circuit" | "halftone" | "camo"
-  | "hologram";
+  | "hologram" | "rock" | "lava" | "magma" | "ice" | "crystal" | "metal"
+  | "rust" | "sand" | "marble" | "water" | "damage";
 export type BorderStyle =
   | "raised" | "inset" | "none" | "bevel" | "groove" | "ridge" | "outline"
   | "double" | "dashed" | "dotted" | "glow" | "gradient" | "notch";
@@ -64,6 +65,7 @@ export interface Fill {
   kind: FillKind;
   colour?: RGB;
   colour2?: RGB;
+  colour3?: RGB;
   stops?: [number, RGB][];
   brushed?: number;
   scale?: number;
@@ -71,6 +73,13 @@ export interface Fill {
   cells?: number;
   angle?: number;
   contrast?: number;
+  octaves?: number;
+  roughness?: number;
+  warp?: number;
+  terms?: number;
+  freq_x?: number;
+  freq_y?: number;
+  phase?: number;
   seed?: number;
 }
 
@@ -103,6 +112,10 @@ export interface Content {
   rows?: number | null;
   decay?: boolean;
   darken?: number;
+  terms?: number;
+  freq_x?: number;
+  freq_y?: number;
+  phase?: number;
 }
 
 export interface Paint {
@@ -130,7 +143,19 @@ export type Op =
   | { edges: { threshold?: number; colour?: RGB } }
   | { dither: { levels?: number } }
   | { vignette: { amount?: number; colour?: RGB } }
-  | { glow: { radius?: number; amount?: number; colour?: RGB } };
+  | { glow: { radius?: number; amount?: number; colour?: RGB } }
+  | { warp: { amount?: number; scale?: number; seed?: number } }
+  | { relief: { strength?: number; angle?: number } }
+  | { cracks: { amount?: number; colour?: RGB; cells?: number; seed?: number } }
+  | { veins: { amount?: number; colour?: RGB; cells?: number; seed?: number } }
+  | { erode: { amount?: number; scale?: number; seed?: number } }
+  | { oxide: { amount?: number; colour?: RGB; scale?: number; seed?: number } }
+  | { speckle: { amount?: number; scale?: number; light?: RGB; dark?: RGB; seed?: number } }
+  | { facet: { cells?: number; strength?: number; seed?: number } }
+  | { shots: { count?: number; size?: number; colour?: RGB; rim?: RGB; seed?: number } }
+  | { scratches: { count?: number; length?: number; colour?: RGB; seed?: number } }
+  | { stains: { count?: number; size?: number; colour?: RGB; amount?: number; seed?: number } }
+  | { tile: { blend?: number } };
 
 export interface Texture {
   name: string;

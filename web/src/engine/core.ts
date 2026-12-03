@@ -699,14 +699,57 @@ export function profileColour(stops: [number, Tri][], y: number, height: number)
   return stops[stops.length - 1][1];
 }
 
-export function plasmaColour(u: number, v: number, t: number, speed: number): number {
-  // classic demoscene plasma: summed sines normalised to 0..1
-  const phase = t * speed * Math.PI * 2;
-  const value = Math.sin(u + phase)
-    + Math.sin(v * 1.3 - phase * 0.8)
-    + Math.sin((u + v) * 0.7 + phase * 1.4)
-    + Math.sin(Math.hypot(u - 4, v - 4) * 1.2 - phase);
-  return (value / 4 + 1) / 2;
+export function plasmaColour(u: number, v: number, t: number, speed: number,
+                             terms = 15, freqX = 1, freqY = 1.3,
+                             extraPhase = 0): number {
+  const wave = t * speed * Math.PI * 2 + extraPhase;
+  let value = 0, count = 0;
+  if (terms & 1) { value += Math.sin(u * freqX + wave); count++; }
+  if (terms & 2) { value += Math.sin(v * freqY - wave * 0.8); count++; }
+  if (terms & 4) { value += Math.sin((u + v) * 0.7 + wave * 1.4); count++; }
+  if (terms & 8) { value += Math.sin(Math.hypot(u - 4, v - 4) * 1.2 - wave); count++; }
+  return count === 0 ? 0.5 : (value / count + 1) / 2;
+}
+
+function noise2(seed: number, x: number, y: number): number {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  const a = rnd(seed + ix * 374761, iy * 668265);
+  const b = rnd(seed + (ix + 1) * 374761, iy * 668265);
+  const c = rnd(seed + ix * 374761, (iy + 1) * 668265);
+  const d = rnd(seed + (ix + 1) * 374761, (iy + 1) * 668265);
+  return (a + (b - a) * sx)
+    + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
+}
+
+function fbm(seed: number, x: number, y: number, scale: number,
+             octaves: number, roughness: number): number {
+  let total = 0, amplitude = 1, norm = 0, frequency = 1;
+  for (let i = 0; i < Math.max(1, octaves); i++) {
+    total += noise2(seed, (x / scale) * frequency,
+                    (y / scale) * frequency) * amplitude;
+    norm += amplitude;
+    amplitude *= Math.max(0.05, Math.min(0.95, roughness));
+    frequency *= 2;
+  }
+  return total / Math.max(1e-6, norm);
+}
+
+function voronoi(seed: number, x: number, y: number, scale: number): [number, number, number] {
+  const gx = Math.floor(x / scale), gy = Math.floor(y / scale);
+  let best = 1e9, second = 1e9, bestId = 0;
+  for (let oy = -1; oy <= 1; oy++) {
+    for (let ox = -1; ox <= 1; ox++) {
+      const cx = gx + ox, cy = gy + oy;
+      const px = (cx + rnd(seed + cx * 31, cy * 17 + 3)) * scale;
+      const py = (cy + rnd(seed + cx * 17, cy * 31 + 7)) * scale;
+      const d = Math.hypot(x - px, y - py);
+      if (d < best) { second = best; best = d; bestId = cx * 92821 + cy * 68917; }
+      else if (d < second) second = d;
+    }
+  }
+  return [best, second, bestId];
 }
 
 function positiveMod(value: number, step: number): number {
@@ -741,7 +784,105 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         const u = ((x - x0) / w) * Math.PI * 2 * Math.max(0.01, fill.scale ?? 1);
         const v = ((y - y0) / h) * Math.PI * 2 * Math.max(0.01, fill.scale ?? 1);
         rgb = mix(fill.colour ?? [0, 0, 0], fill.colour2 ?? [0, 0, 0],
-                  plasmaColour(u, v, t, fill.speed ?? 1));
+                  plasmaColour(u, v, t, fill.speed ?? 1, fill.terms ?? 15,
+                               fill.freq_x ?? 1, fill.freq_y ?? 1.3,
+                               fill.phase ?? 0));
+      } else if (kind === "damage") {
+        const n = fbm(seed + 61, x, y, Math.max(1, fill.cells ?? 8),
+                      fill.octaves ?? 3, fill.roughness ?? 0.5);
+        let damaged = mix(colour, colour2, n);
+        const pits = fbm(seed + 67, x, y, Math.max(1, fill.cells ?? 8) * 1.8,
+                         fill.octaves ?? 3, fill.roughness ?? 0.5);
+        if (pits > 0.62) damaged = mix(damaged, fill.colour3 ?? [0, 0, 0], 0.85);
+        else if (pits > 0.55) damaged = mix(damaged, colour2, 0.55);
+        rgb = damaged;
+      } else if (kind === "rock") {
+        let n = fbm(seed, x, y, Math.max(1, fill.cells ?? 8),
+                    fill.octaves ?? 3, fill.roughness ?? 0.5);
+        n = Math.max(0, Math.min(1, (n - 0.5) * (fill.contrast ?? 1.6) + 0.5));
+        rgb = mix(colour, colour2, n);
+        const crack = Math.abs(fbm(seed + 31, x, y,
+          Math.max(1, fill.cells ?? 8) * 2.2, fill.octaves ?? 3,
+          fill.roughness ?? 0.5) - 0.5);
+        if (crack < 0.035) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], 0.85);
+        if (n > 0.82) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], 0.35);
+      } else if (kind === "lava") {
+        const phase = progress * (fill.speed ?? 1) * TAU;
+        const warp = fbm(seed + 5, x, y, Math.max(1, fill.cells ?? 8) * 2,
+                         fill.octaves ?? 3, fill.roughness ?? 0.5)
+          * (fill.warp ?? 0.35) * 10;
+        const u = x / Math.max(1, fill.cells ?? 8) + warp;
+        const v = y / Math.max(1, fill.cells ?? 8) - warp * 0.7;
+        let n = (Math.sin(u + phase) + Math.sin(v * 1.4 - phase * 0.8)
+          + Math.sin((u + v) * 0.7 + phase * 1.5)) / 3;
+        n = Math.max(0, Math.min(1, (n + 1) / 2));
+        rgb = mix(colour, colour2, Math.pow(n, 1.4));
+        if (n > 0.72) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0],
+          Math.min(1, (n - 0.72) * 3.2));
+      } else if (kind === "magma") {
+        const n = fbm(seed + 9, x, y, Math.max(1, fill.cells ?? 8),
+                      fill.octaves ?? 3, fill.roughness ?? 0.5);
+        const crust = Math.max(0, Math.min(1, (n - 0.5) * (fill.contrast ?? 1.6) + 0.5));
+        rgb = mix(colour, colour2, crust * 0.55);
+        const crack = Math.abs(fbm(seed + 19, x, y,
+          Math.max(1, fill.cells ?? 8) * 3, fill.octaves ?? 3,
+          fill.roughness ?? 0.5) - 0.5);
+        if (crack < 0.028 + 0.006 * Math.sin(progress * (fill.speed ?? 1) * TAU)) {
+          rgb = mix(fill.colour3 ?? [0, 0, 0], colour2, 0.35 + 0.65 * crust);
+        }
+      } else if (kind === "ice") {
+        const [d1, d2, cid] = voronoi(seed + 3, x, y, Math.max(2, fill.cells ?? 8));
+        const facet = rnd(seed + 23, cid);
+        rgb = mix(colour, colour2, 0.25 + facet * 0.65);
+        const edge = d2 - d1;
+        if (edge < 0.8) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], 0.8 - edge * 0.7);
+      } else if (kind === "crystal") {
+        const [d1, d2, cid] = voronoi(seed + 7, x, y, Math.max(2, fill.cells ?? 8));
+        const facet = rnd(seed + 41, cid);
+        const band = 0.5 + 0.5 * Math.sin(facet * 24 + (x + y) * 0.08);
+        rgb = mix(colour, colour2, 0.2 + band * 0.75);
+        if (d2 - d1 < 0.9) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], 0.85);
+      } else if (kind === "metal") {
+        const grain = fbm(seed + 13, x, y, Math.max(1, fill.cells ?? 8),
+                          fill.octaves ?? 3, fill.roughness ?? 0.5);
+        const streak = 0.5 + 0.5 * Math.sin((y + grain * 12) * 0.9);
+        const f = streak * 0.65 + grain * 0.35;
+        rgb = mix(colour, colour2, f);
+        if (grain > 0.78) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], 0.35);
+      } else if (kind === "rust") {
+        const grain = fbm(seed + 17, x, y, Math.max(1, fill.cells ?? 8),
+                          fill.octaves ?? 3, fill.roughness ?? 0.5);
+        const streak = 0.5 + 0.5 * Math.sin((y + grain * 9) * 0.8);
+        let rustColour = mix(colour, colour2, streak * 0.55 + grain * 0.25);
+        const patch = fbm(seed + 29, x, y, Math.max(1, fill.cells ?? 8) * 1.7,
+                          fill.octaves ?? 3, fill.roughness ?? 0.5);
+        if (patch > 0.58) rustColour = mix(rustColour, fill.colour3 ?? [0, 0, 0],
+          Math.min(1, (patch - 0.58) * 2.4));
+        rgb = rustColour;
+      } else if (kind === "sand") {
+        const n = fbm(seed + 37, x, y, Math.max(1, fill.cells ?? 8),
+                      fill.octaves ?? 3, fill.roughness ?? 0.5);
+        const ridge = 0.5 + 0.5 * Math.sin((x * 0.08 + n * 8) * 3);
+        const f = 0.35 + n * 0.5 + ridge * 0.15;
+        rgb = mix(colour, colour2, Math.max(0, Math.min(1, f)));
+      } else if (kind === "marble") {
+        const n = fbm(seed + 43, x, y, Math.max(1, fill.cells ?? 8),
+                      fill.octaves ?? 3, fill.roughness ?? 0.5);
+        const warp = fbm(seed + 47, x * 0.5, y * 0.5,
+                         Math.max(1, fill.cells ?? 8), fill.octaves ?? 3,
+                         fill.roughness ?? 0.5) * 12;
+        const vein = Math.abs(Math.sin((x + y * 0.45 + warp) * 0.12 + n * 4));
+        rgb = mix(colour, colour2, Math.pow(vein, 3));
+        if (vein < 0.10) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], 0.8);
+      } else if (kind === "water") {
+        const phase = progress * (fill.speed ?? 1) * TAU;
+        const u = x / Math.max(1, fill.cells ?? 8);
+        const v = y / Math.max(1, fill.cells ?? 8);
+        const n = (Math.sin(u * 2.2 + phase) + Math.sin(v * 2.7 - phase * 0.8)
+          + Math.sin((u + v) * 1.7 + phase * 1.3)) / 3;
+        const f = 0.5 + 0.5 * n;
+        rgb = mix(colour, colour2, f);
+        if (Math.abs(n) > 0.72) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], 0.55);
       } else if (kind === "checker") {
         const cell = Math.max(1, fill.cells ?? 8);
         rgb = (Math.floor((x - x0) / cell) + Math.floor((y - y0) / cell)) % 2
@@ -1334,6 +1475,252 @@ export function glow(field: Field, radius = 2, amount = 0.5, colour: Tri = [120,
         field.rgb[at] = clamp(src[at] + colour[0] * strength);
         field.rgb[at + 1] = clamp(src[at + 1] + colour[1] * strength);
         field.rgb[at + 2] = clamp(src[at + 2] + colour[2] * strength);
+      }
+    }
+  }
+}
+
+export function warpEffect(field: Field, amount = 4, scale = 10, seed = 0): void {
+  const w = field.width, h = field.height;
+  const src = new Int32Array(field.rgb);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const dx = (fbm(seed, x, y, Math.max(1, scale), 3, 0.5) - 0.5) * amount * 2;
+      const dy = (fbm(seed + 17, x, y, Math.max(1, scale), 3, 0.5) - 0.5) * amount * 2;
+      const sx = Math.min(w - 1, Math.max(0, Math.trunc(x + dx)));
+      const sy = Math.min(h - 1, Math.max(0, Math.trunc(y + dy)));
+      const at = (y * w + x) * 3;
+      const from = (sy * w + sx) * 3;
+      field.rgb[at] = src[from];
+      field.rgb[at + 1] = src[from + 1];
+      field.rgb[at + 2] = src[from + 2];
+    }
+  }
+}
+
+export function reliefEffect(field: Field, strength = 1, angle = 45): void {
+  const w = field.width, h = field.height;
+  const src = new Float64Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    src[i] = luma([field.rgb[i * 3], field.rgb[i * 3 + 1], field.rgb[i * 3 + 2]]);
+  }
+  const dx = Math.cos((angle * Math.PI) / 180);
+  const dy = Math.sin((angle * Math.PI) / 180);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const left = src[y * w + Math.max(0, x - 1)];
+      const right = src[y * w + Math.min(w - 1, x + 1)];
+      const up = src[Math.max(0, y - 1) * w + x];
+      const down = src[Math.min(h - 1, y + 1) * w + x];
+      const delta = ((right - left) * dx + (down - up) * dy) * strength;
+      const at = (y * w + x) * 3;
+      field.rgb[at] = clamp(field.rgb[at] + delta);
+      field.rgb[at + 1] = clamp(field.rgb[at + 1] + delta);
+      field.rgb[at + 2] = clamp(field.rgb[at + 2] + delta);
+    }
+  }
+}
+
+export function cracksEffect(field: Field, amount = 0.8, colour: Tri = [4, 4, 4],
+                              cells = 8, seed = 0): void {
+  const w = field.width, h = field.height;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const [d1, d2] = voronoi(seed, x, y, Math.max(2, cells));
+      if (d2 - d1 < Math.max(0.2, amount * 2.2)) {
+        const at = (y * w + x) * 3;
+        field.rgb[at] = clamp(field.rgb[at] + (colour[0] - field.rgb[at]) * 0.8);
+        field.rgb[at + 1] = clamp(field.rgb[at + 1] + (colour[1] - field.rgb[at + 1]) * 0.8);
+        field.rgb[at + 2] = clamp(field.rgb[at + 2] + (colour[2] - field.rgb[at + 2]) * 0.8);
+      }
+    }
+  }
+}
+
+export function veinsEffect(field: Field, amount = 0.8,
+                            colour: Tri = [240, 220, 140], cells = 8, seed = 0): void {
+  const w = field.width, h = field.height;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const [d1, d2] = voronoi(seed, x, y, Math.max(2, cells));
+      if (d2 - d1 < Math.max(0.2, amount * 2.2)) {
+        const f = 0.55 + 0.45 * Math.max(0, 1 - (d2 - d1));
+        const at = (y * w + x) * 3;
+        field.rgb[at] = clamp(field.rgb[at] + (colour[0] - field.rgb[at]) * f);
+        field.rgb[at + 1] = clamp(field.rgb[at + 1] + (colour[1] - field.rgb[at + 1]) * f);
+        field.rgb[at + 2] = clamp(field.rgb[at + 2] + (colour[2] - field.rgb[at + 2]) * f);
+      }
+    }
+  }
+}
+
+export function erodeEffect(field: Field, amount = 0.35, scale = 7, seed = 0): void {
+  const w = field.width, h = field.height;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const delta = (fbm(seed, x, y, Math.max(1, scale), 3, 0.55) - 0.5) * amount * 255;
+      const at = (y * w + x) * 3;
+      field.rgb[at] = clamp(field.rgb[at] + delta);
+      field.rgb[at + 1] = clamp(field.rgb[at + 1] + delta);
+      field.rgb[at + 2] = clamp(field.rgb[at + 2] + delta);
+    }
+  }
+}
+
+export function oxideEffect(field: Field, amount = 0.5,
+                            colour: Tri = [150, 70, 30], scale = 8, seed = 0): void {
+  const w = field.width, h = field.height;
+  const threshold = 1 - Math.max(0.01, amount);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const n = fbm(seed, x, y, Math.max(1, scale), 3, 0.6);
+      if (n > threshold) {
+        const f = Math.min(1, (n - threshold) / Math.max(0.01, amount)) * 0.9;
+        const at = (y * w + x) * 3;
+        field.rgb[at] = clamp(field.rgb[at] + (colour[0] - field.rgb[at]) * f);
+        field.rgb[at + 1] = clamp(field.rgb[at + 1] + (colour[1] - field.rgb[at + 1]) * f);
+        field.rgb[at + 2] = clamp(field.rgb[at + 2] + (colour[2] - field.rgb[at + 2]) * f);
+      }
+    }
+  }
+}
+
+export function speckleEffect(field: Field, amount = 0.12,
+                              light: Tri = [220, 220, 210],
+                              dark: Tri = [8, 8, 8], seed = 0): void {
+  const w = field.width, h = field.height;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const r = rnd(seed + x * 13, y * 29);
+      if (r >= amount) continue;
+      const colour = rnd(seed + 7, x * 31 + y * 17) < 0.55 ? dark : light;
+      const at = (y * w + x) * 3;
+      field.rgb[at] = clamp(field.rgb[at] + (colour[0] - field.rgb[at]) * 0.8);
+      field.rgb[at + 1] = clamp(field.rgb[at + 1] + (colour[1] - field.rgb[at + 1]) * 0.8);
+      field.rgb[at + 2] = clamp(field.rgb[at + 2] + (colour[2] - field.rgb[at + 2]) * 0.8);
+    }
+  }
+}
+
+export function facetEffect(field: Field, cells = 9, strength = 0.6, seed = 0): void {
+  const w = field.width, h = field.height;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const [d1, d2, cid] = voronoi(seed, x, y, Math.max(2, cells));
+      let shade = (rnd(seed + 3, cid) - 0.5) * strength * 120;
+      if (d2 - d1 < 0.7) shade -= strength * 35;
+      const at = (y * w + x) * 3;
+      field.rgb[at] = clamp(field.rgb[at] + shade);
+      field.rgb[at + 1] = clamp(field.rgb[at + 1] + shade);
+      field.rgb[at + 2] = clamp(field.rgb[at + 2] + shade);
+    }
+  }
+}
+
+export function shotsEffect(field: Field, count = 6, size = 5,
+                            colour: Tri = [6, 4, 3],
+                            rim: Tri = [220, 210, 190], seed = 0): void {
+  const w = field.width, h = field.height;
+  for (let i = 0; i < Math.max(0, count); i++) {
+    const cx = Math.trunc(rnd(seed, i * 11 + 1) * w);
+    const cy = Math.trunc(rnd(seed, i * 11 + 2) * h);
+    const radius = Math.max(1, size * (0.45 + rnd(seed, i * 11 + 3) * 0.9));
+    const reach = Math.trunc(radius + 2);
+    for (let y = Math.max(0, cy - reach); y < Math.min(h, cy + reach + 1); y++) {
+      for (let x = Math.max(0, cx - reach); x < Math.min(w, cx + reach + 1); x++) {
+        const d = Math.hypot(x - cx, y - cy);
+        const at = (y * w + x) * 3;
+        if (d <= radius) {
+          const f = 0.85 * (1 - d / radius) + 0.15;
+          field.rgb[at] = clamp(field.rgb[at] + (colour[0] - field.rgb[at]) * f);
+          field.rgb[at + 1] = clamp(field.rgb[at + 1] + (colour[1] - field.rgb[at + 1]) * f);
+          field.rgb[at + 2] = clamp(field.rgb[at + 2] + (colour[2] - field.rgb[at + 2]) * f);
+        } else if (d <= radius + 1.6) {
+          field.rgb[at] = clamp(field.rgb[at] + (rim[0] - field.rgb[at]) * 0.6);
+          field.rgb[at + 1] = clamp(field.rgb[at + 1] + (rim[1] - field.rgb[at + 1]) * 0.6);
+          field.rgb[at + 2] = clamp(field.rgb[at + 2] + (rim[2] - field.rgb[at + 2]) * 0.6);
+        }
+      }
+    }
+    for (let k = 0; k < 3; k++) {
+      const a = rnd(seed + i, k * 7 + 4) * Math.PI * 2;
+      const length = radius * (1.2 + rnd(seed + i, k * 7 + 5));
+      const edge = Math.min(0.65, 0.2 + fbm(seed + i, k, 0, 4, 2, 0.5));
+      field.line(cx, cy, Math.trunc(cx + Math.cos(a) * length),
+                 Math.trunc(cy + Math.sin(a) * length), mix(colour, rim, edge));
+    }
+  }
+}
+
+export function scratchesEffect(field: Field, count = 12, length = 16,
+                                 colour: Tri = [220, 220, 210], seed = 0): void {
+  const w = field.width, h = field.height;
+  for (let i = 0; i < Math.max(0, count); i++) {
+    const x0 = Math.trunc(rnd(seed, i * 13 + 1) * w);
+    const y0 = Math.trunc(rnd(seed, i * 13 + 2) * h);
+    const a = rnd(seed, i * 13 + 3) * Math.PI * 2;
+    const len = Math.max(2, length * (0.4 + rnd(seed, i * 13 + 4)));
+    field.line(x0, y0, Math.trunc(x0 + Math.cos(a) * len),
+               Math.trunc(y0 + Math.sin(a) * len), colour);
+  }
+}
+
+export function stainsEffect(field: Field, count = 4, size = 12,
+                             colour: Tri = [80, 10, 12], amount = 0.6,
+                             seed = 0): void {
+  const w = field.width, h = field.height;
+  for (let i = 0; i < Math.max(0, count); i++) {
+    const cx = Math.trunc(rnd(seed, i * 17 + 1) * w);
+    const cy = Math.trunc(rnd(seed, i * 17 + 2) * h);
+    const radius = Math.max(2, size * (0.5 + rnd(seed, i * 17 + 3)));
+    const reach = Math.trunc(radius + 2);
+    for (let y = Math.max(0, cy - reach); y < Math.min(h, cy + reach + 1); y++) {
+      for (let x = Math.max(0, cx - reach); x < Math.min(w, cx + reach + 1); x++) {
+        const d = Math.hypot(x - cx, y - cy) / radius;
+        if (d > 1.2) continue;
+        const n = fbm(seed + i, x, y, 4, 3, 0.55);
+        if (d < 0.75 + n * 0.35) {
+          const f = amount * Math.max(0, 1 - d);
+          const at = (y * w + x) * 3;
+          field.rgb[at] = clamp(field.rgb[at] + (colour[0] - field.rgb[at]) * f);
+          field.rgb[at + 1] = clamp(field.rgb[at + 1] + (colour[1] - field.rgb[at + 1]) * f);
+          field.rgb[at + 2] = clamp(field.rgb[at + 2] + (colour[2] - field.rgb[at + 2]) * f);
+        }
+      }
+    }
+  }
+}
+
+export function tileEffect(field: Field, blendIn = 8): void {
+  const w = field.width, h = field.height;
+  const blend = Math.max(1, Math.min(blendIn, Math.trunc(w / 2), Math.trunc(h / 2)));
+  let source = new Int32Array(field.rgb);
+  for (let y = 0; y < h; y++) {
+    const li = y * w * 3, ri = (y * w + w - 1) * 3;
+    const avg: Tri = [(source[li] + source[ri]) / 2,
+                      (source[li + 1] + source[ri + 1]) / 2,
+                      (source[li + 2] + source[ri + 2]) / 2];
+    for (let x = 0; x < blend; x++) {
+      const f = (blend - x) / blend;
+      const a = (y * w + x) * 3, b = (y * w + w - 1 - x) * 3;
+      for (let c = 0; c < 3; c++) {
+        field.rgb[a + c] = clamp(source[a + c] + (avg[c] - source[a + c]) * f);
+        field.rgb[b + c] = clamp(source[b + c] + (avg[c] - source[b + c]) * f);
+      }
+    }
+  }
+  source = new Int32Array(field.rgb);
+  for (let x = 0; x < w; x++) {
+    const ti = x * 3, bi = ((h - 1) * w + x) * 3;
+    const avg: Tri = [(source[ti] + source[bi]) / 2,
+                      (source[ti + 1] + source[bi + 1]) / 2,
+                      (source[ti + 2] + source[bi + 2]) / 2];
+    for (let y = 0; y < blend; y++) {
+      const f = (blend - y) / blend;
+      const a = (y * w + x) * 3, b = ((h - 1 - y) * w + x) * 3;
+      for (let c = 0; c < 3; c++) {
+        field.rgb[a + c] = clamp(source[a + c] + (avg[c] - source[a + c]) * f);
+        field.rgb[b + c] = clamp(source[b + c] + (avg[c] - source[b + c]) * f);
       }
     }
   }

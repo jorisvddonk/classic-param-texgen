@@ -8,7 +8,7 @@ Parameterised generation of classic, palette-indexed game textures.
 > syntax-highlighted JSON, maximize buttons and galleries that render with the
 > real TypeScript engine in your browser. Run `npm --prefix web run
 > docs:playground`, then `mdbook serve docs`, and open the **Texture lab** or
-> the **1500 ideas** vault. Edit JSON, scrub frames, hover pixels, click a card.
+> the **1600 ideas** vault. Edit JSON, scrub frames, hover pixels, click a card.
 
 A manifest (JSON5) describes a palette and a set of textures as ordered ops —
 shapes + fills, borders, layered edge trims, generated screen content, and
@@ -156,16 +156,16 @@ GET /api/render/{name}/{frame}.json    both, base64, with metadata
 - Manifest (JSON5) with a pydantic model that also generates the JSON Schema.
 - Ops: `paint` (shape + fill + optional border/trim/content/clip), `bevel`,
   `lines`, `grain`, `alpha`, plus filters `blur`, `sharpen`, `tint`,
-  `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `glow`.
+  `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `glow`, plus natural finishing ops `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, damage decals `shots`, `scratches`, `stains`, and the seamless `tile` op.
 - Shapes: 36 kinds — whole / rect / chamfer / round / polygon / mask plus
   ellipse, ring, regular, star, gear, cross, capsule, arch, diamond, triangle,
   pentagon, hexagon, heptagon, octagon, nonagon, decagon, frame, grid,
   stripes, checker, waveplate, arrow, blob, chevron, tshape, lshape, ushape,
   hshape, semicircle, quarter — with insets.
-- Fills: 25 kinds — flat, sampled profile, brushed, plasma, plus checker,
+- Fills: 36 kinds — flat, sampled profile, brushed, plasma, natural material fills (rock, lava, magma, ice, crystal, metal, rust, sand, marble, water), plus checker,
   stripes, dots, grid, rings, radial, swirl, noise, scanlines, carbon, hex,
   bricks, gradient, diamonds, waves, voronoi, circuit, halftone, camo,
-  hologram.
+  hologram, damage.
 - Border: drawn by dilating the shape, so it follows any silhouette. Layered
   `trim` bands add multi-colour inner/outer edges.
 - Content: 74 kinds — text, glyphs, wave, bars, chart, keys, fire, static,

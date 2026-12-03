@@ -1,0 +1,48 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/damageops.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 4,
+  "frames": 4
+ },
+ "textures": {
+  "dmg_shots": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "da99b211aa9cc519385b7cab7f2e005ba94e83fe6015336c513445e570baffa6"
+   ],
+   "sha256": "da99b211aa9cc519385b7cab7f2e005ba94e83fe6015336c513445e570baffa6"
+  },
+  "dmg_scratches": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "10e8f35a0ac43b4611f3fd8c9500f19de094f64b5b9ddbd9e9bac7b351027836"
+   ],
+   "sha256": "10e8f35a0ac43b4611f3fd8c9500f19de094f64b5b9ddbd9e9bac7b351027836"
+  },
+  "dmg_stains": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "142cd0e60f4607f5a659bce4ed1e38accf1663644fce9178830ee8c37dc459f9"
+   ],
+   "sha256": "142cd0e60f4607f5a659bce4ed1e38accf1663644fce9178830ee8c37dc459f9"
+  },
+  "dmg_tile": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "b61bbfa66f6c657fe84aeaedaf42503d391f201fc3517a9124d55e3d0e5a79a1"
+   ],
+   "sha256": "b61bbfa66f6c657fe84aeaedaf42503d391f201fc3517a9124d55e3d0e5a79a1"
+  }
+ }
+}

@@ -207,10 +207,12 @@ export function paintContent(field: Field, content: Content, box: Rect,
     case "plasma": {
       for (let y = y0; y < y1; y++) {
         for (let x = x0; x < x1; x++) {
-          const u = ((x - x0) / w) * Math.PI * 2 * Math.max(0.01, content.scale ?? 1);
-          const v = ((y - y0) / h) * Math.PI * 2 * Math.max(0.01, content.scale ?? 1);
+          const u = ((x - x0) / w) * 6.28 * Math.max(0.01, content.scale ?? 1);
+          const v = ((y - y0) / h) * 6.28 * Math.max(0.01, content.scale ?? 1);
           field.set(x, y, mix(ink, ink2,
-            plasmaColour(u, v, t, content.speed ?? 1)));
+            plasmaColour(u, v, t, content.speed ?? 1, content.terms ?? 15,
+                         content.freq_x ?? 1, content.freq_y ?? 1.3,
+                         content.phase ?? 0)));
         }
       }
       return;

@@ -81,9 +81,13 @@ class Fill(BaseModel):
         "noise", "scanlines", "carbon", "hex", "bricks", "gradient",
         "diamonds", "waves", "voronoi", "circuit", "halftone", "camo",
         "hologram",
+        # natural materials
+        "rock", "lava", "magma", "ice", "crystal", "metal", "rust", "sand",
+        "marble", "water", "damage",
     ] = "flat"
     colour: RGB = (0, 0, 0)
     colour2: RGB = (0, 0, 0)
+    colour3: RGB = (0, 0, 0)
     # profile: [[position 0..1, rgb], ...] interpolated down the shape's box
     stops: list[tuple[float, RGB]] = Field(default_factory=list)
     # brushed: per-pixel brightness jitter on top of the colour/profile
@@ -93,6 +97,13 @@ class Fill(BaseModel):
     cells: int = 8
     angle: float = 0.0
     contrast: float = 1.6
+    octaves: int = 3
+    roughness: float = 0.5
+    warp: float = 0.35
+    terms: int = 15
+    freq_x: float = 1.0
+    freq_y: float = 1.3
+    phase: float = 0.0
     seed: int = 0
 
 
@@ -149,6 +160,10 @@ class Content(BaseModel):
     rows: int | None = None
     decay: bool = False
     darken: float = 0.70
+    terms: int = 15
+    freq_x: float = 1.0
+    freq_y: float = 1.3
+    phase: float = 0.0
 
 
 class Paint(BaseModel):
@@ -225,6 +240,85 @@ class Glow(BaseModel):
     colour: RGB = (120, 180, 255)
 
 
+class Warp(BaseModel):
+    amount: int = 4
+    scale: float = 10.0
+    seed: int = 0
+
+
+class Relief(BaseModel):
+    strength: float = 1.0
+    angle: float = 45.0
+
+
+class Cracks(BaseModel):
+    amount: float = 0.8
+    colour: RGB = (4, 4, 4)
+    cells: int = 8
+    seed: int = 0
+
+
+class Veins(BaseModel):
+    amount: float = 0.8
+    colour: RGB = (240, 220, 140)
+    cells: int = 8
+    seed: int = 0
+
+
+class Erode(BaseModel):
+    amount: float = 0.35
+    scale: float = 7.0
+    seed: int = 0
+
+
+class Oxide(BaseModel):
+    amount: float = 0.5
+    colour: RGB = (150, 70, 30)
+    scale: float = 8.0
+    seed: int = 0
+
+
+class Speckle(BaseModel):
+    amount: float = 0.12
+    scale: float = 3.0
+    light: RGB = (220, 220, 210)
+    dark: RGB = (8, 8, 8)
+    seed: int = 0
+
+
+class Facet(BaseModel):
+    cells: int = 9
+    strength: float = 0.6
+    seed: int = 0
+
+
+class Shots(BaseModel):
+    count: int = 6
+    size: int = 5
+    colour: RGB = (6, 4, 3)
+    rim: RGB = (220, 210, 190)
+    seed: int = 0
+
+
+class Scratches(BaseModel):
+    count: int = 12
+    length: int = 16
+    colour: RGB = (220, 220, 210)
+    seed: int = 0
+
+
+class Stains(BaseModel):
+    count: int = 4
+    size: int = 12
+    colour: RGB = (80, 10, 12)
+    amount: float = 0.6
+    seed: int = 0
+
+
+class Tile(BaseModel):
+    blend: int = 8
+
+
 class Alpha(BaseModel):
     index: int = 255
     rects: list[Rect] = Field(default_factory=list)
@@ -290,10 +384,60 @@ class GlowOp(BaseModel):
     glow: Glow
 
 
+class WarpOp(BaseModel):
+    warp: Warp
+
+
+class ReliefOp(BaseModel):
+    relief: Relief
+
+
+class CracksOp(BaseModel):
+    cracks: Cracks
+
+
+class VeinsOp(BaseModel):
+    veins: Veins
+
+
+class ErodeOp(BaseModel):
+    erode: Erode
+
+
+class OxideOp(BaseModel):
+    oxide: Oxide
+
+
+class SpeckleOp(BaseModel):
+    speckle: Speckle
+
+
+class FacetOp(BaseModel):
+    facet: Facet
+
+
+class ShotsOp(BaseModel):
+    shots: Shots
+
+
+class ScratchesOp(BaseModel):
+    scratches: Scratches
+
+
+class StainsOp(BaseModel):
+    stains: Stains
+
+
+class TileOp(BaseModel):
+    tile: Tile
+
+
 Op = Annotated[
     Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp, SharpenOp,
           TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp, DitherOp,
-          VignetteOp, GlowOp],
+          VignetteOp, GlowOp, WarpOp, ReliefOp, CracksOp, VeinsOp, ErodeOp,
+          OxideOp, SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
+          TileOp],
     Field(discriminator=None),
 ]
 
@@ -301,7 +445,9 @@ Op = Annotated[
 # a left-to-right union is fine but we make it explicit for error messages.
 OpUnion = Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp,
                 SharpenOp, TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp,
-                DitherOp, VignetteOp, GlowOp]
+                DitherOp, VignetteOp, GlowOp, WarpOp, ReliefOp, CracksOp,
+                VeinsOp, ErodeOp, OxideOp, SpeckleOp, FacetOp, ShotsOp,
+                ScratchesOp, StainsOp, TileOp]
 
 
 class DetectedLine(BaseModel):

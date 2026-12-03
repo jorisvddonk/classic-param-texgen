@@ -313,7 +313,9 @@ def paint(field: Field, content: Content, box: Rect, frame: int, frames: int,
                 u = (x - x0) / w * 6.28 * max(0.01, content.scale)
                 v = (y - y0) / h * 6.28 * max(0.01, content.scale)
                 field.set(x, y, mix(content.ink, content.ink2,
-                                    plasma_colour(u, v, t, content.speed)))
+                                    plasma_colour(u, v, t, content.speed,
+                                                  content.terms, content.freq_x,
+                                                  content.freq_y, content.phase)))
         return
 
     if kind == "window":

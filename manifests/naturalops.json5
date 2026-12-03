@@ -1,0 +1,341 @@
+{
+  "version": 1,
+  "name": "natural-ops",
+  "canvas": {
+    "width": 64,
+    "height": 64
+  },
+  "palette": {
+    "file": "example-palette.256",
+    "bits": 6
+  },
+  "textures": {
+    "op_warp": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                30,
+                22,
+                16
+              ],
+              "colour2": [
+                120,
+                90,
+                65
+              ],
+              "colour3": [
+                220,
+                180,
+                120
+              ],
+              "cells": 6
+            }
+          }
+        },
+        {
+          "warp": {
+            "amount": 5,
+            "scale": 9,
+            "seed": 3
+          }
+        }
+      ]
+    },
+    "op_relief": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                30,
+                22,
+                16
+              ],
+              "colour2": [
+                120,
+                90,
+                65
+              ],
+              "colour3": [
+                220,
+                180,
+                120
+              ],
+              "cells": 6
+            }
+          }
+        },
+        {
+          "relief": {
+            "strength": 1.2,
+            "angle": 35
+          }
+        }
+      ]
+    },
+    "op_cracks": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                30,
+                22,
+                16
+              ],
+              "colour2": [
+                120,
+                90,
+                65
+              ],
+              "colour3": [
+                220,
+                180,
+                120
+              ],
+              "cells": 6
+            }
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.9,
+            "colour": [
+              6,
+              4,
+              3
+            ],
+            "cells": 8,
+            "seed": 2
+          }
+        }
+      ]
+    },
+    "op_veins": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                30,
+                22,
+                16
+              ],
+              "colour2": [
+                120,
+                90,
+                65
+              ],
+              "colour3": [
+                220,
+                180,
+                120
+              ],
+              "cells": 6
+            }
+          }
+        },
+        {
+          "veins": {
+            "amount": 0.8,
+            "colour": [
+              250,
+              210,
+              120
+            ],
+            "cells": 7,
+            "seed": 4
+          }
+        }
+      ]
+    },
+    "op_erode": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                30,
+                22,
+                16
+              ],
+              "colour2": [
+                120,
+                90,
+                65
+              ],
+              "colour3": [
+                220,
+                180,
+                120
+              ],
+              "cells": 6
+            }
+          }
+        },
+        {
+          "erode": {
+            "amount": 0.4,
+            "scale": 6,
+            "seed": 5
+          }
+        }
+      ]
+    },
+    "op_oxide": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                30,
+                22,
+                16
+              ],
+              "colour2": [
+                120,
+                90,
+                65
+              ],
+              "colour3": [
+                220,
+                180,
+                120
+              ],
+              "cells": 6
+            }
+          }
+        },
+        {
+          "oxide": {
+            "amount": 0.55,
+            "colour": [
+              160,
+              70,
+              30
+            ],
+            "scale": 7,
+            "seed": 6
+          }
+        }
+      ]
+    },
+    "op_speckle": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                30,
+                22,
+                16
+              ],
+              "colour2": [
+                120,
+                90,
+                65
+              ],
+              "colour3": [
+                220,
+                180,
+                120
+              ],
+              "cells": 6
+            }
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.15,
+            "light": [
+              230,
+              220,
+              200
+            ],
+            "dark": [
+              5,
+              5,
+              5
+            ],
+            "seed": 7
+          }
+        }
+      ]
+    },
+    "op_facet": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                30,
+                22,
+                16
+              ],
+              "colour2": [
+                120,
+                90,
+                65
+              ],
+              "colour3": [
+                220,
+                180,
+                120
+              ],
+              "cells": 6
+            }
+          }
+        },
+        {
+          "facet": {
+            "cells": 10,
+            "strength": 0.8,
+            "seed": 8
+          }
+        }
+      ]
+    }
+  }
+}

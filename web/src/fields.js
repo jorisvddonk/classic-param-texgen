@@ -33,7 +33,9 @@ export const FILLS = [
   "flat", "profile", "brushed", "plasma", "none",
   "checker", "stripes", "dots", "grid", "rings", "radial", "swirl", "noise",
   "scanlines", "carbon", "hex", "bricks", "gradient", "diamonds", "waves",
-  "voronoi", "circuit", "halftone", "camo", "hologram",
+  "voronoi", "circuit", "halftone", "camo", "hologram", "rock", "lava",
+  "magma", "ice", "crystal", "metal", "rust", "sand", "marble", "water",
+  "damage",
 ];
 export const CONTENT = [
   "none", "text", "glyphs", "wave", "bars", "chart", "keys", "fire",

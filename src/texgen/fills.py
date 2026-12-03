@@ -22,14 +22,67 @@ def profile_colour(stops: list[tuple[float, tuple[int, int, int]]], y: float,
     return tuple(stops[-1][1])
 
 
-def plasma_colour(u: float, v: float, t: float, speed: float) -> float:
-    """Classic demoscene plasma: summed sines, normalised to 0..1."""
-    phase = t * speed * 6.283185307179586
-    value = (math.sin(u + phase)
-             + math.sin(v * 1.3 - phase * 0.8)
-             + math.sin((u + v) * 0.7 + phase * 1.4)
-             + math.sin(math.hypot(u - 4.0, v - 4.0) * 1.2 - phase))
-    return (value / 4.0 + 1.0) / 2.0
+def plasma_colour(u: float, v: float, t: float, speed: float,
+                  terms: int = 15, freq_x: float = 1.0,
+                  freq_y: float = 1.3, phase: float = 0.0) -> float:
+    """Demoscene plasma with selectable sine terms."""
+    wave = t * speed * 6.283185307179586 + phase
+    value = 0.0
+    count = 0
+    if terms & 1:
+        value += math.sin(u * freq_x + wave)
+        count += 1
+    if terms & 2:
+        value += math.sin(v * freq_y - wave * 0.8)
+        count += 1
+    if terms & 4:
+        value += math.sin((u + v) * 0.7 + wave * 1.4)
+        count += 1
+    if terms & 8:
+        value += math.sin(math.hypot(u - 4.0, v - 4.0) * 1.2 - wave)
+        count += 1
+    if count == 0:
+        return 0.5
+    return (value / count + 1.0) / 2.0
+
+
+def _noise2(seed: int, x: float, y: float) -> float:
+    ix, iy = int(math.floor(x)), int(math.floor(y))
+    fx, fy = x - ix, y - iy
+    sx, sy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a = rnd(seed + ix * 374761, iy * 668265)
+    b = rnd(seed + (ix + 1) * 374761, iy * 668265)
+    c = rnd(seed + ix * 374761, (iy + 1) * 668265)
+    d = rnd(seed + (ix + 1) * 374761, (iy + 1) * 668265)
+    return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy
+
+
+def _fbm(seed: int, x: float, y: float, scale: float, octaves: int,
+         roughness: float) -> float:
+    total, amplitude, norm = 0.0, 1.0, 0.0
+    frequency = 1.0
+    for _ in range(max(1, octaves)):
+        total += _noise2(seed, x / scale * frequency, y / scale * frequency) * amplitude
+        norm += amplitude
+        amplitude *= max(0.05, min(0.95, roughness))
+        frequency *= 2.0
+    return total / max(1e-6, norm)
+
+
+def _voronoi(seed: int, x: float, y: float, scale: float):
+    gx, gy = math.floor(x / scale), math.floor(y / scale)
+    best, second, best_id = 1e9, 1e9, 0
+    for oy in (-1, 0, 1):
+        for ox in (-1, 0, 1):
+            cx, cy = gx + ox, gy + oy
+            px = (cx + rnd(seed + cx * 31, cy * 17 + 3)) * scale
+            py = (cy + rnd(seed + cx * 17, cy * 31 + 7)) * scale
+            d = math.hypot(x - px, y - py)
+            if d < best:
+                second, best, best_id = best, d, cx * 92821 + cy * 68917
+            elif d < second:
+                second = d
+    return best, second, best_id
 
 
 def _mod(value: float, step: float) -> float:
@@ -72,7 +125,112 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                 u = (x - x0) / w * 6.283185307179586 * max(0.01, fill.scale)
                 v = (y - y0) / h * 6.283185307179586 * max(0.01, fill.scale)
                 colour = mix(fill.colour, fill.colour2,
-                             plasma_colour(u, v, t, fill.speed))
+                             plasma_colour(u, v, t, fill.speed, fill.terms,
+                                           fill.freq_x, fill.freq_y,
+                                           fill.phase))
+            elif fill.kind == "damage":
+                n = _fbm(seed + 61, x, y, max(1.0, fill.cells), fill.octaves,
+                         fill.roughness)
+                damaged = mix(fill.colour, colour2, n)
+                pits = _fbm(seed + 67, x, y, max(1.0, fill.cells) * 1.8,
+                            fill.octaves, fill.roughness)
+                if pits > 0.62:
+                    damaged = mix(damaged, fill.colour3, 0.85)
+                elif pits > 0.55:
+                    damaged = mix(damaged, colour2, 0.55)
+                colour = damaged
+            elif fill.kind == "rock":
+                n = _fbm(seed, x, y, max(1.0, fill.cells), fill.octaves,
+                         fill.roughness)
+                n = max(0.0, min(1.0, (n - 0.5) * fill.contrast + 0.5))
+                colour = mix(fill.colour, colour2, n)
+                crack = abs(_fbm(seed + 31, x, y, max(1.0, fill.cells) * 2.2,
+                                 fill.octaves, fill.roughness) - 0.5)
+                if crack < 0.035:
+                    colour = mix(colour, fill.colour3, 0.85)
+                if n > 0.82:
+                    colour = mix(colour, fill.colour3, 0.35)
+            elif fill.kind == "lava":
+                phase = t * fill.speed * 6.283185307179586
+                warp = _fbm(seed + 5, x, y, max(1.0, fill.cells) * 2.0,
+                            fill.octaves, fill.roughness) * fill.warp * 10.0
+                u = x / max(1.0, fill.cells) + warp
+                v = y / max(1.0, fill.cells) - warp * 0.7
+                n = (math.sin(u + phase) + math.sin(v * 1.4 - phase * 0.8)
+                     + math.sin((u + v) * 0.7 + phase * 1.5)) / 3.0
+                n = max(0.0, min(1.0, (n + 1.0) / 2.0))
+                colour = mix(fill.colour, colour2, n ** 1.4)
+                if n > 0.72:
+                    colour = mix(colour, fill.colour3,
+                                 min(1.0, (n - 0.72) * 3.2))
+            elif fill.kind == "magma":
+                n = _fbm(seed + 9, x, y, max(1.0, fill.cells), fill.octaves,
+                         fill.roughness)
+                crust = max(0.0, min(1.0, (n - 0.5) * fill.contrast + 0.5))
+                colour = mix(fill.colour, colour2, crust * 0.55)
+                crack = abs(_fbm(seed + 19, x, y, max(1.0, fill.cells) * 3.0,
+                                 fill.octaves, fill.roughness) - 0.5)
+                if crack < 0.028 + 0.006 * math.sin(t * fill.speed * 6.283185307179586):
+                    colour = mix(fill.colour3, colour2, 0.35 + 0.65 * crust)
+            elif fill.kind == "ice":
+                d1, d2, cid = _voronoi(seed + 3, x, y, max(2.0, fill.cells))
+                facet = rnd(seed + 23, cid)
+                colour = mix(fill.colour, colour2, 0.25 + facet * 0.65)
+                edge = d2 - d1
+                if edge < 0.8:
+                    colour = mix(colour, fill.colour3, 0.8 - edge * 0.7)
+            elif fill.kind == "crystal":
+                d1, d2, cid = _voronoi(seed + 7, x, y, max(2.0, fill.cells))
+                facet = rnd(seed + 41, cid)
+                band = 0.5 + 0.5 * math.sin(facet * 24.0 + (x + y) * 0.08)
+                colour = mix(fill.colour, colour2, 0.2 + band * 0.75)
+                if d2 - d1 < 0.9:
+                    colour = mix(colour, fill.colour3, 0.85)
+            elif fill.kind == "metal":
+                grain = _fbm(seed + 13, x, y, max(1.0, fill.cells),
+                             fill.octaves, fill.roughness)
+                streak = 0.5 + 0.5 * math.sin((y + grain * 12.0) * 0.9)
+                f = streak * 0.65 + grain * 0.35
+                colour = mix(fill.colour, colour2, f)
+                if grain > 0.78:
+                    colour = mix(colour, fill.colour3, 0.35)
+            elif fill.kind == "rust":
+                grain = _fbm(seed + 17, x, y, max(1.0, fill.cells),
+                             fill.octaves, fill.roughness)
+                streak = 0.5 + 0.5 * math.sin((y + grain * 9.0) * 0.8)
+                rust_colour = mix(fill.colour, colour2,
+                                  streak * 0.55 + grain * 0.25)
+                patch = _fbm(seed + 29, x, y, max(1.0, fill.cells) * 1.7,
+                             fill.octaves, fill.roughness)
+                if patch > 0.58:
+                    rust_colour = mix(rust_colour, fill.colour3,
+                                      min(1.0, (patch - 0.58) * 2.4))
+                colour = rust_colour
+            elif fill.kind == "sand":
+                n = _fbm(seed + 37, x, y, max(1.0, fill.cells), fill.octaves,
+                         fill.roughness)
+                ridge = 0.5 + 0.5 * math.sin((x * 0.08 + n * 8.0) * 3.0)
+                f = 0.35 + n * 0.5 + ridge * 0.15
+                colour = mix(fill.colour, colour2, max(0.0, min(1.0, f)))
+            elif fill.kind == "marble":
+                n = _fbm(seed + 43, x, y, max(1.0, fill.cells), fill.octaves,
+                         fill.roughness)
+                warp = _fbm(seed + 47, x * 0.5, y * 0.5, max(1.0, fill.cells),
+                            fill.octaves, fill.roughness) * 12.0
+                vein = abs(math.sin((x + y * 0.45 + warp) * 0.12 + n * 4.0))
+                colour = mix(fill.colour, colour2, vein ** 3)
+                if vein < 0.10:
+                    colour = mix(colour, fill.colour3, 0.8)
+            elif fill.kind == "water":
+                phase = t * fill.speed * 6.283185307179586
+                u = x / max(1.0, fill.cells)
+                v = y / max(1.0, fill.cells)
+                n = (math.sin(u * 2.2 + phase) + math.sin(v * 2.7 - phase * 0.8)
+                     + math.sin((u + v) * 1.7 + phase * 1.3)) / 3.0
+                f = 0.5 + 0.5 * n
+                colour = mix(fill.colour, colour2, f)
+                if abs(n) > 0.72:
+                    colour = mix(colour, fill.colour3, 0.55)
             elif fill.kind == "checker":
                 cell = max(1, fill.cells)
                 cell_colour = (colour2 if ((x - x0) // cell + (y - y0) // cell) % 2

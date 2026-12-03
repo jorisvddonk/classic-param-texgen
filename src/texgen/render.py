@@ -8,7 +8,10 @@ from . import borders, content, effects, fills, shapes, trims
 from .field import Field, seed_of
 from .model import (AlphaOp, BevelOp, BlurOp, ContrastOp, DitherOp,
                     DuotoneOp, EdgesOp, EmbossOp, GlowOp, GrainOp, LinesOp,
-                    Manifest, PaintOp, SharpenOp, Texture, TintOp, VignetteOp)
+                    Manifest, PaintOp, SharpenOp, Texture, TintOp, VignetteOp,
+                    WarpOp, ReliefOp, CracksOp, VeinsOp, ErodeOp, OxideOp,
+                    SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
+                    TileOp)
 from .palette import ColourTable
 
 
@@ -99,6 +102,30 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
                 effects.vignette(field, op.vignette)
             elif isinstance(op, GlowOp):
                 effects.glow(field, op.glow)
+            elif isinstance(op, WarpOp):
+                effects.warp(field, op.warp)
+            elif isinstance(op, ReliefOp):
+                effects.relief(field, op.relief)
+            elif isinstance(op, CracksOp):
+                effects.cracks(field, op.cracks)
+            elif isinstance(op, VeinsOp):
+                effects.veins(field, op.veins)
+            elif isinstance(op, ErodeOp):
+                effects.erode(field, op.erode)
+            elif isinstance(op, OxideOp):
+                effects.oxide(field, op.oxide)
+            elif isinstance(op, SpeckleOp):
+                effects.speckle(field, op.speckle)
+            elif isinstance(op, FacetOp):
+                effects.facet(field, op.facet)
+            elif isinstance(op, ShotsOp):
+                effects.shots(field, op.shots)
+            elif isinstance(op, ScratchesOp):
+                effects.scratches(field, op.scratches)
+            elif isinstance(op, StainsOp):
+                effects.stains(field, op.stains)
+            elif isinstance(op, TileOp):
+                effects.tile(field, op.tile)
             elif isinstance(op, AlphaOp):
                 alpha_spec = op.alpha
         exclude = texture.alpha_index

@@ -125,13 +125,15 @@ const AUTO_KEYS = [
   "frame_ops", "frame_patches", "paint", "shape", "fill", "border", "trim",
   "content", "clip", "kind", "rect", "corner", "radius", "points", "rects",
   "inset", "sides", "teeth", "depth", "thickness", "spacing", "waves",
-  "amplitude", "angle", "power", "direction", "colour", "colour2", "stops",
+  "amplitude", "angle", "power", "direction", "colour", "colour2",
+  "colour3", "stops",
   "brushed", "scale", "speed", "cells", "contrast", "style", "highlight",
   "shadow", "ink", "ink2", "lines", "rows", "decay", "darken", "amount",
   "clean_above", "shade", "shade_dark", "index", "strength", "clamp", "gap",
   "bevel", "grain", "alpha", "blur", "sharpen", "tint", "duotone",
   "vignette", "glow", "emboss", "edges", "dither", "opacity", "passes",
-  "levels", "threshold",
+  "levels", "threshold", "octaves", "roughness", "warp", "terms", "freq_x",
+  "freq_y", "phase", "seed", "cells",
 ];
 
 const AUTO_SHAPES = [
@@ -147,7 +149,8 @@ const AUTO_FILLS = [
   "flat", "profile", "brushed", "plasma", "none", "checker", "stripes",
   "dots", "grid", "rings", "radial", "swirl", "noise", "scanlines", "carbon",
   "hex", "bricks", "gradient", "diamonds", "waves", "voronoi", "circuit",
-  "halftone", "camo", "hologram",
+  "halftone", "camo", "hologram", "rock", "lava", "magma", "ice", "crystal",
+  "metal", "rust", "sand", "marble", "water", "damage",
 ];
 
 const AUTO_CONTENT = [
@@ -168,6 +171,8 @@ const AUTO_CONTENT = [
 const AUTO_OPS = [
   "paint", "bevel", "lines", "grain", "alpha", "blur", "sharpen", "tint",
   "duotone", "contrast", "emboss", "edges", "dither", "vignette", "glow",
+  "warp", "relief", "cracks", "veins", "erode", "oxide", "speckle", "facet",
+  "shots", "scratches", "stains", "tile",
 ];
 
 const AUTO_STYLES = [
@@ -445,6 +450,10 @@ const EXTRA_FILLS: [string, any][] = [
   ["waves", { cells: 4 }], ["voronoi", { cells: 12 }],
   ["circuit", { cells: 9 }], ["halftone", { cells: 8 }],
   ["camo", { cells: 10 }], ["hologram", { cells: 6 }],
+  ["rock", { cells: 7 }], ["lava", { cells: 6 }], ["magma", { cells: 7 }],
+  ["ice", { cells: 9 }], ["crystal", { cells: 8 }], ["metal", { cells: 6 }],
+  ["rust", { cells: 7 }], ["sand", { cells: 3 }], ["marble", { cells: 6 }],
+  ["water", { cells: 7 }], ["damage", { cells: 7 }],
 ];
 
 for (const [kind, params] of EXTRA_FILLS) {
@@ -623,6 +632,18 @@ const OPS_GALLERY = [
   { label: "dither", note: "ordered palette", manifest: one([bg, plate(round(), flat([52, 90, 120])), { dither: { levels: 3 } }]) },
   { label: "vignette", note: "dark corners", manifest: one([bg, plate(round(), flat([52, 90, 120])), { vignette: { amount: 0.7 } }]) },
   { label: "glow", note: "bloom", manifest: one([bg, plate(round(), flat([52, 90, 120])), { glow: { radius: 2, amount: 0.7 } }]) },
+  { label: "warp", note: "domain distortion", manifest: one([bg, plate(round(), flat([52, 90, 120])), { warp: { amount: 4, scale: 9 } }]) },
+  { label: "relief", note: "directional light", manifest: one([bg, plate(round(), flat([52, 90, 120])), { relief: { strength: 1.2, angle: 45 } }]) },
+  { label: "cracks", note: "fracture network", manifest: one([bg, plate(round(), flat([52, 90, 120])), { cracks: { amount: 0.9, cells: 8 } }]) },
+  { label: "veins", note: "bright seams", manifest: one([bg, plate(round(), flat([52, 90, 120])), { veins: { amount: 0.8, cells: 7 } }]) },
+  { label: "erode", note: "weathering", manifest: one([bg, plate(round(), flat([52, 90, 120])), { erode: { amount: 0.4, scale: 6 } }]) },
+  { label: "oxide", note: "rust patches", manifest: one([bg, plate(round(), flat([52, 90, 120])), { oxide: { amount: 0.55, scale: 7 } }]) },
+  { label: "speckle", note: "pits and flecks", manifest: one([bg, plate(round(), flat([52, 90, 120])), { speckle: { amount: 0.15 } }]) },
+  { label: "facet", note: "crystal facets", manifest: one([bg, plate(round(), flat([52, 90, 120])), { facet: { cells: 10, strength: 0.8 } }]) },
+  { label: "shots", note: "bullet craters", manifest: one([bg, plate(round(), flat([52, 90, 120])), { shots: { count: 5, size: 4 } }]) },
+  { label: "scratches", note: "surface damage", manifest: one([bg, plate(round(), flat([52, 90, 120])), { scratches: { count: 12 } }]) },
+  { label: "stains", note: "spills and blood", manifest: one([bg, plate(round(), flat([52, 90, 120])), { stains: { count: 3, size: 10 } }]) },
+  { label: "tile", note: "seamless edges", manifest: one([bg, plate(round(), flat([52, 90, 120])), { tile: { blend: 8 } }]) },
 ];
 
 const GALLERIES: Record<string, any[]> = {
@@ -1470,82 +1491,125 @@ type MaterialTheme = Theme & { effects: string[]; animated?: boolean };
 const MATERIALS: MaterialTheme[] = [
   { name: "Rusted Metal", adjectives: ["Rusted", "Corroded", "Oxide", "Flaking", "Seamed", "Bolted", "Scorched", "Weathered"], nouns: ["Bulkhead", "Plate", "Hull", "Panel", "Grate"],
     palette: [[10, 8, 6], [92, 48, 22], [190, 108, 42], [26, 18, 12]], shapes: ["frame", "grid", "tshape"],
-    fills: ["brushed", "scanlines", "carbon", "noise"], contents: ["status"], effects: ["contrast", "emboss", "grain"] },
+    fills: ["rust", "metal", "damage", "brushed"], contents: ["status"], effects: ["contrast", "emboss", "grain"] },
   { name: "Brushed Steel", adjectives: ["Brushed", "Cold", "Rolled", "Polished", "Seamed", "Riveted", "Industrial", "Grey"], nouns: ["Deck", "Plate", "Hull", "Pillar", "Vent"],
     palette: [[8, 10, 14], [78, 88, 100], [188, 200, 210], [24, 30, 38]], shapes: ["frame", "rect", "grid"],
-    fills: ["brushed", "scanlines", "gradient", "noise"], contents: ["dashboard", "telemetry"], effects: ["sharpen", "contrast", "emboss"] },
+    fills: ["metal", "brushed", "scanlines", "gradient"], contents: ["dashboard", "telemetry"], effects: ["sharpen", "contrast", "emboss"] },
   { name: "Cast Iron", adjectives: ["Cast", "Black", "Heavy", "Pitted", "Forged", "Sooty", "Rough", "Old"], nouns: ["Machine", "Plate", "Pipe", "Hull", "Bracket"],
     palette: [[6, 6, 8], [54, 58, 62], [120, 126, 130], [18, 20, 24]], shapes: ["gear", "frame", "cross"],
-    fills: ["brushed", "noise", "carbon", "gradient"], contents: [], effects: ["emboss", "grain", "contrast"] },
+    fills: ["metal", "rust", "brushed", "noise"], contents: [], effects: ["emboss", "grain", "contrast"] },
   { name: "Pitted Rock", adjectives: ["Pitted", "Grey", "Cracked", "Dusty", "Layered", "Broken", "Chalk", "Dark"], nouns: ["Stone", "Wall", "Boulder", "Floor", "Cliff"],
     palette: [[14, 12, 10], [66, 60, 52], [136, 126, 112], [30, 28, 24]], shapes: ["blob", "diamond", "frame"],
-    fills: ["noise", "voronoi"], contents: [], effects: ["emboss", "grain", "contrast"] },
+    fills: ["rock", "damage", "noise", "voronoi"], contents: [], effects: ["emboss", "grain", "contrast"] },
   { name: "Basalt Columns", adjectives: ["Basalt", "Hex", "Volcanic", "Dark", "Columned", "Cracked", "Matte", "Cold"], nouns: ["Wall", "Floor", "Pillar", "Field", "Chamber"],
     palette: [[6, 6, 8], [42, 44, 50], [96, 100, 110], [20, 22, 28]], shapes: ["hexagon", "grid", "frame"],
-    fills: ["hex", "noise", "voronoi"], contents: [], effects: ["emboss", "grain"] },
+    fills: ["rock", "hex", "voronoi"], contents: [], effects: ["emboss", "grain"] },
   { name: "Lava Flow", adjectives: ["Molten", "Lava", "Glowing", "Cracked", "Scorched", "Bright", "Hot", "Radiant"], nouns: ["Flow", "Crust", "River", "Pool", "Fissure"],
     palette: [[20, 4, 2], [190, 50, 8], [255, 190, 60], [70, 12, 4]], shapes: ["blob", "waveplate", "ring"],
-    fills: ["plasma", "swirl"], contents: [], effects: ["glow", "contrast"], animated: true },
+    fills: ["lava", "magma", "plasma"], contents: [], effects: ["glow", "contrast"], animated: true },
   { name: "Magma Crust", adjectives: ["Magma", "Dark", "Crusted", "Glowing", "Veined", "Smouldering", "Jagged", "Deep"], nouns: ["Crust", "Rock", "Field", "Crack", "Basin"],
     palette: [[12, 4, 2], [140, 30, 6], [255, 150, 40], [46, 10, 4]], shapes: ["blob", "diamond", "grid"],
-    fills: ["noise", "camo", "voronoi", "plasma"], contents: [], effects: ["glow", "emboss"], animated: true },
+    fills: ["magma", "lava", "rock"], contents: [], effects: ["glow", "emboss"], animated: true },
   { name: "Toxic Sludge", adjectives: ["Toxic", "Green", "Bubbling", "Slimy", "Acid", "Oozing", "Radioactive", "Sickly"], nouns: ["Sludge", "Pool", "Barrel", "Drain", "Vat"],
     palette: [[4, 12, 4], [40, 130, 24], [180, 240, 60], [14, 40, 10]], shapes: ["blob", "ring", "waveplate"],
-    fills: ["swirl", "noise", "voronoi", "waves"], contents: [], effects: ["glow", "contrast"], animated: true },
+    fills: ["water", "swirl", "voronoi"], contents: [], effects: ["glow", "contrast"], animated: true },
   { name: "Concrete", adjectives: ["Grey", "Cracked", "Poured", "Dirty", "Seamed", "Brutal", "Dusty", "Flat"], nouns: ["Wall", "Floor", "Slab", "Pillar", "Bunker"],
     palette: [[10, 10, 10], [88, 86, 80], [168, 164, 152], [34, 34, 30]], shapes: ["rect", "frame", "grid"],
-    fills: ["noise", "camo", "voronoi"], contents: [], effects: ["emboss", "grain", "vignette"] },
+    fills: ["rock", "noise"], contents: [], effects: ["emboss", "grain", "vignette"] },
   { name: "Hazard Panels", adjectives: ["Yellow", "Black", "Striped", "Warning", "Industrial", "Sealed", "Caution", "Heavy"], nouns: ["Panel", "Gate", "Stripe", "Deck", "Bulkhead"],
     palette: [[14, 12, 4], [230, 190, 30], [250, 230, 90], [20, 20, 18]], shapes: ["arrow", "chevron", "frame"],
-    fills: ["stripes", "checker", "dither", "grid"], contents: ["status", "barcode"], effects: ["contrast", "emboss"] },
+    fills: ["metal", "stripes", "checker"], contents: ["status", "barcode"], effects: ["contrast", "emboss"] },
   { name: "Tech Bulkhead", adjectives: ["Tech", "Sealed", "Riveted", "Armoured", "Navy", "Service", "Airlock", "Heavy"], nouns: ["Door", "Bulkhead", "Hatch", "Panel", "Frame"],
     palette: [[8, 12, 18], [46, 76, 104], [120, 190, 225], [18, 28, 38]], shapes: ["frame", "tshape", "grid"],
-    fills: ["grid", "scanlines", "noise", "carbon"], contents: ["terminal", "dashboard", "barcode"], effects: ["bevel", "contrast", "emboss"] },
+    fills: ["metal", "carbon", "scanlines"], contents: ["terminal", "dashboard", "barcode"], effects: ["bevel", "contrast", "emboss"] },
   { name: "Alien Flesh", adjectives: ["Alien", "Fleshy", "Pulsing", "Veined", "Wet", "Pale", "Mutant", "Raw"], nouns: ["Flesh", "Organ", "Sac", "Growth", "Membrane"],
     palette: [[40, 8, 20], [160, 50, 80], [240, 150, 170], [70, 20, 40]], shapes: ["blob", "ellipse", "ring"],
-    fills: ["voronoi", "swirl", "noise", "radial"], contents: [], effects: ["glow", "emboss"], animated: true },
+    fills: ["marble", "water", "voronoi"], contents: [], effects: ["glow", "emboss"], animated: true },
   { name: "Bone", adjectives: ["Bone", "Pale", "Cracked", "Ancient", "Dry", "Splintered", "Ivory", "Yellowed"], nouns: ["Wall", "Floor", "Pillar", "Rib", "Skull"],
     palette: [[24, 20, 12], [160, 150, 120], [236, 228, 200], [50, 44, 30]], shapes: ["blob", "arch", "frame"],
-    fills: ["noise", "camo", "voronoi", "halftone"], contents: [], effects: ["emboss", "grain"] },
+    fills: ["rock", "sand", "voronoi"], contents: [], effects: ["emboss", "grain"] },
   { name: "Blood Stone", adjectives: ["Blood", "Red", "Wet", "Dark", "Veined", "Grim", "Slick", "Old"], nouns: ["Stone", "Floor", "Altar", "Wall", "Pool"],
     palette: [[22, 2, 4], [130, 16, 24], [220, 60, 60], [46, 8, 10]], shapes: ["diamond", "blob", "cross"],
-    fills: ["noise", "swirl", "voronoi", "radial"], contents: [], effects: ["glow", "contrast"] },
+    fills: ["rock", "marble", "voronoi"], contents: [], effects: ["glow", "contrast"] },
   { name: "Fungal", adjectives: ["Fungal", "Spore", "Pale", "Glowing", "Damp", "Mossy", "Alien", "Soft"], nouns: ["Growth", "Floor", "Bloom", "Cave", "Mound"],
     palette: [[8, 16, 8], [60, 150, 70], [200, 255, 140], [20, 44, 22]], shapes: ["blob", "ring", "ellipse"],
-    fills: ["swirl", "voronoi", "noise", "radial"], contents: [], effects: ["glow", "grain"], animated: true },
+    fills: ["water", "voronoi", "swirl"], contents: [], effects: ["glow", "grain"], animated: true },
   { name: "Sandstone", adjectives: ["Sand", "Desert", "Layered", "Warm", "Eroded", "Dune", "Gritty", "Sun"], nouns: ["Stone", "Wall", "Floor", "Cliff", "Brick"],
     palette: [[30, 20, 8], [180, 130, 60], [240, 210, 150], [70, 48, 24]], shapes: ["waveplate", "rect", "frame"],
-    fills: ["waves", "noise", "gradient"], contents: [], effects: ["emboss", "grain"] },
+    fills: ["sand", "rock", "waves"], contents: [], effects: ["emboss", "grain"] },
   { name: "Ice", adjectives: ["Ice", "Frozen", "Blue", "Cracked", "Glacial", "Clear", "Cold", "Bright"], nouns: ["Wall", "Floor", "Shard", "Sheet", "Cavern"],
     palette: [[8, 18, 32], [90, 160, 220], [230, 250, 255], [24, 48, 72]], shapes: ["diamond", "hexagon", "blob"],
-    fills: ["voronoi", "gradient", "noise", "scanlines"], contents: [], effects: ["glow", "sharpen"] },
+    fills: ["ice", "crystal", "water"], contents: [], effects: ["glow", "sharpen"] },
   { name: "Crystal", adjectives: ["Crystal", "Violet", "Faceted", "Glowing", "Sharp", "Prism", "Deep", "Bright"], nouns: ["Cluster", "Wall", "Chamber", "Shard", "Geode"],
     palette: [[16, 8, 32], [100, 60, 180], [210, 180, 255], [32, 20, 60]], shapes: ["diamond", "hexagon", "star"],
-    fills: ["voronoi", "hex", "radial", "diamonds"], contents: [], effects: ["glow", "sharpen"] },
+    fills: ["crystal", "ice", "voronoi"], contents: [], effects: ["glow", "sharpen"] },
   { name: "Copper", adjectives: ["Copper", "Warm", "Oxidised", "Polished", "Wired", "Old", "Seamed", "Shiny"], nouns: ["Coil", "Plate", "Pipe", "Panel", "Wire"],
     palette: [[40, 16, 8], [180, 90, 40], [250, 180, 110], [70, 34, 16]], shapes: ["ring", "gear", "grid"],
-    fills: ["gradient", "stripes", "noise"], contents: ["telemetry"], effects: ["sharpen", "contrast", "emboss"] },
+    fills: ["metal", "rust", "gradient"], contents: ["telemetry"], effects: ["sharpen", "contrast", "emboss"] },
   { name: "Chrome", adjectives: ["Chrome", "Mirror", "Silver", "Sleek", "Polished", "Liquid", "Bright", "Cold"], nouns: ["Plate", "Hull", "Frame", "Trim", "Machine"],
     palette: [[12, 14, 18], [120, 140, 160], [240, 250, 255], [40, 48, 60]], shapes: ["round", "capsule", "ring"],
-    fills: ["gradient", "scanlines", "noise"], contents: ["dashboard"], effects: ["sharpen", "contrast"] },
+    fills: ["metal", "gradient", "scanlines"], contents: ["dashboard"], effects: ["sharpen", "contrast"] },
   { name: "Carbon Fibre", adjectives: ["Carbon", "Woven", "Black", "Matte", "Light", "Racing", "Tech", "Grey"], nouns: ["Weave", "Panel", "Hull", "Frame", "Deck"],
     palette: [[4, 4, 6], [40, 42, 48], [100, 104, 112], [16, 18, 22]], shapes: ["frame", "grid", "rect"],
-    fills: ["carbon", "checker", "noise"], contents: ["telemetry"], effects: ["sharpen", "emboss"] },
+    fills: ["carbon", "metal", "checker"], contents: ["telemetry"], effects: ["sharpen", "emboss"] },
   { name: "Circuit Plate", adjectives: ["Circuit", "Green", "Etched", "Data", "Powered", "Sealed", "Logic", "Bright"], nouns: ["Board", "Plate", "Array", "Bus", "Core"],
     palette: [[4, 14, 8], [30, 140, 70], [150, 255, 170], [10, 34, 20]], shapes: ["grid", "frame", "cross"],
-    fills: ["circuit", "dots", "scanlines", "noise"], contents: ["terminal", "telemetry", "progress"], effects: ["glow", "sharpen"] },
+    fills: ["metal", "circuit", "scanlines"], contents: ["terminal", "telemetry", "progress"], effects: ["glow", "sharpen"] },
   { name: "Marble", adjectives: ["Marble", "White", "Veined", "Polished", "Ancient", "Grey", "Cold", "Lux"], nouns: ["Floor", "Wall", "Slab", "Pillar", "Hall"],
     palette: [[30, 30, 32], [170, 170, 176], [245, 245, 245], [60, 60, 66]], shapes: ["frame", "rect", "octagon"],
-    fills: ["noise", "swirl", "gradient", "voronoi"], contents: [], effects: ["sharpen", "contrast"] },
+    fills: ["marble", "rock", "crystal"], contents: [], effects: ["sharpen", "contrast"] },
   { name: "Obsidian", adjectives: ["Obsidian", "Black", "Glassy", "Sharp", "Volcanic", "Slick", "Dark", "Mirror"], nouns: ["Wall", "Shard", "Floor", "Chamber", "Edge"],
     palette: [[2, 2, 4], [34, 28, 44], [110, 96, 140], [12, 10, 18]], shapes: ["diamond", "blob", "frame"],
-    fills: ["noise", "gradient", "voronoi", "swirl"], contents: [], effects: ["glow", "sharpen"] },
+    fills: ["crystal", "water", "marble"], contents: [], effects: ["glow", "sharpen"] },
   { name: "Scorched Earth", adjectives: ["Scorched", "Ash", "Burnt", "Grey", "Cracked", "War", "Dusty", "Dead"], nouns: ["Ground", "Field", "Crater", "Road", "Wall"],
     palette: [[12, 10, 8], [78, 66, 54], [150, 130, 108], [30, 26, 20]], shapes: ["blob", "waveplate", "diamond"],
-    fills: ["camo", "noise", "voronoi", "halftone"], contents: [], effects: ["grain", "contrast", "vignette"] },
+    fills: ["rock", "sand", "voronoi"], contents: [], effects: ["grain", "contrast", "vignette"] },
 ];
 
-const ALL_THEMES = [...THEMES, ...MATERIALS];
+const NATURAL_THEMES = [
+  { name: "Volcanic Caldera", adjectives: ["Molten", "Ashen", "Cracked", "Glowing", "Black"],
+    nouns: ["Caldera", "Fissure"], animated: true,
+    palette: [[12, 4, 2], [150, 40, 8], [255, 190, 60], [50, 10, 4]],
+    fills: ["lava", "magma", "rock"] },
+  { name: "Glacier Crevasse", adjectives: ["Frozen", "Blue", "Cracked", "Silent", "Pale"],
+    nouns: ["Crevasse", "Icefall"], animated: true,
+    palette: [[8, 18, 34], [90, 170, 230], [230, 250, 255], [24, 48, 72]],
+    fills: ["ice", "crystal", "water"] },
+  { name: "Crystal Geode", adjectives: ["Violet", "Faceted", "Glowing", "Sharp", "Deep"],
+    nouns: ["Geode", "Prism"], animated: false,
+    palette: [[18, 10, 34], [110, 70, 190], [220, 190, 255], [36, 22, 62]],
+    fills: ["crystal", "ice", "marble"] },
+  { name: "Deep Cavern", adjectives: ["Damp", "Black", "Hidden", "Cold", "Echoing"],
+    nouns: ["Cavern", "Grotto"], animated: false,
+    palette: [[6, 8, 12], [54, 64, 72], [130, 150, 160], [18, 24, 30]],
+    fills: ["rock", "marble", "water"] },
+  { name: "Toxic Marsh", adjectives: ["Toxic", "Green", "Bubbling", "Acid", "Sickly"],
+    nouns: ["Marsh", "Slough"], animated: true,
+    palette: [[6, 14, 6], [50, 140, 30], [190, 245, 80], [18, 42, 14]],
+    fills: ["water", "swirl", "magma"] },
+  { name: "Frozen Sea", adjectives: ["Glacial", "White", "Broken", "Arctic", "Still"],
+    nouns: ["Pack", "Shelf"], animated: true,
+    palette: [[8, 20, 36], [100, 180, 235], [240, 252, 255], [28, 54, 80]],
+    fills: ["ice", "water", "crystal"] },
+  { name: "Ash Wastes", adjectives: ["Ash", "Grey", "Burnt", "Dead", "Windy"],
+    nouns: ["Plain", "Dune"], animated: false,
+    palette: [[16, 14, 12], [86, 78, 68], [170, 156, 136], [36, 32, 28]],
+    fills: ["rock", "sand", "rust"] },
+  { name: "Copper Mine", adjectives: ["Copper", "Rust", "Deep", "Warm", "Seamed"],
+    nouns: ["Shaft", "Vein"], animated: false,
+    palette: [[36, 16, 8], [170, 86, 36], [245, 170, 90], [70, 34, 16]],
+    fills: ["metal", "rust", "rock"] },
+  { name: "Coral Reef", adjectives: ["Coral", "Bright", "Tidal", "Living", "Warm"],
+    nouns: ["Reef", "Shoal"], animated: true,
+    palette: [[10, 28, 34], [30, 160, 170], [255, 150, 120], [18, 54, 62]],
+    fills: ["water", "marble", "sand"] },
+  { name: "Meteor Crater", adjectives: ["Scorched", "Iron", "Impact", "Black", "Radiant"],
+    nouns: ["Crater", "Scar"], animated: false,
+    palette: [[10, 8, 8], [90, 72, 56], [210, 150, 70], [26, 20, 16]],
+    fills: ["rock", "magma", "metal", "damage"] },
+] as (MaterialTheme & { adjectives: string[]; nouns: string[] })[];
+
+const ALL_THEMES = [...THEMES, ...MATERIALS, ...NATURAL_THEMES];
 
 function buildMaterialIdeas(startId: number): any[] {
   const ideas: any[] = [];
@@ -1731,6 +1795,103 @@ function buildMaterialIdeas(startId: number): any[] {
   return ideas;
 }
 
+function buildNaturalIdeas(startId: number): any[] {
+  const ideas: any[] = [];
+  NATURAL_THEMES.forEach((theme, themeIndex) => {
+    for (let n = 0; n < 10; n++) {
+      const id = startId + themeIndex * 10 + n;
+      const random = mulberry32(0xC2B2AE35 ^ (id * 2246822519));
+      const pick = <T,>(list: T[]): T => list[Math.floor(random() * list.length)];
+      const int = (lo: number, hi: number) => lo + Math.floor(random() * (hi - lo + 1));
+      const name = `${theme.adjectives[n % 5]} ${theme.nouns[Math.floor(n / 5) % 2]}`;
+      const palette = theme.palette;
+      const base = palette[0], mid = palette[1], bright = palette[2], dark = palette[3];
+      const fillSpec = (kind: string, colour: any, colour2: any, colour3: any) => ({
+        kind, colour, colour2, colour3, cells: int(3, 12),
+        angle: int(0, 90), contrast: 1.2 + random() * 2.4,
+        octaves: int(3, 6), roughness: 0.35 + random() * 0.4,
+        warp: 0.15 + random() * 0.7, scale: 0.7 + random() * 1.4,
+        speed: 0.4 + random() * 1.4,
+      });
+      const baseKind = pick(theme.fills);
+      const ops: any[] = [{
+        paint: { shape: { kind: "whole" },
+                 fill: fillSpec(baseKind, random() < 0.35 ? dark : base,
+                                mid, bright) },
+      }];
+      const patches = int(1, 2);
+      for (let p = 0; p < patches; p++) {
+        const cx = int(18, 46), cy = int(18, 46);
+        const points: [number, number][] = [];
+        const vertices = int(8, 14);
+        const radius = int(8, 22);
+        for (let v = 0; v < vertices; v++) {
+          const angle = (Math.PI * 2 * v) / vertices + random() * 0.45;
+          const r = radius * (0.4 + random() * 0.7);
+          points.push([cx + Math.cos(angle) * r, cy + Math.sin(angle) * r]);
+        }
+        ops.push({ paint: {
+          shape: { kind: "polygon", points },
+          fill: fillSpec(pick(theme.fills), pick([mid, bright]),
+                         random() < 0.5 ? bright : mid, base),
+        } });
+      }
+      if (random() < 0.7) {
+        ops.push({ veins: { amount: 0.5 + random() * 0.5,
+                            colour: pick([bright, mid]), cells: int(5, 11),
+                            seed: id } });
+      }
+      if (random() < 0.6) {
+        ops.push({ cracks: { amount: 0.4 + random() * 0.6,
+                             colour: dark, cells: int(6, 13), seed: id + 1 } });
+      }
+      const naturalEffect = pick(["warp", "relief", "erode", "oxide",
+                                  "speckle", "facet"]);
+      let naturalParams: any;
+      if (naturalEffect === "warp") naturalParams = { amount: int(2, 7), scale: int(5, 14), seed: id };
+      else if (naturalEffect === "relief") naturalParams = { strength: 0.5 + random() * 1.2, angle: int(0, 360) };
+      else if (naturalEffect === "erode") naturalParams = { amount: 0.15 + random() * 0.45, scale: int(3, 12), seed: id };
+      else if (naturalEffect === "oxide") naturalParams = { amount: 0.2 + random() * 0.5, colour: pick([mid, bright]), scale: int(4, 12), seed: id };
+      else if (naturalEffect === "speckle") naturalParams = { amount: 0.04 + random() * 0.14, light: bright, dark: base, seed: id };
+      else naturalParams = { cells: int(6, 13), strength: 0.3 + random() * 0.7, seed: id };
+      ops.push({ [naturalEffect]: naturalParams });
+      if (random() < 0.8) {
+        ops.push({ glow: { radius: int(1, 3), amount: 0.15 + random() * 0.65,
+                           colour: bright } });
+      }
+      ops.push({ contrast: { amount: 0.1 + random() * 0.5 } });
+      if (random() < 0.38) {
+        ops.push({ shots: { count: int(3, 10), size: int(3, 7),
+                            colour: dark, rim: mid, seed: id } });
+      }
+      if (random() < 0.3) {
+        ops.push({ scratches: { count: int(6, 20), length: int(8, 24),
+                                colour: bright, seed: id } });
+      }
+      if (random() < 0.22) {
+        ops.push({ stains: { count: int(2, 6), size: int(7, 16),
+                             colour: mid, amount: 0.35 + random() * 0.4,
+                             seed: id } });
+      }
+      if (random() < 0.55) {
+        ops.push({ tile: { blend: int(4, 12) } });
+      }
+      const frames = theme.animated ? int(4, 8) : 1;
+      const manifest = {
+        canvas: { width: 64, height: 64 },
+        name: `${theme.name} — ${name}`,
+        textures: { natural: { frames, seed: `${theme.name}-${name}-${id}`, ops } },
+      };
+      ideas.push({
+        id, name, theme: theme.name,
+        description: `${baseKind} natural surface${frames > 1 ? ` · ${frames}f` : ""}`,
+        manifest, source: JSON.stringify(manifest, null, 2),
+      });
+    }
+  });
+  return ideas;
+}
+
 function buildIdeas() {
   const ideas: any[] = [];
   THEMES.forEach((theme, themeIndex) => {
@@ -1853,7 +2014,7 @@ function buildIdeas() {
       });
     }
   });
-  return [...ideas, ...buildMaterialIdeas(500)];
+  return [...ideas, ...buildMaterialIdeas(500), ...buildNaturalIdeas(1500)];
 }
 
 const IDEAS = buildIdeas();

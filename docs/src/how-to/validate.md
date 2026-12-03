@@ -53,6 +53,10 @@ npm run validate:animations2 # 21 guidance/hazard animations
 npm run validate:borders   # 10 border styles
 npm run validate:trims     # 10 trim styles
 npm run validate:ops       # 10 filter ops
+npm run validate:naturalfills # 10 natural material fills
+npm run validate:naturalops   # 8 natural finishing ops
+npm run validate:damageops    # shots/scratches/stains/tile
+npm run validate:plasmaterms  # plasma sine term/frequency variants
 ```
 
 A pass prints:

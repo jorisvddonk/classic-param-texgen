@@ -849,6 +849,28 @@
                                                  colour: [0, 0, 0] } };
     if (kind === "glow") return { glow: { radius: 2, amount: 0.5,
                                           colour: [120, 180, 255] } };
+    if (kind === "warp") return { warp: { amount: 4, scale: 10, seed: 1 } };
+    if (kind === "relief") return { relief: { strength: 1.0, angle: 45 } };
+    if (kind === "cracks") return { cracks: { amount: 0.8, colour: [4, 4, 4],
+                                              cells: 8, seed: 1 } };
+    if (kind === "veins") return { veins: { amount: 0.8, colour: [240, 220, 140],
+                                            cells: 8, seed: 1 } };
+    if (kind === "erode") return { erode: { amount: 0.35, scale: 7, seed: 1 } };
+    if (kind === "oxide") return { oxide: { amount: 0.5, colour: [150, 70, 30],
+                                            scale: 8, seed: 1 } };
+    if (kind === "speckle") return { speckle: { amount: 0.12,
+                                                light: [220, 220, 210],
+                                                dark: [8, 8, 8], seed: 1 } };
+    if (kind === "facet") return { facet: { cells: 9, strength: 0.6, seed: 1 } };
+    if (kind === "shots") return { shots: { count: 6, size: 5,
+                                            colour: [6, 4, 3],
+                                            rim: [220, 210, 190], seed: 1 } };
+    if (kind === "scratches") return { scratches: { count: 12, length: 16,
+                                                    colour: [220, 220, 210], seed: 1 } };
+    if (kind === "stains") return { stains: { count: 4, size: 12,
+                                              colour: [80, 10, 12], amount: 0.6,
+                                              seed: 1 } };
+    if (kind === "tile") return { tile: { blend: 8 } };
     return { alpha: { index: textureValue?.alpha_index ?? 255, rects: [] } };
   }
 
@@ -1496,6 +1518,18 @@
             <option value="dither">dither</option>
             <option value="vignette">vignette</option>
             <option value="glow">glow</option>
+            <option value="warp">warp</option>
+            <option value="relief">relief</option>
+            <option value="cracks">cracks</option>
+            <option value="veins">veins</option>
+            <option value="erode">erode</option>
+            <option value="oxide">oxide</option>
+            <option value="speckle">speckle</option>
+            <option value="facet">facet</option>
+            <option value="shots">shots</option>
+            <option value="scratches">scratches</option>
+            <option value="stains">stains</option>
+            <option value="tile">tile</option>
             <option value="alpha">alpha</option>
           </select>
           <button onclick={() => addOp()}>+ op</button>
