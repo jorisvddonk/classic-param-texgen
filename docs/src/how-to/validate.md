@@ -57,6 +57,7 @@ npm run validate:naturalfills # 10 natural material fills
 npm run validate:naturalops   # 8 natural finishing ops
 npm run validate:damageops    # shots/scratches/stains/tile
 npm run validate:plasmaterms  # plasma sine term/frequency variants
+npm run validate:paletteanim  # palette shift + primitive animations
 ```
 
 A pass prints:

@@ -128,6 +128,36 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                              plasma_colour(u, v, t, fill.speed, fill.terms,
                                            fill.freq_x, fill.freq_y,
                                            fill.phase))
+            elif fill.kind == "paletteBands":
+                cell = max(2, fill.cells)
+                offset = int(t * fill.speed * cell * 4)
+                band = ((x + y + offset) // cell) % 3
+                colour = [fill.colour, colour2, fill.colour3][band]
+            elif fill.kind == "colorPulse":
+                pulse = 0.5 + 0.5 * math.sin(t * fill.speed * 6.283185307179586 + fill.phase)
+                colour = mix(fill.colour, colour2, pulse)
+            elif fill.kind == "mosaicShift":
+                cell = max(2, fill.cells)
+                sx = x + int(t * fill.speed * cell * 2)
+                sy = y - int(t * fill.speed * cell * 2)
+                pick = int(_fbm(seed + 71, sx // cell, sy // cell, 1.0, 1, 0.5) * 3) % 3
+                colour = [fill.colour, colour2, fill.colour3][pick]
+            elif fill.kind == "hatchFlow":
+                cell = max(2, fill.cells)
+                band = ((x + y + int(t * fill.speed * 24)) // cell) % 3
+                colour = [fill.colour, colour2, fill.colour3][band]
+            elif fill.kind == "dotWave":
+                cell = max(2, fill.cells)
+                cx = (x - x0) % cell - cell / 2.0
+                cy = (y - y0) % cell - cell / 2.0
+                phase = 0.5 + 0.5 * math.sin((x + y) * 0.2 + t * fill.speed * 6.283185307179586)
+                radius = cell * (0.12 + phase * 0.32)
+                colour = colour2 if cx * cx + cy * cy <= radius * radius else fill.colour
+            elif fill.kind == "paletteNoise":
+                n = _fbm(seed + 73, x + t * fill.speed * 20, y, max(2.0, fill.cells),
+                         fill.octaves, fill.roughness)
+                index = 0 if n < 0.36 else 1 if n < 0.66 else 2
+                colour = [fill.colour, colour2, fill.colour3][index]
             elif fill.kind == "damage":
                 n = _fbm(seed + 61, x, y, max(1.0, fill.cells), fill.octaves,
                          fill.roughness)

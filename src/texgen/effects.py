@@ -5,7 +5,7 @@ from __future__ import annotations
 from .field import Field, clamp, luma, mix, rnd
 from .model import (Alpha, Bevel, Blur, Contrast, Dither, Duotone, Edges,
                     Emboss, Glow, Grain, Lines, Sharpen, Tint, Vignette,
-                    Shots, Scratches, Stains, Tile)
+                    Shots, Scratches, Stains, Tile, PaletteShift)
 
 
 def bevel(field: Field, spec: Bevel) -> None:
@@ -415,3 +415,25 @@ def tile(field: Field, spec: Tile) -> None:
             field.rgb[y * w + x] = [clamp(c) for c in mix(source[y * w + x], avg, f)]
             by = h - 1 - y
             field.rgb[by * w + x] = [clamp(c) for c in mix(source[by * w + x], avg, f)]
+
+
+def palette_shift(indices: bytearray, spec: PaletteShift, frame: int,
+                  width: int, height: int) -> None:
+    start = max(0, min(255, spec.start))
+    length = max(1, min(256 - start, spec.length))
+    shift = int(frame * spec.speed * spec.step * spec.direction)
+    if spec.mode == "pingpong":
+        span = length * 2
+        shift %= span
+        if shift >= length:
+            shift = span - 1 - shift
+    else:
+        shift %= length
+    rects = spec.rects or [(0, 0, width, height)]
+    for x0, y0, x1, y1 in rects:
+        for y in range(max(0, y0), min(height, y1)):
+            base = y * width
+            for x in range(max(0, x0), min(width, x1)):
+                index = indices[base + x]
+                if start <= index < start + length:
+                    indices[base + x] = start + ((index - start + shift) % length)

@@ -816,6 +816,74 @@ def paint(field: Field, content: Content, box: Rect, frame: int, frames: int,
         return
 
     # ------------------------------------------------ hazard / guidance ----
+    if kind == "paletteBars":
+        field.rect(x0, y0, x1, y1, (8, 10, 14))
+        width = max(2, w // 9)
+        offset = int(t * speed * 20)
+        for x in range(x0, x1):
+            band = ((x - x0 + offset) // width) % 3
+            col = [ink, ink2, mix(ink, ink2, 0.5)][band]
+            field.rect(x, y0, x + 1, y1, col)
+        return
+
+    if kind == "paletteChase":
+        field.rect(x0, y0, x1, y1, (5, 8, 10))
+        n = 28
+        for i in range(n):
+            along = int(((i / n + t * speed) % 1.0) * (2 * (w + h)))
+            if along < w:
+                px, py = x0 + along, y0 + 2
+            elif along < w + h:
+                px, py = x1 - 2, y0 + (along - w)
+            elif along < 2 * w + h:
+                px, py = x1 - (along - w - h), y1 - 2
+            else:
+                px, py = x0 + 2, y1 - (along - 2 * w - h)
+            col = [ink, ink2, mix(ink, ink2, 0.5)][(i + int(t * speed * 12)) % 3]
+            field.disc(px, py, 1.8, col)
+        return
+
+    if kind == "colorRings":
+        field.rect(x0, y0, x1, y1, (6, 8, 12))
+        phase = int(t * speed * 14)
+        for r in range(2, int(min(w, h) / 2), 3):
+            col = ink if ((r + phase) // 3) % 2 == 0 else ink2
+            for a in range(0, 360, 12):
+                field.set(int(cx + math.cos(math.radians(a)) * r),
+                          int(cy + math.sin(math.radians(a)) * r), col)
+        return
+
+    if kind == "shiftGrid":
+        field.rect(x0, y0, x1, y1, (6, 8, 12))
+        cell = 8
+        phase = int(t * speed * 8)
+        for gy in range(y0, y1, cell):
+            for gx in range(x0, x1, cell):
+                idx = ((gx // cell + gy // cell + phase) % 3)
+                col = [ink, ink2, mix(ink, ink2, 0.5)][idx]
+                field.rect(gx + 1, gy + 1, min(x1, gx + cell - 1),
+                           min(y1, gy + cell - 1), col)
+        return
+
+    if kind == "hueSpiral":
+        field.rect(x0, y0, x1, y1, (6, 8, 12))
+        phase = t * speed * 6.283185307179586
+        for i in range(140):
+            a = i * 0.22 + phase
+            r = i / 140.0 * min(w, h) * 0.55
+            col = [ink, ink2, mix(ink, ink2, 0.5)][i % 3]
+            field.disc(cx + math.cos(a) * r, cy + math.sin(a) * r, 0.9, col)
+        return
+
+    if kind == "paletteWipe":
+        field.rect(x0, y0, x1, y1, (6, 8, 12))
+        phase = int(t * speed * w)
+        for x in range(x0, x1):
+            band = ((x - x0 + phase) // max(2, w // 8)) % 3
+            field.rect(x, y0, x + 1, y1,
+                       [ink, ink2, mix(ink, ink2, 0.5)][band])
+        return
+
     if kind == "chevronWipe":
         field.rect(x0, y0, x1, y1, (5, 8, 12))
         for k in range(7):

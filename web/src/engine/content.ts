@@ -895,6 +895,77 @@ export function paintContent(field: Field, content: Content, box: Rect,
       });
       return;
     }
+    case "paletteBars": {
+      field.rect(x0, y0, x1, y1, [8, 10, 14]);
+      const width = Math.max(2, Math.trunc(w / 9));
+      const offset = Math.trunc(t * speed * 20);
+      for (let x = x0; x < x1; x++) {
+        const band = Math.floor((x - x0 + offset) / width) % 3;
+        field.rect(x, y0, x + 1, y1, [ink, ink2, mix(ink, ink2, 0.5)][band]);
+      }
+      return;
+    }
+    case "paletteChase": {
+      field.rect(x0, y0, x1, y1, [5, 8, 10]);
+      const n = 28;
+      for (let i = 0; i < n; i++) {
+        const along = Math.trunc(((i / n + t * speed) % 1) * (2 * (w + h)));
+        let px: number, py: number;
+        if (along < w) { px = x0 + along; py = y0 + 2; }
+        else if (along < w + h) { px = x1 - 2; py = y0 + (along - w); }
+        else if (along < 2 * w + h) { px = x1 - (along - w - h); py = y1 - 2; }
+        else { px = x0 + 2; py = y1 - (along - 2 * w - h); }
+        const col = [ink, ink2, mix(ink, ink2, 0.5)][(i + Math.trunc(t * speed * 12)) % 3];
+        field.disc(px, py, 1.8, col);
+      }
+      return;
+    }
+    case "colorRings": {
+      field.rect(x0, y0, x1, y1, [6, 8, 12]);
+      const phase = Math.trunc(t * speed * 14);
+      for (let r = 2; r < Math.trunc(Math.min(w, h) / 2); r += 3) {
+        const col = Math.floor((r + phase) / 3) % 2 === 0 ? ink : ink2;
+        for (let a = 0; a < 360; a += 12) {
+          field.set(Math.trunc(cx + Math.cos((a * Math.PI) / 180) * r),
+                    Math.trunc(cy + Math.sin((a * Math.PI) / 180) * r), col);
+        }
+      }
+      return;
+    }
+    case "shiftGrid": {
+      field.rect(x0, y0, x1, y1, [6, 8, 12]);
+      const cell = 8;
+      const phase = Math.trunc(t * speed * 8);
+      for (let gy = y0; gy < y1; gy += cell) {
+        for (let gx = x0; gx < x1; gx += cell) {
+          const idx = (Math.floor(gx / cell) + Math.floor(gy / cell) + phase) % 3;
+          field.rect(gx + 1, gy + 1, Math.min(x1, gx + cell - 1),
+                     Math.min(y1, gy + cell - 1),
+                     [ink, ink2, mix(ink, ink2, 0.5)][idx]);
+        }
+      }
+      return;
+    }
+    case "hueSpiral": {
+      field.rect(x0, y0, x1, y1, [6, 8, 12]);
+      const phase = t * speed * 6.283185307179586;
+      for (let i = 0; i < 140; i++) {
+        const a = i * 0.22 + phase;
+        const r = i / 140 * Math.min(w, h) * 0.55;
+        field.disc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 0.9,
+                   [ink, ink2, mix(ink, ink2, 0.5)][i % 3]);
+      }
+      return;
+    }
+    case "paletteWipe": {
+      field.rect(x0, y0, x1, y1, [6, 8, 12]);
+      const phase = Math.trunc(t * speed * w);
+      for (let x = x0; x < x1; x++) {
+        const band = Math.floor((x - x0 + phase) / Math.max(2, Math.trunc(w / 8))) % 3;
+        field.rect(x, y0, x + 1, y1, [ink, ink2, mix(ink, ink2, 0.5)][band]);
+      }
+      return;
+    }
     case "chevronWipe": {
       field.rect(x0, y0, x1, y1, [5, 8, 12]);
       for (let k = 0; k < 7; k++) {

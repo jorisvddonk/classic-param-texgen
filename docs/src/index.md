@@ -4,7 +4,7 @@
 <div class="tg-kicker">palette-indexed texture lab</div>
 <h2>Describe it. Watch it render.</h2>
 <p>Every image below is drawn by the real engine in your browser — not a screenshot. Edit the JSON, scrub the frames, hover a pixel. The same bytes come out of the CLI.</p>
-<div class="tg-chips"><span class="tg-chip">36 shapes</span><span class="tg-chip">36 fills</span><span class="tg-chip">74 content kinds</span><span class="tg-chip">Python + TypeScript</span><span class="tg-chip">byte-for-byte parity</span></div>
+<div class="tg-chips"><span class="tg-chip">36 shapes</span><span class="tg-chip">42 fills</span><span class="tg-chip">80 content kinds</span><span class="tg-chip">Python + TypeScript</span><span class="tg-chip">byte-for-byte parity</span></div>
 </div>
 
 A generator for classic, palette-indexed game textures. You describe a texture

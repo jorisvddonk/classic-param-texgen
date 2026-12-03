@@ -30,7 +30,7 @@ A fill paints inside a shape mask. It never changes the shape.
 | `roughness` | float | `0.5` | fBm octave falloff |
 | `warp` | float | `0.35` | domain warp for natural fills |
 
-## All 36 fills, live
+## All 42 fills, live
 
 <div class="texgen-gallery" data-gallery="fills"></div>
 
@@ -84,6 +84,13 @@ animation. With one frame it renders a still; with several it moves.
 
 `rock`, `lava`, `magma`, `ice`, `crystal`, `metal`, `rust`, `sand`, `marble`,
 `water`, `damage`.
+
+### Palette / primitive animations
+
+`paletteBands`, `colorPulse`, `mosaicShift`, `hatchFlow`, `dotWave`,
+`paletteNoise`. These use `colour`, `colour2` and `colour3` in cycling bands or
+cells and animate with `speed`; `paletteBands` is designed to work with the
+[palette shift op](ops.md#palette-shift).
 
 These use fBm noise, Voronoi facets and domain warping instead of flat pattern
 cells. `damage` adds pits, scorch and chipped edges for worn metal/rock. `colour`, `colour2` and `colour3` are the base / highlight / vein colours.

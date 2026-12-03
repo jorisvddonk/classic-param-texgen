@@ -18,7 +18,9 @@ export type FillKind =
   | "noise" | "scanlines" | "carbon" | "hex" | "bricks" | "gradient"
   | "diamonds" | "waves" | "voronoi" | "circuit" | "halftone" | "camo"
   | "hologram" | "rock" | "lava" | "magma" | "ice" | "crystal" | "metal"
-  | "rust" | "sand" | "marble" | "water" | "damage";
+  | "rust" | "sand" | "marble" | "water" | "damage"
+  | "paletteBands" | "colorPulse" | "mosaicShift" | "hatchFlow" | "dotWave"
+  | "paletteNoise";
 export type BorderStyle =
   | "raised" | "inset" | "none" | "bevel" | "groove" | "ridge" | "outline"
   | "double" | "dashed" | "dotted" | "glow" | "gradient" | "notch";
@@ -39,7 +41,9 @@ export type ContentKind =
   | "beacon" | "chaseLights" | "warningTriangles" | "ladderLights"
   | "hazardTape" | "scanGate" | "laneMarkers" | "siren" | "lockOn"
   | "trafficLights" | "edgeChase" | "pulseGrid" | "threshold"
-  | "bulletLights" | "landingStrip" | "ticker";
+  | "bulletLights" | "landingStrip" | "ticker"
+  | "paletteBars" | "paletteChase" | "colorRings" | "shiftGrid"
+  | "hueSpiral" | "paletteWipe";
 
 export interface Shape {
   kind: ShapeKind;
@@ -155,7 +159,10 @@ export type Op =
   | { shots: { count?: number; size?: number; colour?: RGB; rim?: RGB; seed?: number } }
   | { scratches: { count?: number; length?: number; colour?: RGB; seed?: number } }
   | { stains: { count?: number; size?: number; colour?: RGB; amount?: number; seed?: number } }
-  | { tile: { blend?: number } };
+  | { tile: { blend?: number } }
+  | { paletteShift: { start?: number; length?: number; step?: number;
+                      speed?: number; direction?: number;
+                      mode?: "cycle" | "pingpong"; rects?: Rect[] } };
 
 export interface Texture {
   name: string;

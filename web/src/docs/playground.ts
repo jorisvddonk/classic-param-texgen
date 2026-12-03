@@ -133,7 +133,8 @@ const AUTO_KEYS = [
   "bevel", "grain", "alpha", "blur", "sharpen", "tint", "duotone",
   "vignette", "glow", "emboss", "edges", "dither", "opacity", "passes",
   "levels", "threshold", "octaves", "roughness", "warp", "terms", "freq_x",
-  "freq_y", "phase", "seed", "cells",
+  "freq_y", "phase", "seed", "cells", "start", "length", "step", "mode",
+  "rects",
 ];
 
 const AUTO_SHAPES = [
@@ -150,7 +151,8 @@ const AUTO_FILLS = [
   "dots", "grid", "rings", "radial", "swirl", "noise", "scanlines", "carbon",
   "hex", "bricks", "gradient", "diamonds", "waves", "voronoi", "circuit",
   "halftone", "camo", "hologram", "rock", "lava", "magma", "ice", "crystal",
-  "metal", "rust", "sand", "marble", "water", "damage",
+  "metal", "rust", "sand", "marble", "water", "damage", "paletteBands",
+  "colorPulse", "mosaicShift", "hatchFlow", "dotWave", "paletteNoise",
 ];
 
 const AUTO_CONTENT = [
@@ -172,7 +174,7 @@ const AUTO_OPS = [
   "paint", "bevel", "lines", "grain", "alpha", "blur", "sharpen", "tint",
   "duotone", "contrast", "emboss", "edges", "dither", "vignette", "glow",
   "warp", "relief", "cracks", "veins", "erode", "oxide", "speckle", "facet",
-  "shots", "scratches", "stains", "tile",
+  "shots", "scratches", "stains", "tile", "paletteShift",
 ];
 
 const AUTO_STYLES = [
@@ -184,6 +186,7 @@ const AUTO_VALUES: Record<string, string[]> = {
   kind: [...new Set([...AUTO_SHAPES, ...AUTO_FILLS, ...AUTO_CONTENT])],
   style: AUTO_STYLES,
   side: ["in", "out"],
+  mode: ["cycle", "pingpong"],
   direction: ["up", "down", "left", "right"],
   decay: ["true", "false"],
   brushed: ["0", "0.02", "0.05", "0.1", "0.2"],
@@ -298,6 +301,8 @@ const SAMPLES: Record<string, Sample[]> = {
     sample("checker", [sBg, sPlate(sChamfer, { kind: "checker", colour: [50, 120, 180], colour2: [220, 180, 60], cells: 9 })]),
     sample("hologram", [sBg, sPlate(sChamfer, { kind: "hologram", colour: [30, 60, 120], colour2: [180, 240, 255], cells: 6 })]),
     sample("voronoi", [sBg, sPlate(sChamfer, { kind: "voronoi", colour: [40, 60, 90], colour2: [200, 120, 60], cells: 12 })]),
+    sample("paletteBands", [sBg, sPlate(sChamfer, { kind: "paletteBands", colour: [20, 20, 30], colour2: [200, 40, 40], colour3: [40, 180, 80], cells: 5 })], 8),
+    sample("colorPulse", [sBg, sPlate(sChamfer, { kind: "colorPulse", colour: [30, 40, 80], colour2: [220, 180, 40] })], 8),
   ],
   borders: [
     sample("raised", [sBg, sPlate(sRound, { kind: "flat", colour: [34, 38, 42] }, { border: { width: 3, style: "raised", colour: [40, 90, 140], highlight: [150, 210, 255], shadow: [8, 18, 30] } })]),
@@ -332,6 +337,8 @@ const SAMPLES: Record<string, Sample[]> = {
     sample("chevronWipe", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "chevronWipe", ink: [220, 180, 60], ink2: [80, 220, 160] } })], 8),
     sample("groundLights", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "groundLights", ink: [240, 180, 40] } })], 8),
     sample("ticker", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "ticker", lines: ["TEXGEN  LIVE  FEED"], speed: 1.4 } })], 8),
+    sample("paletteBars", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "paletteBars", ink: [220, 170, 40], ink2: [50, 200, 160] } })], 8),
+    sample("paletteChase", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "paletteChase", ink: [220, 170, 40], ink2: [50, 200, 160] } })], 8),
   ],
   screens: [
     sample("text", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "text", lines: ["SYSTEM", "READY"] } })]),
@@ -454,6 +461,9 @@ const EXTRA_FILLS: [string, any][] = [
   ["ice", { cells: 9 }], ["crystal", { cells: 8 }], ["metal", { cells: 6 }],
   ["rust", { cells: 7 }], ["sand", { cells: 3 }], ["marble", { cells: 6 }],
   ["water", { cells: 7 }], ["damage", { cells: 7 }],
+  ["paletteBands", { cells: 5 }], ["colorPulse", {}],
+  ["mosaicShift", { cells: 8 }], ["hatchFlow", { cells: 5 }],
+  ["dotWave", { cells: 9 }], ["paletteNoise", { cells: 7 }],
 ];
 
 for (const [kind, params] of EXTRA_FILLS) {
@@ -581,6 +591,8 @@ const ANIMATION_NAMES = [
   "beacon", "chaseLights", "warningTriangles", "ladderLights", "hazardTape",
   "scanGate", "laneMarkers", "siren", "lockOn", "trafficLights", "edgeChase",
   "pulseGrid", "threshold", "bulletLights", "landingStrip", "ticker",
+  "paletteBars", "paletteChase", "colorRings", "shiftGrid", "hueSpiral",
+  "paletteWipe",
 ];
 
 const SCREEN_NAMES = [

@@ -73,6 +73,7 @@
       return STYLES;
     }
     if (path[path.length - 1] === "direction") return DIRECTIONS;
+    if (path[path.length - 1] === "mode") return ["cycle", "pingpong"];
     if (text.includes(".content.kind") || /\.kind$/.test(text) && text.includes("content"))
       return CONTENT;
     if (text.includes(".shape.") || /shape\.kind$/.test(text)) {
@@ -126,6 +127,10 @@
     roughness: [0, 1, 0.05, false],
     warp: [0, 3, 0.05, false],
     terms: [0, 15, 1, true],
+    start: [0, 255, 1, true],
+    length: [1, 256, 1, true],
+    step: [0, 16, 1, true],
+    direction: [-1, 1, 1, true],
     freq_x: [0, 8, 0.05, false],
     freq_y: [0, 8, 0.05, false],
     phase: [-6.28, 6.28, 0.05, false],

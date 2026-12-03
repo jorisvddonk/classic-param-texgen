@@ -871,6 +871,10 @@
                                               colour: [80, 10, 12], amount: 0.6,
                                               seed: 1 } };
     if (kind === "tile") return { tile: { blend: 8 } };
+    if (kind === "paletteShift") return { paletteShift: { start: 0, length: 256,
+                                                          step: 1, speed: 1,
+                                                          direction: 1,
+                                                          mode: "cycle" } };
     return { alpha: { index: textureValue?.alpha_index ?? 255, rects: [] } };
   }
 
@@ -1530,6 +1534,7 @@
             <option value="scratches">scratches</option>
             <option value="stains">stains</option>
             <option value="tile">tile</option>
+            <option value="paletteShift">palette shift</option>
             <option value="alpha">alpha</option>
           </select>
           <button onclick={() => addOp()}>+ op</button>

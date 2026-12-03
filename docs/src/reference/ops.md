@@ -107,6 +107,19 @@ Eight more ops for material work:
 | `stains` | `{ stains: { count: 4, size: 12, colour: [80,10,12], amount: .6 } }` | organic spills/blood/acid decals |
 | `tile` | `{ tile: { blend: 8 } }` | blend opposite edges into a seamless tile |
 
+## Palette shift
+
+```json5
+{ paletteShift: { start: 0, length: 256, step: 1, speed: 1,
+                  direction: 1, mode: "cycle" } }
+```
+
+Applied **after quantisation**, cycling palette indices in `[start, start+length)`
+by `frame × speed × step × direction`. `mode: "pingpong"` reverses at the end.
+Optional `rects` restrict the shift to regions. This is true palette cycling:
+arrange a palette segment as a colour loop and the texture animates without
+repainting any pixels.
+
 ## Tiling
 
 `tile` makes a texture wrap: opposite edges are blended toward a shared edge

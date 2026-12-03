@@ -11,14 +11,14 @@ t = 0.5                       // a single frame
 
 Everything that moves uses `t` (or `frame` directly for noise/static).
 
-Forty-one ready-made animations ship in the engine: the 20 abstract ones
+Forty-seven ready-made animations ship in the engine: the 20 abstract ones
 (`rain`, `warp`, `orbit`, `pulse`, `heartbeat`, `equalizer`, `matrix`, `tunnel`,
 `ripple`, `sparkle`, `comet`, `bounce`, `spin`, `marquee`, `glitch`, `vortex`,
 `wavebars`, `waterfall`, `radar`, `fireflies`) plus 21 guidance/hazard ones
 (`chevronWipe`, `groundLights`, `dangerStrobe`, `exitArrow`, `runway`, `beacon`,
 `chaseLights`, `warningTriangles`, `ladderLights`, `hazardTape`, `scanGate`,
 `laneMarkers`, `siren`, `lockOn`, `trafficLights`, `edgeChase`, `pulseGrid`,
-`threshold`, `bulletLights`, `landingStrip`, `ticker`). They are all in the gallery below and in the
+`threshold`, `bulletLights`, `landingStrip`, `ticker`, `paletteBars`, `paletteChase`, `colorRings`, `shiftGrid`, `hueSpiral`, `paletteWipe`). They are all in the gallery below and in the
 [screen content reference](../reference/content.md).
 
 ## Animation, live

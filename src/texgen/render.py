@@ -11,7 +11,7 @@ from .model import (AlphaOp, BevelOp, BlurOp, ContrastOp, DitherOp,
                     Manifest, PaintOp, SharpenOp, Texture, TintOp, VignetteOp,
                     WarpOp, ReliefOp, CracksOp, VeinsOp, ErodeOp, OxideOp,
                     SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
-                    TileOp)
+                    TileOp, PaletteShiftOp)
 from .palette import ColourTable
 
 
@@ -44,6 +44,7 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
     for frame in range(texture.frames):
         field = Field(width, height)
         alpha_spec = None
+        palette_specs = []
         ops = texture.frame_ops.get(frame)
         if ops is None:
             ops = list(texture.ops)
@@ -126,12 +127,16 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
                 effects.stains(field, op.stains)
             elif isinstance(op, TileOp):
                 effects.tile(field, op.tile)
+            elif isinstance(op, PaletteShiftOp):
+                palette_specs.append(op.paletteShift)
             elif isinstance(op, AlphaOp):
                 alpha_spec = op.alpha
         exclude = texture.alpha_index
         if alpha_spec is not None:
             exclude = alpha_spec.index
         indices = bytearray(quantise(field, table, exclude))
+        for spec in palette_specs:
+            effects.palette_shift(indices, spec, frame, width, height)
         if alpha_spec is not None:
             effects.alpha(indices, alpha_spec, width)
         result.frames.append(bytes(indices))

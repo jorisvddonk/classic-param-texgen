@@ -31,7 +31,7 @@ box).
 
 Tiles with a moving picture are running the animation loop in your browser.
 
-## 41 animations
+## 47 animations
 
 <div class="texgen-gallery" data-gallery="animations"></div>
 
@@ -41,7 +41,10 @@ Tiles with a moving picture are running the animation loop in your browser.
 `dangerStrobe`, `exitArrow`, `runway`, `beacon`, `chaseLights`,
 `warningTriangles`, `ladderLights`, `hazardTape`, `scanGate`, `laneMarkers`,
 `siren`, `lockOn`, `trafficLights`, `edgeChase`, `pulseGrid`, `threshold`,
-`bulletLights`, `landingStrip`, `ticker`.
+`bulletLights`, `landingStrip`, `ticker`, `paletteBars`, `paletteChase`,
+`colorRings`, `shiftGrid`, `hueSpiral`, `paletteWipe`. The last six are
+palette-cycle primitives: bars, border chasers, rings, grids, spirals and
+wipes.
 
 ## 20 screens
 

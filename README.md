@@ -156,20 +156,21 @@ GET /api/render/{name}/{frame}.json    both, base64, with metadata
 - Manifest (JSON5) with a pydantic model that also generates the JSON Schema.
 - Ops: `paint` (shape + fill + optional border/trim/content/clip), `bevel`,
   `lines`, `grain`, `alpha`, plus filters `blur`, `sharpen`, `tint`,
-  `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `glow`, plus natural finishing ops `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, damage decals `shots`, `scratches`, `stains`, and the seamless `tile` op.
+  `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `glow`, plus natural finishing ops `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, damage decals `shots`, `scratches`, `stains`, the seamless `tile` op, and palette cycling `paletteShift`.
 - Shapes: 36 kinds — whole / rect / chamfer / round / polygon / mask plus
   ellipse, ring, regular, star, gear, cross, capsule, arch, diamond, triangle,
   pentagon, hexagon, heptagon, octagon, nonagon, decagon, frame, grid,
   stripes, checker, waveplate, arrow, blob, chevron, tshape, lshape, ushape,
   hshape, semicircle, quarter — with insets.
-- Fills: 36 kinds — flat, sampled profile, brushed, plasma, natural material fills (rock, lava, magma, ice, crystal, metal, rust, sand, marble, water), plus checker,
+- Fills: 42 kinds — flat, sampled profile, brushed, plasma, natural material fills (rock, lava, magma, ice, crystal, metal, rust, sand, marble, water), plus checker,
   stripes, dots, grid, rings, radial, swirl, noise, scanlines, carbon, hex,
   bricks, gradient, diamonds, waves, voronoi, circuit, halftone, camo,
-  hologram, damage.
+  hologram, damage, plus palette-cycling fills `paletteBands`, `colorPulse`,
+  `mosaicShift`, `hatchFlow`, `dotWave`, `paletteNoise`.
 - Border: drawn by dilating the shape, so it follows any silhouette. Layered
   `trim` bands add multi-colour inner/outer edges.
-- Content: 74 kinds — text, glyphs, wave, bars, chart, keys, fire, static,
-  broken, crest, window, camera, plasma, 41 animations and 20 screens.
+- Content: 80 kinds — text, glyphs, wave, bars, chart, keys, fire, static,
+  broken, crest, window, camera, plasma, 47 animations and 20 screens.
 - Indexed output with an explicit transparent index; palette quantisation is
   part of rendering, not an export step.
 - Deterministic: same manifest and seed, same bytes.

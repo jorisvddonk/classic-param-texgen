@@ -787,6 +787,40 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
                   plasmaColour(u, v, t, fill.speed ?? 1, fill.terms ?? 15,
                                fill.freq_x ?? 1, fill.freq_y ?? 1.3,
                                fill.phase ?? 0));
+      } else if (kind === "paletteBands") {
+        const cell = Math.max(2, fill.cells ?? 8);
+        const offset = Math.trunc(progress * (fill.speed ?? 1) * cell * 4);
+        const band = Math.floor((x + y + offset) / cell) % 3;
+        rgb = [colour, colour2, fill.colour3 ?? [0, 0, 0]][band];
+      } else if (kind === "colorPulse") {
+        const pulse = 0.5 + 0.5 * Math.sin(progress * (fill.speed ?? 1) * TAU
+          + (fill.phase ?? 0));
+        rgb = mix(colour, colour2, pulse);
+      } else if (kind === "mosaicShift") {
+        const cell = Math.max(2, fill.cells ?? 8);
+        const sx = x + Math.trunc(progress * (fill.speed ?? 1) * cell * 2);
+        const sy = y - Math.trunc(progress * (fill.speed ?? 1) * cell * 2);
+        const pick = Math.trunc(fbm(seed + 71, Math.floor(sx / cell),
+          Math.floor(sy / cell), 1, 1, 0.5) * 3) % 3;
+        rgb = [colour, colour2, fill.colour3 ?? [0, 0, 0]][pick];
+      } else if (kind === "hatchFlow") {
+        const cell = Math.max(2, fill.cells ?? 8);
+        const band = Math.floor((x + y + Math.trunc(progress * (fill.speed ?? 1) * 24)) / cell) % 3;
+        rgb = [colour, colour2, fill.colour3 ?? [0, 0, 0]][band];
+      } else if (kind === "dotWave") {
+        const cell = Math.max(2, fill.cells ?? 8);
+        const dx = ((x - x0) % cell + cell) % cell - cell / 2;
+        const dy = ((y - y0) % cell + cell) % cell - cell / 2;
+        const phase = 0.5 + 0.5 * Math.sin((x + y) * 0.2
+          + progress * (fill.speed ?? 1) * TAU);
+        const radius = cell * (0.12 + phase * 0.32);
+        rgb = dx * dx + dy * dy <= radius * radius ? colour2 : colour;
+      } else if (kind === "paletteNoise") {
+        const n = fbm(seed + 73, x + progress * (fill.speed ?? 1) * 20, y,
+                      Math.max(2, fill.cells ?? 8), fill.octaves ?? 3,
+                      fill.roughness ?? 0.5);
+        const pick = n < 0.36 ? 0 : n < 0.66 ? 1 : 2;
+        rgb = [colour, colour2, fill.colour3 ?? [0, 0, 0]][pick];
       } else if (kind === "damage") {
         const n = fbm(seed + 61, x, y, Math.max(1, fill.cells ?? 8),
                       fill.octaves ?? 3, fill.roughness ?? 0.5);
@@ -1721,6 +1755,34 @@ export function tileEffect(field: Field, blendIn = 8): void {
       for (let c = 0; c < 3; c++) {
         field.rgb[a + c] = clamp(source[a + c] + (avg[c] - source[a + c]) * f);
         field.rgb[b + c] = clamp(source[b + c] + (avg[c] - source[b + c]) * f);
+      }
+    }
+  }
+}
+
+export function paletteShiftIndices(indices: Uint8Array, spec: any,
+                                    frame: number, width: number,
+                                    height: number): void {
+  const start = Math.max(0, Math.min(255, spec.start ?? 0));
+  const length = Math.max(1, Math.min(256 - start, spec.length ?? 256));
+  let shift = Math.trunc(frame * (spec.speed ?? 1) * (spec.step ?? 1)
+    * (spec.direction ?? 1));
+  if ((spec.mode ?? "cycle") === "pingpong") {
+    const span = length * 2;
+    shift = ((shift % span) + span) % span;
+    if (shift >= length) shift = span - 1 - shift;
+  } else {
+    shift = ((shift % length) + length) % length;
+  }
+  const rects = spec.rects?.length ? spec.rects : [[0, 0, width, height]];
+  for (const [x0, y0, x1, y1] of rects) {
+    for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+      const base = y * width;
+      for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
+        const index = indices[base + x];
+        if (index >= start && index < start + length) {
+          indices[base + x] = start + (((index - start + shift) % length) + length) % length;
+        }
       }
     }
   }

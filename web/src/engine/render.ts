@@ -5,7 +5,8 @@ import { ColourTable, Field, bevel, bbox, blurEffect, contrast, dither,
          paintFill, paintTrim, seedOf, sharpen, shapeMask, tint,
          vignette, warpEffect, reliefEffect, cracksEffect, veinsEffect,
          erodeEffect, oxideEffect, speckleEffect, facetEffect, shotsEffect,
-         scratchesEffect, stainsEffect, tileEffect } from "./core";
+         scratchesEffect, stainsEffect, tileEffect,
+         paletteShiftIndices } from "./core";
 import { paintContent } from "./content";
 import type { Manifest, Rect, Rendered, Texture } from "./types";
 
@@ -26,6 +27,7 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
   const field = new Field(width, height);
   let alphaRects: Rect[] | null = null;
   let alphaIndex: number | null = texture.alpha_index ?? null;
+  const paletteSpecs: any[] = [];
 
   let ops = texture.frame_ops?.[String(frame)];
   if (!ops) {
@@ -135,6 +137,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
                    op.stains.amount ?? 0.6, op.stains.seed ?? 0);
     } else if ("tile" in op) {
       tileEffect(field, op.tile.blend ?? 8);
+    } else if ("paletteShift" in op) {
+      paletteSpecs.push(op.paletteShift);
     } else if ("alpha" in op) {
       alphaRects = op.alpha.rects ?? [];
       alphaIndex = op.alpha.index ?? 255;
@@ -146,6 +150,9 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
     const base = i * 3;
     indices[i] = table.nearest([field.rgb[base], field.rgb[base + 1], field.rgb[base + 2]],
                                alphaIndex ?? -1);
+  }
+  for (const spec of paletteSpecs) {
+    paletteShiftIndices(indices, spec, frame, width, height);
   }
   if (alphaRects) paintAlpha(indices, alphaRects, alphaIndex ?? 255, width);
   return indices;

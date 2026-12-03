@@ -35,7 +35,8 @@ export const FILLS = [
   "scanlines", "carbon", "hex", "bricks", "gradient", "diamonds", "waves",
   "voronoi", "circuit", "halftone", "camo", "hologram", "rock", "lava",
   "magma", "ice", "crystal", "metal", "rust", "sand", "marble", "water",
-  "damage",
+  "damage", "paletteBands", "colorPulse", "mosaicShift", "hatchFlow",
+  "dotWave", "paletteNoise",
 ];
 export const CONTENT = [
   "none", "text", "glyphs", "wave", "bars", "chart", "keys", "fire",
@@ -50,6 +51,8 @@ export const CONTENT = [
   "beacon", "chaseLights", "warningTriangles", "ladderLights", "hazardTape",
   "scanGate", "laneMarkers", "siren", "lockOn", "trafficLights", "edgeChase",
   "pulseGrid", "threshold", "bulletLights", "landingStrip", "ticker",
+  "paletteBars", "paletteChase", "colorRings", "shiftGrid", "hueSpiral",
+  "paletteWipe",
 ];
 export const STYLES = ["raised", "inset", "none"];
 export const BORDER_STYLES = ["raised", "inset", "none", "bevel", "groove",
