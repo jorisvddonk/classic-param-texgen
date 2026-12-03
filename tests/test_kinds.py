@@ -44,3 +44,17 @@ def test_extended_kind_manifest(name, count, tmp_path):
     for texture in first.values():
         assert texture.frames
         assert first[texture.name].frames == second[texture.name].frames
+
+
+def test_every_fill_kind_is_documented():
+    """The fill reference must name every kind the model accepts."""
+    from pathlib import Path
+    from typing import get_args
+
+    from texgen.model import Fill
+
+    root = Path(__file__).resolve().parent.parent
+    docs = (root / "docs" / "src" / "reference" / "fills.md").read_text()
+    kinds = get_args(Fill.model_fields["kind"].annotation)
+    missing = [kind for kind in kinds if f"`{kind}`" not in docs]
+    assert not missing, f"fills.md is missing {missing}"
