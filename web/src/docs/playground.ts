@@ -2108,8 +2108,6 @@ function buildMaterialIdeas(startId: number): any[] {
       const isMetal = metal.has(theme.name);
       const isRock = rock.has(theme.name);
       const isFluid = fluid.has(theme.name);
-      const isLava = /lava|magma/i.test(theme.name);
-      const isRust = theme.name === "Rusted Metal";
 
       const fillSpec = (kind: string, colour: any, colour2: any) => ({
         kind, colour, colour2,
@@ -2125,29 +2123,10 @@ function buildMaterialIdeas(startId: number): any[] {
                                 random() < 0.55 ? mid : bright) },
       }];
 
-      // Fluid materials get irregular pools; rock/metal stay as continuous
-      // surfaces so they read as sheets, not icons or screens.
-      const patches = isLava ? 0 : isFluid ? int(1, 3) : isRust ? int(1, 2) : 0;
-      for (let p = 0; p < patches; p++) {
-        const cx = int(14, 50), cy = int(14, 50);
-        const points: [number, number][] = [];
-        const vertices = int(7, 13);
-        const radius = int(7, 21);
-        for (let v = 0; v < vertices; v++) {
-          const angle = (Math.PI * 2 * v) / vertices + random() * 0.5;
-          const r = radius * (0.32 + random() * 0.75);
-          points.push([cx + Math.cos(angle) * r, cy + Math.sin(angle) * r]);
-        }
-        const overlayKind = pick(isFluid
-          ? ["plasma", "swirl", "voronoi", "noise", "waves"]
-          : isRust ? ["camo", "noise", "halftone"] : theme.fills);
-        ops.push({ paint: {
-          shape: { kind: "polygon", points },
-          fill: fillSpec(overlayKind,
-            random() < 0.5 ? mid : bright,
-            random() < 0.55 ? bright : base),
-        } });
-      }
+      // Surface-first: no polygonal overlay patches. Random angular cut-outs
+      // read as icons/decals rather than material, so the old material batch
+      // gets its detail from the fills, rivets, veins and damage instead.
+      const patches = 0;
 
       // riveted sheet-metal details (never screens or content)
       if (isMetal && random() < 0.8) {
@@ -2169,33 +2148,8 @@ function buildMaterialIdeas(startId: number): any[] {
         }
       }
 
-      // Bright veins for lava/flesh/ice, dark seams for rock and metal.
-      const veinRects: [number, number, number, number][] = [];
-      if (isFluid && !isLava && random() < 0.75) {
-        const veins = int(1, 4);
-        const seen = new Set<string>();
-        for (let v = 0; v < veins; v++) {
-          const x0 = int(0, 63), y0 = int(0, 63);
-          const x1 = Math.max(0, Math.min(63, x0 + int(-24, 24)));
-          const y1 = Math.max(0, Math.min(63, y0 + int(-24, 24)));
-          const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-          for (let s = 0; s <= steps; s++) {
-            const t2 = steps === 0 ? 0 : s / steps;
-            const px = Math.round(x0 + (x1 - x0) * t2);
-            const py = Math.round(y0 + (y1 - y0) * t2);
-            const key = `${px},${py}`;
-            if (seen.has(key)) continue;
-            seen.add(key);
-            veinRects.push([px, py, px + 1, py + 1]);
-          }
-        }
-        if (veinRects.length) {
-          ops.push({ paint: {
-            shape: { kind: "mask", rects: veinRects },
-            fill: { kind: "flat", colour: bright },
-          } });
-        }
-      }
+      // No random bright vein masks either: on these surface studies the
+      // 1px streaks read as stray scratches rather than material detail.
 
       const guides: [number, number, number, number][] = [];
       if ((isRock || isMetal) && random() < 0.7) {
