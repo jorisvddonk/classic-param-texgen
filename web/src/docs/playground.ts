@@ -2821,11 +2821,16 @@ function mountExamples(root: HTMLElement) {
   search.spellcheck = false;
   const themeSelect = make<HTMLSelectElement>("select", "tg-select");
   themeSelect.append(make("option", "", "all themes"));
+  const d1Group = document.createElement("optgroup");
+  d1Group.label = "Rock";
+  const otherGroup = document.createElement("optgroup");
+  otherGroup.label = "Other themes";
   for (const theme of ALL_THEMES) {
     const option = make<HTMLOptionElement>("option", "", theme.name);
     option.value = theme.name;
-    themeSelect.append(option);
+    (theme.name.startsWith("rock ") ? d1Group : otherGroup).append(option);
   }
+  themeSelect.append(d1Group, otherGroup);
   header.append(count, search, themeSelect);
 
   const grid = make("div", "tg-ideas");
