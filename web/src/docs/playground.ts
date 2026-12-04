@@ -1332,7 +1332,11 @@ function mountPlayground(root: HTMLElement) {
   function start() {
     if (!state.rendered) return;
     const texture = state.rendered[state.texture!];
-    if (!texture || texture.frames.length < 2) return;
+    if (!texture || texture.frames.length < 2) {
+      stop();
+      return;
+    }
+    clearInterval(state.timer);
     state.playing = true;
     play.textContent = "⏸ pause";
     state.timer = setInterval(() => {
@@ -1369,6 +1373,8 @@ function mountPlayground(root: HTMLElement) {
 
   function renderNow() {
     const started = performance.now();
+    const wasPlaying = state.playing;
+    const previousFrame = state.frame;
     try {
       const manifest = parseManifest(state.source);
       const table = tableFor(manifest);
@@ -1401,12 +1407,13 @@ function mountPlayground(root: HTMLElement) {
         `${texture.frames.length === 1 ? "" : "s"} · ` +
         `${fmtMs(performance.now() - started)} ms`;
 
-      state.frame = 0;
+      state.frame = Math.min(previousFrame, texture.frames.length - 1);
       fitPreview();
       updateFrame();
       requestAnimationFrame(fitPreview);
       drawStrip(strip, table);
       stop();
+      if (wasPlaying && texture.frames.length > 1) start();
     } catch (failure) {
       const message = (failure as Error).message;
       error.textContent = message;
@@ -1533,12 +1540,10 @@ function mountPlayground(root: HTMLElement) {
     if (state.playing) stop(); else start();
   });
   randomBtn.addEventListener("click", () => {
-    const wasPlaying = state.playing;
     try {
       const manifest = parseManifest(state.source);
       if (!hasSeeds(manifest)) return;
       applySource(JSON.stringify(randomizeSeeds(manifest), null, 2), true);
-      if (wasPlaying) start();
     } catch { /* keep the current source */ }
   });
   tiledBox.addEventListener("change", () => {
