@@ -122,6 +122,72 @@ function attachHoverPlay(node: HTMLElement, canvas: HTMLCanvasElement,
   node.addEventListener("blur", stop);
 }
 
+function randomSeed(): number {
+  return (Math.random() * 0xFFFFFFFF) >>> 0;
+}
+
+function randomizeSeeds(manifest: any): any {
+  const copy = JSON.parse(JSON.stringify(manifest));
+  const walk = (node: any) => {
+    if (!node || typeof node !== "object") return;
+    for (const key of Object.keys(node)) {
+      if (key === "seed") {
+        node[key] = typeof node[key] === "string"
+          ? `rnd-${randomSeed()}` : randomSeed();
+      } else {
+        walk(node[key]);
+      }
+    }
+  };
+  walk(copy);
+  if (copy.textures && typeof copy.textures === "object") {
+    for (const texture of Object.values<any>(copy.textures)) {
+      if (!texture.seed) texture.seed = `rnd-${randomSeed()}`;
+    }
+  }
+  return copy;
+}
+
+function makeRandomButton(onClick: () => void): HTMLElement {
+  const button = make("span", "tg-random", "🎲 randomize");
+  button.setAttribute("role", "button");
+  button.tabIndex = 0;
+  button.title = "randomize seeds";
+  const fire = (event: Event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    onClick();
+  };
+  button.addEventListener("click", fire);
+  button.addEventListener("keydown", (event) => {
+    if ((event as KeyboardEvent).key === "Enter"
+        || (event as KeyboardEvent).key === " ") fire(event);
+  });
+  return button;
+}
+
+function paintIdeaCard(idea: any, card: HTMLElement, canvas: HTMLCanvasElement) {
+  const manifest = parseManifest(idea.source);
+  const table = tableFor(manifest);
+  const rendered = renderAll(manifest, table);
+  const texture = rendered[Object.keys(rendered)[0]];
+  if (!texture) throw new Error("manifest has no texture");
+  let best = 0, bestLuma = -1;
+  for (let f = 0; f < texture.frames.length; f++) {
+    const data = texture.frames[f];
+    let luma = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const rgb = table.toRgb(data[i]);
+      luma += 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+    }
+    if (luma > bestLuma) { bestLuma = luma; best = f; }
+  }
+  (card as any).__tgStopHover?.();
+  drawFrame(canvas, texture, table, best);
+  attachHoverPlay(card, canvas, texture, table, best);
+  card.title = "hover to play · click to edit";
+}
+
 function drawStrip(canvas: HTMLCanvasElement, table: any) {
   canvas.width = 256;
   canvas.height = 10;
@@ -784,19 +850,32 @@ function mountGallery(root: HTMLElement) {
     const caption = make("figcaption", "tg-caption");
     caption.append(make("b", "", item.label));
     if (item.note) caption.append(make("span", "", item.note));
-    tile.append(frame, caption);
-
-    try {
-      const manifest = parseManifest(item.text ? item.manifest : JSON.stringify(item.manifest));
+    let currentSource = item.text ? item.manifest
+      : JSON.stringify(item.manifest, null, 2);
+    const renderTile = () => {
+      const manifest = parseManifest(currentSource);
       const table = tableFor(manifest);
       const rendered = renderAll(manifest, table);
       const texture = rendered[Object.keys(rendered)[0]];
+      (tile as any).__tgStopHover?.();
       drawFrame(canvas, texture, table, 0);
       if (texture.frames.length > 1) {
         tile.dataset.animated = "1";
         tile.title = `${tile.title ? `${tile.title} · ` : ""}hover to play`;
         attachHoverPlay(tile, canvas, texture, table, 0);
       }
+    };
+    caption.append(makeRandomButton(() => {
+      try {
+        const manifest = parseManifest(currentSource);
+        currentSource = JSON.stringify(randomizeSeeds(manifest), null, 2);
+        renderTile();
+      } catch { /* keep the old tile */ }
+    }));
+    tile.append(frame, caption);
+
+    try {
+      renderTile();
     } catch (error) {
       canvas.remove();
       frame.append(make("div", "tg-tile-error",
@@ -812,7 +891,7 @@ function mountGallery(root: HTMLElement) {
         tile.addEventListener("click", () => {
           const api = (target as any).__tgSetSource;
           if (!api) return;
-          api(JSON.stringify(item.manifest, null, 2));
+          api(currentSource);
           target.scrollIntoView({ behavior: "smooth", block: "center" });
           target.classList.remove("tg-flash");
           void target.offsetWidth;
@@ -2962,23 +3041,7 @@ function mountExamples(root: HTMLElement) {
       const canvas = card.querySelector("canvas") as HTMLCanvasElement;
       if (!idea || !canvas) continue;
       try {
-        const manifest = parseManifest(idea.source);
-        const table = tableFor(manifest);
-        const rendered = renderAll(manifest, table);
-        const texture = rendered[Object.keys(rendered)[0]];
-        let best = 0, bestLuma = -1;
-        for (let f = 0; f < texture.frames.length; f++) {
-          const data = texture.frames[f];
-          let luma = 0;
-          for (let i = 0; i < data.length; i += 4) {
-            const rgb = table.toRgb(data[i]);
-            luma += 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
-          }
-          if (luma > bestLuma) { bestLuma = luma; best = f; }
-        }
-        drawFrame(canvas, texture, table, best);
-        attachHoverPlay(card, canvas, texture, table, best);
-        card.title = "hover to play · click to edit";
+        paintIdeaCard(idea, card, canvas);
       } catch (error) {
         card.classList.add("tg-idea-bad");
       }
@@ -3002,6 +3065,14 @@ function mountExamples(root: HTMLElement) {
       const meta = make("span", "tg-idea-meta");
       meta.append(make("b", "", idea.name), make("small", "", idea.theme),
                   make("em", "", idea.description));
+      meta.append(makeRandomButton(() => {
+        try {
+          const manifest = parseManifest(idea.source);
+          idea.manifest = randomizeSeeds(manifest);
+          idea.source = JSON.stringify(idea.manifest, null, 2);
+          paintIdeaCard(idea, card, canvas);
+        } catch { /* keep the old card */ }
+      }));
       card.append(canvas, meta);
       card.addEventListener("click", () => {
         (card as any).__tgStopHover?.();
