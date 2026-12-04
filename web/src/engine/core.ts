@@ -1157,6 +1157,16 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
       } else {
         rgb = colour;
       }
+      if (fill.pulse) {
+        // Breathe only the hot/bright pixels; dark crust and rock detail
+        // stay put so the surface pulses instead of the whole tile flashing.
+        const lum = Math.max(0, Math.min(1,
+          (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255));
+        const pulseSpeed = 0.5 + (fill.speed ?? 1) * 0.25;
+        const wave = 0.5 + 0.5 * Math.sin(
+          progress * pulseSpeed * TAU + (fill.phase ?? 0));
+        rgb = mix(rgb, colour2, (fill.pulse ?? 0) * wave * lum * lum);
+      }
       if (fill.mode === "palette" && fill.palette && table) {
         let ramp: any = fill.palette;
         if (fill.palette2) {

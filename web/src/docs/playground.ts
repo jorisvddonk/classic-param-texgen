@@ -2108,12 +2108,15 @@ function buildMaterialIdeas(startId: number): any[] {
       const isMetal = metal.has(theme.name);
       const isRock = rock.has(theme.name);
       const isFluid = fluid.has(theme.name);
+      const isLava = /lava|magma/i.test(theme.name);
 
       const fillSpec = (kind: string, colour: any, colour2: any) => ({
         kind, colour, colour2,
         cells: isRock ? int(2, 6) : int(3, 14), angle: int(0, 90),
         contrast: isRock ? 0.9 + random() * 1.1 : 1.1 + random() * 2.8,
         scale: 0.6 + random() * 1.8, speed: 0.35 + random() * 1.8,
+        // Lava/magma breathe their hot pixels; the crust stays still.
+        ...(isLava ? { pulse: 0.55 + random() * 0.35 } : {}),
       });
       const baseKind = pick(theme.fills);
       const ops: any[] = [{
@@ -2202,7 +2205,7 @@ function buildMaterialIdeas(startId: number): any[] {
         ops.push({ [effect]: params });
       }
 
-      const frames = theme.animated ? int(4, 8) : 1;
+      const frames = theme.animated ? (isLava ? 8 : int(4, 8)) : 1;
       const manifest = {
         canvas: { width: 64, height: 64 },
         name: `${theme.name} — ${name}`,

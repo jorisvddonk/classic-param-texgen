@@ -523,6 +523,12 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                 colour = (fill.colour[0] * f, fill.colour[1] * f, fill.colour[2] * f)
             else:
                 colour = fill.colour
+            if fill.pulse:
+                lum = max(0.0, min(1.0, (0.299 * colour[0] + 0.587 * colour[1]
+                                         + 0.114 * colour[2]) / 255.0))
+                wave = 0.5 + 0.5 * math.sin(
+                    t * (0.5 + fill.speed * 0.25) * math.tau + fill.phase)
+                colour = mix(colour, colour2, fill.pulse * wave * lum * lum)
             if fill.mode == "palette" and fill.palette is not None and table is not None:
                 ramp = fill.palette
                 if fill.palette2 is not None:

@@ -92,6 +92,9 @@ export interface Fill {
   palette?: { start?: number; length?: number; normalize?: boolean; reverse?: boolean };
   palette2?: { start?: number; length?: number; normalize?: boolean; reverse?: boolean };
   split?: number;
+  /** Animate this fill's bright areas toward colour2 without moving the
+   *  dark/crust detail. 0 = static, 1 = full pulse. */
+  pulse?: number;
 }
 
 export interface Border {

@@ -109,6 +109,8 @@ class Fill(BaseModel):
     offset_x: int = 0
     offset_y: int = 0
     seed: int = 0
+    # pulse: breathe bright/hot pixels toward colour2 while dark crust stays
+    pulse: float = 0.0
     # palette-leading: map this op's luminance onto one or two palette ramps
     mode: Literal["rgb", "palette"] = "rgb"
     palette: PaletteRamp | None = None
