@@ -399,6 +399,8 @@
   .tg-random { opacity: 1; pointer-events: auto; }
 }
 
+.tg-random-editor { color: #ffd9a0; }
+
 .tg-check {
   display: inline-flex; align-items: center; gap: 4px;
   font-size: 11px; color: #9aa6b2; white-space: nowrap;

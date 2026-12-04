@@ -1020,7 +1020,10 @@ function mountPlayground(root: HTMLElement) {
   const tiledBox = make<HTMLInputElement>("input");
   tiledBox.type = "checkbox";
   tiledLabel.append(tiledBox, document.createTextNode("view tiled"));
-  controls.append(textureSelect, frameRange, frameLabel, play, tiledLabel);
+  const randomBtn = make<HTMLButtonElement>("button", "tg-btn tg-random-editor",
+                                            "🎲 randomize");
+  randomBtn.title = "randomize every seed";
+  controls.append(textureSelect, frameRange, frameLabel, play, tiledLabel, randomBtn);
 
   const stage = make("div", "tg-stage");
   const checker = make("div", "tg-checker");
@@ -1331,6 +1334,7 @@ function mountPlayground(root: HTMLElement) {
       if (!state.texture || !rendered[state.texture]) state.texture = names[0];
 
       state.manifest = manifest;
+      randomBtn.style.display = hasSeeds(manifest) ? "" : "none";
       state.table = table;
       state.rendered = rendered;
       state.lastGood = state.source;
@@ -1479,6 +1483,13 @@ function mountPlayground(root: HTMLElement) {
   });
   play.addEventListener("click", () => {
     if (state.playing) stop(); else start();
+  });
+  randomBtn.addEventListener("click", () => {
+    try {
+      const manifest = parseManifest(state.source);
+      if (!hasSeeds(manifest)) return;
+      applySource(JSON.stringify(randomizeSeeds(manifest), null, 2), true);
+    } catch { /* keep the current source */ }
   });
   tiledBox.addEventListener("change", () => {
     state.tiled = tiledBox.checked;
