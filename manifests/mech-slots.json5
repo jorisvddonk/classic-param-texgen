@@ -940,14 +940,14 @@
                 22,
                 30
               ],
-              "cells": 9
+              "cells": 6
             }
           }
         },
         {
           "facet": {
-            "cells": 9,
-            "strength": 0.5,
+            "cells": 6,
+            "strength": 0.3,
             "seed": 3060
           }
         },
@@ -959,19 +959,13 @@
         },
         {
           "relief": {
-            "strength": 0.43896209470805764,
+            "strength": 0.39870261838507204,
             "angle": 189
           }
         },
         {
           "tile": {
             "blend": 8
-          }
-        },
-        {
-          "paletteRamp": {
-            "start": 99,
-            "length": 10
           }
         }
       ]
@@ -1002,14 +996,14 @@
                 22,
                 30
               ],
-              "cells": 9
+              "cells": 6
             }
           }
         },
         {
           "facet": {
-            "cells": 9,
-            "strength": 0.5,
+            "cells": 6,
+            "strength": 0.3,
             "seed": 3061
           }
         },
@@ -1021,19 +1015,13 @@
         },
         {
           "relief": {
-            "strength": 0.4401802369623532,
+            "strength": 0.40022529620294145,
             "angle": 200
           }
         },
         {
           "tile": {
             "blend": 8
-          }
-        },
-        {
-          "paletteRamp": {
-            "start": 85,
-            "length": 11
           }
         }
       ]

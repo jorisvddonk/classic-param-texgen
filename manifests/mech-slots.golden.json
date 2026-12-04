@@ -121,18 +121,18 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "80a5527fbede74d7f5dfaacbe71607c0b2e1eea5dc5f2a6d9ff6bc2b1d3b9a5d"
+    "cc0fad870daa705728bfeeca71157ee3f64be359be86b598198ff1e564fb14d5"
    ],
-   "sha256": "80a5527fbede74d7f5dfaacbe71607c0b2e1eea5dc5f2a6d9ff6bc2b1d3b9a5d"
+   "sha256": "cc0fad870daa705728bfeeca71157ee3f64be359be86b598198ff1e564fb14d5"
   },
   "crystalRgb_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "6384b2428023aafd3d65a02f5b1ffccd9812b082d4836d8096aa297683748c76"
+    "5851c3e095829e6a8341257519b63527a16ed6428786055aa7694cabe25a83d9"
    ],
-   "sha256": "6384b2428023aafd3d65a02f5b1ffccd9812b082d4836d8096aa297683748c76"
+   "sha256": "5851c3e095829e6a8341257519b63527a16ed6428786055aa7694cabe25a83d9"
   },
   "hull_1": {
    "width": 64,

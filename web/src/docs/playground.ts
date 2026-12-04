@@ -2415,12 +2415,12 @@ function d1Fractured(pal: number[][], random: () => number, id: number, n: numbe
 
 function d1CrystalRgb(pal: number[][], random: () => number, id: number, n: number) {
   const [base, mid, dark] = pal;
-  const cells = 9 + (n % 5);
+  const cells = [6, 8, 10, 12, 14, 16, 7, 9, 11, 13][n];
   return [
     rockPaint({ kind: "crystal", colour: base, colour2: mid, colour3: dark, cells }),
-    { facet: { cells, strength: 0.5 + (n % 3) * 0.1, seed: id } },
+    { facet: { cells, strength: 0.3 + (n % 5) * 0.14, seed: id } },
     { grain: { amount: 0.02, seed: id } },
-    { relief: { strength: 0.4 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    { relief: { strength: 0.35 + random() * 0.25, angle: d1Int(random, 0, 360) } },
     { tile: { blend: 8 } },
   ];
 }
@@ -2626,7 +2626,10 @@ function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n:
     firstFill.palette = { start: ramp[0], length: ramp[1] };
     firstFill.palette2 = { start: 183, length: 12 };
     firstFill.split = 0.7;
-  } else {
+  } else if (theme.recipe !== "crystalRgb") {
+    // crystalRgb is deliberately RGB-leading: quantise the crystal fill
+    // directly, exactly as commit 929f18c did, so its brown/gold facets
+    // and multi-hue shading survive.
     ops.push({ paletteRamp: { start: ramp[0], length: ramp[1] } });
   }
   if (theme.recipe === "lavaFlow" || theme.recipe === "magmaPulse") {
