@@ -98,6 +98,7 @@ function stopHoverPlay(node: HTMLElement) {
 function attachHoverPlay(node: HTMLElement, canvas: HTMLCanvasElement,
                          rendered: any, table: any, restFrame: number) {
   if (!rendered.frames || rendered.frames.length < 2) return;
+  (node as any).__tgDetachHover?.();
   const count = rendered.frames.length;
   let frame = Math.max(0, Math.min(restFrame, count - 1));
   const play = () => {
@@ -115,15 +116,35 @@ function attachHoverPlay(node: HTMLElement, canvas: HTMLCanvasElement,
     frame = Math.max(0, Math.min(restFrame, count - 1));
     drawFrame(canvas, rendered, table, frame);
   };
+  const detach = () => {
+    stopHoverPlay(node);
+    node.removeEventListener("pointerenter", play);
+    node.removeEventListener("pointerleave", stop);
+    node.removeEventListener("focus", play);
+    node.removeEventListener("blur", stop);
+  };
   (node as any).__tgStopHover = stop;
+  (node as any).__tgDetachHover = detach;
   node.addEventListener("pointerenter", play);
   node.addEventListener("pointerleave", stop);
   node.addEventListener("focus", play);
   node.addEventListener("blur", stop);
+  // Re-rendering while the cursor is already over the card must resume
+  // playback immediately; pointerenter will not fire again.
+  if (node.matches(":hover") || node.contains(document.activeElement)) play();
 }
 
 function randomSeed(): number {
   return (Math.random() * 0xFFFFFFFF) >>> 0;
+}
+
+function hasSeeds(node: any): boolean {
+  if (!node || typeof node !== "object") return false;
+  for (const [key, value] of Object.entries(node)) {
+    if (key === "seed") return true;
+    if (hasSeeds(value)) return true;
+  }
+  return false;
 }
 
 function randomizeSeeds(manifest: any): any {
@@ -140,11 +161,6 @@ function randomizeSeeds(manifest: any): any {
     }
   };
   walk(copy);
-  if (copy.textures && typeof copy.textures === "object") {
-    for (const texture of Object.values<any>(copy.textures)) {
-      if (!texture.seed) texture.seed = `rnd-${randomSeed()}`;
-    }
-  }
   return copy;
 }
 
@@ -865,13 +881,17 @@ function mountGallery(root: HTMLElement) {
         attachHoverPlay(tile, canvas, texture, table, 0);
       }
     };
-    caption.append(makeRandomButton(() => {
-      try {
-        const manifest = parseManifest(currentSource);
-        currentSource = JSON.stringify(randomizeSeeds(manifest), null, 2);
-        renderTile();
-      } catch { /* keep the old tile */ }
-    }));
+    let initialManifest: any = null;
+    try { initialManifest = parseManifest(currentSource); } catch { /* no button */ }
+    if (initialManifest && hasSeeds(initialManifest)) {
+      caption.append(makeRandomButton(() => {
+        try {
+          const manifest = parseManifest(currentSource);
+          currentSource = JSON.stringify(randomizeSeeds(manifest), null, 2);
+          renderTile();
+        } catch { /* keep the old tile */ }
+      }));
+    }
     tile.append(frame, caption);
 
     try {
@@ -3065,14 +3085,16 @@ function mountExamples(root: HTMLElement) {
       const meta = make("span", "tg-idea-meta");
       meta.append(make("b", "", idea.name), make("small", "", idea.theme),
                   make("em", "", idea.description));
-      meta.append(makeRandomButton(() => {
-        try {
-          const manifest = parseManifest(idea.source);
-          idea.manifest = randomizeSeeds(manifest);
-          idea.source = JSON.stringify(idea.manifest, null, 2);
-          paintIdeaCard(idea, card, canvas);
-        } catch { /* keep the old card */ }
-      }));
+      if (hasSeeds(idea.manifest)) {
+        meta.append(makeRandomButton(() => {
+          try {
+            const manifest = parseManifest(idea.source);
+            idea.manifest = randomizeSeeds(manifest);
+            idea.source = JSON.stringify(idea.manifest, null, 2);
+            paintIdeaCard(idea, card, canvas);
+          } catch { /* keep the old card */ }
+        }));
+      }
       card.append(canvas, meta);
       card.addEventListener("click", () => {
         (card as any).__tgStopHover?.();

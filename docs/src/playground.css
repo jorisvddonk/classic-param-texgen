@@ -383,8 +383,21 @@
   font: 10px/1.6 var(--tg-mono);
   cursor: pointer;
   user-select: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .12s ease;
 }
 .tg-random:hover { background: #1d2a38; color: #d7ecff; }
+.tg-idea:hover .tg-random,
+.tg-idea:focus-within .tg-random,
+.tg-tile:hover .tg-random,
+.tg-tile:focus-within .tg-random {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .tg-random { opacity: 1; pointer-events: auto; }
+}
 
 .tg-check {
   display: inline-flex; align-items: center; gap: 4px;

@@ -160,6 +160,41 @@
     if (!selected || !rendered[selected]) selected = textures[0]?.name ?? null;
   }
 
+  function hasSeeds(node) {
+    if (!node || typeof node !== "object") return false;
+    for (const [key, value] of Object.entries(node)) {
+      if (key === "seed") return true;
+      if (hasSeeds(value)) return true;
+    }
+    return false;
+  }
+
+  function randomizeSeeds() {
+    if (!manifest) return;
+    const copy = JSON.parse(JSON.stringify(manifest));
+    const walk = (node) => {
+      if (!node || typeof node !== "object") return;
+      for (const key of Object.keys(node)) {
+        if (key === "seed") {
+          node[key] = typeof node[key] === "string"
+            ? `rnd-${(Math.random() * 0xFFFFFFFF) >>> 0}`
+            : (Math.random() * 0xFFFFFFFF) >>> 0;
+        } else {
+          walk(node[key]);
+        }
+      }
+    };
+    walk(copy);
+    past.push(manifestText);
+    future = [];
+    canUndo = true;
+    canRedo = false;
+    manifestText = JSON.stringify(copy, null, 2);
+    dirty = true;
+    build(manifestText);
+    showToast("seeds randomized");
+  }
+
   function frameCount() {
     return rendered[selected]?.frames.length ?? 1;
   }
@@ -1310,6 +1345,10 @@
               title="undo (⌘Z) — {past.length} step(s)">↶</button>
       <button class="icon" onclick={redo} disabled={!canRedo}
               title="redo (⇧⌘Z) — {future.length} step(s)">↷</button>
+      {#if hasSeeds(manifest)}
+        <button class="icon" onclick={randomizeSeeds}
+                title="randomize every seed">🎲 randomize</button>
+      {/if}
       <span class="muted hint">space play · drag numbers · H hide · B paint mask · ⌘-click multi-select</span>
       <span class="badge client">client-rendered</span>
       <a class="docs" href="/book/" target="_blank" rel="noreferrer">docs</a>
