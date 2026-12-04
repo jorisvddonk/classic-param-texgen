@@ -372,6 +372,12 @@
   box-shadow: inset 0 0 0 1px #0008;
 }
 
+.tg-check {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; color: #9aa6b2; white-space: nowrap;
+}
+.tg-check input { accent-color: #7fc3ff; margin: 0; }
+
 .tg-main-canvas {
   width: 100%;
   height: 100%;

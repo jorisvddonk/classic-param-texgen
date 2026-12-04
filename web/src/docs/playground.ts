@@ -69,6 +69,22 @@ function drawFrame(canvas: HTMLCanvasElement, rendered: any, table: any, frame: 
                                  rendered.width, rendered.height), 0, 0);
 }
 
+function drawPreview(canvas: HTMLCanvasElement, rendered: any, table: any,
+                     frame: number, tiled: boolean) {
+  const f = Math.max(0, Math.min(frame, rendered.frames.length - 1));
+  const reps = tiled ? 3 : 1;
+  const width = rendered.width, height = rendered.height;
+  canvas.width = width * reps;
+  canvas.height = height * reps;
+  const ctx = canvas.getContext("2d")!;
+  const image = new ImageData(frameRgba(rendered, table, f), width, height);
+  for (let ty = 0; ty < reps; ty++) {
+    for (let tx = 0; tx < reps; tx++) {
+      ctx.putImageData(image, tx * width, ty * height);
+    }
+  }
+}
+
 const hoverTimers = new WeakMap<HTMLElement, number>();
 
 function stopHoverPlay(node: HTMLElement) {
@@ -834,6 +850,7 @@ function mountPlayground(root: HTMLElement) {
     source: initial,
     texture: root.dataset.texture ?? null as string | null,
     frame: 0,
+    tiled: false,
     playing: false,
     timer: 0 as any,
     rendered: null as any,
@@ -900,7 +917,11 @@ function mountPlayground(root: HTMLElement) {
   frameRange.value = "0";
   const frameLabel = make("span", "tg-frame", "1/1");
   const play = make<HTMLButtonElement>("button", "tg-btn tg-play", "▶ play");
-  controls.append(textureSelect, frameRange, frameLabel, play);
+  const tiledLabel = make("label", "tg-check");
+  const tiledBox = make<HTMLInputElement>("input");
+  tiledBox.type = "checkbox";
+  tiledLabel.append(tiledBox, document.createTextNode("view tiled"));
+  controls.append(textureSelect, frameRange, frameLabel, play, tiledLabel);
 
   const stage = make("div", "tg-stage");
   const checker = make("div", "tg-checker");
@@ -1178,7 +1199,7 @@ function mountPlayground(root: HTMLElement) {
     frameRange.max = String(total - 1);
     frameRange.value = String(state.frame);
     frameLabel.textContent = `${state.frame + 1}/${total}`;
-    drawFrame(canvas, texture, state.table, state.frame);
+    drawPreview(canvas, texture, state.table, state.frame, state.tiled);
   }
 
   function stop() {
@@ -1360,6 +1381,10 @@ function mountPlayground(root: HTMLElement) {
   play.addEventListener("click", () => {
     if (state.playing) stop(); else start();
   });
+  tiledBox.addEventListener("change", () => {
+    state.tiled = tiledBox.checked;
+    updateFrame();
+  });
   renderBtn.addEventListener("click", renderNow);
   undoBtn.addEventListener("click", undo);
   redoBtn.addEventListener("click", redo);
@@ -1390,8 +1415,11 @@ function mountPlayground(root: HTMLElement) {
     if (!state.rendered) return;
     const texture = state.rendered[state.texture!];
     const box = canvas.getBoundingClientRect();
-    const x = Math.floor((event.clientX - box.left) / box.width * texture.width);
-    const y = Math.floor((event.clientY - box.top) / box.height * texture.height);
+    const reps = state.tiled ? 3 : 1;
+    const x = Math.floor((event.clientX - box.left) / box.width
+                         * texture.width * reps) % texture.width;
+    const y = Math.floor((event.clientY - box.top) / box.height
+                         * texture.height * reps) % texture.height;
     if (x < 0 || y < 0 || x >= texture.width || y >= texture.height) return;
     const index = texture.frames[state.frame][y * texture.width + x];
     hint.textContent = `x ${x} y ${y} · index ${index} · ${hex(state.table.toRgb(index))}`;
