@@ -2093,8 +2093,47 @@ const ROCK_RAMPS: Record<string, number[][]> = {
   "Magma Pulse": [[183, 12], [183, 12], [183, 12], [183, 12], [183, 12]],
 };
 
+const COMPOSITE_THEMES = [
+  {
+    name: "Lava Over Crystal",
+    adjectives: ["Layered", "Glowing", "Molten", "Faceted", "Bright",
+                 "Cracked", "Radiant", "Deep", "Hot", "Veined"],
+    nouns: ["Flow", "Crust", "Pool", "Seam", "Core"],
+    backgrounds: [
+      { label: "teal crystal", bright: [80, 240, 230],
+        fill: { kind: "crystal", colour: [4, 16, 26], colour2: [50, 220, 215],
+                colour3: [4, 44, 54], cells: 9 } },
+      { label: "violet crystal", bright: [200, 120, 255],
+        fill: { kind: "crystal", colour: [12, 4, 24], colour2: [190, 90, 255],
+                colour3: [10, 6, 20], cells: 8 } },
+      { label: "teal plasma", bright: [90, 240, 220],
+        fill: { kind: "plasma", colour: [2, 10, 18], colour2: [80, 240, 220],
+                scale: 1.4, speed: 0.8 } },
+      { label: "magenta plasma", bright: [255, 90, 180],
+        fill: { kind: "plasma", colour: [16, 2, 12], colour2: [255, 70, 170],
+                scale: 1.1, speed: 0.9 } },
+      { label: "glacier ice", bright: [150, 230, 255],
+        fill: { kind: "ice", colour: [6, 18, 34], colour2: [150, 230, 255],
+                colour3: [10, 40, 60], cells: 8 } },
+    ],
+    lavas: [
+      { colour: [18, 5, 2], colour2: [255, 150, 30], contrast: 1.7, cells: 10 },
+      { colour: [24, 4, 0], colour2: [255, 80, 20], contrast: 1.9, cells: 12 },
+      { colour: [10, 6, 14], colour2: [255, 90, 200], contrast: 1.6, cells: 8 },
+      { colour: [4, 10, 6], colour2: [180, 255, 80], contrast: 1.8, cells: 11 },
+    ],
+    keys: [
+      { luma: [0, 55] },
+      { luma: [0, 48] },
+      { colours: [[0, 0, 0]], tolerance: 6 },
+      { ranges: [[[0, 0, 0], [30, 18, 12]]] },
+    ],
+  },
+];
+
 const ALL_THEMES = [...THEMES, ...MATERIALS, ...NATURAL_THEMES,
-                     ...MECH_THEMES, ...SURFACE_THEMES, ...ROCK_THEMES];
+                     ...MECH_THEMES, ...SURFACE_THEMES, ...ROCK_THEMES,
+                     ...COMPOSITE_THEMES];
 
 function buildMaterialIdeas(startId: number): any[] {
   const ideas: any[] = [];
@@ -2861,6 +2900,54 @@ function buildRockIdeas(startId: number): any[] {
   return ideas;
 }
 
+function buildCompositeIdeas(startId: number): any[] {
+  const ideas: any[] = [];
+  COMPOSITE_THEMES.forEach((theme, themeIndex) => {
+    for (let n = 0; n < 10; n++) {
+      const id = startId + themeIndex * 10 + n;
+      const background = theme.backgrounds[n % theme.backgrounds.length];
+      const lava = theme.lavas[n % theme.lavas.length];
+      const key = theme.keys[n % theme.keys.length];
+      const name = `${theme.adjectives[n % theme.adjectives.length]} ${theme.nouns[n % theme.nouns.length]}`;
+      const frames = 8;
+      const manifest = {
+        canvas: { width: 64, height: 64 },
+        name: `${theme.name} — ${name}`,
+        textures: {
+          composite: {
+            frames,
+            seed: `${theme.name}-${name}-${id}`,
+            ops: [
+              { paint: { shape: { kind: "whole" },
+                         fill: { ...background.fill } } },
+              { glow: { radius: 2, amount: 0.35,
+                        colour: background.bright } },
+              { paint: {
+                  shape: { kind: "whole" },
+                  fill: { kind: "damage", colour: lava.colour,
+                          colour2: lava.colour2, colour3: [0, 0, 0],
+                          cells: lava.cells, contrast: lava.contrast,
+                          octaves: 3, roughness: 0.55,
+                          speed: 0.7 + (n % 3) * 0.25,
+                          pulse: 0.6 + (n % 4) * 0.08 },
+                  transparent: { ...key },
+                } },
+              { grain: { amount: 0.02 } },
+              { glow: { radius: 2, amount: 0.3, colour: lava.colour2 } },
+            ],
+          },
+        },
+      };
+      ideas.push({
+        id, name, theme: theme.name,
+        description: `transparent lava over ${background.label} · ${frames}f`,
+        manifest, source: JSON.stringify(manifest, null, 2),
+      });
+    }
+  });
+  return ideas;
+}
+
 function buildIdeas() {
   const ideas: any[] = [];
   THEMES.forEach((theme, themeIndex) => {
@@ -2985,7 +3072,7 @@ function buildIdeas() {
   });
   return [...ideas, ...buildMaterialIdeas(500), ...buildNaturalIdeas(1500),
           ...buildMechIdeas(1600), ...buildSurfaceIdeas(1700),
-          ...buildRockIdeas(1720)];
+          ...buildRockIdeas(1720), ...buildCompositeIdeas(1910)];
 }
 
 const IDEAS = buildIdeas();
