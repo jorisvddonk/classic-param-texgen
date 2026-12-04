@@ -1891,7 +1891,7 @@ const ROCK_RAMPS: Record<string, number[][]> = {
   "Grating": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
   "Treadplate": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
   "Rusted Hull": [[189, 19], [165, 11], [183, 25], [165, 11], [189, 19]],
-  "Lava Rock": [[183, 12], [183, 12], [183, 12], [183, 12], [183, 12]],
+  "Lava Rock": [[48, 32], [165, 11], [48, 32], [165, 11], [48, 32]],
   "Lava Flow": [[183, 12], [183, 12], [183, 12], [183, 12], [183, 12]],
   "Magma Pulse": [[183, 12], [183, 12], [183, 12], [183, 12], [183, 12]],
 };
@@ -2403,13 +2403,15 @@ function d1Fractured(pal: number[][], random: () => number, id: number, n: numbe
 }
 
 function d1Crystal(pal: number[][], random: () => number, id: number, n: number) {
-  const [base, mid, dark] = pal;
-  const cells = [6, 8, 10, 12, 14, 16, 7, 9, 11, 13][n];
+  const cells = 12 + (n % 3);
   return [
-    rockPaint({ kind: "crystal", colour: base, colour2: mid, colour3: dark, cells }),
-    { facet: { cells, strength: 0.3 + (n % 5) * 0.14, seed: id } },
+    rockPaint({ kind: "crystal", colour: [40, 40, 44], colour2: [190, 190, 200],
+              colour3: [10, 10, 12], cells, contrast: 0.6,
+              octaves: 2, roughness: 0.4 }),
+    { facet: { cells, strength: 0.5, seed: id } },
+    { blur: { radius: 2, passes: 1 } },
     { grain: { amount: 0.02, seed: id } },
-    { relief: { strength: 0.35 + random() * 0.25, angle: d1Int(random, 0, 360) } },
+    { relief: { strength: 0.4, angle: 30 } },
     { tile: { blend: 8 } },
   ];
 }
@@ -2534,13 +2536,12 @@ function d1Rust(pal: number[][], random: () => number, id: number, n: number) {
 }
 
 function d1LavaRock(pal: number[][], random: () => number, id: number, n: number) {
-  const [, , hot] = pal;
   return [
-    rockPaint({ kind: "damage", colour: [24, 4, 0], colour2: [166, 89, 12],
-              colour3: hot, cells: 20 + (n % 5) * 2,
-              contrast: 0.7 + (n % 3) * 0.05, octaves: 2, roughness: 0.35 }),
-    { blur: { radius: 4, passes: 1 } },
-    { warp: { amount: 4 + (n % 3), scale: 12, seed: id } },
+    rockPaint({ kind: "noise", colour: [26, 24, 22], colour2: [104, 96, 88],
+              colour3: [255, 160, 50], cells: 12 + (n % 4),
+              contrast: 0.7, octaves: 2, roughness: 0.4 }),
+    { blur: { radius: 3, passes: 1 } },
+    { relief: { strength: 0.5, angle: 30 } },
     { tile: { blend: 8 } },
   ];
 }
@@ -2569,7 +2570,7 @@ function d1MagmaPulse(pal: number[][], random: () => number, id: number, n: numb
   ];
 }
 
-function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n: number, ramp: number[]) {
+function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n: number, ramp: number[], ramp2: number[]) {
   let ops: any[];
   switch (theme.recipe) {
     case "cobble": ops = d1Cobble(pal, random, id, n); break;
@@ -2590,7 +2591,18 @@ function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n:
   }
   // The palette itself supplies the tonal depth: map the generated field
   // onto the real rock ramp instead of dithering RGB.
-  ops.push({ paletteRamp: { start: ramp[0], length: ramp[1] } });
+  const firstFill = ops[0]?.paint?.fill;
+  if (theme.recipe === "crystal" && firstFill) {
+    firstFill.palette = { start: ramp[0], length: ramp[1] };
+    firstFill.palette2 = { start: ramp2[0], length: ramp2[1] };
+    firstFill.split = 0.5;
+  } else if (theme.recipe === "lavaRock" && firstFill) {
+    firstFill.palette = { start: ramp[0], length: ramp[1] };
+    firstFill.palette2 = { start: 183, length: 12 };
+    firstFill.split = 0.7;
+  } else {
+    ops.push({ paletteRamp: { start: ramp[0], length: ramp[1] } });
+  }
   if (theme.recipe === "lavaFlow" || theme.recipe === "magmaPulse") {
     ops.push({ paletteShift: { start: ramp[0], length: ramp[1], step: 1,
       speed: theme.recipe === "lavaFlow" ? 0.8 + (n % 3) * 0.1 : 1.0,
@@ -2610,7 +2622,8 @@ function buildRockIdeas(startId: number): any[] {
       const name = `${theme.adjectives[n % 5]} ${theme.nouns[Math.floor(n / 5) % 2]}`;
       const rampList = ROCK_RAMPS[theme.name] ?? [[48, 32]];
       const ramp = rampList[n % rampList.length];
-      const ops = d1Ops(anyTheme, pal, random, id, n, ramp);
+      const ramp2 = rampList[(n + 1) % rampList.length];
+      const ops = d1Ops(anyTheme, pal, random, id, n, ramp, ramp2);
       const frames = anyTheme.frames > 1 ? anyTheme.frames - (n % 3) * 2 : 1;
       const manifest = {
         canvas: { width: 64, height: 64 },

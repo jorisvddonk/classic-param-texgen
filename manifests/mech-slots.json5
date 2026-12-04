@@ -779,28 +779,46 @@
               "kind": "crystal",
               "colour": [
                 40,
-                48,
-                58
+                40,
+                44
               ],
               "colour2": [
-                150,
-                170,
-                190
+                190,
+                190,
+                200
               ],
               "colour3": [
-                18,
-                22,
-                30
+                10,
+                10,
+                12
               ],
-              "cells": 12
+              "cells": 12,
+              "contrast": 0.6,
+              "octaves": 2,
+              "roughness": 0.4,
+              "palette": {
+                "start": 99,
+                "length": 10
+              },
+              "palette2": {
+                "start": 85,
+                "length": 11
+              },
+              "split": 0.5
             }
           }
         },
         {
           "facet": {
             "cells": 12,
-            "strength": 0.6245087651198884,
+            "strength": 0.5,
             "seed": 3050
+          }
+        },
+        {
+          "blur": {
+            "radius": 2,
+            "passes": 1
           }
         },
         {
@@ -811,19 +829,13 @@
         },
         {
           "relief": {
-            "strength": 0.520072697704104,
-            "angle": 323
+            "strength": 0.4,
+            "angle": 30
           }
         },
         {
           "tile": {
             "blend": 8
-          }
-        },
-        {
-          "paletteRamp": {
-            "start": 99,
-            "length": 10
           }
         }
       ]
@@ -841,28 +853,46 @@
               "kind": "crystal",
               "colour": [
                 40,
-                48,
-                58
+                40,
+                44
               ],
               "colour2": [
-                150,
-                170,
-                190
+                190,
+                190,
+                200
               ],
               "colour3": [
-                18,
-                22,
-                30
+                10,
+                10,
+                12
               ],
-              "cells": 14
+              "cells": 12,
+              "contrast": 0.6,
+              "octaves": 2,
+              "roughness": 0.4,
+              "palette": {
+                "start": 85,
+                "length": 11
+              },
+              "palette2": {
+                "start": 99,
+                "length": 10
+              },
+              "split": 0.5
             }
           }
         },
         {
           "facet": {
-            "cells": 14,
-            "strength": 0.813270650999328,
+            "cells": 12,
+            "strength": 0.5,
             "seed": 3051
+          }
+        },
+        {
+          "blur": {
+            "radius": 2,
+            "passes": 1
           }
         },
         {
@@ -873,19 +903,13 @@
         },
         {
           "relief": {
-            "strength": 0.42030313709094,
-            "angle": 2
+            "strength": 0.4,
+            "angle": 30
           }
         },
         {
           "tile": {
             "blend": 8
-          }
-        },
-        {
-          "paletteRamp": {
-            "start": 85,
-            "length": 11
           }
         }
       ]
@@ -2094,51 +2118,53 @@
               "kind": "whole"
             },
             "fill": {
-              "kind": "damage",
+              "kind": "noise",
               "colour": [
+                26,
                 24,
-                4,
-                0
+                22
               ],
               "colour2": [
-                166,
-                89,
-                12
+                104,
+                96,
+                88
               ],
               "colour3": [
                 255,
-                150,
-                40
+                160,
+                50
               ],
-              "cells": 20,
+              "cells": 12,
               "contrast": 0.7,
               "octaves": 2,
-              "roughness": 0.35
+              "roughness": 0.4,
+              "palette": {
+                "start": 48,
+                "length": 32
+              },
+              "palette2": {
+                "start": 183,
+                "length": 12
+              },
+              "split": 0.7
             }
           }
         },
         {
           "blur": {
-            "radius": 4,
+            "radius": 3,
             "passes": 1
           }
         },
         {
-          "warp": {
-            "amount": 4,
-            "scale": 12,
-            "seed": 3120
+          "relief": {
+            "strength": 0.5,
+            "angle": 30
           }
         },
         {
           "tile": {
             "blend": 8
-          }
-        },
-        {
-          "paletteRamp": {
-            "start": 183,
-            "length": 12
           }
         }
       ]
@@ -2153,51 +2179,53 @@
               "kind": "whole"
             },
             "fill": {
-              "kind": "damage",
+              "kind": "noise",
               "colour": [
+                26,
                 24,
-                4,
-                0
+                22
               ],
               "colour2": [
-                166,
-                89,
-                12
+                104,
+                96,
+                88
               ],
               "colour3": [
                 255,
-                150,
-                40
+                160,
+                50
               ],
-              "cells": 22,
-              "contrast": 0.75,
+              "cells": 13,
+              "contrast": 0.7,
               "octaves": 2,
-              "roughness": 0.35
+              "roughness": 0.4,
+              "palette": {
+                "start": 165,
+                "length": 11
+              },
+              "palette2": {
+                "start": 183,
+                "length": 12
+              },
+              "split": 0.7
             }
           }
         },
         {
           "blur": {
-            "radius": 4,
+            "radius": 3,
             "passes": 1
           }
         },
         {
-          "warp": {
-            "amount": 5,
-            "scale": 12,
-            "seed": 3121
+          "relief": {
+            "strength": 0.5,
+            "angle": 30
           }
         },
         {
           "tile": {
             "blend": 8
-          }
-        },
-        {
-          "paletteRamp": {
-            "start": 183,
-            "length": 12
           }
         }
       ]

@@ -71,7 +71,7 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
                 if box[2] <= box[0]:
                     continue
                 fills.paint(field, mask, paint.fill, box, seed, frame,
-                            tex.frames)
+                            tex.frames, table)
                 if paint.border is not None:
                     borders.paint(field, mask, paint.border, box)
                 if paint.trim:

@@ -103,18 +103,18 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "f90d769d3526559b038267598a92b3ad5305abdd3e640f39e99e4ac9084b3b17"
+    "02d395c0c863223c2268a2be68fda9cb7f8da9ddf472e75292bbcf22be2ad890"
    ],
-   "sha256": "f90d769d3526559b038267598a92b3ad5305abdd3e640f39e99e4ac9084b3b17"
+   "sha256": "02d395c0c863223c2268a2be68fda9cb7f8da9ddf472e75292bbcf22be2ad890"
   },
   "crystal_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "173a96d33bbc9728b16b8e6d2488b70d3a22371e12e34b81b0fe0021d202c865"
+    "39d316f8046753a68367c66c443ef6d07765f937a0516d52a95cd12dfdbcb9cf"
    ],
-   "sha256": "173a96d33bbc9728b16b8e6d2488b70d3a22371e12e34b81b0fe0021d202c865"
+   "sha256": "39d316f8046753a68367c66c443ef6d07765f937a0516d52a95cd12dfdbcb9cf"
   },
   "hull_1": {
    "width": 64,
@@ -229,18 +229,18 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "2a040427f84a7cea4297b68cbc0fb501e6deb983c216488d98c07c55afd03faa"
+    "bb5756d477c97bb4ba00a542766d8f4238e9e37ebdbd9b9a13dca023794dff2e"
    ],
-   "sha256": "2a040427f84a7cea4297b68cbc0fb501e6deb983c216488d98c07c55afd03faa"
+   "sha256": "bb5756d477c97bb4ba00a542766d8f4238e9e37ebdbd9b9a13dca023794dff2e"
   },
   "lavaRock_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "829c0b1ad2599856d515e5631448dac3ca401c1fda95151b54699a16e9bc271b"
+    "e5887ba8adf9c858c41652400d819dbeaa1d092fc1528f421186cd389642df6d"
    ],
-   "sha256": "829c0b1ad2599856d515e5631448dac3ca401c1fda95151b54699a16e9bc271b"
+   "sha256": "e5887ba8adf9c858c41652400d819dbeaa1d092fc1528f421186cd389642df6d"
   },
   "lavaFlow_1": {
    "width": 64,

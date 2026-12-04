@@ -32,6 +32,8 @@ produces the same pixels on both engines.
 | `freq_x`, `freq_y` | float | `1.0`, `1.3` | `plasma` frequencies |
 | `phase` | float | `0.0` | `plasma` / `colorPulse` phase offset |
 | `offset_x`, `offset_y` | int | `0` | pattern coordinate offset; tweenable |
+| `palette`, `palette2` | `{start, length}` | — | per-op palette-leading: map this fill's luminance onto a palette ramp (or two, chosen by `split`) |
+| `split` | 0..1 | `0.5` | noise threshold for switching between `palette` and `palette2` |
 
 `colour`, `colour2` and `colour3` are interpreted per fill: a mix for the
 natural fills, alternating bands for the pattern fills, and ink/void/edge for
@@ -42,6 +44,21 @@ the mech fills.
 <div class="texgen-gallery" data-gallery="fills"></div>
 
 Hover any tile for its exact settings.
+
+## RGB-leading vs palette-leading
+
+By default a fill paints RGB and the renderer quantises at the end. Set
+`palette` on a fill to make that op palette-leading instead: its luminance is
+mapped directly onto a real palette segment, and `palette2` + `split` choose a
+second segment for another region. Because this is per op, a texture can mix
+both styles — for example a palette-leading basalt base with an RGB-leading
+lava vein on top, or two crystal ramps in one surface.
+
+```json5
+{ kind: "crystal", cells: 12, contrast: 0.6,
+  palette:  { start: 99, length: 10 },
+  palette2: { start: 85, length: 11 }, split: 0.5 }
+```
 
 ## Base fills
 

@@ -57,7 +57,7 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       if (!box) box = bbox(mask, width, height);
       if (box[2] <= box[0]) continue;
       paintFill(field, mask, paint.fill ?? { kind: "flat" }, box, seed,
-                frame, Math.max(1, texture.frames ?? 1));
+                frame, Math.max(1, texture.frames ?? 1), table);
       if (paint.border) paintBorder(field, mask, paint.border, box);
       if (paint.trim?.length) paintTrim(field, mask, paint.trim, frame,
                                         Math.max(1, texture.frames ?? 1));

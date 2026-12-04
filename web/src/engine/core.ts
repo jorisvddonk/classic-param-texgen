@@ -760,9 +760,25 @@ function hash01(seed: number, a: number, b = 0): number {
   return rnd(seed + a * 7919, b * 104729);
 }
 
+function rampColour(ramp: any, colour: ArrayLike<number>, table: any): RGB {
+  const start = Math.max(0, Math.min(255, ramp.start ?? 0));
+  const length = Math.max(1, Math.min(256 - start, ramp.length ?? 16));
+  let t = Math.max(0, Math.min(1, (0.299 * colour[0] + 0.587 * colour[1]
+    + 0.114 * colour[2]) / 255));
+  const first = table.toRgb(start);
+  const last = table.toRgb(start + length - 1);
+  const lf = 0.299 * first[0] + 0.587 * first[1] + 0.114 * first[2];
+  const ll = 0.299 * last[0] + 0.587 * last[1] + 0.114 * last[2];
+  if (lf >= ll) t = 1 - t;
+  if (ramp.reverse) t = 1 - t;
+  const index = start + pyRound(t * (length - 1));
+  const c = table.toRgb(Math.max(0, Math.min(255, index)));
+  return [c[0], c[1], c[2]];
+}
+
 export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
                           box: Rect, seed: number,
-                          frame = 0, frames = 1): void {
+                          frame = 0, frames = 1, table?: any): void {
   const kind = fill.kind ?? "flat";
   if (kind === "none") return;
   if (fill.seed) seed = fill.seed;
@@ -1140,6 +1156,15 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         rgb = [colour[0] * f, colour[1] * f, colour[2] * f];
       } else {
         rgb = colour;
+      }
+      if (fill.palette && table) {
+        let ramp: any = fill.palette;
+        if (fill.palette2) {
+          const maskN = fbm(seed + 991, x, y,
+                            Math.max(2, fill.cells ?? 8) * 2, 2, 0.5);
+          if (maskN > (fill.split ?? 0.5)) ramp = fill.palette2;
+        }
+        rgb = rampColour(ramp, rgb, table);
       }
       if (brushed && kind !== "brushed") {
         const jitter = (rnd(seed + x * 7, y * 131) - 0.5) * brushed * 255;

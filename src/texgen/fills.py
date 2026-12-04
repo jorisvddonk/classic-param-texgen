@@ -93,8 +93,22 @@ def _hash01(seed: int, a: int, b: int = 0) -> float:
     return rnd(seed + a * 7919, b * 104729)
 
 
+def _ramp_colour(ramp, colour, table):
+    start = max(0, min(255, ramp.start))
+    length = max(1, min(256 - start, ramp.length))
+    t = max(0.0, min(1.0, luma(colour) / 255.0))
+    first = table.to_rgb(start)
+    last = table.to_rgb(start + length - 1)
+    if luma(first) >= luma(last):
+        t = 1.0 - t
+    if ramp.reverse:
+        t = 1.0 - t
+    index = start + int(round(t * (length - 1)))
+    return table.to_rgb(max(0, min(255, index)))
+
+
 def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
-          frame: int = 0, frames: int = 1) -> None:
+          frame: int = 0, frames: int = 1, table=None) -> None:
     if fill.kind == "none":
         return
     if fill.seed:
@@ -509,6 +523,14 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                 colour = (fill.colour[0] * f, fill.colour[1] * f, fill.colour[2] * f)
             else:
                 colour = fill.colour
+            if fill.palette is not None and table is not None:
+                ramp = fill.palette
+                if fill.palette2 is not None:
+                    mask_n = _fbm(seed + 991, x, y,
+                                  max(2.0, fill.cells) * 2.0, 2, 0.5)
+                    if mask_n > fill.split:
+                        ramp = fill.palette2
+                colour = _ramp_colour(ramp, colour, table)
             if fill.brushed and fill.kind != "brushed":
                 jitter = (rnd(seed + x * 7, y * 131) - 0.5) * fill.brushed * 255
                 colour = (colour[0] + jitter, colour[1] + jitter, colour[2] + jitter)

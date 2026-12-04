@@ -109,6 +109,10 @@ class Fill(BaseModel):
     offset_x: int = 0
     offset_y: int = 0
     seed: int = 0
+    # palette-leading: map this op's luminance onto one or two palette ramps
+    palette: PaletteRamp | None = None
+    palette2: PaletteRamp | None = None
+    split: float = 0.5
 
 
 class Border(BaseModel):
