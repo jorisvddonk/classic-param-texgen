@@ -36,7 +36,8 @@ function transparencyMask(layer: Field, spec: Transparent,
 function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
                    frame: number,
                    tileCuts: Map<number, [number, number]> = new Map(),
-                   stableMasks: Map<string, Float32Array> = new Map()): Uint8Array {
+                   stableMasks: Map<string, Float32Array> = new Map(),
+                   maskStore?: Record<string, Uint8Array[]>): Uint8Array {
   const width = texture.width ?? manifest.canvas.width;
   const height = texture.height ?? manifest.canvas.height;
   const seed = seedOf(texture.seed ?? texture.name);
@@ -242,6 +243,15 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
     paletteShiftIndices(indices, spec, frame, width, height);
   }
   if (alphaRects) paintAlpha(indices, alphaRects, alphaIndex ?? 255, width);
+  if (maskStore) {
+    for (const [name, weights] of currentMasks) {
+      const bitmap = new Uint8Array(width * height);
+      for (let i = 0; i < bitmap.length; i++) {
+        bitmap[i] = weights[i] > 0.5 ? 255 : 0;
+      }
+      (maskStore[name] ??= []).push(bitmap);
+    }
+  }
   return indices;
 }
 
@@ -326,13 +336,15 @@ export function renderTexture(texture: Texture, table: ColourTable,
   };
   const tileCuts = new Map<number, [number, number]>();
   const stableMasks = new Map<string, Float32Array>();
+  const masks: Record<string, Uint8Array[]> = {};
   for (let frame = 0; frame < frames; frame++) {
     const tex = texture.animate?.length
       ? JSON.parse(JSON.stringify(texture)) as Texture : texture;
     if (tex.animate?.length) applyTweens(tex, frame);
     rendered.frames.push(textFrame(tex, table, manifest, frame, tileCuts,
-                                   stableMasks));
+                                   stableMasks, masks));
   }
+  if (Object.keys(masks).length) rendered.masks = masks;
   return rendered;
 }
 

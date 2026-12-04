@@ -87,6 +87,22 @@ function drawPreview(canvas: HTMLCanvasElement, rendered: any, table: any,
   }
 }
 
+function drawMask(canvas: HTMLCanvasElement, bitmap: Uint8Array,
+                   width: number, height: number) {
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+  const ctx = canvas.getContext("2d")!;
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let i = 0; i < bitmap.length; i++) {
+    const value = bitmap[i];
+    data[i * 4] = value;
+    data[i * 4 + 1] = value;
+    data[i * 4 + 2] = value;
+    data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(new ImageData(data, width, height), 0, 0);
+}
+
 const hoverTimers = new WeakMap<HTMLElement, number>();
 
 function stopHoverPlay(node: HTMLElement) {
@@ -1020,6 +1036,7 @@ function mountPlayground(root: HTMLElement) {
     table: null as any,
     manifest: null as any,
     lastGood: initial,
+    mask: null as string | null,
   };
   const isModalPreview = root.classList.contains("tg-modal-playground");
   let previewFit = "";
@@ -1096,11 +1113,18 @@ function mountPlayground(root: HTMLElement) {
   const canvas = make<HTMLCanvasElement>("canvas", "tg-canvas tg-main-canvas");
   const hint = make("div", "tg-pixel-hint", "hover a pixel");
   checker.append(canvas, hint);
+  const maskBar = make("div", "tg-mask-bar");
+  maskBar.hidden = true;
+  const maskChecker = make("div", "tg-checker tg-mask-checker");
+  maskChecker.hidden = true;
+  const maskCanvas = make<HTMLCanvasElement>("canvas", "tg-canvas tg-mask-canvas");
+  const maskLabel = make("div", "tg-mask-label", "mask");
+  maskChecker.append(maskCanvas, maskLabel);
   const error = make("div", "tg-error");
   error.hidden = true;
   const strip = make<HTMLCanvasElement>("canvas", "tg-strip");
-  previewPane.append(controls, stage, error, strip);
-  stage.append(checker);
+  previewPane.append(controls, maskBar, stage, error, strip);
+  stage.append(checker, maskChecker);
 
   const toolbar = make("div", "tg-toolbar");
   const renderBtn = make<HTMLButtonElement>("button", "tg-btn", "render ⌘↵");
@@ -1368,6 +1392,13 @@ function mountPlayground(root: HTMLElement) {
     frameRange.value = String(state.frame);
     frameLabel.textContent = `${state.frame + 1}/${total}`;
     drawPreview(canvas, texture, state.table, state.frame, state.tiled);
+    if (state.mask) {
+      const bitmaps = texture.masks?.[state.mask];
+      const bitmap = bitmaps?.length
+        ? bitmaps[Math.min(state.frame, bitmaps.length - 1)]
+        : new Uint8Array(texture.width * texture.height);
+      drawMask(maskCanvas, bitmap, texture.width, texture.height);
+    }
   }
 
   function stop() {
@@ -1393,29 +1424,84 @@ function mountPlayground(root: HTMLElement) {
     }, 110);
   }
 
+  function rebuildMaskBar() {
+    const texture = state.rendered?.[state.texture!];
+    const names = Object.keys(texture?.masks ?? {});
+    if (state.mask && !names.includes(state.mask)) state.mask = null;
+    maskBar.innerHTML = "";
+    maskBar.hidden = names.length === 0;
+    if (names.length) {
+      const addTab = (label: string, value: string | null) => {
+        const tab = make<HTMLButtonElement>("button", "tg-btn tg-mask-tab", label);
+        tab.dataset.mask = value ?? "";
+        tab.addEventListener("click", () => {
+          state.mask = value;
+          updateMaskUI();
+        });
+        maskBar.append(tab);
+      };
+      addTab("texture", null);
+      for (const name of names) addTab(name, name);
+    } else {
+      state.mask = null;
+    }
+    updateMaskUI();
+  }
+
+  function updateMaskUI() {
+    const split = state.mask !== null;
+    maskChecker.hidden = !split;
+    stage.classList.toggle("tg-split", split);
+    maskLabel.textContent = state.mask ? `mask: ${state.mask}` : "mask";
+    for (const tab of maskBar.querySelectorAll<HTMLElement>(".tg-mask-tab")) {
+      tab.classList.toggle("on", tab.dataset.mask === (state.mask ?? ""));
+    }
+    fitPreview();
+    updateFrame();
+  }
+
   // Pin the modal preview to a whole-number scale of the texture. Letting
   // CSS size the square from the stage on every layout pass made the image
   // subtly grow/shrink as controls and labels reflowed.
   function fitPreview() {
-    if (!isModalPreview || !state.rendered) return;
+    if (!state.rendered) return;
     const texture = state.rendered[state.texture!];
     if (!texture) return;
+    const split = state.mask !== null;
+    if (!isModalPreview && !split) {
+      checker.style.width = "";
+      checker.style.height = "";
+      maskChecker.style.width = "";
+      maskChecker.style.height = "";
+      previewFit = "";
+      return;
+    }
     const style = getComputedStyle(stage);
     const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
     const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-    const availW = Math.max(16, stage.clientWidth - padX);
+    const gap = split ? 4 : 0;
+    const columns = split ? 2 : 1;
+    const availW = Math.max(16,
+      (stage.clientWidth - padX - gap * (columns - 1)) / columns);
     const availH = Math.max(16, stage.clientHeight - padY);
     const scale = Math.max(1, Math.floor(Math.min(availW / texture.width,
                                                   availH / texture.height)));
     const width = Math.round(texture.width * scale);
     const height = Math.round(texture.height * scale);
-    const key = `${texture.width}x${texture.height}:${width}x${height}`;
+    const key = `${split}:${texture.width}x${texture.height}:${width}x${height}`;
     if (key === previewFit) return;
     previewFit = key;
     checker.style.width = `${width}px`;
     checker.style.height = `${height}px`;
+    if (split) {
+      maskChecker.style.width = `${width}px`;
+      maskChecker.style.height = `${height}px`;
+    } else {
+      maskChecker.style.width = "";
+      maskChecker.style.height = "";
+    }
   }
-  if (isModalPreview && typeof ResizeObserver !== "undefined") {
+  if (typeof ResizeObserver !== "undefined") {
     new ResizeObserver(() => fitPreview()).observe(stage);
   }
 
@@ -1456,6 +1542,7 @@ function mountPlayground(root: HTMLElement) {
         `${fmtMs(performance.now() - started)} ms`;
 
       state.frame = Math.min(previousFrame, texture.frames.length - 1);
+      rebuildMaskBar();
       fitPreview();
       updateFrame();
       requestAnimationFrame(fitPreview);
@@ -1576,8 +1663,7 @@ function mountPlayground(root: HTMLElement) {
   textureSelect.addEventListener("change", () => {
     state.texture = textureSelect.value;
     state.frame = 0;
-    updateFrame();
-    fitPreview();
+    rebuildMaskBar();
     if (state.playing) stop();
   });
   frameRange.addEventListener("input", () => {

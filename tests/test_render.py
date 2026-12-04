@@ -127,6 +127,22 @@ def test_named_mask_clips_paint_and_can_invert():
     assert sum(1 for value in inverted if value == 3) == 128
 
 
+def test_named_masks_are_exposed_for_preview():
+    ops = [
+        solid([0, 0, 255]),
+        {"paint": {"shape": {"kind": "whole"},
+                   "fill": {"kind": "checker", "colour": [0, 0, 0],
+                            "colour2": [0, 200, 0], "cells": 4},
+                   "transparent": {"colours": [[0, 0, 0]],
+                                   "as": "holes", "sample": "first"}}},
+    ]
+    rendered = render(manifest(ops), mask_table())["t"]
+    assert "holes" in rendered.masks
+    bitmap = rendered.masks["holes"][0]
+    assert len(bitmap) == 256
+    assert sum(1 for value in bitmap if value == 255) == 128
+
+
 def test_alpha_index_is_forced_and_excluded():
     m = manifest([
         solid([255, 255, 255]),

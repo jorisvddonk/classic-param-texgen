@@ -253,4 +253,6 @@ export interface Rendered {
   height: number;
   alphaIndex: number | null;
   frames: Uint8Array[];
+  /** named masks, one 0/255 bitmap per frame */
+  masks?: Record<string, Uint8Array[]>;
 }

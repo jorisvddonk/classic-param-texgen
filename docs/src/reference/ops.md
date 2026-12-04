@@ -96,7 +96,9 @@ falloff within each side:
 ```
 
 Masks are available to ops after the producer. A `live` mask follows an
-animated key; a `first` mask stays fixed across the animation.
+animated key; a `first` mask stays fixed across the animation. Each named mask
+also gets a tab in the editor preview: selecting it splits the view into the
+texture and that mask.
 
 ### Live example: infill glow through stable holes
 

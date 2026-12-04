@@ -22,6 +22,7 @@ class Rendered:
     height: int
     frames: list[bytes] = dataclass_field(default_factory=list)
     alpha_index: int | None = None
+    masks: dict[str, list[bytes]] = dataclass_field(default_factory=dict)
 
     def png(self, frame: int = 0, table: ColourTable | None = None) -> bytes:
         from .preview import frames_to_png
@@ -217,6 +218,9 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
             effects.palette_shift(indices, spec, frame, width, height)
         if alpha_spec is not None:
             effects.alpha(indices, alpha_spec, width)
+        for name, weights in current_masks.items():
+            bitmap = bytes(255 if value > 0.5 else 0 for value in weights)
+            result.masks.setdefault(name, []).append(bitmap)
         result.frames.append(bytes(indices))
     return result
 

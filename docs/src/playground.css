@@ -340,6 +340,30 @@
   background: #0d141c;
 }
 
+.tg-mask-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--tg-line);
+  background: #0b1119;
+  overflow-x: auto;
+}
+
+.tg-mask-bar[hidden] { display: none; }
+
+.tg-mask-tab {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  font-size: 10px;
+}
+
+.tg-mask-tab.on {
+  color: var(--tg-cyan);
+  border-color: var(--tg-cyan);
+  background: #10222e;
+}
+
 .tg-select {
   max-width: 130px;
   background: #14202c;
@@ -374,7 +398,32 @@
   min-height: 240px;
 }
 
+.tg-stage.tg-split { gap: 4px; }
+
+.tg-mask-checker { background: #000; }
+
+.tg-mask-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  background: #000;
+}
+
+.tg-mask-label {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: #05090ddd;
+  color: var(--tg-cyan);
+  font: 10px/1.2 var(--tg-mono);
+  pointer-events: none;
+}
+
 .tg-checker {
+  box-sizing: border-box;
   position: relative;
   width: min(100%, 320px);
   aspect-ratio: 1;
