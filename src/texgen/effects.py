@@ -477,11 +477,9 @@ def palette_shift(indices: bytearray, spec: PaletteShift, frame: int,
     start = max(0, min(255, spec.start))
     length = max(1, min(256 - start, spec.length))
     shift = int(frame * spec.speed * spec.step * spec.direction)
-    if spec.mode == "pingpong":
-        span = length * 2
-        shift %= span
-        if shift >= length:
-            shift = span - 1 - shift
+    period = max(1, 2 * (length - 1))
+    if spec.mode == "reflect" or spec.mode == "pingpong":
+        shift %= period
     else:
         shift %= length
     rects = spec.rects or [(0, 0, width, height)]
@@ -490,7 +488,14 @@ def palette_shift(indices: bytearray, spec: PaletteShift, frame: int,
             base = y * width
             for x in range(max(0, x0), min(width, x1)):
                 index = indices[base + x]
-                if start <= index < start + length:
+                if not (start <= index < start + length):
+                    continue
+                if spec.mode == "reflect":
+                    pos = (index - start + shift) % period
+                    if pos >= length:
+                        pos = period - pos
+                    indices[base + x] = start + pos
+                else:
                     indices[base + x] = start + ((index - start + shift) % length)
 
 

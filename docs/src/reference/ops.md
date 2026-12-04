@@ -120,7 +120,7 @@ Eight more ops for material work:
 ```
 
 Applied **after quantisation**, cycling palette indices in `[start, start+length)`
-by `frame × speed × step × direction`. `mode: "pingpong"` reverses at the end.
+by `frame × speed × step × direction`. `mode: "pingpong"` reverses the shift at the end; `mode: "reflect"` bounces each index at the ramp ends instead of wrapping, which avoids bright/dark speckles in animated ramps.
 Optional `rects` restrict the shift to regions. This is true palette cycling:
 arrange a palette segment as a colour loop and the texture animates without
 repainting any pixels.

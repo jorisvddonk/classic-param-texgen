@@ -2119,7 +2119,7 @@
         },
         {
           "blur": {
-            "radius": 2,
+            "radius": 4,
             "passes": 1
           }
         },
@@ -2137,8 +2137,8 @@
         },
         {
           "paletteRamp": {
-            "start": 189,
-            "length": 19
+            "start": 183,
+            "length": 12
           }
         }
       ]
@@ -2178,7 +2178,7 @@
         },
         {
           "blur": {
-            "radius": 2,
+            "radius": 4,
             "passes": 1
           }
         },
@@ -2197,7 +2197,7 @@
         {
           "paletteRamp": {
             "start": 183,
-            "length": 25
+            "length": 12
           }
         }
       ]
@@ -2237,7 +2237,7 @@
         },
         {
           "blur": {
-            "radius": 2,
+            "radius": 4,
             "passes": 1
           }
         },
@@ -2255,18 +2255,18 @@
         },
         {
           "paletteRamp": {
-            "start": 189,
-            "length": 19
+            "start": 183,
+            "length": 12
           }
         },
         {
           "paletteShift": {
-            "start": 189,
-            "length": 19,
+            "start": 183,
+            "length": 12,
             "step": 1,
             "speed": 0.8,
             "direction": 1,
-            "mode": "cycle"
+            "mode": "reflect"
           }
         }
       ]
@@ -2306,7 +2306,7 @@
         },
         {
           "blur": {
-            "radius": 3,
+            "radius": 4,
             "passes": 1
           }
         },
@@ -2325,17 +2325,17 @@
         {
           "paletteRamp": {
             "start": 183,
-            "length": 25
+            "length": 12
           }
         },
         {
           "paletteShift": {
             "start": 183,
-            "length": 25,
+            "length": 12,
             "step": 1,
             "speed": 0.9,
             "direction": 1,
-            "mode": "cycle"
+            "mode": "reflect"
           }
         }
       ]
@@ -2375,7 +2375,7 @@
         },
         {
           "blur": {
-            "radius": 1,
+            "radius": 3,
             "passes": 1
           }
         },
@@ -2393,18 +2393,18 @@
         },
         {
           "paletteRamp": {
-            "start": 189,
-            "length": 19
+            "start": 183,
+            "length": 12
           }
         },
         {
           "paletteShift": {
-            "start": 189,
-            "length": 19,
+            "start": 183,
+            "length": 12,
             "step": 1,
             "speed": 1.0,
             "direction": 1,
-            "mode": "cycle"
+            "mode": "reflect"
           }
         }
       ]
@@ -2444,7 +2444,7 @@
         },
         {
           "blur": {
-            "radius": 2,
+            "radius": 3,
             "passes": 1
           }
         },
@@ -2463,17 +2463,17 @@
         {
           "paletteRamp": {
             "start": 183,
-            "length": 25
+            "length": 12
           }
         },
         {
           "paletteShift": {
             "start": 183,
-            "length": 25,
+            "length": 12,
             "step": 1,
             "speed": 1.0,
             "direction": 1,
-            "mode": "cycle"
+            "mode": "reflect"
           }
         }
       ]

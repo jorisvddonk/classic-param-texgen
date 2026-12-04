@@ -1891,9 +1891,9 @@ const ROCK_RAMPS: Record<string, number[][]> = {
   "Grating": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
   "Treadplate": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
   "Rusted Hull": [[189, 19], [165, 11], [183, 25], [165, 11], [189, 19]],
-  "Lava Rock": [[189, 19], [183, 25], [165, 11], [189, 19], [183, 25]],
-  "Lava Flow": [[189, 19], [183, 25], [165, 11], [189, 19], [183, 25]],
-  "Magma Pulse": [[189, 19], [183, 25], [189, 19], [165, 11], [183, 25]],
+  "Lava Rock": [[183, 12], [183, 12], [183, 12], [183, 12], [183, 12]],
+  "Lava Flow": [[183, 12], [183, 12], [183, 12], [183, 12], [183, 12]],
+  "Magma Pulse": [[183, 12], [183, 12], [183, 12], [183, 12], [183, 12]],
 };
 
 const ALL_THEMES = [...THEMES, ...MATERIALS, ...NATURAL_THEMES,
@@ -2539,7 +2539,7 @@ function d1LavaRock(pal: number[][], random: () => number, id: number, n: number
     rockPaint({ kind: "damage", colour: [24, 4, 0], colour2: [166, 89, 12],
               colour3: hot, cells: 20 + (n % 5) * 2,
               contrast: 0.7 + (n % 3) * 0.05, octaves: 2, roughness: 0.35 }),
-    { blur: { radius: 2, passes: 1 } },
+    { blur: { radius: 4, passes: 1 } },
     { warp: { amount: 4 + (n % 3), scale: 12, seed: id } },
     { tile: { blend: 8 } },
   ];
@@ -2551,7 +2551,7 @@ function d1LavaFlow(pal: number[][], random: () => number, id: number, n: number
     rockPaint({ kind: "damage", colour: [24, 4, 0], colour2: [166, 89, 12],
               colour3: hot, cells: 24 + (n % 4) * 2,
               contrast: 0.65 + (n % 3) * 0.05, octaves: 2, roughness: 0.33 }),
-    { blur: { radius: 2 + (n % 2), passes: 1 } },
+    { blur: { radius: 4, passes: 1 } },
     { warp: { amount: 5 + (n % 3), scale: 13, seed: id } },
     { tile: { blend: 8 } },
   ];
@@ -2563,7 +2563,7 @@ function d1MagmaPulse(pal: number[][], random: () => number, id: number, n: numb
     rockPaint({ kind: "damage", colour: [24, 4, 0], colour2: [166, 89, 12],
               colour3: hot, cells: 14 + (n % 4) * 2,
               contrast: 0.75 + (n % 3) * 0.05, octaves: 2, roughness: 0.4 }),
-    { blur: { radius: 1 + (n % 2), passes: 1 } },
+    { blur: { radius: 3, passes: 1 } },
     { warp: { amount: 3 + (n % 3), scale: 10, seed: id } },
     { tile: { blend: 8 } },
   ];
@@ -2594,7 +2594,7 @@ function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n:
   if (theme.recipe === "lavaFlow" || theme.recipe === "magmaPulse") {
     ops.push({ paletteShift: { start: ramp[0], length: ramp[1], step: 1,
       speed: theme.recipe === "lavaFlow" ? 0.8 + (n % 3) * 0.1 : 1.0,
-      direction: 1, mode: "cycle" } });
+      direction: 1, mode: "reflect" } });
   }
   return ops;
 }

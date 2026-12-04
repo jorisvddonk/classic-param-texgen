@@ -1908,10 +1908,10 @@ export function paletteShiftIndices(indices: Uint8Array, spec: any,
   const length = Math.max(1, Math.min(256 - start, spec.length ?? 256));
   let shift = Math.trunc(frame * (spec.speed ?? 1) * (spec.step ?? 1)
     * (spec.direction ?? 1));
-  if ((spec.mode ?? "cycle") === "pingpong") {
-    const span = length * 2;
-    shift = ((shift % span) + span) % span;
-    if (shift >= length) shift = span - 1 - shift;
+  const mode = spec.mode ?? "cycle";
+  const period = Math.max(1, 2 * (length - 1));
+  if (mode === "reflect" || mode === "pingpong") {
+    shift = ((shift % period) + period) % period;
   } else {
     shift = ((shift % length) + length) % length;
   }
@@ -1921,8 +1921,13 @@ export function paletteShiftIndices(indices: Uint8Array, spec: any,
       const base = y * width;
       for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) {
         const index = indices[base + x];
-        if (index >= start && index < start + length) {
-          indices[base + x] = start + (((index - start + shift) % length) + length) % length;
+        if (index < start || index >= start + length) continue;
+        if (mode === "reflect") {
+          let pos = ((index - start + shift) % period + period) % period;
+          if (pos >= length) pos = period - pos;
+          indices[base + x] = start + pos;
+        } else {
+          indices[base + x] = start + ((((index - start + shift) % length) + length) % length);
         }
       }
     }

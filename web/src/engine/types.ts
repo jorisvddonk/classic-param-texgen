@@ -165,7 +165,7 @@ export type Op = (
   | { tile: { blend?: number } }
   | { paletteShift: { start?: number; length?: number; step?: number;
                       speed?: number; direction?: number;
-                      mode?: "cycle" | "pingpong"; rects?: Rect[] } }
+                      mode?: "cycle" | "pingpong" | "reflect"; rects?: Rect[] } }
   | { paletteRamp: { start?: number; length?: number;
                      normalize?: boolean; reverse?: boolean } }
   | { rivets: { spacing?: number; size?: number; colour?: RGB;

@@ -370,7 +370,7 @@ class PaletteShift(BaseModel):
     step: int = 1
     speed: float = 1.0
     direction: int = 1
-    mode: Literal["cycle", "pingpong"] = "cycle"
+    mode: Literal["cycle", "pingpong", "reflect"] = "cycle"
     rects: list[Rect] = Field(default_factory=list)
 
 
