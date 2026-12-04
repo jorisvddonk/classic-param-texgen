@@ -1869,12 +1869,12 @@ function quietCut(source: Int32Array, w: number, h: number, axis: number, blend:
   return best;
 }
 
-export function tileEffect(field: Field, blendIn = 8): void {
+export function tileEffect(field: Field, blendIn = 8, cut?: [number, number]): [number, number] {
   const w = field.width, h = field.height;
   const blend = Math.max(1, Math.min(blendIn, Math.trunc(w / 2), Math.trunc(h / 2)));
   const source = new Int32Array(field.rgb);
-  const ox = quietCut(source, w, h, 0, blend);
-  const oy = quietCut(source, w, h, 1, blend);
+  const ox = cut ? Math.max(1, Math.min(w - 1, cut[0])) : quietCut(source, w, h, 0, blend);
+  const oy = cut ? Math.max(1, Math.min(h - 1, cut[1])) : quietCut(source, w, h, 1, blend);
   for (let y = 0; y < h; y++) {
     const my = y < blend ? smoothstep(y / blend)
       : y >= h - blend ? smoothstep((h - 1 - y) / blend) : 1;
@@ -1890,6 +1890,7 @@ export function tileEffect(field: Field, blendIn = 8): void {
       }
     }
   }
+  return [ox, oy];
 }
 
 export function paletteRampEffect(field: Field, spec: any, table: any): void {

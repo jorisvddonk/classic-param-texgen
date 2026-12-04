@@ -426,12 +426,17 @@ def _quiet_cut(source: list[list[float]], w: int, h: int, axis: int, blend: int)
     return best
 
 
-def tile(field: Field, spec: Tile) -> None:
+def tile(field: Field, spec: Tile, cut=None):
     w, h = field.width, field.height
     blend = max(1, min(spec.blend, w // 2, h // 2))
     source = [list(px) for px in field.rgb]
-    ox = _quiet_cut(source, w, h, 0, blend)
-    oy = _quiet_cut(source, w, h, 1, blend)
+    if cut is None:
+        ox = _quiet_cut(source, w, h, 0, blend)
+        oy = _quiet_cut(source, w, h, 1, blend)
+    else:
+        ox, oy = cut
+        ox = max(1, min(w - 1, ox))
+        oy = max(1, min(h - 1, oy))
     for y in range(h):
         my = (_smoothstep(y / blend) if y < blend
               else _smoothstep((h - 1 - y) / blend) if y >= h - blend else 1.0)
@@ -446,6 +451,7 @@ def tile(field: Field, spec: Tile) -> None:
             shifted = source[sy * w + sx]
             field.rgb[y * w + x] = [clamp(original[c] * m + shifted[c] * (1.0 - m))
                                     for c in range(3)]
+    return (ox, oy)
 
 
 def palette_ramp(field: Field, spec, table) -> None:

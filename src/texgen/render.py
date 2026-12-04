@@ -41,6 +41,7 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
     seed = seed_of(texture.seed or texture.name)
     result = Rendered(name=texture.name, width=width, height=height,
                       alpha_index=texture.alpha_index)
+    tile_cuts: dict[int, tuple[int, int]] = {}
     for frame in range(texture.frames):
         tex = texture.model_copy(deep=True) if texture.animate else texture
         if tex.animate:
@@ -55,7 +56,7 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
             for index, replacement in tex.frame_patches.get(frame, {}).items():
                 if 0 <= index < len(ops):
                     ops[index] = replacement
-        for op in ops:
+        for op_index, op in enumerate(ops):
             if isinstance(op, PaintOp):
                 paint = op.paint
                 mask = shapes.mask_of(width, height, paint.shape)
@@ -130,7 +131,8 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
             elif isinstance(op, StainsOp):
                 effects.stains(field, op.stains)
             elif isinstance(op, TileOp):
-                effects.tile(field, op.tile)
+                tile_cuts[op_index] = effects.tile(
+                    field, op.tile, tile_cuts.get(op_index))
             elif isinstance(op, PaletteShiftOp):
                 palette_specs.append(op.paletteShift)
             elif isinstance(op, RivetsOp):

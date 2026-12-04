@@ -21,7 +21,8 @@ function paintAlpha(indices: Uint8Array, rects: Rect[], index: number, width: nu
 }
 
 function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
-                   frame: number): Uint8Array {
+                   frame: number,
+                   tileCuts: Map<number, [number, number]> = new Map()): Uint8Array {
   const width = texture.width ?? manifest.canvas.width;
   const height = texture.height ?? manifest.canvas.height;
   const seed = seedOf(texture.seed ?? texture.name);
@@ -42,7 +43,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       }
     }
   }
-  for (const op of ops) {
+  for (let opIndex = 0; opIndex < ops.length; opIndex++) {
+    const op = ops[opIndex];
     if ("paint" in op) {
       const paint = op.paint;
       let mask = shapeMask(width, height, paint.shape);
@@ -138,7 +140,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
                    op.stains.colour ?? [80, 10, 12],
                    op.stains.amount ?? 0.6, op.stains.seed ?? 0);
     } else if ("tile" in op) {
-      tileEffect(field, op.tile.blend ?? 8);
+      tileCuts.set(opIndex, tileEffect(field, op.tile.blend ?? 8,
+                                       tileCuts.get(opIndex)));
     } else if ("paletteShift" in op) {
       paletteSpecs.push(op.paletteShift);
     } else if ("paletteRamp" in op) {
@@ -251,11 +254,12 @@ export function renderTexture(texture: Texture, table: ColourTable,
     alphaIndex: texture.alpha_index ?? null,
     frames: [],
   };
+  const tileCuts = new Map<number, [number, number]>();
   for (let frame = 0; frame < frames; frame++) {
     const tex = texture.animate?.length
       ? JSON.parse(JSON.stringify(texture)) as Texture : texture;
     if (tex.animate?.length) applyTweens(tex, frame);
-    rendered.frames.push(textFrame(tex, table, manifest, frame));
+    rendered.frames.push(textFrame(tex, table, manifest, frame, tileCuts));
   }
   return rendered;
 }
