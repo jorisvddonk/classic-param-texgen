@@ -2167,6 +2167,50 @@ const COMPOSITE_THEMES = [
       { ranges: [[[0, 0, 0], [30, 18, 12]]] },
     ],
   },
+  {
+    name: "Lava Over Rock",
+    adjectives: ["Cracked", "Molten", "Ember", "Rugged", "Scorched",
+                 "Bright", "Deep", "Glowing", "Ash", "Veined"],
+    nouns: ["Seam", "Crack", "Fissure", "Vent", "Core"],
+    glowAmount: 4.45,
+    glowFromLava: true,
+    glowRadius: 3,
+    glowGrow: 2,
+    glowFeather: 2,
+    backgrounds: [
+      { label: "grey rock", bright: [190, 188, 178],
+        fill: { kind: "rock", colour: [18, 17, 16], colour2: [112, 108, 100],
+                colour3: [8, 8, 7], cells: 7, contrast: 1.7,
+                octaves: 4, roughness: 0.6 } },
+      { label: "brown rock", bright: [198, 164, 118],
+        fill: { kind: "rock", colour: [24, 16, 10], colour2: [132, 102, 72],
+                colour3: [10, 7, 4], cells: 8, contrast: 1.8,
+                octaves: 4, roughness: 0.58 } },
+      { label: "noisy basalt", bright: [150, 156, 162],
+        fill: { kind: "noise", colour: [8, 9, 11], colour2: [86, 90, 96],
+                cells: 3, contrast: 2.1 } },
+      { label: "pitted slag", bright: [176, 146, 112],
+        fill: { kind: "damage", colour: [16, 12, 9], colour2: [108, 86, 68],
+                colour3: [5, 4, 3], cells: 7, contrast: 1.9,
+                octaves: 3, roughness: 0.6 } },
+      { label: "cracked concrete", bright: [182, 180, 172],
+        fill: { kind: "concrete", colour: [28, 28, 26], colour2: [138, 136, 128],
+                colour3: [6, 6, 6], cells: 6, contrast: 1.8,
+                octaves: 4, roughness: 0.55 } },
+    ],
+    lavas: [
+      { colour: [20, 5, 2], colour2: [255, 150, 30], contrast: 1.8, cells: 10 },
+      { colour: [26, 4, 0], colour2: [255, 86, 18], contrast: 2.0, cells: 12 },
+      { colour: [8, 8, 18], colour2: [160, 210, 255], contrast: 1.7, cells: 9 },
+      { colour: [6, 12, 5], colour2: [190, 255, 96], contrast: 1.9, cells: 11 },
+    ],
+    keys: [
+      { luma: [0, 75] },
+      { luma: [0, 92] },
+      { colours: [[0, 0, 0]], tolerance: 10 },
+      { ranges: [[[0, 0, 0], [50, 30, 18]]] },
+    ],
+  },
 ];
 
 const ALL_THEMES = [...THEMES, ...MATERIALS, ...NATURAL_THEMES,
@@ -2948,6 +2992,12 @@ function buildCompositeIdeas(startId: number): any[] {
       const key = theme.keys[n % theme.keys.length];
       const name = `${theme.adjectives[n % theme.adjectives.length]} ${theme.nouns[n % theme.nouns.length]}`;
       const frames = 8;
+      const glowAmount = (theme as any).glowAmount ?? 0.45;
+      const glowRadius = (theme as any).glowRadius ?? 2;
+      const glowGrow = (theme as any).glowGrow ?? 1;
+      const glowFeather = (theme as any).glowFeather ?? 1;
+      const glowColour = (theme as any).glowFromLava
+        ? lava.colour2 : background.bright;
       const manifest = {
         canvas: { width: 64, height: 64 },
         name: `${theme.name} — ${name}`,
@@ -2971,8 +3021,9 @@ function buildCompositeIdeas(startId: number): any[] {
                   transparent: { ...key, as: "holes", sample: "first" },
                 } },
               { grain: { amount: 0.02 } },
-              { glow: { radius: 2, amount: 0.45, colour: background.bright,
-                        mask: "holes", grow: 1, feather: 1 } },
+              { glow: { radius: glowRadius, amount: glowAmount,
+                        colour: glowColour, mask: "holes",
+                        grow: glowGrow, feather: glowFeather } },
             ],
           },
         },
