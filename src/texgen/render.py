@@ -170,7 +170,7 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
                         raise ValueError(f"unknown mask {op.glow.mask!r}")
                     weights = mask_ops.prepare(
                         ref, width, height, op.glow.grow, op.glow.feather,
-                        op.glow.mask_invert)
+                        op.glow.infill, op.glow.outfill)
                 effects.glow(field, op.glow, weights)
             elif isinstance(op, WarpOp):
                 effects.warp(field, op.warp)

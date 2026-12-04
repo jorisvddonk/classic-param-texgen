@@ -6,11 +6,9 @@
 
 export function prepareMask(values: Float32Array, width: number, height: number,
                             grow = 0, feather = 0,
-                            invert = false): Float32Array {
+                            infill = 1, outfill = 0): Float32Array {
   let out = new Float32Array(width * height);
-  for (let i = 0; i < out.length; i++) {
-    out[i] = invert ? 1 - values[i] : values[i];
-  }
+  for (let i = 0; i < out.length; i++) out[i] = values[i];
   let radius = Math.max(0, Math.trunc(grow));
   if (radius) {
     const source = out;
@@ -48,6 +46,13 @@ export function prepareMask(values: Float32Array, width: number, height: number,
         }
         out[y * width + x] = total / count;
       }
+    }
+  }
+  const inside = Math.max(0, infill);
+  const outside = Math.max(0, outfill);
+  if (inside !== 1 || outside !== 0) {
+    for (let i = 0; i < out.length; i++) {
+      out[i] = inside * out[i] + outside * (1 - out[i]);
     }
   }
   return out;

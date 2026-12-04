@@ -1,8 +1,8 @@
 """Named-mask post-processing shared by the mask consumers.
 
 Masks are 0..1 weights, one per pixel. The transparency producer stores
-binary weights; `prepare` can invert, dilate and feather them before an effect
-consumes them.
+binary weights; `prepare` can dilate and feather them and blend separate
+inside/outside weights before an effect consumes them.
 """
 
 from __future__ import annotations
@@ -10,8 +10,8 @@ from __future__ import annotations
 
 def prepare(values: list[float], width: int, height: int,
             grow: int = 0, feather: int = 0,
-            invert: bool = False) -> list[float]:
-    out = [1.0 - value if invert else value for value in values]
+            infill: float = 1.0, outfill: float = 0.0) -> list[float]:
+    out = list(values)
     radius = max(0, grow)
     if radius:
         source = out
@@ -42,4 +42,8 @@ def prepare(values: list[float], width: int, height: int,
                         total += source[yy * width + xx]
                         count += 1
                 out[y * width + x] = total / count
+    inside = max(0.0, infill)
+    outside = max(0.0, outfill)
+    if inside != 1.0 or outside != 0.0:
+        out = [inside * value + outside * (1.0 - value) for value in out]
     return out

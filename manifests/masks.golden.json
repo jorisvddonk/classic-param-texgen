@@ -4,8 +4,8 @@
  "manifest": "manifests/masks.json5",
  "engine": "python",
  "counts": {
-  "textures": 3,
-  "frames": 9
+  "textures": 4,
+  "frames": 10
  },
  "textures": {
   "stable": {
@@ -25,12 +25,21 @@
    "height": 32,
    "alpha_index": null,
    "frames": [
-    "cd51b40bcb9c9f038d552e731656b1f63f62c30d29a2c3cc0cba4db63392a5c4",
-    "aa09961aa07c12706bd429603524451f10c9da46ce9dae9548d0fc07dc8d9071",
-    "472f57c39d7b87de003c7f0773b19a54f8be330a0a7dbf3eda2d37b1b0e6b3a0",
-    "49e3a76136bc4b223cc227f0f7ac8deb0a9a70c0af9b1dfbe376717037bc094c"
+    "afb5c84d141a27aab73e2ea4ff96f32678df50aa0820bf01f0f331a98de7bbe5",
+    "bbeacdf207796236f89a8339c7e4ce66cce3942dde72d0f17c91042caeee29e7",
+    "a43f7661b68c1490c006aff7952032f34d94c08a9a14be48b54f76f0a5776887",
+    "fab8189376bfa29a3d479d07781f473b0bb1d913197b47c15d6cc0c39fa10c66"
    ],
-   "sha256": "2b52b2d8e738c79fc8fa9b1eff0978165e3be8cd89540c0179b3c04705a034ff"
+   "sha256": "188efc16b8b99871a34e5c3e1092f1e2c876ef96e4461d0a1a7225d4e8a93ad5"
+  },
+  "both": {
+   "width": 32,
+   "height": 32,
+   "alpha_index": null,
+   "frames": [
+    "a77441b0e1d37a6ea98c2cd3b0534ca407a01121c7efd660cd59e3f36092747b"
+   ],
+   "sha256": "a77441b0e1d37a6ea98c2cd3b0534ca407a01121c7efd660cd59e3f36092747b"
   },
   "inverted": {
    "width": 32,

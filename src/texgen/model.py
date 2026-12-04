@@ -287,7 +287,9 @@ class Glow(BaseModel):
     amount: float = 0.5
     colour: RGB = (120, 180, 255)
     mask: str | None = None
-    mask_invert: bool = False
+    # weights applied inside / outside the mask (default = infill only)
+    infill: float = 1.0
+    outfill: float = 0.0
     grow: int = 0
     feather: int = 0
 

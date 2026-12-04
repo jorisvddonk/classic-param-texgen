@@ -164,7 +164,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
         if (!ref) throw new Error(`unknown mask ${JSON.stringify(op.glow.mask)}`);
         weights = prepareMask(ref, width, height, op.glow.grow ?? 0,
                               op.glow.feather ?? 0,
-                              op.glow.mask_invert ?? false);
+                              op.glow.infill ?? 1,
+                              op.glow.outfill ?? 0);
       }
       glow(field, op.glow.radius ?? 2, op.glow.amount ?? 0.5,
            op.glow.colour ?? [120, 180, 255], weights);

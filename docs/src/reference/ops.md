@@ -83,12 +83,14 @@ Once named, the mask can clip a later paint op:
            fill: { kind: "flat", colour: [255, 180, 60] } } }
 ```
 
-or focus an effect. `grow` expands the mask before use, `feather` softens it,
-and `mask_invert` flips it:
+or focus an effect. `infill` and `outfill` are weights for inside and outside
+the mask: `1 / 0` is inside only, `0 / 1` outside only, and `1 / 1` both.
+`grow` expands the mask before use, and `feather` softens it:
 
 ```json5
 { glow: { radius: 2, amount: 0.8, colour: [255, 160, 60],
-          mask: "holes", grow: 1, feather: 1 } }
+          mask: "holes", infill: 1, outfill: 0.35,
+          grow: 1, feather: 1 } }
 ```
 
 Masks are available to ops after the producer. A `live` mask follows an

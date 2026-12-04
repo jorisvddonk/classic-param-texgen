@@ -327,6 +327,7 @@ const AUTO_KEYS = [
   "freq_y", "phase", "offset_x", "offset_y", "seed", "cells", "start",
   "length", "step", "mode", "transparent", "ranges", "luma", "tolerance",
   "as", "sample", "mask", "mask_invert", "grow", "feather",
+  "infill", "outfill",
   "rects", "animate", "path", "from", "to", "duration", "delay", "ease",
   "loop", "pingpong", "name",
 ];
@@ -403,8 +404,8 @@ const KEY_POOLS: Record<string, string[]> = {
   paint: ["shape", "fill", "border", "trim", "content", "clip",
           "transparent", "mask", "mask_invert"],
   transparent: ["colours", "ranges", "luma", "tolerance", "as", "sample"],
-  glow: ["radius", "amount", "colour", "mask", "mask_invert", "grow",
-         "feather"],
+  glow: ["radius", "amount", "colour", "mask", "infill", "outfill",
+         "grow", "feather"],
   texture: ["frames", "seed", "width", "height", "alpha_index", "guides", "ops",
             "frame_ops", "frame_patches"],
   manifest: ["version", "name", "canvas", "palette", "textures"],
@@ -3050,6 +3051,12 @@ function buildCompositeIdeas(startId: number): any[] {
       const glowFeather = (theme as any).glowFeather ?? 1;
       const glowColour = (theme as any).glowFromLava
         ? lava.colour2 : background.bright;
+      const glowWeights = theme.name === "Lava Over Rock"
+        ? [[1, 0], [0, 1], [1, 0.65]]
+        : [[1, 0]];
+      const [glowInfill, glowOutfill] = glowWeights[n % glowWeights.length];
+      const glowLabel = glowInfill === 0 ? "outfill"
+        : glowOutfill > 0 ? "both" : "infill";
       const manifest = {
         canvas: { width: 64, height: 64 },
         name: `${theme.name} — ${name}`,
@@ -3075,6 +3082,7 @@ function buildCompositeIdeas(startId: number): any[] {
               { grain: { amount: 0.02 } },
               { glow: { radius: glowRadius, amount: glowAmount,
                         colour: glowColour, mask: "holes",
+                        infill: glowInfill, outfill: glowOutfill,
                         grow: glowGrow, feather: glowFeather } },
             ],
           },
@@ -3082,7 +3090,7 @@ function buildCompositeIdeas(startId: number): any[] {
       };
       ideas.push({
         id, name, theme: theme.name,
-        description: `stable-mask lava over ${background.label} · ${frames}f`,
+        description: `stable-mask lava over ${background.label} · ${glowLabel} glow · ${frames}f`,
         manifest, source: JSON.stringify(manifest, null, 2),
       });
     }

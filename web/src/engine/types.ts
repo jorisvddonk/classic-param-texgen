@@ -148,7 +148,9 @@ export interface Glow {
   amount?: number;
   colour?: RGB;
   mask?: string | null;
-  mask_invert?: boolean;
+  /** weights applied inside / outside the mask (default = infill only) */
+  infill?: number;
+  outfill?: number;
   grow?: number;
   feather?: number;
 }
