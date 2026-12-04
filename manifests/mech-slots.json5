@@ -1889,38 +1889,20 @@
           }
         },
         {
-          "grain": {
-            "amount": 0.021814476620090787,
-            "seed": 3110
-          }
-        },
-        {
-          "scratches": {
-            "count": 1,
-            "length": 10,
+          "rivets": {
+            "spacing": 16,
+            "size": 1,
             "colour": [
-              142,
-              148,
-              152
+              152,
+              158,
+              162
+            ],
+            "shadow": [
+              20,
+              22,
+              26
             ],
             "seed": 3110
-          }
-        },
-        {
-          "relief": {
-            "strength": 0.5,
-            "angle": 90
-          }
-        },
-        {
-          "tile": {
-            "blend": 8
-          }
-        },
-        {
-          "paletteRamp": {
-            "start": 48,
-            "length": 32
           }
         }
       ]
@@ -1951,43 +1933,25 @@
                 22,
                 26
               ],
-              "cells": 6
+              "cells": 8
             }
           }
         },
         {
-          "grain": {
-            "amount": 0.020523013089687694,
-            "seed": 3111
-          }
-        },
-        {
-          "scratches": {
-            "count": 1,
-            "length": 16,
+          "rivets": {
+            "spacing": 16,
+            "size": 1,
             "colour": [
-              142,
-              148,
-              152
+              152,
+              158,
+              162
+            ],
+            "shadow": [
+              20,
+              22,
+              26
             ],
             "seed": 3111
-          }
-        },
-        {
-          "relief": {
-            "strength": 0.5,
-            "angle": 90
-          }
-        },
-        {
-          "tile": {
-            "blend": 8
-          }
-        },
-        {
-          "paletteRamp": {
-            "start": 48,
-            "length": 16
           }
         }
       ]
@@ -2023,39 +1987,20 @@
           }
         },
         {
-          "grain": {
-            "amount": 0.02674367159253766,
-            "seed": 3120
-          }
-        },
-        {
-          "stains": {
-            "count": 2,
-            "size": 11,
+          "rivets": {
+            "spacing": 16,
+            "size": 1,
             "colour": [
-              24,
-              26,
-              30
+              158,
+              164,
+              168
             ],
-            "amount": 0.33720058550317245,
+            "shadow": [
+              20,
+              22,
+              26
+            ],
             "seed": 3120
-          }
-        },
-        {
-          "relief": {
-            "strength": 0.5,
-            "angle": 157
-          }
-        },
-        {
-          "tile": {
-            "blend": 8
-          }
-        },
-        {
-          "paletteRamp": {
-            "start": 48,
-            "length": 32
           }
         }
       ]
@@ -2086,44 +2031,25 @@
                 18,
                 22
               ],
-              "cells": 7
+              "cells": 8
             }
           }
         },
         {
-          "grain": {
-            "amount": 0.03977638125246196,
-            "seed": 3121
-          }
-        },
-        {
-          "stains": {
-            "count": 2,
-            "size": 7,
+          "rivets": {
+            "spacing": 16,
+            "size": 1,
             "colour": [
-              24,
-              26,
-              30
+              158,
+              164,
+              168
             ],
-            "amount": 0.34098669789819247,
+            "shadow": [
+              20,
+              22,
+              26
+            ],
             "seed": 3121
-          }
-        },
-        {
-          "relief": {
-            "strength": 0.5,
-            "angle": 260
-          }
-        },
-        {
-          "tile": {
-            "blend": 8
-          }
-        },
-        {
-          "paletteRamp": {
-            "start": 48,
-            "length": 16
           }
         }
       ]

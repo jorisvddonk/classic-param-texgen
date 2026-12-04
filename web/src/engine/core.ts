@@ -827,7 +827,7 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
           if (band < 1) rgb = mix(rgb, colour2, 0.6);
           else if (band > cell * 0.45) rgb = mix(rgb, colour3, 0.45);
         } else rgb = mix(colour3, colour, 0.35);
-        if (px % Math.max(cell * 3, 8) < 2) rgb = mix(rgb, colour3, 0.7);
+        if (px % Math.max(cell * 2, 8) < 2) rgb = mix(rgb, colour3, 0.7);
       } else if (kind === "pipes") {
         const cell = Math.max(4, fill.cells ?? 8);
         const px = x + (fill.offset_x ?? 0), py = y + (fill.offset_y ?? 0);

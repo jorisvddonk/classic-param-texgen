@@ -173,7 +173,7 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                         colour = mix(colour, fill.colour3, 0.45)
                 else:
                     colour = mix(fill.colour3, fill.colour, 0.35)
-                if px % max(cell * 3, 8) < 2:
+                if px % max(cell * 2, 8) < 2:
                     colour = mix(colour, fill.colour3, 0.7)
             elif fill.kind == "pipes":
                 cell = max(4, fill.cells)

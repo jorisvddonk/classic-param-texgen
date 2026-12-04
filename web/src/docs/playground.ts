@@ -1485,10 +1485,12 @@ function mountPlayground(root: HTMLElement) {
     if (state.playing) stop(); else start();
   });
   randomBtn.addEventListener("click", () => {
+    const wasPlaying = state.playing;
     try {
       const manifest = parseManifest(state.source);
       if (!hasSeeds(manifest)) return;
       applySource(JSON.stringify(randomizeSeeds(manifest), null, 2), true);
+      if (wasPlaying) start();
     } catch { /* keep the current source */ }
   });
   tiledBox.addEventListener("change", () => {
@@ -2644,30 +2646,22 @@ function d1Pipe(pal: number[][], random: () => number, id: number, n: number) {
 
 function d1Louver(pal: number[][], random: () => number, id: number, n: number) {
   const base = pal[0], dark = pal[pal.length - 1];
-  const ops: any[] = [
+  return [
     rockPaint({ kind: "vent", colour: rockShade(base, -50), colour2: rockShade(base, 24),
-              colour3: dark, cells: [3, 4, 5, 6, 7, 8, 9, 5, 6, 7][n] }),
-    { grain: { amount: 0.02 + random() * 0.02, seed: id } },
-    { scratches: { count: d1Int(random, 1, 4), length: d1Int(random, 8, 16),
-                   colour: rockShade(base, 30), seed: id } },
-    { relief: { strength: 0.5, angle: 90 } },
-    { tile: { blend: 8 } },
+              colour3: dark, cells: [8, 16, 8, 4, 16, 8, 4, 16, 8, 16][n] }),
+    { rivets: { spacing: [16, 16, 8, 8, 16, 8, 8, 16, 8, 16][n],
+                size: 1, colour: rockShade(base, 40), shadow: dark, seed: id } },
   ];
-  if (n === 8) ops.push({ stains: { count: 2, size: 9, colour: rockShade(dark, 4),
-                                    amount: 0.3, seed: id } });
-  return ops;
 }
 
 function d1Grate(pal: number[][], random: () => number, id: number, n: number) {
   const base = pal[0], dark = pal[pal.length - 1];
   return [
     rockPaint({ kind: "grate", colour: rockShade(base, -46), colour2: rockShade(base, 26),
-              colour3: [16, 18, 22], cells: [3, 4, 5, 6, 7, 8, 9, 5, 6, 7][n] }),
-    { grain: { amount: 0.02 + random() * 0.02, seed: id } },
-    { stains: { count: d1Int(random, 1, 3), size: d1Int(random, 6, 12),
-                colour: rockShade(dark, 4), amount: 0.2 + random() * 0.15, seed: id } },
-    { relief: { strength: 0.45 + random() * 0.15, angle: d1Int(random, 0, 360) } },
-    { tile: { blend: 8 } },
+              colour3: [16, 18, 22],
+              cells: [8, 16, 8, 4, 16, 8, 4, 16, 8, 16][n] }),
+    { rivets: { spacing: [16, 16, 8, 8, 16, 8, 8, 16, 8, 16][n],
+                size: 1, colour: rockShade(base, 40), shadow: dark, seed: id } },
   ];
 }
 
@@ -2829,7 +2823,8 @@ function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n:
       && theme.recipe !== "crater" && theme.recipe !== "lavaRock"
       && theme.recipe !== "fine" && theme.recipe !== "cobble"
       && theme.recipe !== "alienRock" && theme.recipe !== "alienBloom"
-      && theme.recipe !== "jungleRock") {
+      && theme.recipe !== "jungleRock" && theme.recipe !== "grate"
+      && theme.recipe !== "louver") {
     // crystalRgb, fractured and crater are deliberately RGB-leading: quantise the
     // fill directly, exactly as commit 929f18c did, so their multi-hue
     // shading survives.

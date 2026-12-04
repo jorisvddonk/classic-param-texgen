@@ -255,36 +255,36 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "0772b51d44db7294e81bc51a35e80eb79fc7d54c5f56313c257dc2389a7f0488"
+    "3359960560cd0a2821e921f37bf4b47b442a01cdea54c941b5f80ec23a8a8209"
    ],
-   "sha256": "0772b51d44db7294e81bc51a35e80eb79fc7d54c5f56313c257dc2389a7f0488"
+   "sha256": "3359960560cd0a2821e921f37bf4b47b442a01cdea54c941b5f80ec23a8a8209"
   },
   "louver_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "6b476f3b97496c8906794575420171abcbb28765e035309525a6a3baa7d206de"
+    "3359960560cd0a2821e921f37bf4b47b442a01cdea54c941b5f80ec23a8a8209"
    ],
-   "sha256": "6b476f3b97496c8906794575420171abcbb28765e035309525a6a3baa7d206de"
+   "sha256": "3359960560cd0a2821e921f37bf4b47b442a01cdea54c941b5f80ec23a8a8209"
   },
   "grate_1": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "5586f3b34227e52c2f289b7530aebf95a2636515261c72a2b4f2ced298ba73ec"
+    "8919d3c06cc286cc289eaf83b6e27deebf396018917f851091267de8fb351eef"
    ],
-   "sha256": "5586f3b34227e52c2f289b7530aebf95a2636515261c72a2b4f2ced298ba73ec"
+   "sha256": "8919d3c06cc286cc289eaf83b6e27deebf396018917f851091267de8fb351eef"
   },
   "grate_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "0de0e45a2d4f356b1fe2dced0d6118644baf405fd98c1075b7cc659a906616e2"
+    "8919d3c06cc286cc289eaf83b6e27deebf396018917f851091267de8fb351eef"
    ],
-   "sha256": "0de0e45a2d4f356b1fe2dced0d6118644baf405fd98c1075b7cc659a906616e2"
+   "sha256": "8919d3c06cc286cc289eaf83b6e27deebf396018917f851091267de8fb351eef"
   },
   "tread_1": {
    "width": 64,
