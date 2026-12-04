@@ -61,6 +61,7 @@ npm run validate:paletteanim  # palette shift + primitive animations
 npm run validate:tweens       # generic numeric tween paths
 npm run validate:mech         # mech plating, vents, concrete and steel
 npm run validate:rock           # rock rock/metal textures on the generated palette
+npm run validate:jungle           # metal jungle rock on the generated metal default palette
 ```
 
 A pass prints:

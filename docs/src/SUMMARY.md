@@ -3,7 +3,7 @@
 [Introduction](index.md)
 - [Texture lab](playground.md)
 - [Source editor](editor.md)
-- [1880 ideas](examples.md)
+- [1900 ideas](examples.md)
 
 # Tutorials
 

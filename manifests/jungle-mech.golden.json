@@ -1,0 +1,52 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/jungle-mech.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 2,
+  "frames": 24
+ },
+ "textures": {
+  "jungle_mech_1": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "2fec392236e3f33ca1ddb158ecfe301b6f9404f1ae8e30542081e19ef2f8b0a2",
+    "2fec392236e3f33ca1ddb158ecfe301b6f9404f1ae8e30542081e19ef2f8b0a2",
+    "96cac870fb3db2651da875139278db6e89b5b0c0447a0ccfcbb6a9c8ad22961a",
+    "96cac870fb3db2651da875139278db6e89b5b0c0447a0ccfcbb6a9c8ad22961a",
+    "65a776f339cf3402476a5030c460ce907f1859fa9180c9b9c19f721f274ab0c9",
+    "65a776f339cf3402476a5030c460ce907f1859fa9180c9b9c19f721f274ab0c9",
+    "ee7d61eacf077041d4d4d379f3e630f1bb34b1b18fd7ded90f605b06b0fcd034",
+    "ee7d61eacf077041d4d4d379f3e630f1bb34b1b18fd7ded90f605b06b0fcd034",
+    "15741b51aed0e701a21833fbfdfa6f893c5160b00fa8e2f776fc861a67db34ba",
+    "15741b51aed0e701a21833fbfdfa6f893c5160b00fa8e2f776fc861a67db34ba",
+    "444082b566c9e92a32e0375ec4e62e26f60a031a60a6e1a78d2da497ef2da3a1",
+    "a4c974ba385433052e85420d4baf2c1161ac9f053860bb1c9256054e2b37abb0"
+   ],
+   "sha256": "2fdb26134ccfaae583e1bf57df4aa56eb55a9f2276ed0ace0406d7231bcd5ffa"
+  },
+  "jungle_mech_2": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "4148a34c86b74e2986032a13c3bfaf9a6226eadd86f0153eefa846179ec61274",
+    "4148a34c86b74e2986032a13c3bfaf9a6226eadd86f0153eefa846179ec61274",
+    "92af9933d8e53b7ff8dcf259c051b014b0f4e085b0bc6f64976c6bb0f3137eea",
+    "92af9933d8e53b7ff8dcf259c051b014b0f4e085b0bc6f64976c6bb0f3137eea",
+    "b01ae96ccfed899de66e210becec5a16179579c5ce669782360438240dbbbeaf",
+    "7dafaa1221959cb0c4767b4d2f28a86e7f2b792fe8e14faadd0e347e83c309df",
+    "7dafaa1221959cb0c4767b4d2f28a86e7f2b792fe8e14faadd0e347e83c309df",
+    "7834901b307252e97c637af0f68e097ca5c6b7773dcefce28d086b4505656857",
+    "955d94d957dd7ccc2394bff41bde5e0fad5fba960600aca36fea72d2ada94da2",
+    "955d94d957dd7ccc2394bff41bde5e0fad5fba960600aca36fea72d2ada94da2",
+    "1754d7059e25521ad4a6ba0f34071fc179b69423903e2f87dc9d81cb9cc668be",
+    "937bd507ce2ec9176fd0b70ecd96c736d2132ee0d11c7f849f58b7c71dcde3bc"
+   ],
+   "sha256": "e8a979e377a93f5391380941da06ade4b595affc1363f8e1cb06e895b8751f28"
+  }
+ }
+}
