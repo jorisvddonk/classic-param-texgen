@@ -2108,6 +2108,7 @@ function buildMaterialIdeas(startId: number): any[] {
       const isMetal = metal.has(theme.name);
       const isRock = rock.has(theme.name);
       const isFluid = fluid.has(theme.name);
+      const isLava = /lava|magma/i.test(theme.name);
       const isRust = theme.name === "Rusted Metal";
 
       const fillSpec = (kind: string, colour: any, colour2: any) => ({
@@ -2126,7 +2127,7 @@ function buildMaterialIdeas(startId: number): any[] {
 
       // Fluid materials get irregular pools; rock/metal stay as continuous
       // surfaces so they read as sheets, not icons or screens.
-      const patches = isFluid ? int(1, 3) : isRust ? int(1, 2) : 0;
+      const patches = isLava ? 0 : isFluid ? int(1, 3) : isRust ? int(1, 2) : 0;
       for (let p = 0; p < patches; p++) {
         const cx = int(14, 50), cy = int(14, 50);
         const points: [number, number][] = [];
@@ -2294,7 +2295,8 @@ function buildNaturalIdeas(startId: number): any[] {
                  fill: fillSpec(baseKind, random() < 0.35 ? dark : base,
                                 mid, bright) },
       }];
-      const patches = int(1, 2);
+      const isLava = /lava|magma|volcanic|caldera/i.test(theme.name);
+      const patches = isLava ? 0 : int(1, 2);
       for (let p = 0; p < patches; p++) {
         const cx = int(18, 46), cy = int(18, 46);
         const points: [number, number][] = [];
@@ -3154,7 +3156,7 @@ function mountExamples(root: HTMLElement) {
     };
     close.addEventListener("click", dismiss);
     modal.addEventListener("click", event => {
-      if (event.target === modal) dismiss();
+      if (!panel.contains(event.target as Node)) dismiss();
     });
     document.addEventListener("keydown", onKey);
   }
