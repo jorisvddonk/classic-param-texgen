@@ -2110,23 +2110,29 @@
                 150,
                 40
               ],
-              "cells": 10,
-              "contrast": 1.05,
-              "octaves": 4,
-              "roughness": 0.6
+              "cells": 20,
+              "contrast": 0.7,
+              "octaves": 2,
+              "roughness": 0.35
             }
           }
         },
         {
+          "blur": {
+            "radius": 2,
+            "passes": 1
+          }
+        },
+        {
           "warp": {
-            "amount": 3,
-            "scale": 9,
+            "amount": 4,
+            "scale": 12,
             "seed": 3120
           }
         },
         {
           "tile": {
-            "blend": 6
+            "blend": 8
           }
         },
         {
@@ -2163,23 +2169,29 @@
                 150,
                 40
               ],
-              "cells": 11,
-              "contrast": 1.1300000000000001,
-              "octaves": 4,
-              "roughness": 0.6
+              "cells": 22,
+              "contrast": 0.75,
+              "octaves": 2,
+              "roughness": 0.35
             }
           }
         },
         {
+          "blur": {
+            "radius": 2,
+            "passes": 1
+          }
+        },
+        {
           "warp": {
-            "amount": 4,
-            "scale": 9,
+            "amount": 5,
+            "scale": 12,
             "seed": 3121
           }
         },
         {
           "tile": {
-            "blend": 6
+            "blend": 8
           }
         },
         {
@@ -2216,58 +2228,29 @@
                 210,
                 80
               ],
-              "cells": 9,
-              "contrast": 1.0,
-              "octaves": 4,
-              "roughness": 0.6
+              "cells": 24,
+              "contrast": 0.65,
+              "octaves": 2,
+              "roughness": 0.33
             }
           }
         },
         {
-          "paint": {
-            "shape": {
-              "kind": "rect",
-              "rect": [
-                0,
-                0,
-                64,
-                16
-              ]
-            },
-            "fill": {
-              "kind": "damage",
-              "colour": [
-                85,
-                16,
-                0
-              ],
-              "colour2": [
-                178,
-                121,
-                20
-              ],
-              "colour3": [
-                251,
-                239,
-                105
-              ],
-              "cells": 8,
-              "contrast": 1.0,
-              "octaves": 4,
-              "roughness": 0.6
-            }
+          "blur": {
+            "radius": 2,
+            "passes": 1
           }
         },
         {
           "warp": {
-            "amount": 3,
-            "scale": 8,
+            "amount": 5,
+            "scale": 13,
             "seed": 3130
           }
         },
         {
           "tile": {
-            "blend": 6
+            "blend": 8
           }
         },
         {
@@ -2314,58 +2297,29 @@
                 210,
                 80
               ],
-              "cells": 10,
-              "contrast": 1.06,
-              "octaves": 4,
-              "roughness": 0.6
+              "cells": 26,
+              "contrast": 0.7000000000000001,
+              "octaves": 2,
+              "roughness": 0.33
             }
           }
         },
         {
-          "paint": {
-            "shape": {
-              "kind": "rect",
-              "rect": [
-                0,
-                0,
-                64,
-                20
-              ]
-            },
-            "fill": {
-              "kind": "damage",
-              "colour": [
-                85,
-                16,
-                0
-              ],
-              "colour2": [
-                178,
-                121,
-                20
-              ],
-              "colour3": [
-                251,
-                239,
-                105
-              ],
-              "cells": 8,
-              "contrast": 1.0,
-              "octaves": 4,
-              "roughness": 0.6
-            }
+          "blur": {
+            "radius": 3,
+            "passes": 1
           }
         },
         {
           "warp": {
-            "amount": 4,
-            "scale": 8,
+            "amount": 6,
+            "scale": 13,
             "seed": 3131
           }
         },
         {
           "tile": {
-            "blend": 6
+            "blend": 8
           }
         },
         {
@@ -2412,23 +2366,29 @@
                 190,
                 60
               ],
-              "cells": 5,
-              "contrast": 1.0,
-              "octaves": 4,
-              "roughness": 0.6
+              "cells": 14,
+              "contrast": 0.75,
+              "octaves": 2,
+              "roughness": 0.4
             }
           }
         },
         {
+          "blur": {
+            "radius": 1,
+            "passes": 1
+          }
+        },
+        {
           "warp": {
-            "amount": 2,
-            "scale": 6,
+            "amount": 3,
+            "scale": 10,
             "seed": 3140
           }
         },
         {
           "tile": {
-            "blend": 6
+            "blend": 8
           }
         },
         {
@@ -2475,23 +2435,29 @@
                 190,
                 60
               ],
-              "cells": 6,
-              "contrast": 1.08,
-              "octaves": 4,
-              "roughness": 0.6
+              "cells": 16,
+              "contrast": 0.8,
+              "octaves": 2,
+              "roughness": 0.4
             }
           }
         },
         {
+          "blur": {
+            "radius": 2,
+            "passes": 1
+          }
+        },
+        {
           "warp": {
-            "amount": 3,
-            "scale": 6,
+            "amount": 4,
+            "scale": 10,
             "seed": 3141
           }
         },
         {
           "tile": {
-            "blend": 6
+            "blend": 8
           }
         },
         {

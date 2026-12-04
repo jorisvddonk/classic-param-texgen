@@ -2537,10 +2537,11 @@ function d1LavaRock(pal: number[][], random: () => number, id: number, n: number
   const [, , hot] = pal;
   return [
     rockPaint({ kind: "damage", colour: [24, 4, 0], colour2: [166, 89, 12],
-              colour3: hot, cells: 10 + (n % 5),
-              contrast: 1.05 + (n % 3) * 0.08, octaves: 4, roughness: 0.6 }),
-    { warp: { amount: 3 + (n % 3), scale: 9, seed: id } },
-    { tile: { blend: 6 } },
+              colour3: hot, cells: 20 + (n % 5) * 2,
+              contrast: 0.7 + (n % 3) * 0.05, octaves: 2, roughness: 0.35 }),
+    { blur: { radius: 2, passes: 1 } },
+    { warp: { amount: 4 + (n % 3), scale: 12, seed: id } },
+    { tile: { blend: 8 } },
   ];
 }
 
@@ -2548,14 +2549,11 @@ function d1LavaFlow(pal: number[][], random: () => number, id: number, n: number
   const [, , hot] = pal;
   return [
     rockPaint({ kind: "damage", colour: [24, 4, 0], colour2: [166, 89, 12],
-              colour3: hot, cells: 9 + (n % 5),
-              contrast: 1.0 + (n % 3) * 0.06, octaves: 4, roughness: 0.6 }),
-    rockPaint({ kind: "damage", colour: [85, 16, 0], colour2: [178, 121, 20],
-              colour3: [251, 239, 105], cells: 8, contrast: 1.0,
-              octaves: 4, roughness: 0.6 },
-      { kind: "rect", rect: [0, 0, 64, 16 + (n % 3) * 4] }),
-    { warp: { amount: 3 + (n % 3), scale: 8, seed: id } },
-    { tile: { blend: 6 } },
+              colour3: hot, cells: 24 + (n % 4) * 2,
+              contrast: 0.65 + (n % 3) * 0.05, octaves: 2, roughness: 0.33 }),
+    { blur: { radius: 2 + (n % 2), passes: 1 } },
+    { warp: { amount: 5 + (n % 3), scale: 13, seed: id } },
+    { tile: { blend: 8 } },
   ];
 }
 
@@ -2563,10 +2561,11 @@ function d1MagmaPulse(pal: number[][], random: () => number, id: number, n: numb
   const [, , hot] = pal;
   return [
     rockPaint({ kind: "damage", colour: [24, 4, 0], colour2: [166, 89, 12],
-              colour3: hot, cells: 5 + (n % 3),
-              contrast: 1.0 + (n % 3) * 0.08, octaves: 4, roughness: 0.6 }),
-    { warp: { amount: 2 + (n % 3), scale: 6, seed: id } },
-    { tile: { blend: 6 } },
+              colour3: hot, cells: 14 + (n % 4) * 2,
+              contrast: 0.75 + (n % 3) * 0.05, octaves: 2, roughness: 0.4 }),
+    { blur: { radius: 1 + (n % 2), passes: 1 } },
+    { warp: { amount: 3 + (n % 3), scale: 10, seed: id } },
+    { tile: { blend: 8 } },
   ];
 }
 
