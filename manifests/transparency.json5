@@ -1,0 +1,53 @@
+// Per-op colour-key transparency: the top layer's keyed pixels leave the
+// layer underneath visible instead of compositing over it.
+{
+  version: 1,
+  name: "transparency",
+  canvas: { width: 32, height: 32 },
+  palette: { file: "example-palette.256", bits: 6 },
+  textures: {
+    // Black cells of the top checker disappear, revealing the blue checker.
+    keyed: {
+      frames: 1,
+      seed: "keyed-transparency",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "checker", colour: [40, 120, 220],
+                           colour2: [10, 30, 20], cells: 4 } } },
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "checker", colour: [0, 0, 0],
+                           colour2: [240, 80, 40], cells: 3 },
+                   transparent: { colours: [[0, 0, 0]], tolerance: 2 } } },
+      ],
+    },
+    // Dark crust is transparent; only the lit damage pixels are composited.
+    luma: {
+      frames: 1,
+      seed: "luma-transparency",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "gradient", colour: [180, 60, 20],
+                           colour2: [10, 6, 4], angle: 90 } } },
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "damage", colour: [20, 20, 20],
+                           colour2: [160, 160, 160], cells: 6,
+                           contrast: 1.4 },
+                   transparent: { luma: [0, 70] } } },
+      ],
+    },
+    // Inclusive per-channel range keys the dark stripes.
+    ranges: {
+      frames: 1,
+      seed: "range-transparency",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "checker", colour: [30, 140, 90],
+                           colour2: [20, 20, 40], cells: 2 } } },
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "stripes", colour: [20, 10, 5],
+                           colour2: [200, 100, 50], cells: 2 },
+                   transparent: { ranges: [[[0, 0, 0], [40, 20, 10]]] } } },
+      ],
+    },
+  },
+}

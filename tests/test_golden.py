@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CASES = [
     (ROOT / "manifests" / "example.json5", ROOT / "manifests" / "example.golden.json"),
     (ROOT / "manifests" / "misc-slots.json5", ROOT / "manifests" / "misc-slots.golden.json"),
+    (ROOT / "manifests" / "transparency.json5",
+     ROOT / "manifests" / "transparency.golden.json"),
 ]
 
 

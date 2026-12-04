@@ -48,6 +48,34 @@ def test_shape_clips_fill():
     assert frame[8 * 16 + 8] == frame[5 * 16 + 5]
 
 
+def test_transparent_colour_leaves_layers_underneath():
+    background = solid([200, 40, 40])
+    keyed = {"paint": {"shape": {"kind": "whole"},
+                       "fill": {"kind": "flat", "colour": [0, 0, 0]},
+                       "transparent": {"colours": [[0, 0, 0]]}}}
+    opaque = {"paint": {"shape": {"kind": "whole"},
+                        "fill": {"kind": "flat", "colour": [0, 0, 0]},
+                        "transparent": {"colours": [[0, 255, 0]]}}}
+    plain = render(manifest([background]), table())["t"].frames[0]
+    keyed_frame = render(manifest([background, keyed]), table())["t"].frames[0]
+    opaque_frame = render(manifest([background, opaque]), table())["t"].frames[0]
+    assert keyed_frame == plain
+    assert opaque_frame != plain
+
+
+def test_transparent_luma_and_ranges():
+    background = solid([200, 40, 40])
+    dark = {"paint": {"shape": {"kind": "whole"},
+                      "fill": {"kind": "flat", "colour": [10, 10, 10]},
+                      "transparent": {"luma": [0, 40]}}}
+    in_range = {"paint": {"shape": {"kind": "whole"},
+                          "fill": {"kind": "flat", "colour": [20, 10, 5]},
+                          "transparent": {"ranges": [[[0, 0, 0], [40, 20, 10]]]}}}
+    plain = render(manifest([background]), table())["t"].frames[0]
+    assert render(manifest([background, dark]), table())["t"].frames[0] == plain
+    assert render(manifest([background, in_range]), table())["t"].frames[0] == plain
+
+
 def test_alpha_index_is_forced_and_excluded():
     m = manifest([
         solid([255, 255, 255]),

@@ -1,0 +1,39 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/transparency.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 3,
+  "frames": 3
+ },
+ "textures": {
+  "keyed": {
+   "width": 32,
+   "height": 32,
+   "alpha_index": null,
+   "frames": [
+    "7acb17a357eb583aa4c95142d69c38b84145692727a8c3fa695b6bcee5a040fc"
+   ],
+   "sha256": "7acb17a357eb583aa4c95142d69c38b84145692727a8c3fa695b6bcee5a040fc"
+  },
+  "luma": {
+   "width": 32,
+   "height": 32,
+   "alpha_index": null,
+   "frames": [
+    "701f86456c6d5873dea2f1cd4a200ff1b541936e9abcc27b87e2cf12df3edbf5"
+   ],
+   "sha256": "701f86456c6d5873dea2f1cd4a200ff1b541936e9abcc27b87e2cf12df3edbf5"
+  },
+  "ranges": {
+   "width": 32,
+   "height": 32,
+   "alpha_index": null,
+   "frames": [
+    "a964c74375bc0c02c396ec2d1b155e551dfea771c38f8523768685fa6767a095"
+   ],
+   "sha256": "a964c74375bc0c02c396ec2d1b155e551dfea771c38f8523768685fa6767a095"
+  }
+ }
+}

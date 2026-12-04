@@ -5,7 +5,7 @@ import { ColourTable, Field, bevel, bbox, blurEffect, contrast, dither,
          paintFill, paintTrim, seedOf, sharpen, shapeMask, tint,
          vignette, warpEffect, reliefEffect, cracksEffect, veinsEffect,
          erodeEffect, oxideEffect, speckleEffect, facetEffect, shotsEffect,
-         scratchesEffect, stainsEffect, tileEffect,
+         scratchesEffect, stainsEffect, tileEffect, isTransparent,
          paletteShiftIndices, paletteRampEffect, rivetsEffect,
          greebleEffect } from "./core";
 import { paintContent } from "./content";
@@ -58,16 +58,37 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       }
       if (!box) box = bbox(mask, width, height);
       if (box[2] <= box[0]) continue;
-      paintFill(field, mask, paint.fill ?? { kind: "flat" }, box, seed,
+      let layer: Field | null = null;
+      let target = field;
+      if (paint.transparent) {
+        // Paint into a separate buffer; untouched pixels stay at -1 so
+        // borders/content can extend past the shape without covering the
+        // layers underneath.
+        layer = new Field(width, height);
+        layer.rgb.fill(-1);
+        target = layer;
+      }
+      paintFill(target, mask, paint.fill ?? { kind: "flat" }, box, seed,
                 frame, Math.max(1, texture.frames ?? 1), table);
-      if (paint.border) paintBorder(field, mask, paint.border, box);
-      if (paint.trim?.length) paintTrim(field, mask, paint.trim, frame,
+      if (paint.border) paintBorder(target, mask, paint.border, box);
+      if (paint.trim?.length) paintTrim(target, mask, paint.trim, frame,
                                         Math.max(1, texture.frames ?? 1));
       if (paint.content && paint.content.kind !== "none") {
-        field.withMask(mask, () => {
-          paintContent(field, paint.content!, box, frame,
+        target.withMask(mask, () => {
+          paintContent(target, paint.content!, box, frame,
                        Math.max(1, texture.frames ?? 1), seed);
         });
+      }
+      if (layer && paint.transparent) {
+        for (let i = 0; i < layer.rgb.length; i += 3) {
+          if (layer.rgb[i] < 0) continue;
+          if (isTransparent(
+            [layer.rgb[i], layer.rgb[i + 1], layer.rgb[i + 2]],
+            paint.transparent)) continue;
+          field.rgb[i] = layer.rgb[i];
+          field.rgb[i + 1] = layer.rgb[i + 1];
+          field.rgb[i + 2] = layer.rgb[i + 2];
+        }
       }
     } else if ("bevel" in op) {
       bevel(field, op.bevel.strength ?? 0.06, op.bevel.clamp ?? 10,

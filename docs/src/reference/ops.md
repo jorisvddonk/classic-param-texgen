@@ -33,6 +33,31 @@ plus all ten filters on the same base plate.
 | `trim` | no | ordered `in`/`out` colour bands, see [Trims](trims.md) |
 | `content` | no | generated screen content, clipped to the mask |
 | `clip` | no | intersects the mask and becomes the content's layout box |
+| `transparent` | no | colour-keyed pixels leave the layers underneath visible |
+
+### Per-op transparency
+
+Add `transparent` to a paint op and matching pixels are not composited, so
+whatever was painted earlier shows through. This is how you put lava over a
+background and let the dark rock/crust punch holes in it.
+
+```json5
+{ paint: {
+    shape: { kind: "whole" },
+    fill: { kind: "damage", colour: [10, 8, 6], colour2: [220, 120, 40] },
+    transparent: { luma: [0, 45] },   // key out dark pixels
+  } }
+```
+
+| field | effect |
+| --- | --- |
+| `colours` | key pixels within `tolerance` (per channel) of any listed RGB |
+| `ranges` | key pixels inside any inclusive `[low, high]` RGB range |
+| `luma` | key pixels whose luminance is inside `[low, high]` |
+| `tolerance` | per-channel slack for `colours`, default `0` |
+
+At least one of `colours`, `ranges` or `luma` is required. The key applies to
+the whole paint op, including its border, trim and content.
 
 ## `bevel`
 

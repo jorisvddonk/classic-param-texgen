@@ -5,7 +5,7 @@
 // Python integers are arbitrary precision. Both are reproduced explicitly so
 // the port is byte-identical, not just visually close.
 
-import type { Border, Fill, Rect, Shape, Trim } from "./types";
+import type { Border, Fill, Rect, Shape, Transparent, Trim } from "./types";
 
 export type Tri = [number, number, number];
 
@@ -27,6 +27,26 @@ export function clamp(value: number): number {
 
 export function luma(rgb: ArrayLike<number>): number {
   return 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+}
+
+/** True when this pixel should be keyed out of the painted layer. */
+export function isTransparent(rgb: ArrayLike<number>, spec: Transparent): boolean {
+  if (spec.luma != null) {
+    const value = luma(rgb);
+    if (value >= spec.luma[0] && value <= spec.luma[1]) return true;
+  }
+  const tolerance = Math.max(0, spec.tolerance ?? 0);
+  for (const colour of spec.colours ?? []) {
+    if (Math.abs(rgb[0] - colour[0]) <= tolerance
+        && Math.abs(rgb[1] - colour[1]) <= tolerance
+        && Math.abs(rgb[2] - colour[2]) <= tolerance) return true;
+  }
+  for (const [low, high] of spec.ranges ?? []) {
+    if (rgb[0] >= low[0] && rgb[0] <= high[0]
+        && rgb[1] >= low[1] && rgb[1] <= high[1]
+        && rgb[2] >= low[2] && rgb[2] <= high[2]) return true;
+  }
+  return false;
 }
 
 export function mix(a: ArrayLike<number>, b: ArrayLike<number>, t: number): Tri {

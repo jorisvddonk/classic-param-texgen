@@ -180,6 +180,27 @@ class Content(BaseModel):
     phase: float = 0.0
 
 
+class Transparent(BaseModel):
+    """Per-op colour key: matching pixels are not composited.
+
+    A pixel is transparent when it is within `tolerance` of one of
+    `colours`, inside one of the inclusive per-channel `ranges`, or its
+    luminance is inside `luma`. Use this on a paint op to punch its dark
+    rock/crust pixels through to whatever was painted underneath.
+    """
+
+    colours: list[RGB] = Field(default_factory=list)
+    ranges: list[tuple[RGB, RGB]] = Field(default_factory=list)
+    luma: tuple[float, float] | None = None
+    tolerance: int = 0
+
+    @model_validator(mode="after")
+    def _needs_a_key(self) -> "Transparent":
+        if not self.colours and not self.ranges and self.luma is None:
+            raise ValueError("transparent needs colours, ranges or luma")
+        return self
+
+
 class Paint(BaseModel):
     shape: Shape
     fill: Fill = Field(default_factory=Fill)
@@ -188,6 +209,8 @@ class Paint(BaseModel):
     trim: list[Trim] = Field(default_factory=list)
     content: Content | None = None
     clip: Shape | None = None
+    # colour-keyed pixels leave the layers underneath untouched
+    transparent: Transparent | None = None
 
 
 class Bevel(BaseModel):

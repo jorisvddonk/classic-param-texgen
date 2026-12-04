@@ -5,7 +5,27 @@ from __future__ import annotations
 import math
 
 from .field import Field, clamp, luma, mix, rnd
-from .model import Fill, Rect
+from .model import Fill, Rect, Transparent
+
+
+def is_transparent(rgb, spec: Transparent) -> bool:
+    """True when this pixel should be keyed out of the painted layer."""
+    if spec.luma is not None:
+        value = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]
+        if spec.luma[0] <= value <= spec.luma[1]:
+            return True
+    tolerance = max(0, spec.tolerance)
+    for colour in spec.colours:
+        if (abs(rgb[0] - colour[0]) <= tolerance
+                and abs(rgb[1] - colour[1]) <= tolerance
+                and abs(rgb[2] - colour[2]) <= tolerance):
+            return True
+    for low, high in spec.ranges:
+        if (low[0] <= rgb[0] <= high[0]
+                and low[1] <= rgb[1] <= high[1]
+                and low[2] <= rgb[2] <= high[2]):
+            return True
+    return False
 
 
 def profile_colour(stops: list[tuple[float, tuple[int, int, int]]], y: float,

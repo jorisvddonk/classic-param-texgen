@@ -132,6 +132,13 @@ export interface Content {
   phase?: number;
 }
 
+export interface Transparent {
+  colours?: RGB[];
+  ranges?: [RGB, RGB][];
+  luma?: [number, number] | null;
+  tolerance?: number;
+}
+
 export interface Paint {
   shape: Shape;
   fill?: Fill;
@@ -140,6 +147,8 @@ export interface Paint {
   trim?: Trim[];
   content?: Content | null;
   clip?: Shape | null;
+  // colour-keyed pixels leave the layers underneath untouched
+  transparent?: Transparent | null;
 }
 
 export type Op = (
