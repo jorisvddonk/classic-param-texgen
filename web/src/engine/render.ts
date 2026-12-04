@@ -169,7 +169,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
                               op.glow.outfill ?? 0);
       }
       glow(field, op.glow.radius ?? 2, op.glow.amount ?? 0.5,
-           op.glow.colour ?? [120, 180, 255], weights);
+           op.glow.colour ?? [120, 180, 255], weights,
+           op.glow.threshold ?? 110, op.glow.falloff ?? 145);
     } else if ("warp" in op) {
       warpEffect(field, op.warp.amount ?? 4, op.warp.scale ?? 10,
                  op.warp.seed ?? 0);

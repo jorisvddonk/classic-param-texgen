@@ -292,6 +292,9 @@ class Glow(BaseModel):
     outfill: float = 0.0
     grow: int = 0
     feather: int = 0
+    # source brightness cutoff and falloff for the bloom
+    threshold: float = 110.0
+    falloff: float = 145.0
 
 
 class Warp(BaseModel):

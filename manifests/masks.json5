@@ -41,7 +41,8 @@
                                   sample: "live" } } },
         { glow: { radius: 2, amount: 0.8, colour: [255, 180, 60],
                   mask: "live-holes", grow: 1, feather: 1,
-                  infill: 0, outfill: 1 } },
+                  infill: 0, outfill: 1,
+                  threshold: 80, falloff: 120 } },
       ],
     },
     both: {
@@ -57,7 +58,8 @@
                                   sample: "first" } } },
         { glow: { radius: 2, amount: 1.0, colour: [80, 180, 255],
                   mask: "both-holes", grow: 1, feather: 1,
-                  infill: 1.0, outfill: 0.65 } },
+                  infill: 1.0, outfill: 0.65,
+                  threshold: 60, falloff: 100 } },
       ],
     },
     inverted: {

@@ -343,7 +343,7 @@ const AUTO_KEYS = [
   "freq_y", "phase", "offset_x", "offset_y", "seed", "cells", "start",
   "length", "step", "mode", "transparent", "ranges", "luma", "tolerance",
   "as", "sample", "mask", "mask_invert", "grow", "feather",
-  "infill", "outfill",
+  "infill", "outfill", "falloff",
   "rects", "animate", "path", "from", "to", "duration", "delay", "ease",
   "loop", "pingpong", "name",
 ];
@@ -421,7 +421,7 @@ const KEY_POOLS: Record<string, string[]> = {
           "transparent", "mask", "mask_invert"],
   transparent: ["colours", "ranges", "luma", "tolerance", "as", "sample"],
   glow: ["radius", "amount", "colour", "mask", "infill", "outfill",
-         "grow", "feather"],
+         "grow", "feather", "threshold", "falloff"],
   texture: ["frames", "seed", "width", "height", "alpha_index", "guides", "ops",
             "frame_ops", "frame_patches"],
   manifest: ["version", "name", "canvas", "palette", "textures"],
@@ -3135,6 +3135,8 @@ function buildCompositeIdeas(startId: number): any[] {
       const glowRadius = (theme as any).glowRadius ?? 2;
       const glowGrow = (theme as any).glowGrow ?? 1;
       const glowFeather = (theme as any).glowFeather ?? 1;
+      const glowThreshold = (theme as any).glowThreshold ?? 110;
+      const glowFalloff = (theme as any).glowFalloff ?? 145;
       const glowColour = (theme as any).glowFromLava
         ? lava.colour2 : background.bright;
       const glowWeights = theme.name === "Lava Over Rock"
@@ -3169,7 +3171,8 @@ function buildCompositeIdeas(startId: number): any[] {
               { glow: { radius: glowRadius, amount: glowAmount,
                         colour: glowColour, mask: "holes",
                         infill: glowInfill, outfill: glowOutfill,
-                        grow: glowGrow, feather: glowFeather } },
+                        grow: glowGrow, feather: glowFeather,
+                        threshold: glowThreshold, falloff: glowFalloff } },
             ],
           },
         },

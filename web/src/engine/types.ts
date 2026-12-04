@@ -153,6 +153,8 @@ export interface Glow {
   outfill?: number;
   grow?: number;
   feather?: number;
+  threshold?: number;
+  falloff?: number;
 }
 
 export interface Paint {

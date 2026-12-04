@@ -1629,8 +1629,11 @@ export function vignette(field: Field, amount = 0.55, colour: Tri = [0, 0, 0]): 
 }
 
 export function glow(field: Field, radius = 2, amount = 0.5, colour: Tri = [120, 180, 255],
-                     mask: Float32Array | null = null): void {
+                     mask: Float32Array | null = null,
+                     threshold = 110, falloff = 145): void {
   const r = Math.max(1, radius);
+  const cut = threshold;
+  const range = Math.max(1e-6, falloff);
   const src = new Int32Array(field.rgb);
   const w = field.width, h = field.height;
   for (let y = 0; y < h; y++) {
@@ -1641,11 +1644,11 @@ export function glow(field: Field, radius = 2, amount = 0.5, colour: Tri = [120,
         for (let ox = -r; ox <= r; ox++) {
           const xx = Math.min(w - 1, Math.max(0, x + ox));
           const at = (yy * w + xx) * 3;
-          total += Math.max(0, luma([src[at], src[at + 1], src[at + 2]]) - 110);
+          total += Math.max(0, luma([src[at], src[at + 1], src[at + 2]]) - cut);
           count++;
         }
       }
-      let strength = total / count / 145 * amount;
+      let strength = total / count / range * amount;
       if (mask) strength *= mask[y * w + x];
       if (strength > 0) {
         const at = (y * w + x) * 3;

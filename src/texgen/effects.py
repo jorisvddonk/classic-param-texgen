@@ -195,6 +195,8 @@ def vignette(field: Field, spec: Vignette) -> None:
 def glow(field: Field, spec: Glow,
          mask: list[float] | None = None) -> None:
     radius = max(1, spec.radius)
+    threshold = spec.threshold
+    falloff = max(1e-6, spec.falloff)
     source = [list(px) for px in field.rgb]
     w, h = field.width, field.height
     for y in range(h):
@@ -205,9 +207,9 @@ def glow(field: Field, spec: Glow,
                 yy = min(h - 1, max(0, y + oy))
                 for ox in range(-radius, radius + 1):
                     xx = min(w - 1, max(0, x + ox))
-                    total += max(0.0, luma(source[yy * w + xx]) - 110.0)
+                    total += max(0.0, luma(source[yy * w + xx]) - threshold)
                     count += 1
-            strength = total / count / 145.0 * spec.amount
+            strength = total / count / falloff * spec.amount
             if mask is not None:
                 strength *= mask[y * w + x]
             if strength > 0:

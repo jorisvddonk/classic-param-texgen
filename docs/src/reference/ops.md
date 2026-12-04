@@ -95,6 +95,13 @@ falloff within each side:
           grow: 1, feather: 1 } }
 ```
 
+Glow also exposes the bloom tuning that used to be hardcoded:
+
+| field | default | effect |
+| --- | --- | --- |
+| `threshold` | `110` | source luma below this contributes no glow |
+| `falloff` | `145` | luma range above the threshold for full strength; higher is dimmer |
+
 Masks are available to ops after the producer. A `live` mask follows an
 animated key; a `first` mask stays fixed across the animation. Each named mask
 also gets a tab in the editor preview: selecting it splits the view into the
