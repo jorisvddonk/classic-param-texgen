@@ -137,6 +137,20 @@ export interface Transparent {
   ranges?: [RGB, RGB][];
   luma?: [number, number] | null;
   tolerance?: number;
+  /** publish the keyed pixels as a named mask */
+  as?: string | null;
+  /** "first" freezes the mask at frame 0; "live" recomputes per frame */
+  sample?: "live" | "first";
+}
+
+export interface Glow {
+  radius?: number;
+  amount?: number;
+  colour?: RGB;
+  mask?: string | null;
+  mask_invert?: boolean;
+  grow?: number;
+  feather?: number;
 }
 
 export interface Paint {
@@ -149,6 +163,9 @@ export interface Paint {
   clip?: Shape | null;
   // colour-keyed pixels leave the layers underneath untouched
   transparent?: Transparent | null;
+  // intersect this paint op with a named mask
+  mask?: string | null;
+  mask_invert?: boolean;
 }
 
 export type Op = (
@@ -166,7 +183,7 @@ export type Op = (
   | { edges: { threshold?: number; colour?: RGB } }
   | { dither: { levels?: number } }
   | { vignette: { amount?: number; colour?: RGB } }
-  | { glow: { radius?: number; amount?: number; colour?: RGB } }
+  | { glow: Glow }
   | { warp: { amount?: number; scale?: number; seed?: number } }
   | { relief: { strength?: number; angle?: number } }
   | { cracks: { amount?: number; colour?: RGB; cells?: number; seed?: number } }

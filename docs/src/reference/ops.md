@@ -59,6 +59,77 @@ background and let the dark rock/crust punch holes in it.
 At least one of `colours`, `ranges` or `luma` is required. The key applies to
 the whole paint op, including its border, trim and content.
 
+### Named masks
+
+A transparency key can publish its keyed pixels as a named mask:
+
+```json5
+{ paint: {
+    shape: { kind: "whole" },
+    fill: { kind: "damage", … },
+    transparent: { luma: [0, 55], as: "holes", sample: "first" },
+  } }
+```
+
+| field | effect |
+| --- | --- |
+| `as` | name used by later ops |
+| `sample` | `"live"` recomputes each frame; `"first"` freezes its first rendered frame |
+
+Once named, the mask can clip a later paint op:
+
+```json5
+{ paint: { shape: { kind: "whole" }, mask: "holes",
+           fill: { kind: "flat", colour: [255, 180, 60] } } }
+```
+
+or focus an effect. `grow` expands the mask before use, `feather` softens it,
+and `mask_invert` flips it:
+
+```json5
+{ glow: { radius: 2, amount: 0.8, colour: [255, 160, 60],
+          mask: "holes", grow: 1, feather: 1 } }
+```
+
+Masks are available to ops after the producer. A `live` mask follows an
+animated key; a `first` mask stays fixed across the animation.
+
+### Live example: infill glow through stable holes
+
+The lava layer keys out its dark crust once at frame 0 (`sample: "first"`), so
+the holes stay put while the lava pulses. The glow is then masked to those
+holes and feathered, making the crystal underneath catch the light.
+
+<div class="texgen-playground" data-samples="general" data-texture="mask-glow">
+<script type="text/plain" class="texgen-source">
+{
+  canvas: { width: 64, height: 64 },
+  textures: {
+    "mask-glow": {
+      frames: 8,
+      seed: "mask-glow-demo",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "crystal", colour: [4, 16, 26],
+                           colour2: [50, 220, 215], colour3: [4, 44, 54],
+                           cells: 9 } } },
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "damage", colour: [18, 5, 2],
+                           colour2: [255, 150, 30], colour3: [0, 0, 0],
+                           cells: 10, contrast: 1.7, octaves: 3,
+                           roughness: 0.55, speed: 1.2, pulse: 0.75 },
+                   transparent: { luma: [0, 55], as: "holes",
+                                  sample: "first" } } },
+        { glow: { radius: 3, amount: 0.9, colour: [255, 160, 60],
+                  mask: "holes", grow: 1, feather: 1 } },
+        { grain: { amount: 0.02 } },
+      ],
+    },
+  },
+}
+</script>
+</div>
+
 ### Live example: lava over crystal
 
 The background is a faceted teal crystal. The lava layer on top keys out its

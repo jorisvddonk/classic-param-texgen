@@ -76,6 +76,57 @@ def test_transparent_luma_and_ranges():
     assert render(manifest([background, in_range]), table())["t"].frames[0] == plain
 
 
+def mask_table() -> ColourTable:
+    return ColourTable([(0, 0, 0), (50, 0, 0), (0, 50, 0), (0, 0, 63)]
+                       + [(32, 32, 32)] * 252, bits=6)
+
+
+def test_stable_mask_freezes_holes_across_frames():
+    damage = {"kind": "damage", "colour": [20, 5, 2],
+              "colour2": [200, 120, 30], "colour3": [0, 0, 0],
+              "cells": 4, "contrast": 1.6, "pulse": 0.9, "speed": 1.0}
+
+    def hole_counts(sample):
+        ops = [
+            solid([0, 0, 255]),
+            {"paint": {"shape": {"kind": "whole"}, "fill": damage,
+                       "transparent": {"luma": [0, 60], "as": "holes",
+                                       "sample": sample}}},
+        ]
+        frames = render(manifest(ops, frames=4), mask_table())["t"].frames
+        return [sum(1 for value in frame if value == 3) for frame in frames]
+
+    stable = hole_counts("first")
+    live = hole_counts("live")
+    assert len(set(stable)) == 1
+    assert len(set(live)) > 1
+
+
+def test_named_mask_clips_paint_and_can_invert():
+    base = [
+        solid([0, 0, 255]),
+        {"paint": {"shape": {"kind": "whole"},
+                   "fill": {"kind": "checker", "colour": [0, 0, 0],
+                            "colour2": [0, 200, 0], "cells": 4},
+                   "transparent": {"colours": [[0, 0, 0]],
+                                   "as": "holes", "sample": "first"}}},
+    ]
+    clipped = render(manifest(base + [
+        {"paint": {"shape": {"kind": "whole"}, "mask": "holes",
+                   "fill": {"kind": "flat", "colour": [200, 0, 0]}}},
+    ]), mask_table())["t"].frames[0]
+    assert len(clipped) == 256
+    assert sum(1 for value in clipped if value == 1) == 128
+
+    inverted = render(manifest(base + [
+        {"paint": {"shape": {"kind": "whole"}, "mask": "holes",
+                   "mask_invert": True,
+                   "fill": {"kind": "flat", "colour": [200, 0, 0]}}},
+    ]), mask_table())["t"].frames[0]
+    assert sum(1 for value in inverted if value == 1) == 128
+    assert sum(1 for value in inverted if value == 3) == 128
+
+
 def test_alpha_index_is_forced_and_excluded():
     m = manifest([
         solid([255, 255, 255]),

@@ -109,7 +109,8 @@ def create_app(path: str | Path) -> FastAPI:
             "path": str(project.path),
             "text": project.text,
             "hash": project.hash,
-            "value": project.manifest.model_dump(exclude_none=True),
+            "value": project.manifest.model_dump(exclude_none=True,
+                                                 by_alias=True),
         }
 
     @app.get("/api/palette.bin")

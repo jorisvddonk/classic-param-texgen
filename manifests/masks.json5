@@ -1,0 +1,63 @@
+// Named masks from a paint op's transparency key.
+//
+// "stable" freezes the keyed-pixel mask at frame 0 and reuses it across the
+// animation. "live" recomputes it every frame. Masks can clip later paint ops
+// or focus an effect (glow) using grow/feather.
+{
+  version: 1,
+  name: "masks",
+  canvas: { width: 32, height: 32 },
+  palette: { file: "example-palette.256", bits: 6 },
+  textures: {
+    stable: {
+      frames: 4,
+      seed: "stable-mask",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [18, 46, 74] } } },
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "damage", colour: [18, 5, 2],
+                           colour2: [220, 120, 30], colour3: [0, 0, 0],
+                           cells: 6, contrast: 1.6, octaves: 3,
+                           roughness: 0.55, speed: 1.0, pulse: 0.9 },
+                   transparent: { luma: [0, 60], as: "holes",
+                                  sample: "first" } } },
+        { paint: { shape: { kind: "whole" }, mask: "holes",
+                   fill: { kind: "flat", colour: [70, 170, 255] } } },
+      ],
+    },
+    live: {
+      frames: 4,
+      seed: "live-mask",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [8, 16, 30] } } },
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "damage", colour: [18, 5, 2],
+                           colour2: [220, 120, 30], colour3: [0, 0, 0],
+                           cells: 7, contrast: 1.6, octaves: 3,
+                           roughness: 0.55, speed: 1.2, pulse: 0.9 },
+                   transparent: { luma: [0, 55], as: "live-holes",
+                                  sample: "live" } } },
+        { glow: { radius: 2, amount: 0.8, colour: [255, 180, 60],
+                  mask: "live-holes", grow: 1, feather: 1 } },
+      ],
+    },
+    inverted: {
+      frames: 1,
+      seed: "inverted-mask",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [30, 30, 30] } } },
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "checker", colour: [0, 0, 0],
+                           colour2: [180, 40, 40], cells: 5 },
+                   transparent: { colours: [[0, 0, 0]], as: "checker-holes",
+                                  sample: "first" } } },
+        { paint: { shape: { kind: "whole" }, mask: "checker-holes",
+                   mask_invert: true,
+                   fill: { kind: "flat", colour: [40, 140, 220] } } },
+      ],
+    },
+  },
+}

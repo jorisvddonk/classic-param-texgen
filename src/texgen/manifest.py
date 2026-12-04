@@ -33,7 +33,7 @@ def load(path: str | Path) -> Manifest:
 
 def dumps(manifest: Manifest) -> str:
     """Canonical JSON5. Comments in hand-written files are not preserved."""
-    data = manifest.model_dump(exclude_none=True)
+    data = manifest.model_dump(exclude_none=True, by_alias=True)
     return json5.dumps(data, indent=2, sort_keys=False, quote_keys=True,
                        trailing_commas=False) + "\n"
 

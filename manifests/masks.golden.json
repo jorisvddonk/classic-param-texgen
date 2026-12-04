@@ -1,0 +1,45 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/masks.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 3,
+  "frames": 9
+ },
+ "textures": {
+  "stable": {
+   "width": 32,
+   "height": 32,
+   "alpha_index": null,
+   "frames": [
+    "e0793792145f7965492226ec180ecd122e2b7d4019bf7ef3734674681f587e0f",
+    "305e2b7cfabe55b76f53987537c54cc75229caa39b71caf05187ba7c860d63a4",
+    "e0793792145f7965492226ec180ecd122e2b7d4019bf7ef3734674681f587e0f",
+    "a734c96f570feb3a83557cf7468cca5c85edf0d722dd912ff9d62bb867d67334"
+   ],
+   "sha256": "7b541f9844521f93a3471eed4a226b0141e8c6502b3dc98d4f6a49145b9eec19"
+  },
+  "live": {
+   "width": 32,
+   "height": 32,
+   "alpha_index": null,
+   "frames": [
+    "cd51b40bcb9c9f038d552e731656b1f63f62c30d29a2c3cc0cba4db63392a5c4",
+    "aa09961aa07c12706bd429603524451f10c9da46ce9dae9548d0fc07dc8d9071",
+    "472f57c39d7b87de003c7f0773b19a54f8be330a0a7dbf3eda2d37b1b0e6b3a0",
+    "49e3a76136bc4b223cc227f0f7ac8deb0a9a70c0af9b1dfbe376717037bc094c"
+   ],
+   "sha256": "2b52b2d8e738c79fc8fa9b1eff0978165e3be8cd89540c0179b3c04705a034ff"
+  },
+  "inverted": {
+   "width": 32,
+   "height": 32,
+   "alpha_index": null,
+   "frames": [
+    "646c32e380e03ed117fa4127295b75b249192b82a55220ba396eccf4abffaa5e"
+   ],
+   "sha256": "646c32e380e03ed117fa4127295b75b249192b82a55220ba396eccf4abffaa5e"
+  }
+ }
+}

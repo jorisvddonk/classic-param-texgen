@@ -187,12 +187,20 @@ class Transparent(BaseModel):
     `colours`, inside one of the inclusive per-channel `ranges`, or its
     luminance is inside `luma`. Use this on a paint op to punch its dark
     rock/crust pixels through to whatever was painted underneath.
+
+    Set `as` to publish the keyed pixels as a named mask. `sample: "first"`
+    freezes that mask at its first rendered frame and reuses it for every
+    frame; the default `"live"` recomputes it per frame.
     """
+
+    model_config = ConfigDict(populate_by_name=True)
 
     colours: list[RGB] = Field(default_factory=list)
     ranges: list[tuple[RGB, RGB]] = Field(default_factory=list)
     luma: tuple[float, float] | None = None
     tolerance: int = 0
+    as_: str | None = Field(default=None, alias="as")
+    sample: Literal["live", "first"] = "live"
 
     @model_validator(mode="after")
     def _needs_a_key(self) -> "Transparent":
@@ -211,6 +219,9 @@ class Paint(BaseModel):
     clip: Shape | None = None
     # colour-keyed pixels leave the layers underneath untouched
     transparent: Transparent | None = None
+    # intersect this paint op with a named mask
+    mask: str | None = None
+    mask_invert: bool = False
 
 
 class Bevel(BaseModel):
@@ -275,6 +286,10 @@ class Glow(BaseModel):
     radius: int = 2
     amount: float = 0.5
     colour: RGB = (120, 180, 255)
+    mask: str | None = None
+    mask_invert: bool = False
+    grow: int = 0
+    feather: int = 0
 
 
 class Warp(BaseModel):

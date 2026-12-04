@@ -9,7 +9,8 @@ import { ColourTable, Field, bevel, bbox, blurEffect, contrast, dither,
          paletteShiftIndices, paletteRampEffect, rivetsEffect,
          greebleEffect } from "./core";
 import { paintContent } from "./content";
-import type { Manifest, Rect, Rendered, Texture } from "./types";
+import { prepareMask } from "./masks";
+import type { Manifest, Rect, Rendered, Texture, Transparent } from "./types";
 
 function paintAlpha(indices: Uint8Array, rects: Rect[], index: number, width: number): void {
   for (const [x0, y0, x1, y1] of rects) {
@@ -20,13 +21,27 @@ function paintAlpha(indices: Uint8Array, rects: Rect[], index: number, width: nu
   }
 }
 
+function transparencyMask(layer: Field, spec: Transparent,
+                          width: number, height: number): Float32Array {
+  const out = new Float32Array(width * height);
+  for (let i = 0; i < out.length; i++) {
+    const at = i * 3;
+    if (layer.rgb[at] < 0) continue;
+    if (isTransparent([layer.rgb[at], layer.rgb[at + 1], layer.rgb[at + 2]],
+                      spec)) out[i] = 1;
+  }
+  return out;
+}
+
 function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
                    frame: number,
-                   tileCuts: Map<number, [number, number]> = new Map()): Uint8Array {
+                   tileCuts: Map<number, [number, number]> = new Map(),
+                   stableMasks: Map<string, Float32Array> = new Map()): Uint8Array {
   const width = texture.width ?? manifest.canvas.width;
   const height = texture.height ?? manifest.canvas.height;
   const seed = seedOf(texture.seed ?? texture.name);
   const field = new Field(width, height);
+  const currentMasks = new Map<string, Float32Array>();
   let alphaRects: Rect[] | null = null;
   let alphaIndex: number | null = texture.alpha_index ?? null;
   const paletteSpecs: any[] = [];
@@ -56,6 +71,16 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
         mask = combined;
         box = bbox(clip, width, height);
       }
+      if (paint.mask) {
+        const ref = currentMasks.get(paint.mask);
+        if (!ref) throw new Error(`unknown mask ${JSON.stringify(paint.mask)}`);
+        for (let i = 0; i < mask.length; i++) {
+          if (!mask[i]) continue;
+          let on = ref[i] > 0.5;
+          if (paint.mask_invert) on = !on;
+          if (!on) mask[i] = 0;
+        }
+      }
       if (!box) box = bbox(mask, width, height);
       if (box[2] <= box[0]) continue;
       let layer: Field | null = null;
@@ -80,14 +105,29 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
         });
       }
       if (layer && paint.transparent) {
-        for (let i = 0; i < layer.rgb.length; i += 3) {
-          if (layer.rgb[i] < 0) continue;
-          if (isTransparent(
-            [layer.rgb[i], layer.rgb[i + 1], layer.rgb[i + 2]],
-            paint.transparent)) continue;
-          field.rgb[i] = layer.rgb[i];
-          field.rgb[i + 1] = layer.rgb[i + 1];
-          field.rgb[i + 2] = layer.rgb[i + 2];
+        const key = paint.transparent;
+        const name = key.as ?? null;
+        const stable = key.sample === "first" && name !== null;
+        let weights: Float32Array;
+        if (stable) {
+          const saved = stableMasks.get(name!);
+          if (frame === 0 || !saved) {
+            weights = transparencyMask(layer, key, width, height);
+            stableMasks.set(name!, weights);
+          } else {
+            weights = saved;
+          }
+          currentMasks.set(name!, weights);
+        } else {
+          weights = transparencyMask(layer, key, width, height);
+          if (name !== null) currentMasks.set(name, weights);
+        }
+        for (let i = 0; i < weights.length; i++) {
+          if (layer.rgb[i * 3] < 0 || weights[i] > 0.5) continue;
+          const at = i * 3;
+          field.rgb[at] = layer.rgb[at];
+          field.rgb[at + 1] = layer.rgb[at + 1];
+          field.rgb[at + 2] = layer.rgb[at + 2];
         }
       }
     } else if ("bevel" in op) {
@@ -118,8 +158,16 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
     } else if ("vignette" in op) {
       vignette(field, op.vignette.amount ?? 0.55, op.vignette.colour ?? [0, 0, 0]);
     } else if ("glow" in op) {
+      let weights: Float32Array | null = null;
+      if (op.glow.mask) {
+        const ref = currentMasks.get(op.glow.mask);
+        if (!ref) throw new Error(`unknown mask ${JSON.stringify(op.glow.mask)}`);
+        weights = prepareMask(ref, width, height, op.glow.grow ?? 0,
+                              op.glow.feather ?? 0,
+                              op.glow.mask_invert ?? false);
+      }
       glow(field, op.glow.radius ?? 2, op.glow.amount ?? 0.5,
-           op.glow.colour ?? [120, 180, 255]);
+           op.glow.colour ?? [120, 180, 255], weights);
     } else if ("warp" in op) {
       warpEffect(field, op.warp.amount ?? 4, op.warp.scale ?? 10,
                  op.warp.seed ?? 0);
@@ -276,11 +324,13 @@ export function renderTexture(texture: Texture, table: ColourTable,
     frames: [],
   };
   const tileCuts = new Map<number, [number, number]>();
+  const stableMasks = new Map<string, Float32Array>();
   for (let frame = 0; frame < frames; frame++) {
     const tex = texture.animate?.length
       ? JSON.parse(JSON.stringify(texture)) as Texture : texture;
     if (tex.animate?.length) applyTweens(tex, frame);
-    rendered.frames.push(textFrame(tex, table, manifest, frame, tileCuts));
+    rendered.frames.push(textFrame(tex, table, manifest, frame, tileCuts,
+                                   stableMasks));
   }
   return rendered;
 }

@@ -1628,7 +1628,8 @@ export function vignette(field: Field, amount = 0.55, colour: Tri = [0, 0, 0]): 
   }
 }
 
-export function glow(field: Field, radius = 2, amount = 0.5, colour: Tri = [120, 180, 255]): void {
+export function glow(field: Field, radius = 2, amount = 0.5, colour: Tri = [120, 180, 255],
+                     mask: Float32Array | null = null): void {
   const r = Math.max(1, radius);
   const src = new Int32Array(field.rgb);
   const w = field.width, h = field.height;
@@ -1644,7 +1645,8 @@ export function glow(field: Field, radius = 2, amount = 0.5, colour: Tri = [120,
           count++;
         }
       }
-      const strength = total / count / 145 * amount;
+      let strength = total / count / 145 * amount;
+      if (mask) strength *= mask[y * w + x];
       if (strength > 0) {
         const at = (y * w + x) * 3;
         field.rgb[at] = clamp(src[at] + colour[0] * strength);

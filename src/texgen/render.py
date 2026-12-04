@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field as dataclass_field
 
-from . import borders, content, effects, fills, shapes, trims, tweens
+from . import borders, content, effects, fills, masks as mask_ops, shapes, trims, tweens
 from .field import Field, seed_of
 from .model import (AlphaOp, BevelOp, BlurOp, ContrastOp, DitherOp,
                     DuotoneOp, EdgesOp, EmbossOp, GlowOp, GrainOp, LinesOp,
@@ -35,6 +35,18 @@ def quantise(field: Field, table: ColourTable, exclude: int | None = None) -> by
     return bytes(out)
 
 
+def _transparency_mask(layer: Field, spec, width: int,
+                       height: int) -> list[float]:
+    """1.0 for pixels the paint op keys out, 0.0 for composited pixels."""
+    values = [0.0] * (width * height)
+    for index, rgb in enumerate(layer.rgb):
+        if rgb[0] < 0:
+            continue
+        if fills.is_transparent(rgb, spec):
+            values[index] = 1.0
+    return values
+
+
 def render_texture(texture: Texture, table: ColourTable) -> Rendered:
     width = texture.width or 64
     height = texture.height or 64
@@ -42,11 +54,13 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
     result = Rendered(name=texture.name, width=width, height=height,
                       alpha_index=texture.alpha_index)
     tile_cuts: dict[int, tuple[int, int]] = {}
+    stable_masks: dict[str, list[float]] = {}
     for frame in range(texture.frames):
         tex = texture.model_copy(deep=True) if texture.animate else texture
         if tex.animate:
             tweens.apply(tex, frame)
         field = Field(width, height)
+        current_masks: dict[str, list[float]] = {}
         alpha_spec = None
         palette_specs = []
         ramp_specs = []
@@ -67,6 +81,18 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
                     # a clip is also the box content is laid out in, so text
                     # centres on the declared rectangle, not on the mask bbox
                     box = shapes.bbox(clip, width, height)
+                if paint.mask is not None:
+                    ref = current_masks.get(paint.mask)
+                    if ref is None:
+                        raise ValueError(f"unknown mask {paint.mask!r}")
+                    for index, value in enumerate(mask):
+                        if not value:
+                            continue
+                        on = ref[index] > 0.5
+                        if paint.mask_invert:
+                            on = not on
+                        if not on:
+                            mask[index] = 0
                 if box is None:
                     box = shapes.bbox(mask, width, height)
                 if box[2] <= box[0]:
@@ -93,10 +119,23 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
                                       tex.frames, seed)
                 if layer is not None:
                     key = paint.transparent
+                    name = key.as_
+                    stable = key.sample == "first" and name is not None
+                    if stable:
+                        if frame == 0 or name not in stable_masks:
+                            weights = _transparency_mask(layer, key,
+                                                         width, height)
+                            stable_masks[name] = weights
+                        else:
+                            weights = stable_masks[name]
+                        current_masks[name] = weights
+                    else:
+                        weights = _transparency_mask(layer, key,
+                                                     width, height)
+                        if name is not None:
+                            current_masks[name] = weights
                     for index, rgb in enumerate(layer.rgb):
-                        if rgb[0] < 0:
-                            continue
-                        if fills.is_transparent(rgb, key):
+                        if rgb[0] < 0 or weights[index] > 0.5:
                             continue
                         field.rgb[index] = rgb
             elif isinstance(op, BevelOp):
@@ -124,7 +163,15 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
             elif isinstance(op, VignetteOp):
                 effects.vignette(field, op.vignette)
             elif isinstance(op, GlowOp):
-                effects.glow(field, op.glow)
+                weights = None
+                if op.glow.mask is not None:
+                    ref = current_masks.get(op.glow.mask)
+                    if ref is None:
+                        raise ValueError(f"unknown mask {op.glow.mask!r}")
+                    weights = mask_ops.prepare(
+                        ref, width, height, op.glow.grow, op.glow.feather,
+                        op.glow.mask_invert)
+                effects.glow(field, op.glow, weights)
             elif isinstance(op, WarpOp):
                 effects.warp(field, op.warp)
             elif isinstance(op, ReliefOp):
