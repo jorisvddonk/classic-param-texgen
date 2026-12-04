@@ -85,7 +85,9 @@ Once named, the mask can clip a later paint op:
 
 or focus an effect. `infill` and `outfill` are weights for inside and outside
 the mask: `1 / 0` is inside only, `0 / 1` outside only, and `1 / 1` both.
-`grow` expands the mask before use, and `feather` softens it:
+They are gated to the mask boundary, so a large `infill` cannot draw into the
+outfill side. `grow` expands the mask before use, and `feather` softens the
+falloff within each side:
 
 ```json5
 { glow: { radius: 2, amount: 0.8, colour: [255, 160, 60],
