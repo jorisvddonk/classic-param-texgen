@@ -88,6 +88,7 @@ export interface Fill {
   offset_x?: number;
   offset_y?: number;
   seed?: number;
+  mode?: "rgb" | "palette";
   palette?: { start?: number; length?: number; normalize?: boolean; reverse?: boolean };
   palette2?: { start?: number; length?: number; normalize?: boolean; reverse?: boolean };
   split?: number;

@@ -8,7 +8,7 @@ Parameterised generation of classic, palette-indexed game textures.
 > syntax-highlighted JSON, maximize buttons and galleries that render with the
 > real TypeScript engine in your browser. Run `npm --prefix web run
 > docs:playground`, then `mdbook serve docs`, and open the **Texture lab** or
-> the **1870 ideas** vault. Edit JSON, scrub frames, hover pixels, click a card.
+> the **1880 ideas** vault. Edit JSON, scrub frames, hover pixels, click a card.
 
 A manifest (JSON5) describes a palette and a set of textures as ordered ops —
 shapes + fills, borders, layered edge trims, generated screen content, and

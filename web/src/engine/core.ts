@@ -1157,7 +1157,7 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
       } else {
         rgb = colour;
       }
-      if (fill.palette && table) {
+      if (fill.mode === "palette" && fill.palette && table) {
         let ramp: any = fill.palette;
         if (fill.palette2) {
           const maskN = fbm(seed + 991, x, y,

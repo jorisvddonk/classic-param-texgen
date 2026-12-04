@@ -523,7 +523,7 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                 colour = (fill.colour[0] * f, fill.colour[1] * f, fill.colour[2] * f)
             else:
                 colour = fill.colour
-            if fill.palette is not None and table is not None:
+            if fill.mode == "palette" and fill.palette is not None and table is not None:
                 ramp = fill.palette
                 if fill.palette2 is not None:
                     mask_n = _fbm(seed + 991, x, y,

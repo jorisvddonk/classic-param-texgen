@@ -63,7 +63,7 @@ const examples = join(src, "examples.md");
 try {
   const text = await readFile(examples, "utf8");
   if (!text.includes("texgen-examples")) failures.push("examples.md has no 500-idea container");
-  if (!text.includes("1870")) failures.push("examples.md does not advertise 1870 ideas");
+  if (!text.includes("1880")) failures.push("examples.md does not advertise 1880 ideas");
 } catch {
   failures.push("examples.md is missing");
 }

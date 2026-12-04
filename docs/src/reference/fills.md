@@ -48,7 +48,8 @@ Hover any tile for its exact settings.
 ## RGB-leading vs palette-leading
 
 By default a fill paints RGB and the renderer quantises at the end. Set
-`palette` on a fill to make that op palette-leading instead: its luminance is
+`mode: "palette"` plus a `palette` on a fill to make that op palette-leading
+instead: its luminance is
 mapped directly onto a real palette segment, and `palette2` + `split` choose a
 second segment for another region. Because this is per op, a texture can mix
 both styles — for example a palette-leading basalt base with an RGB-leading

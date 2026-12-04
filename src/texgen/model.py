@@ -110,6 +110,7 @@ class Fill(BaseModel):
     offset_y: int = 0
     seed: int = 0
     # palette-leading: map this op's luminance onto one or two palette ramps
+    mode: Literal["rgb", "palette"] = "rgb"
     palette: PaletteRamp | None = None
     palette2: PaletteRamp | None = None
     split: float = 0.5

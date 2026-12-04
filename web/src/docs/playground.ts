@@ -1786,6 +1786,16 @@ const ROCK_THEMES = [
       [[52, 54, 58], [150, 154, 160], [22, 24, 28]],
     ] },
   // Six structurally different metal archetypes.
+  { name: "Prism Rock", recipe: "crystalRgb",
+    adjectives: ["Prism", "Iridescent", "Glass", "Violet", "Amber"],
+    nouns: ["Wall", "Floor"],
+    palettes: [
+      [[40, 48, 58], [150, 170, 190], [18, 22, 30]],
+      [[54, 42, 64], [160, 130, 180], [24, 18, 30]],
+      [[64, 52, 32], [180, 150, 90], [28, 22, 14]],
+      [[36, 58, 50], [110, 180, 150], [16, 28, 24]],
+      [[52, 54, 58], [150, 154, 160], [22, 24, 28]],
+    ] },
   { name: "Hull Plates", recipe: "hull",
     adjectives: ["Hull", "Panel", "Riveted", "Plated", "Sealed"],
     nouns: ["Wall", "Floor"],
@@ -1885,6 +1895,7 @@ const ROCK_RAMPS: Record<string, number[][]> = {
   "Strata Rock": [[165, 11], [189, 19], [85, 11], [141, 11], [48, 32]],
   "Fractured Rock": [[48, 32], [189, 19], [85, 11], [141, 11], [165, 11]],
   "Crystal Rock": [[99, 10], [85, 11], [165, 11], [141, 11], [48, 32]],
+  "Prism Rock": [[99, 10], [85, 11], [165, 11], [141, 11], [48, 32]],
   "Hull Plates": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
   "Pipe Run": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
   "Louver Vent": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
@@ -2402,6 +2413,18 @@ function d1Fractured(pal: number[][], random: () => number, id: number, n: numbe
   return ops;
 }
 
+function d1CrystalRgb(pal: number[][], random: () => number, id: number, n: number) {
+  const [base, mid, dark] = pal;
+  const cells = 9 + (n % 5);
+  return [
+    rockPaint({ kind: "crystal", colour: base, colour2: mid, colour3: dark, cells }),
+    { facet: { cells, strength: 0.5 + (n % 3) * 0.1, seed: id } },
+    { grain: { amount: 0.02, seed: id } },
+    { relief: { strength: 0.4 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    { tile: { blend: 8 } },
+  ];
+}
+
 function d1Crystal(pal: number[][], random: () => number, id: number, n: number) {
   const cells = 12 + (n % 3);
   return [
@@ -2578,6 +2601,7 @@ function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n:
     case "strata": ops = d1Strata(pal, random, id, n); break;
     case "fractured": ops = d1Fractured(pal, random, id, n); break;
     case "crystal": ops = d1Crystal(pal, random, id, n); break;
+    case "crystalRgb": ops = d1CrystalRgb(pal, random, id, n); break;
     case "hull": ops = d1Hull(pal, random, id, n); break;
     case "pipe": ops = d1Pipe(pal, random, id, n); break;
     case "louver": ops = d1Louver(pal, random, id, n); break;
@@ -2593,10 +2617,12 @@ function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n:
   // onto the real rock ramp instead of dithering RGB.
   const firstFill = ops[0]?.paint?.fill;
   if (theme.recipe === "crystal" && firstFill) {
+    firstFill.mode = "palette";
     firstFill.palette = { start: ramp[0], length: ramp[1] };
     firstFill.palette2 = { start: ramp2[0], length: ramp2[1] };
     firstFill.split = 0.5;
   } else if (theme.recipe === "lavaRock" && firstFill) {
+    firstFill.mode = "palette";
     firstFill.palette = { start: ramp[0], length: ramp[1] };
     firstFill.palette2 = { start: 183, length: 12 };
     firstFill.split = 0.7;
@@ -2632,7 +2658,8 @@ function buildRockIdeas(startId: number): any[] {
         textures: { d1: { frames, seed: `${theme.name}-${name}-${id}`, ops } },
       };
       const family = ["fine", "cobble", "crater", "strata",
-                      "fractured", "crystal"].includes(anyTheme.recipe) ? "rock"
+                      "fractured"].includes(anyTheme.recipe) ? "rock"
+        : ["crystal", "crystalRgb"].includes(anyTheme.recipe) ? "crystal"
         : ["lavaRock", "lavaFlow", "magmaPulse"].includes(anyTheme.recipe) ? "lava"
         : "metal";
       ideas.push({ id, name, theme: theme.name,
