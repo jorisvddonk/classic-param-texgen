@@ -408,6 +408,7 @@
 .tg-check input { accent-color: #7fc3ff; margin: 0; }
 
 .tg-main-canvas {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;

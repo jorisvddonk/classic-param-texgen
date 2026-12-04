@@ -62,8 +62,8 @@ function make<T extends HTMLElement>(tag: string, cls?: string, text?: string): 
 
 function drawFrame(canvas: HTMLCanvasElement, rendered: any, table: any, frame: number) {
   const f = Math.max(0, Math.min(frame, rendered.frames.length - 1));
-  canvas.width = rendered.width;
-  canvas.height = rendered.height;
+  if (canvas.width !== rendered.width) canvas.width = rendered.width;
+  if (canvas.height !== rendered.height) canvas.height = rendered.height;
   const ctx = canvas.getContext("2d")!;
   ctx.putImageData(new ImageData(frameRgba(rendered, table, f),
                                  rendered.width, rendered.height), 0, 0);
@@ -74,8 +74,10 @@ function drawPreview(canvas: HTMLCanvasElement, rendered: any, table: any,
   const f = Math.max(0, Math.min(frame, rendered.frames.length - 1));
   const reps = tiled ? 3 : 1;
   const width = rendered.width, height = rendered.height;
-  canvas.width = width * reps;
-  canvas.height = height * reps;
+  // Reassigning width/height resets the bitmap and can reflow a live
+  // preview; only touch them when the texture dimensions really change.
+  if (canvas.width !== width * reps) canvas.width = width * reps;
+  if (canvas.height !== height * reps) canvas.height = height * reps;
   const ctx = canvas.getContext("2d")!;
   const image = new ImageData(frameRgba(rendered, table, f), width, height);
   for (let ty = 0; ty < reps; ty++) {
@@ -967,6 +969,8 @@ function mountPlayground(root: HTMLElement) {
     manifest: null as any,
     lastGood: initial,
   };
+  const isModalPreview = root.classList.contains("tg-modal-playground");
+  let previewFit = "";
 
   // ---- chrome -----------------------------------------------------------
   const header = make("div", "tg-head");
@@ -1333,6 +1337,32 @@ function mountPlayground(root: HTMLElement) {
     }, 110);
   }
 
+  // Pin the modal preview to a whole-number scale of the texture. Letting
+  // CSS size the square from the stage on every layout pass made the image
+  // subtly grow/shrink as controls and labels reflowed.
+  function fitPreview() {
+    if (!isModalPreview || !state.rendered) return;
+    const texture = state.rendered[state.texture!];
+    if (!texture) return;
+    const style = getComputedStyle(stage);
+    const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    const availW = Math.max(16, stage.clientWidth - padX);
+    const availH = Math.max(16, stage.clientHeight - padY);
+    const scale = Math.max(1, Math.floor(Math.min(availW / texture.width,
+                                                  availH / texture.height)));
+    const width = Math.round(texture.width * scale);
+    const height = Math.round(texture.height * scale);
+    const key = `${texture.width}x${texture.height}:${width}x${height}`;
+    if (key === previewFit) return;
+    previewFit = key;
+    checker.style.width = `${width}px`;
+    checker.style.height = `${height}px`;
+  }
+  if (isModalPreview && typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => fitPreview()).observe(stage);
+  }
+
   function renderNow() {
     const started = performance.now();
     try {
@@ -1368,7 +1398,9 @@ function mountPlayground(root: HTMLElement) {
         `${fmtMs(performance.now() - started)} ms`;
 
       state.frame = 0;
+      fitPreview();
       updateFrame();
+      requestAnimationFrame(fitPreview);
       drawStrip(strip, table);
       stop();
     } catch (failure) {
@@ -1471,6 +1503,7 @@ function mountPlayground(root: HTMLElement) {
     document.body.classList.toggle("tg-max-open", on);
     maxBtn.textContent = on ? "⛶ restore" : "⛶ maximize";
     if (on) root.scrollIntoView({ block: "start" });
+    requestAnimationFrame(fitPreview);
   });
 
   document.addEventListener("keydown", event => {
@@ -1485,6 +1518,7 @@ function mountPlayground(root: HTMLElement) {
     state.texture = textureSelect.value;
     state.frame = 0;
     updateFrame();
+    fitPreview();
     if (state.playing) stop();
   });
   frameRange.addEventListener("input", () => {
