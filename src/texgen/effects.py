@@ -448,6 +448,30 @@ def tile(field: Field, spec: Tile) -> None:
                                     for c in range(3)]
 
 
+def palette_ramp(field: Field, spec, table) -> None:
+    """Replace each pixel with a palette entry chosen by its luminance.
+
+    The palette segment is sampled directly, so the texture uses the real
+    rock ramp instead of relying on dithering to fake extra tones.
+    """
+    start = max(0, min(255, spec.start))
+    length = max(1, min(256 - start, spec.length))
+    colours = [table.to_rgb(start + i) for i in range(length)]
+    lums = [0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] for c in colours]
+    bright_first = lums[0] >= lums[-1]
+    source = [0.299 * px[0] + 0.587 * px[1] + 0.114 * px[2]
+              for px in field.rgb]
+    low, high = (min(source), max(source)) if spec.normalize else (0.0, 255.0)
+    span = max(1e-6, high - low)
+    for index, luma in enumerate(source):
+        t = max(0.0, min(1.0, (luma - low) / span))
+        if not bright_first:
+            t = 1.0 - t
+        if spec.reverse:
+            t = 1.0 - t
+        field.rgb[index] = list(colours[int(round(t * (length - 1)))])
+
+
 def palette_shift(indices: bytearray, spec: PaletteShift, frame: int,
                   width: int, height: int) -> None:
     start = max(0, min(255, spec.start))

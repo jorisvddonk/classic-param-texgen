@@ -342,6 +342,15 @@ class Tile(BaseModel):
     blend: int = 8
 
 
+class PaletteRamp(BaseModel):
+    """Map the field's luminance onto a contiguous palette segment."""
+
+    start: int = 0
+    length: int = 16
+    normalize: bool = True
+    reverse: bool = False
+
+
 class Tween(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
@@ -483,6 +492,10 @@ class TileOp(OpBase):
     tile: Tile
 
 
+class PaletteRampOp(OpBase):
+    paletteRamp: PaletteRamp
+
+
 class PaletteShiftOp(OpBase):
     paletteShift: PaletteShift
 
@@ -500,7 +513,7 @@ Op = Annotated[
           TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp, DitherOp,
           VignetteOp, GlowOp, WarpOp, ReliefOp, CracksOp, VeinsOp, ErodeOp,
           OxideOp, SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
-          TileOp, PaletteShiftOp, RivetsOp, GreebleOp],
+          TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp],
     Field(discriminator=None),
 ]
 
@@ -510,8 +523,8 @@ OpUnion = Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp,
                 SharpenOp, TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp,
                 DitherOp, VignetteOp, GlowOp, WarpOp, ReliefOp, CracksOp,
                 VeinsOp, ErodeOp, OxideOp, SpeckleOp, FacetOp, ShotsOp,
-                ScratchesOp, StainsOp, TileOp, PaletteShiftOp, RivetsOp,
-                GreebleOp]
+                ScratchesOp, StainsOp, TileOp, PaletteShiftOp, PaletteRampOp,
+                RivetsOp, GreebleOp]
 
 
 class DetectedLine(BaseModel):

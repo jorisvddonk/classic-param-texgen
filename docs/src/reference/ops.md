@@ -110,6 +110,7 @@ Eight more ops for material work:
 | `rivets` | `{ rivets: { spacing: 12, size: 2 } }` | rows of rivet heads |
 | `greeble` | `{ greeble: { count: 18, size: 5 } }` | small mechanical blocks/details |
 | `tile` | `{ tile: { blend: 8 } }` | wrap-blend onto the quietest cut for a seamless tile |
+| `paletteRamp` | `{ paletteRamp: { start: 48, length: 32 } }` | map luminance onto a real palette segment |
 
 ## Palette shift
 
@@ -123,6 +124,22 @@ by `frame × speed × step × direction`. `mode: "pingpong"` reverses at the end
 Optional `rects` restrict the shift to regions. This is true palette cycling:
 arrange a palette segment as a colour loop and the texture animates without
 repainting any pixels.
+
+## Palette ramp
+
+`paletteRamp` replaces each pixel with a colour sampled from a contiguous
+palette segment `[start, start + length)`, chosen by that pixel's luminance.
+With `normalize` (the default) the field's darkest pixel maps to one end of the
+ramp and the brightest to the other, so a whole texture uses the ramp rather
+than a handful of flat colours. `reverse` flips the direction.
+
+```json5
+{ paletteRamp: { start: 48, length: 32 } }  // the rock grey ramp
+```
+
+This is how the rock batch gets 16–32 real palette tones per surface without
+ordered dithering; pair it with `paletteShift` over the same range for animated
+lava.
 
 ## Tiling
 

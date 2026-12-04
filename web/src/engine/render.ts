@@ -6,7 +6,8 @@ import { ColourTable, Field, bevel, bbox, blurEffect, contrast, dither,
          vignette, warpEffect, reliefEffect, cracksEffect, veinsEffect,
          erodeEffect, oxideEffect, speckleEffect, facetEffect, shotsEffect,
          scratchesEffect, stainsEffect, tileEffect,
-         paletteShiftIndices, rivetsEffect, greebleEffect } from "./core";
+         paletteShiftIndices, paletteRampEffect, rivetsEffect,
+         greebleEffect } from "./core";
 import { paintContent } from "./content";
 import type { Manifest, Rect, Rendered, Texture } from "./types";
 
@@ -28,6 +29,7 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
   let alphaRects: Rect[] | null = null;
   let alphaIndex: number | null = texture.alpha_index ?? null;
   const paletteSpecs: any[] = [];
+  const rampSpecs: any[] = [];
 
   let ops = texture.frame_ops?.[String(frame)];
   if (!ops) {
@@ -139,6 +141,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       tileEffect(field, op.tile.blend ?? 8);
     } else if ("paletteShift" in op) {
       paletteSpecs.push(op.paletteShift);
+    } else if ("paletteRamp" in op) {
+      rampSpecs.push(op.paletteRamp);
     } else if ("rivets" in op) {
       rivetsEffect(field, op.rivets.spacing ?? 12, op.rivets.size ?? 2,
                    op.rivets.colour ?? [150, 150, 145],
@@ -154,6 +158,7 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
     }
   }
 
+  for (const spec of rampSpecs) paletteRampEffect(field, spec, table);
   const indices = new Uint8Array(width * height);
   for (let i = 0; i < indices.length; i++) {
     const base = i * 3;

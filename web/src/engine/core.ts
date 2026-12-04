@@ -1867,6 +1867,40 @@ export function tileEffect(field: Field, blendIn = 8): void {
   }
 }
 
+export function paletteRampEffect(field: Field, spec: any, table: any): void {
+  const start = Math.max(0, Math.min(255, spec.start ?? 0));
+  const length = Math.max(1, Math.min(256 - start, spec.length ?? 16));
+  const colours: Tri[] = [];
+  for (let i = 0; i < length; i++) {
+    const c = table.toRgb(start + i);
+    colours.push([c[0], c[1], c[2]]);
+  }
+  const lums = colours.map((c) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]);
+  const brightFirst = lums[0] >= lums[lums.length - 1];
+  const n = field.width * field.height;
+  const source = new Float64Array(n);
+  let low = Infinity, high = -Infinity;
+  for (let i = 0; i < n; i++) {
+    const at = i * 3;
+    const l = 0.299 * field.rgb[at] + 0.587 * field.rgb[at + 1] + 0.114 * field.rgb[at + 2];
+    source[i] = l;
+    if (l < low) low = l;
+    if (l > high) high = l;
+  }
+  if (!(spec.normalize ?? true)) { low = 0; high = 255; }
+  const span = Math.max(1e-6, high - low);
+  for (let i = 0; i < n; i++) {
+    let t = Math.max(0, Math.min(1, (source[i] - low) / span));
+    if (!brightFirst) t = 1 - t;
+    if (spec.reverse) t = 1 - t;
+    const c = colours[Math.max(0, Math.min(length - 1, pyRound(t * (length - 1))))];
+    const at = i * 3;
+    field.rgb[at] = c[0];
+    field.rgb[at + 1] = c[1];
+    field.rgb[at + 2] = c[2];
+  }
+}
+
 export function paletteShiftIndices(indices: Uint8Array, spec: any,
                                     frame: number, width: number,
                                     height: number): void {

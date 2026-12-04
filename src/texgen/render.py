@@ -11,7 +11,7 @@ from .model import (AlphaOp, BevelOp, BlurOp, ContrastOp, DitherOp,
                     Manifest, PaintOp, SharpenOp, Texture, TintOp, VignetteOp,
                     WarpOp, ReliefOp, CracksOp, VeinsOp, ErodeOp, OxideOp,
                     SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
-                    TileOp, PaletteShiftOp, RivetsOp, GreebleOp)
+                    TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp)
 from .palette import ColourTable
 
 
@@ -48,6 +48,7 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
         field = Field(width, height)
         alpha_spec = None
         palette_specs = []
+        ramp_specs = []
         ops = tex.frame_ops.get(frame)
         if ops is None:
             ops = list(tex.ops)
@@ -136,11 +137,15 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
                 effects.rivets(field, op.rivets)
             elif isinstance(op, GreebleOp):
                 effects.greeble(field, op.greeble)
+            elif isinstance(op, PaletteRampOp):
+                ramp_specs.append(op.paletteRamp)
             elif isinstance(op, AlphaOp):
                 alpha_spec = op.alpha
         exclude = texture.alpha_index
         if alpha_spec is not None:
             exclude = alpha_spec.index
+        for spec in ramp_specs:
+            effects.palette_ramp(field, spec, table)
         indices = bytearray(quantise(field, table, exclude))
         for spec in palette_specs:
             effects.palette_shift(indices, spec, frame, width, height)

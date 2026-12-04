@@ -1878,6 +1878,24 @@ const ROCK_THEMES = [
     ] },
 ];
 
+const ROCK_RAMPS: Record<string, number[][]> = {
+  "Fine Rock": [[48, 32], [85, 11], [165, 11], [99, 10], [48, 32]],
+  "Cobble Rock": [[165, 11], [189, 19], [48, 32], [141, 11], [85, 11]],
+  "Crater Rock": [[183, 25], [189, 19], [85, 11], [141, 11], [48, 32]],
+  "Strata Rock": [[165, 11], [189, 19], [85, 11], [141, 11], [48, 32]],
+  "Fractured Rock": [[48, 32], [189, 19], [85, 11], [141, 11], [165, 11]],
+  "Crystal Rock": [[99, 10], [85, 11], [165, 11], [141, 11], [48, 32]],
+  "Hull Plates": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
+  "Pipe Run": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
+  "Louver Vent": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
+  "Grating": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
+  "Treadplate": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
+  "Rusted Hull": [[189, 19], [165, 11], [183, 25], [165, 11], [189, 19]],
+  "Lava Rock": [[189, 19], [183, 25], [165, 11], [189, 19], [183, 25]],
+  "Lava Flow": [[189, 19], [183, 25], [165, 11], [189, 19], [183, 25]],
+  "Magma Pulse": [[189, 19], [183, 25], [189, 19], [165, 11], [183, 25]],
+};
+
 const ALL_THEMES = [...THEMES, ...MATERIALS, ...NATURAL_THEMES,
                      ...MECH_THEMES, ...SURFACE_THEMES, ...ROCK_THEMES];
 
@@ -2537,8 +2555,6 @@ function d1LavaFlow(pal: number[][], random: () => number, id: number, n: number
               octaves: 4, roughness: 0.6 },
       { kind: "rect", rect: [0, 0, 64, 16 + (n % 3) * 4] }),
     { warp: { amount: 3 + (n % 3), scale: 8, seed: id } },
-    { paletteShift: { start: 165, length: 11, step: 1,
-                      speed: 0.8 + (n % 3) * 0.1, direction: 1, mode: "cycle" } },
     { tile: { blend: 6 } },
   ];
 }
@@ -2550,13 +2566,11 @@ function d1MagmaPulse(pal: number[][], random: () => number, id: number, n: numb
               colour3: hot, cells: 5 + (n % 3),
               contrast: 1.0 + (n % 3) * 0.08, octaves: 4, roughness: 0.6 }),
     { warp: { amount: 2 + (n % 3), scale: 6, seed: id } },
-    { paletteShift: { start: 165, length: 11, step: 1,
-                      speed: 1.0, direction: 1, mode: "cycle" } },
     { tile: { blend: 6 } },
   ];
 }
 
-function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n: number) {
+function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n: number, ramp: number[]) {
   let ops: any[];
   switch (theme.recipe) {
     case "cobble": ops = d1Cobble(pal, random, id, n); break;
@@ -2575,12 +2589,14 @@ function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n:
     case "magmaPulse": ops = d1MagmaPulse(pal, random, id, n); break;
     default: ops = d1Fine(pal, random, id, n); break;
   }
-  // Ordered dithering spreads each flat tone over nearby palette entries, the
-  // way the original 64x64 art used 4x4 dither instead of a handful of flats.
-  const lava = ["lavaRock", "lavaFlow", "magmaPulse"].includes(theme.recipe);
-  const dither = { dither: { levels: lava ? 8 : 20 } };
-  const tileAt = ops.findIndex((op) => "tile" in op);
-  if (tileAt >= 0) ops.splice(tileAt, 0, dither); else ops.push(dither);
+  // The palette itself supplies the tonal depth: map the generated field
+  // onto the real rock ramp instead of dithering RGB.
+  ops.push({ paletteRamp: { start: ramp[0], length: ramp[1] } });
+  if (theme.recipe === "lavaFlow" || theme.recipe === "magmaPulse") {
+    ops.push({ paletteShift: { start: ramp[0], length: ramp[1], step: 1,
+      speed: theme.recipe === "lavaFlow" ? 0.8 + (n % 3) * 0.1 : 1.0,
+      direction: 1, mode: "cycle" } });
+  }
   return ops;
 }
 
@@ -2593,7 +2609,9 @@ function buildRockIdeas(startId: number): any[] {
       const anyTheme = theme as any;
       const pal = anyTheme.palettes[n % anyTheme.palettes.length];
       const name = `${theme.adjectives[n % 5]} ${theme.nouns[Math.floor(n / 5) % 2]}`;
-      const ops = d1Ops(anyTheme, pal, random, id, n);
+      const rampList = ROCK_RAMPS[theme.name] ?? [[48, 32]];
+      const ramp = rampList[n % rampList.length];
+      const ops = d1Ops(anyTheme, pal, random, id, n, ramp);
       const frames = anyTheme.frames > 1 ? anyTheme.frames - (n % 3) * 2 : 1;
       const manifest = {
         canvas: { width: 64, height: 64 },
