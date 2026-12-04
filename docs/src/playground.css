@@ -735,7 +735,7 @@ body.tg-max-open { overflow: hidden; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding: 28px;
   background: #05090ddd;
   backdrop-filter: blur(3px);
 }

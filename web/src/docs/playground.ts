@@ -1719,10 +1719,10 @@ const MATERIALS: MaterialTheme[] = [
     fills: ["rock", "hex", "voronoi"], contents: [], effects: ["emboss", "grain"] },
   { name: "Lava Flow", adjectives: ["Molten", "Lava", "Glowing", "Cracked", "Scorched", "Bright", "Hot", "Radiant"], nouns: ["Flow", "Crust", "River", "Pool", "Fissure"],
     palette: [[20, 4, 2], [190, 50, 8], [255, 190, 60], [70, 12, 4]], shapes: ["blob", "waveplate", "ring"],
-    fills: ["lava", "magma", "plasma"], contents: [], effects: ["glow", "contrast"], animated: true },
+    fills: ["plasma", "noise", "damage"], contents: [], effects: ["glow", "contrast"], animated: true },
   { name: "Magma Crust", adjectives: ["Magma", "Dark", "Crusted", "Glowing", "Veined", "Smouldering", "Jagged", "Deep"], nouns: ["Crust", "Rock", "Field", "Crack", "Basin"],
     palette: [[12, 4, 2], [140, 30, 6], [255, 150, 40], [46, 10, 4]], shapes: ["blob", "diamond", "grid"],
-    fills: ["magma", "lava", "rock"], contents: [], effects: ["glow", "emboss"], animated: true },
+    fills: ["plasma", "noise", "damage"], contents: [], effects: ["glow", "emboss"], animated: true },
   { name: "Toxic Sludge", adjectives: ["Toxic", "Green", "Bubbling", "Slimy", "Acid", "Oozing", "Radioactive", "Sickly"], nouns: ["Sludge", "Pool", "Barrel", "Drain", "Vat"],
     palette: [[4, 12, 4], [40, 130, 24], [180, 240, 60], [14, 40, 10]], shapes: ["blob", "ring", "waveplate"],
     fills: ["water", "swirl", "voronoi"], contents: [], effects: ["glow", "contrast"], animated: true },
@@ -1783,7 +1783,7 @@ const NATURAL_THEMES = [
   { name: "Volcanic Caldera", adjectives: ["Molten", "Ashen", "Cracked", "Glowing", "Black"],
     nouns: ["Caldera", "Fissure"], animated: true,
     palette: [[12, 4, 2], [150, 40, 8], [255, 190, 60], [50, 10, 4]],
-    fills: ["lava", "magma", "rock"] },
+    fills: ["plasma", "noise", "damage"] },
   { name: "Glacier Crevasse", adjectives: ["Frozen", "Blue", "Cracked", "Silent", "Pale"],
     nouns: ["Crevasse", "Icefall"], animated: true,
     palette: [[8, 18, 34], [90, 170, 230], [230, 250, 255], [24, 48, 72]],
@@ -2171,7 +2171,7 @@ function buildMaterialIdeas(startId: number): any[] {
 
       // Bright veins for lava/flesh/ice, dark seams for rock and metal.
       const veinRects: [number, number, number, number][] = [];
-      if (isFluid && random() < 0.75) {
+      if (isFluid && !isLava && random() < 0.75) {
         const veins = int(1, 4);
         const seen = new Set<string>();
         for (let v = 0; v < veins; v++) {
@@ -2313,12 +2313,12 @@ function buildNaturalIdeas(startId: number): any[] {
                          random() < 0.5 ? bright : mid, base),
         } });
       }
-      if (random() < 0.7) {
+      if (!isLava && random() < 0.7) {
         ops.push({ veins: { amount: 0.5 + random() * 0.5,
                             colour: pick([bright, mid]), cells: int(5, 11),
                             seed: id } });
       }
-      if (random() < 0.6) {
+      if (!isLava && random() < 0.6) {
         ops.push({ cracks: { amount: 0.4 + random() * 0.6,
                              colour: dark, cells: int(6, 13), seed: id + 1 } });
       }
@@ -2341,7 +2341,7 @@ function buildNaturalIdeas(startId: number): any[] {
         ops.push({ shots: { count: int(3, 10), size: int(3, 7),
                             colour: dark, rim: mid, seed: id } });
       }
-      if (random() < 0.3) {
+      if (!isLava && random() < 0.3) {
         ops.push({ scratches: { count: int(6, 20), length: int(8, 24),
                                 colour: bright, seed: id } });
       }
@@ -3155,9 +3155,11 @@ function mountExamples(root: HTMLElement) {
       if (event.key === "Escape" && !document.querySelector(".texgen-playground.tg-max")) dismiss();
     };
     close.addEventListener("click", dismiss);
-    modal.addEventListener("click", event => {
+    const outside = (event: Event) => {
       if (!panel.contains(event.target as Node)) dismiss();
-    });
+    };
+    modal.addEventListener("pointerdown", outside);
+    modal.addEventListener("click", outside);
     document.addEventListener("keydown", onKey);
   }
 }
