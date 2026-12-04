@@ -1788,6 +1788,16 @@ const ROCK_THEMES = [
       [[24, 34, 36], [86, 120, 120], [8, 12, 14]],
       [[40, 20, 24], [130, 70, 80], [12, 6, 8]],
     ] },
+  { name: "Alien Bloom", recipe: "alienBloom",
+    adjectives: ["Blooming", "Pulsing", "Veined", "Radiant", "Alien"],
+    nouns: ["Rock", "Wall"], frames: 12,
+    palettes: [
+      [[34, 18, 40], [120, 64, 132], [10, 6, 16]],
+      [[44, 16, 30], [140, 50, 90], [14, 6, 12]],
+      [[28, 20, 48], [90, 80, 150], [8, 6, 18]],
+      [[24, 34, 36], [86, 120, 120], [8, 12, 14]],
+      [[40, 20, 24], [130, 70, 80], [12, 6, 8]],
+    ] },
   { name: "Crystal Rock", recipe: "crystal",
     adjectives: ["Crystal", "Faceted", "Glacial", "Quartz", "Shard"],
     nouns: ["Wall", "Floor"],
@@ -1926,6 +1936,7 @@ const ROCK_RAMPS: Record<string, number[][]> = {
   "Treadplate": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
   "Rusted Hull": [[189, 19], [165, 11], [183, 25], [165, 11], [189, 19]],
   "Alien Rock": [[96, 10], [96, 10], [96, 10], [96, 10], [96, 10]],
+  "Alien Bloom": [[96, 10], [96, 10], [96, 10], [96, 10], [96, 10]],
   "Jungle Rock Slabs": [[141, 11], [141, 11], [141, 11], [141, 11], [141, 11]],
   "Lava Rock": [[183, 12], [183, 12], [183, 12], [183, 12], [183, 12]],
   "Lava Flow": [[183, 12], [183, 12], [183, 12], [183, 12], [183, 12]],
@@ -2601,7 +2612,8 @@ function d1AlienRock(pal: number[][], random: () => number, id: number, n: numbe
               octaves: 3, roughness: 0.55 }),
     { veins: { amount: 0.30 + (n % 4) * 0.07, colour: glow,
                cells: 8 + n, seed: id } },
-    { glow: { radius: 2, amount: 0.40 + (n % 3) * 0.10, colour: glow } },
+    { name: "glow", glow: { radius: 3, amount: 0.50 + (n % 3) * 0.10, colour: glow } },
+    { name: "bg", tint: { colour: glow, amount: 0.10 + (n % 3) * 0.03 } },
     { cracks: { amount: 0.10, colour: [10, 4, 12], cells: 9, seed: id } },
     { relief: { strength: 0.35 + random() * 0.15, angle: d1Int(random, 0, 360) } },
     { tile: { blend: 8 } },
@@ -2617,8 +2629,28 @@ function d1JungleRock(pal: number[][], random: () => number, id: number, n: numb
               octaves: 3, roughness: 0.55 }),
     { veins: { amount: 0.28 + (n % 4) * 0.07, colour: glow,
                cells: 8 + n, seed: id } },
-    { glow: { radius: 2, amount: 0.35 + (n % 3) * 0.10, colour: glow } },
+    { name: "glow", glow: { radius: 3, amount: 0.45 + (n % 3) * 0.10, colour: glow } },
+    { name: "bg", tint: { colour: glow, amount: 0.10 + (n % 3) * 0.03 } },
     { cracks: { amount: 0.10, colour: [6, 10, 4], cells: 9, seed: id } },
+    { relief: { strength: 0.35 + random() * 0.15, angle: d1Int(random, 0, 360) } },
+    { tile: { blend: 8 } },
+  ];
+}
+
+function d1AlienBloom(pal: number[][], random: () => number, id: number, n: number) {
+  const [base, mid] = pal;
+  const glow = [255, 77, 255];
+  return [
+    rockPaint({ kind: "rock", colour: base, colour2: mid, colour3: [12, 6, 16],
+              cells: 8 + (n % 4), contrast: 1.2 + (n % 3) * 0.12,
+              octaves: 3, roughness: 0.55 }),
+    { veins: { amount: 1.00 + (n % 3) * 0.10, colour: glow,
+               cells: 9 + n, seed: id } },
+    { veins: { amount: 0.65 + (n % 3) * 0.08, colour: glow,
+               cells: 11 + n, seed: id + 1 } },
+    { name: "glow", glow: { radius: 4, amount: 0.65 + (n % 3) * 0.10, colour: glow } },
+    { name: "bg", tint: { colour: glow, amount: 0.10 + (n % 3) * 0.03 } },
+    { cracks: { amount: 0.10, colour: [10, 4, 12], cells: 9, seed: id } },
     { relief: { strength: 0.35 + random() * 0.15, angle: d1Int(random, 0, 360) } },
     { tile: { blend: 8 } },
   ];
@@ -2641,6 +2673,7 @@ function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n:
     case "rust": ops = d1Rust(pal, random, id, n); break;
     case "lavaRock": ops = d1LavaRock(pal, random, id, n); break;
     case "alienRock": ops = d1AlienRock(pal, random, id, n); break;
+    case "alienBloom": ops = d1AlienBloom(pal, random, id, n); break;
     case "jungleRock": ops = d1JungleRock(pal, random, id, n); break;
     case "lavaFlow": ops = d1LavaFlow(pal, random, id, n); break;
     case "magmaPulse": ops = d1MagmaPulse(pal, random, id, n); break;
@@ -2657,7 +2690,8 @@ function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n:
   } else if (theme.recipe !== "crystalRgb" && theme.recipe !== "fractured"
       && theme.recipe !== "crater" && theme.recipe !== "lavaRock"
       && theme.recipe !== "fine" && theme.recipe !== "cobble"
-      && theme.recipe !== "alienRock" && theme.recipe !== "jungleRock") {
+      && theme.recipe !== "alienRock" && theme.recipe !== "alienBloom"
+      && theme.recipe !== "jungleRock") {
     // crystalRgb, fractured and crater are deliberately RGB-leading: quantise the
     // fill directly, exactly as commit 929f18c did, so their multi-hue
     // shading survives.
@@ -2669,6 +2703,7 @@ function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n:
       speed: theme.recipe === "lavaFlow" ? 0.8 + (n % 3) * 0.1
         : theme.recipe === "lavaRock" ? 0.7 + (n % 3) * 0.1
         : theme.recipe === "alienRock" ? 0.6 + (n % 3) * 0.1
+        : theme.recipe === "alienBloom" ? 0.7 + (n % 3) * 0.1
         : theme.recipe === "jungleRock" ? 0.55 + (n % 3) * 0.1 : 1.0,
       direction: 1, mode: "reflect" } });
   }
@@ -2689,16 +2724,27 @@ function buildRockIdeas(startId: number): any[] {
       const ramp2 = rampList[(n + 1) % rampList.length];
       const ops = d1Ops(anyTheme, pal, random, id, n, ramp, ramp2);
       const frames = anyTheme.frames > 1 ? anyTheme.frames - (n % 3) * 2 : 1;
+      const pulse = ["alienRock", "alienBloom", "jungleRock"].includes(anyTheme.recipe)
+        ? [
+            { path: "ops.glow.glow.amount", from: anyTheme.recipe === "alienBloom" ? 0.5 : 0.3,
+              to: anyTheme.recipe === "alienBloom" ? 1.1 : 0.8,
+              duration: frames, ease: "sine", pingpong: true },
+            { path: "ops.bg.tint.amount", from: 0.05,
+              to: anyTheme.recipe === "alienBloom" ? 0.24 : 0.18,
+              duration: frames, ease: "sine", pingpong: true },
+          ]
+        : [];
       const manifest = {
         canvas: { width: 64, height: 64 },
         name: `${theme.name} — ${name}`,
         palette: { file: anyTheme.paletteFile ?? "grey-palette.256", bits: 6 },
-        textures: { d1: { frames, seed: `${theme.name}-${name}-${id}`, ops } },
+        textures: { d1: { frames, seed: `${theme.name}-${name}-${id}`, ops,
+                          ...(pulse.length ? { animate: pulse } : {}) } },
       };
       const family = ["fine", "cobble", "crater", "strata",
                       "fractured"].includes(anyTheme.recipe) ? "rock"
         : ["crystal", "crystalRgb"].includes(anyTheme.recipe) ? "crystal"
-        : anyTheme.recipe === "alienRock" ? "alien"
+        : ["alienRock", "alienBloom"].includes(anyTheme.recipe) ? "alien"
         : anyTheme.recipe === "jungleRock" ? "jungle"
         : ["lavaRock", "lavaFlow", "magmaPulse"].includes(anyTheme.recipe) ? "lava"
         : "metal";

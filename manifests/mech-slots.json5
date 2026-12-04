@@ -984,14 +984,26 @@
           }
         },
         {
+          "name": "glow",
           "glow": {
-            "radius": 2,
-            "amount": 0.4,
+            "radius": 3,
+            "amount": 0.5,
             "colour": [
               255,
               77,
               255
             ]
+          }
+        },
+        {
+          "name": "bg",
+          "tint": {
+            "colour": [
+              255,
+              77,
+              255
+            ],
+            "amount": 0.1
           }
         },
         {
@@ -1026,6 +1038,24 @@
             "direction": 1,
             "mode": "reflect"
           }
+        }
+      ],
+      "animate": [
+        {
+          "path": "ops.glow.glow.amount",
+          "from": 0.3,
+          "to": 0.8,
+          "duration": 12,
+          "ease": "sine",
+          "pingpong": true
+        },
+        {
+          "path": "ops.bg.tint.amount",
+          "from": 0.05,
+          "to": 0.18,
+          "duration": 12,
+          "ease": "sine",
+          "pingpong": true
         }
       ]
     },
@@ -1075,14 +1105,26 @@
           }
         },
         {
+          "name": "glow",
           "glow": {
-            "radius": 2,
-            "amount": 0.5,
+            "radius": 3,
+            "amount": 0.6,
             "colour": [
               255,
               77,
               255
             ]
+          }
+        },
+        {
+          "name": "bg",
+          "tint": {
+            "colour": [
+              255,
+              77,
+              255
+            ],
+            "amount": 0.13
           }
         },
         {
@@ -1117,6 +1159,290 @@
             "direction": 1,
             "mode": "reflect"
           }
+        }
+      ],
+      "animate": [
+        {
+          "path": "ops.glow.glow.amount",
+          "from": 0.3,
+          "to": 0.8,
+          "duration": 12,
+          "ease": "sine",
+          "pingpong": true
+        },
+        {
+          "path": "ops.bg.tint.amount",
+          "from": 0.05,
+          "to": 0.18,
+          "duration": 12,
+          "ease": "sine",
+          "pingpong": true
+        }
+      ]
+    },
+    "alienBloom_1": {
+      "frames": 12,
+      "seed": "alienBloom_1",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                34,
+                18,
+                40
+              ],
+              "colour2": [
+                120,
+                64,
+                132
+              ],
+              "colour3": [
+                12,
+                6,
+                16
+              ],
+              "cells": 8,
+              "contrast": 1.2,
+              "octaves": 3,
+              "roughness": 0.55
+            }
+          }
+        },
+        {
+          "veins": {
+            "amount": 1.0,
+            "colour": [
+              255,
+              77,
+              255
+            ],
+            "cells": 9,
+            "seed": 3080
+          }
+        },
+        {
+          "veins": {
+            "amount": 0.65,
+            "colour": [
+              255,
+              77,
+              255
+            ],
+            "cells": 11,
+            "seed": 3081
+          }
+        },
+        {
+          "name": "glow",
+          "glow": {
+            "radius": 4,
+            "amount": 0.65,
+            "colour": [
+              255,
+              77,
+              255
+            ]
+          }
+        },
+        {
+          "name": "bg",
+          "tint": {
+            "colour": [
+              255,
+              77,
+              255
+            ],
+            "amount": 0.1
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.1,
+            "colour": [
+              10,
+              4,
+              12
+            ],
+            "cells": 9,
+            "seed": 3080
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.4237445525357167,
+            "angle": 35
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        },
+        {
+          "paletteShift": {
+            "start": 96,
+            "length": 10,
+            "step": 1,
+            "speed": 0.7,
+            "direction": 1,
+            "mode": "reflect"
+          }
+        }
+      ],
+      "animate": [
+        {
+          "path": "ops.glow.glow.amount",
+          "from": 0.5,
+          "to": 1.1,
+          "duration": 12,
+          "ease": "sine",
+          "pingpong": true
+        },
+        {
+          "path": "ops.bg.tint.amount",
+          "from": 0.05,
+          "to": 0.24,
+          "duration": 12,
+          "ease": "sine",
+          "pingpong": true
+        }
+      ]
+    },
+    "alienBloom_2": {
+      "frames": 12,
+      "seed": "alienBloom_2",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rock",
+              "colour": [
+                34,
+                18,
+                40
+              ],
+              "colour2": [
+                120,
+                64,
+                132
+              ],
+              "colour3": [
+                12,
+                6,
+                16
+              ],
+              "cells": 9,
+              "contrast": 1.3199999999999998,
+              "octaves": 3,
+              "roughness": 0.55
+            }
+          }
+        },
+        {
+          "veins": {
+            "amount": 1.1,
+            "colour": [
+              255,
+              77,
+              255
+            ],
+            "cells": 10,
+            "seed": 3081
+          }
+        },
+        {
+          "veins": {
+            "amount": 0.73,
+            "colour": [
+              255,
+              77,
+              255
+            ],
+            "cells": 12,
+            "seed": 3082
+          }
+        },
+        {
+          "name": "glow",
+          "glow": {
+            "radius": 4,
+            "amount": 0.75,
+            "colour": [
+              255,
+              77,
+              255
+            ]
+          }
+        },
+        {
+          "name": "bg",
+          "tint": {
+            "colour": [
+              255,
+              77,
+              255
+            ],
+            "amount": 0.13
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.1,
+            "colour": [
+              10,
+              4,
+              12
+            ],
+            "cells": 9,
+            "seed": 3081
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.3567875562279037,
+            "angle": 317
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        },
+        {
+          "paletteShift": {
+            "start": 96,
+            "length": 10,
+            "step": 1,
+            "speed": 0.7999999999999999,
+            "direction": 1,
+            "mode": "reflect"
+          }
+        }
+      ],
+      "animate": [
+        {
+          "path": "ops.glow.glow.amount",
+          "from": 0.5,
+          "to": 1.1,
+          "duration": 12,
+          "ease": "sine",
+          "pingpong": true
+        },
+        {
+          "path": "ops.bg.tint.amount",
+          "from": 0.05,
+          "to": 0.24,
+          "duration": 12,
+          "ease": "sine",
+          "pingpong": true
         }
       ]
     },
@@ -1153,8 +1479,8 @@
         },
         {
           "grain": {
-            "amount": 0.02197196369773422,
-            "seed": 3080
+            "amount": 0.03708160480814618,
+            "seed": 3090
           }
         },
         {
@@ -1168,112 +1494,10 @@
             "shape": {
               "kind": "rect",
               "rect": [
-                0,
-                0,
-                31,
-                35
-              ]
-            },
-            "fill": {
-              "kind": "panels",
-              "colour": [
-                84,
-                90,
-                94
-              ],
-              "colour2": [
-                124,
-                130,
-                134
-              ],
-              "colour3": [
-                26,
-                28,
-                32
-              ],
-              "cells": 31
-            },
-            "border": {
-              "width": 1,
-              "style": "bevel",
-              "colour": [
-                86,
-                92,
-                96
-              ],
-              "highlight": [
-                184,
-                190,
-                194
-              ],
-              "shadow": [
-                20,
-                22,
-                26
-              ]
-            }
-          }
-        },
-        {
-          "paint": {
-            "shape": {
-              "kind": "rect",
-              "rect": [
-                33,
+                36,
                 0,
                 64,
-                35
-              ]
-            },
-            "fill": {
-              "kind": "panels",
-              "colour": [
-                84,
-                90,
-                94
-              ],
-              "colour2": [
-                114,
-                120,
-                124
-              ],
-              "colour3": [
-                26,
-                28,
-                32
-              ],
-              "cells": 31
-            },
-            "border": {
-              "width": 1,
-              "style": "bevel",
-              "colour": [
-                86,
-                92,
-                96
-              ],
-              "highlight": [
-                184,
-                190,
-                194
-              ],
-              "shadow": [
-                20,
-                22,
-                26
-              ]
-            }
-          }
-        },
-        {
-          "paint": {
-            "shape": {
-              "kind": "rect",
-              "rect": [
-                0,
-                37,
-                31,
-                64
+                28
               ]
             },
             "fill": {
@@ -1293,58 +1517,7 @@
                 28,
                 32
               ],
-              "cells": 31
-            },
-            "border": {
-              "width": 1,
-              "style": "bevel",
-              "colour": [
-                86,
-                92,
-                96
-              ],
-              "highlight": [
-                184,
-                190,
-                194
-              ],
-              "shadow": [
-                20,
-                22,
-                26
-              ]
-            }
-          }
-        },
-        {
-          "paint": {
-            "shape": {
-              "kind": "rect",
-              "rect": [
-                33,
-                37,
-                64,
-                64
-              ]
-            },
-            "fill": {
-              "kind": "panels",
-              "colour": [
-                84,
-                90,
-                94
-              ],
-              "colour2": [
-                114,
-                120,
-                124
-              ],
-              "colour3": [
-                26,
-                28,
-                32
-              ],
-              "cells": 31
+              "cells": 28
             },
             "border": {
               "width": 1,
@@ -1370,26 +1543,13 @@
         {
           "scratches": {
             "count": 5,
-            "length": 8,
+            "length": 12,
             "colour": [
               166,
               172,
               176
             ],
-            "seed": 3080
-          }
-        },
-        {
-          "stains": {
-            "count": 2,
-            "size": 11,
-            "colour": [
-              32,
-              34,
-              38
-            ],
-            "amount": 0.33551336410661003,
-            "seed": 3080
+            "seed": 3090
           }
         },
         {
@@ -1438,8 +1598,8 @@
         },
         {
           "grain": {
-            "amount": 0.037613300642127215,
-            "seed": 3081
+            "amount": 0.03675445686771668,
+            "seed": 3091
           }
         },
         {
@@ -1455,110 +1615,8 @@
               "rect": [
                 0,
                 0,
-                27,
-                34
-              ]
-            },
-            "fill": {
-              "kind": "vent",
-              "colour": [
-                84,
-                90,
-                94
-              ],
-              "colour2": [
-                124,
-                130,
-                134
-              ],
-              "colour3": [
-                26,
-                28,
-                32
-              ],
-              "cells": 27
-            },
-            "border": {
-              "width": 1,
-              "style": "bevel",
-              "colour": [
-                86,
-                92,
-                96
-              ],
-              "highlight": [
-                184,
-                190,
-                194
-              ],
-              "shadow": [
-                20,
                 22,
-                26
-              ]
-            }
-          }
-        },
-        {
-          "paint": {
-            "shape": {
-              "kind": "rect",
-              "rect": [
-                29,
-                0,
-                64,
-                34
-              ]
-            },
-            "fill": {
-              "kind": "grate",
-              "colour": [
-                84,
-                90,
-                94
-              ],
-              "colour2": [
-                114,
-                120,
-                124
-              ],
-              "colour3": [
-                26,
-                28,
-                32
-              ],
-              "cells": 35
-            },
-            "border": {
-              "width": 1,
-              "style": "bevel",
-              "colour": [
-                86,
-                92,
-                96
-              ],
-              "highlight": [
-                184,
-                190,
-                194
-              ],
-              "shadow": [
-                20,
-                22,
-                26
-              ]
-            }
-          }
-        },
-        {
-          "paint": {
-            "shape": {
-              "kind": "rect",
-              "rect": [
-                0,
-                36,
-                27,
-                64
+                30
               ]
             },
             "fill": {
@@ -1578,7 +1636,58 @@
                 28,
                 32
               ],
-              "cells": 27
+              "cells": 22
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                86,
+                92,
+                96
+              ],
+              "highlight": [
+                184,
+                190,
+                194
+              ],
+              "shadow": [
+                20,
+                22,
+                26
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                24,
+                32,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "panels",
+              "colour": [
+                84,
+                90,
+                94
+              ],
+              "colour2": [
+                146,
+                152,
+                156
+              ],
+              "colour3": [
+                26,
+                28,
+                32
+              ],
+              "cells": 40
             },
             "border": {
               "width": 1,
@@ -1603,14 +1712,27 @@
         },
         {
           "scratches": {
-            "count": 5,
-            "length": 11,
+            "count": 4,
+            "length": 10,
             "colour": [
               166,
               172,
               176
             ],
-            "seed": 3081
+            "seed": 3091
+          }
+        },
+        {
+          "stains": {
+            "count": 2,
+            "size": 11,
+            "colour": [
+              32,
+              34,
+              38
+            ],
+            "amount": 0.3724092858854978,
+            "seed": 3091
           }
         },
         {
@@ -1658,13 +1780,13 @@
         },
         {
           "grain": {
-            "amount": 0.03708160480814618,
-            "seed": 3090
+            "amount": 0.03639213312212135,
+            "seed": 3100
           }
         },
         {
           "relief": {
-            "strength": 0.5640573146630091,
+            "strength": 0.4751747352158467,
             "angle": 90
           }
         },
@@ -1707,19 +1829,19 @@
                 26,
                 30
               ],
-              "cells": 5
+              "cells": 8
             }
           }
         },
         {
           "grain": {
-            "amount": 0.03675445686771668,
-            "seed": 3091
+            "amount": 0.0284324201997158,
+            "seed": 3101
           }
         },
         {
           "relief": {
-            "strength": 0.4512989629964346,
+            "strength": 0.5812840928470472,
             "angle": 90
           }
         },
@@ -1762,26 +1884,26 @@
                 22,
                 26
               ],
-              "cells": 6
+              "cells": 8
             }
           }
         },
         {
           "grain": {
-            "amount": 0.03639213312212135,
-            "seed": 3100
+            "amount": 0.021814476620090787,
+            "seed": 3110
           }
         },
         {
           "scratches": {
             "count": 1,
-            "length": 12,
+            "length": 10,
             "colour": [
               142,
               148,
               152
             ],
-            "seed": 3100
+            "seed": 3110
           }
         },
         {
@@ -1829,26 +1951,26 @@
                 22,
                 26
               ],
-              "cells": 7
+              "cells": 6
             }
           }
         },
         {
           "grain": {
-            "amount": 0.0284324201997158,
-            "seed": 3101
+            "amount": 0.020523013089687694,
+            "seed": 3111
           }
         },
         {
           "scratches": {
-            "count": 4,
-            "length": 12,
+            "count": 1,
+            "length": 16,
             "colour": [
               142,
               148,
               152
             ],
-            "seed": 3101
+            "seed": 3111
           }
         },
         {
@@ -1902,27 +2024,27 @@
         },
         {
           "grain": {
-            "amount": 0.021814476620090787,
-            "seed": 3110
+            "amount": 0.02674367159253766,
+            "seed": 3120
           }
         },
         {
           "stains": {
-            "count": 1,
-            "size": 7,
+            "count": 2,
+            "size": 11,
             "colour": [
               24,
               26,
               30
             ],
-            "amount": 0.2712263840903931,
-            "seed": 3110
+            "amount": 0.33720058550317245,
+            "seed": 3120
           }
         },
         {
           "relief": {
             "strength": 0.5,
-            "angle": 293
+            "angle": 157
           }
         },
         {
@@ -1964,33 +2086,33 @@
                 18,
                 22
               ],
-              "cells": 6
+              "cells": 7
             }
           }
         },
         {
           "grain": {
-            "amount": 0.020523013089687694,
-            "seed": 3111
+            "amount": 0.03977638125246196,
+            "seed": 3121
           }
         },
         {
           "stains": {
-            "count": 1,
-            "size": 11,
+            "count": 2,
+            "size": 7,
             "colour": [
               24,
               26,
               30
             ],
-            "amount": 0.3035716743063919,
-            "seed": 3111
+            "amount": 0.34098669789819247,
+            "seed": 3121
           }
         },
         {
           "relief": {
             "strength": 0.5,
-            "angle": 356
+            "angle": 260
           }
         },
         {
@@ -2033,37 +2155,37 @@
         },
         {
           "grain": {
-            "amount": 0.02674367159253766,
-            "seed": 3120
+            "amount": 0.03522298607370457,
+            "seed": 3130
           }
         },
         {
           "scratches": {
-            "count": 3,
+            "count": 5,
             "length": 17,
             "colour": [
               160,
               166,
               170
             ],
-            "seed": 3120
+            "seed": 3130
           }
         },
         {
           "oxide": {
-            "amount": 0.14146705700211498,
+            "amount": 0.08787825924218381,
             "colour": [
               150,
               74,
               34
             ],
-            "scale": 10,
-            "seed": 3120
+            "scale": 12,
+            "seed": 3130
           }
         },
         {
           "relief": {
-            "strength": 0.938913909966121,
+            "strength": 0.8929389056878974,
             "angle": 45
           }
         },
@@ -2107,37 +2229,37 @@
         },
         {
           "grain": {
-            "amount": 0.03977638125246196,
-            "seed": 3121
+            "amount": 0.039349518646563504,
+            "seed": 3131
           }
         },
         {
           "scratches": {
-            "count": 4,
-            "length": 11,
+            "count": 3,
+            "length": 10,
             "colour": [
               160,
               166,
               170
             ],
-            "seed": 3121
+            "seed": 3131
           }
         },
         {
           "oxide": {
-            "amount": 0.1439911319321283,
+            "amount": 0.10644941708307078,
             "colour": [
               150,
               74,
               34
             ],
             "scale": 11,
-            "seed": 3121
+            "seed": 3131
           }
         },
         {
           "relief": {
-            "strength": 0.8791452417603118,
+            "strength": 0.8222642447378777,
             "angle": 45
           }
         },
@@ -2180,7 +2302,7 @@
                 32,
                 26
               ],
-              "cells": 10,
+              "cells": 6,
               "octaves": 4,
               "roughness": 0.6
             }
@@ -2188,20 +2310,20 @@
         },
         {
           "oxide": {
-            "amount": 0.3522298607370457,
+            "amount": 0.3277927486689516,
             "colour": [
               170,
               78,
               32
             ],
             "scale": 12,
-            "seed": 3130
+            "seed": 3140
           }
         },
         {
           "shots": {
-            "count": 13,
-            "size": 3,
+            "count": 14,
+            "size": 4,
             "colour": [
               34,
               20,
@@ -2212,19 +2334,19 @@
               96,
               56
             ],
-            "seed": 3130
+            "seed": 3140
           }
         },
         {
           "grain": {
-            "amount": 0.0551700793144006,
-            "seed": 3130
+            "amount": 0.05150045023727401,
+            "seed": 3140
           }
         },
         {
           "relief": {
-            "strength": 0.6429389056878974,
-            "angle": 62
+            "strength": 0.6478282949091669,
+            "angle": 343
           }
         },
         {
@@ -2266,7 +2388,7 @@
                 32,
                 26
               ],
-              "cells": 9,
+              "cells": 7,
               "octaves": 4,
               "roughness": 0.6
             }
@@ -2274,20 +2396,20 @@
         },
         {
           "oxide": {
-            "amount": 0.393495186465635,
+            "amount": 0.24313174778278443,
             "colour": [
               170,
               78,
               32
             ],
             "scale": 10,
-            "seed": 3131
+            "seed": 3141
           }
         },
         {
           "shots": {
             "count": 6,
-            "size": 4,
+            "size": 2,
             "colour": [
               34,
               20,
@@ -2298,19 +2420,19 @@
               96,
               56
             ],
-            "seed": 3131
+            "seed": 3141
           }
         },
         {
           "grain": {
-            "amount": 0.05242288959204314,
-            "seed": 3131
+            "amount": 0.040580453645762765,
+            "seed": 3141
           }
         },
         {
           "relief": {
-            "strength": 0.5722642447378777,
-            "angle": 57
+            "strength": 0.6149930006793317,
+            "angle": 322
           }
         },
         {
@@ -2368,7 +2490,7 @@
               40
             ],
             "cells": 7,
-            "seed": 3140
+            "seed": 3150
           }
         },
         {
@@ -2391,13 +2513,13 @@
               5
             ],
             "cells": 8,
-            "seed": 3140
+            "seed": 3150
           }
         },
         {
           "relief": {
-            "strength": 0.30792592729525,
-            "angle": 230
+            "strength": 0.43959317748153803,
+            "angle": 238
           }
         },
         {
@@ -2459,7 +2581,7 @@
               40
             ],
             "cells": 8,
-            "seed": 3141
+            "seed": 3151
           }
         },
         {
@@ -2482,13 +2604,13 @@
               5
             ],
             "cells": 9,
-            "seed": 3141
+            "seed": 3151
           }
         },
         {
           "relief": {
-            "strength": 0.37343016465567724,
-            "angle": 77
+            "strength": 0.30872666980065794,
+            "angle": 353
           }
         },
         {
@@ -2551,7 +2673,7 @@
           "warp": {
             "amount": 5,
             "scale": 13,
-            "seed": 3150
+            "seed": 3160
           }
         },
         {
@@ -2620,7 +2742,7 @@
           "warp": {
             "amount": 6,
             "scale": 13,
-            "seed": 3151
+            "seed": 3161
           }
         },
         {
@@ -2689,7 +2811,7 @@
           "warp": {
             "amount": 3,
             "scale": 10,
-            "seed": 3160
+            "seed": 3170
           }
         },
         {
@@ -2758,7 +2880,7 @@
           "warp": {
             "amount": 4,
             "scale": 10,
-            "seed": 3161
+            "seed": 3171
           }
         },
         {

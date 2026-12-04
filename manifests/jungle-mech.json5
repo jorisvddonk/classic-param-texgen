@@ -56,14 +56,26 @@
           }
         },
         {
+          "name": "glow",
           "glow": {
-            "radius": 2,
-            "amount": 0.35,
+            "radius": 3,
+            "amount": 0.45,
             "colour": [
               190,
               243,
               190
             ]
+          }
+        },
+        {
+          "name": "bg",
+          "tint": {
+            "colour": [
+              190,
+              243,
+              190
+            ],
+            "amount": 0.1
           }
         },
         {
@@ -98,6 +110,24 @@
             "direction": 1,
             "mode": "reflect"
           }
+        }
+      ],
+      "animate": [
+        {
+          "path": "ops.glow.glow.amount",
+          "from": 0.3,
+          "to": 0.8,
+          "duration": 12,
+          "ease": "sine",
+          "pingpong": true
+        },
+        {
+          "path": "ops.bg.tint.amount",
+          "from": 0.05,
+          "to": 0.18,
+          "duration": 12,
+          "ease": "sine",
+          "pingpong": true
         }
       ]
     },
@@ -147,14 +177,26 @@
           }
         },
         {
+          "name": "glow",
           "glow": {
-            "radius": 2,
-            "amount": 0.44999999999999996,
+            "radius": 3,
+            "amount": 0.55,
             "colour": [
               190,
               243,
               190
             ]
+          }
+        },
+        {
+          "name": "bg",
+          "tint": {
+            "colour": [
+              190,
+              243,
+              190
+            ],
+            "amount": 0.13
           }
         },
         {
@@ -189,6 +231,24 @@
             "direction": 1,
             "mode": "reflect"
           }
+        }
+      ],
+      "animate": [
+        {
+          "path": "ops.glow.glow.amount",
+          "from": 0.3,
+          "to": 0.8,
+          "duration": 12,
+          "ease": "sine",
+          "pingpong": true
+        },
+        {
+          "path": "ops.bg.tint.amount",
+          "from": 0.05,
+          "to": 0.18,
+          "duration": 12,
+          "ease": "sine",
+          "pingpong": true
         }
       ]
     }
