@@ -2248,7 +2248,7 @@
       ]
     },
     "lavaRock_1": {
-      "frames": 1,
+      "frames": 12,
       "seed": "lavaRock_1",
       "ops": [
         {
@@ -2257,59 +2257,89 @@
               "kind": "whole"
             },
             "fill": {
-              "kind": "noise",
+              "kind": "rock",
               "colour": [
-                26,
-                24,
-                22
+                36,
+                16,
+                12
               ],
               "colour2": [
-                104,
-                96,
-                88
+                110,
+                52,
+                34
               ],
               "colour3": [
-                255,
-                160,
-                50
+                12,
+                8,
+                7
               ],
-              "cells": 12,
-              "contrast": 0.7,
-              "octaves": 2,
-              "roughness": 0.4,
-              "palette": {
-                "start": 48,
-                "length": 32
-              },
-              "palette2": {
-                "start": 183,
-                "length": 12
-              },
-              "split": 0.7
+              "cells": 6,
+              "contrast": 1.3,
+              "octaves": 4,
+              "roughness": 0.6
             }
           }
         },
         {
-          "blur": {
-            "radius": 3,
-            "passes": 1
+          "veins": {
+            "amount": 0.35,
+            "colour": [
+              255,
+              150,
+              40
+            ],
+            "cells": 7,
+            "seed": 3130
+          }
+        },
+        {
+          "glow": {
+            "radius": 2,
+            "amount": 0.45,
+            "colour": [
+              255,
+              150,
+              40
+            ]
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.08,
+            "colour": [
+              10,
+              6,
+              5
+            ],
+            "cells": 8,
+            "seed": 3130
           }
         },
         {
           "relief": {
-            "strength": 0.5,
-            "angle": 30
+            "strength": 0.4744560173414837,
+            "angle": 274
           }
         },
         {
           "tile": {
-            "blend": 8
+            "blend": 6
+          }
+        },
+        {
+          "paletteShift": {
+            "start": 183,
+            "length": 12,
+            "step": 1,
+            "speed": 0.7,
+            "direction": 1,
+            "mode": "reflect"
           }
         }
       ]
     },
     "lavaRock_2": {
-      "frames": 1,
+      "frames": 12,
       "seed": "lavaRock_2",
       "ops": [
         {
@@ -2318,53 +2348,83 @@
               "kind": "whole"
             },
             "fill": {
-              "kind": "noise",
+              "kind": "rock",
               "colour": [
-                26,
-                24,
-                22
+                36,
+                16,
+                12
               ],
               "colour2": [
-                104,
-                96,
-                88
+                110,
+                52,
+                34
               ],
               "colour3": [
-                255,
-                160,
-                50
+                12,
+                8,
+                7
               ],
-              "cells": 13,
-              "contrast": 0.7,
-              "octaves": 2,
-              "roughness": 0.4,
-              "palette": {
-                "start": 165,
-                "length": 11
-              },
-              "palette2": {
-                "start": 183,
-                "length": 12
-              },
-              "split": 0.7
+              "cells": 7,
+              "contrast": 1.42,
+              "octaves": 4,
+              "roughness": 0.6
             }
           }
         },
         {
-          "blur": {
-            "radius": 3,
-            "passes": 1
+          "veins": {
+            "amount": 0.43,
+            "colour": [
+              255,
+              150,
+              40
+            ],
+            "cells": 8,
+            "seed": 3131
+          }
+        },
+        {
+          "glow": {
+            "radius": 2,
+            "amount": 0.5700000000000001,
+            "colour": [
+              255,
+              150,
+              40
+            ]
+          }
+        },
+        {
+          "cracks": {
+            "amount": 0.12,
+            "colour": [
+              10,
+              6,
+              5
+            ],
+            "cells": 9,
+            "seed": 3131
           }
         },
         {
           "relief": {
-            "strength": 0.5,
-            "angle": 30
+            "strength": 0.42214576157094374,
+            "angle": 349
           }
         },
         {
           "tile": {
-            "blend": 8
+            "blend": 6
+          }
+        },
+        {
+          "paletteShift": {
+            "start": 183,
+            "length": 12,
+            "step": 1,
+            "speed": 0.7999999999999999,
+            "direction": 1,
+            "mode": "reflect"
           }
         }
       ]

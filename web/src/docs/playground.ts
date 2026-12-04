@@ -1858,7 +1858,7 @@ const ROCK_THEMES = [
     ] },
   { name: "Lava Rock", recipe: "lavaRock",
     adjectives: ["Cracked", "Molten", "Glowing", "Scorched", "Volcanic"],
-    nouns: ["Rock", "Wall"], frames: 1,
+    nouns: ["Rock", "Wall"], frames: 12,
     palettes: [
       [[36, 16, 12], [110, 52, 34], [255, 150, 40]],
       [[44, 20, 14], [140, 60, 30], [255, 180, 60]],
@@ -1902,7 +1902,7 @@ const ROCK_RAMPS: Record<string, number[][]> = {
   "Grating": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
   "Treadplate": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
   "Rusted Hull": [[189, 19], [165, 11], [183, 25], [165, 11], [189, 19]],
-  "Lava Rock": [[48, 32], [165, 11], [48, 32], [165, 11], [48, 32]],
+  "Lava Rock": [[183, 12], [183, 12], [183, 12], [183, 12], [183, 12]],
   "Lava Flow": [[183, 12], [183, 12], [183, 12], [183, 12], [183, 12]],
   "Magma Pulse": [[183, 12], [183, 12], [183, 12], [183, 12], [183, 12]],
 };
@@ -2559,13 +2559,17 @@ function d1Rust(pal: number[][], random: () => number, id: number, n: number) {
 }
 
 function d1LavaRock(pal: number[][], random: () => number, id: number, n: number) {
+  const [base, mid, hot] = pal;
   return [
-    rockPaint({ kind: "noise", colour: [26, 24, 22], colour2: [104, 96, 88],
-              colour3: [255, 160, 50], cells: 12 + (n % 4),
-              contrast: 0.7, octaves: 2, roughness: 0.4 }),
-    { blur: { radius: 3, passes: 1 } },
-    { relief: { strength: 0.5, angle: 30 } },
-    { tile: { blend: 8 } },
+    rockPaint({ kind: "rock", colour: base, colour2: mid, colour3: [12, 8, 7],
+              cells: 6 + (n % 4), contrast: 1.3 + (n % 4) * 0.12,
+              octaves: 4, roughness: 0.6 }),
+    { veins: { amount: 0.35 + (n % 5) * 0.08, colour: hot, cells: 7 + n, seed: id } },
+    { glow: { radius: 2, amount: 0.45 + (n % 3) * 0.12, colour: hot } },
+    { cracks: { amount: 0.08 + (n % 4) * 0.04, colour: [10, 6, 5],
+                cells: 8 + (n % 4), seed: id } },
+    { relief: { strength: 0.3 + random() * 0.2, angle: d1Int(random, 0, 360) } },
+    { tile: { blend: 6 } },
   ];
 }
 
@@ -2621,21 +2625,18 @@ function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n:
     firstFill.palette = { start: ramp[0], length: ramp[1] };
     firstFill.palette2 = { start: ramp2[0], length: ramp2[1] };
     firstFill.split = 0.5;
-  } else if (theme.recipe === "lavaRock" && firstFill) {
-    firstFill.mode = "palette";
-    firstFill.palette = { start: ramp[0], length: ramp[1] };
-    firstFill.palette2 = { start: 183, length: 12 };
-    firstFill.split = 0.7;
   } else if (theme.recipe !== "crystalRgb" && theme.recipe !== "fractured"
-      && theme.recipe !== "crater") {
+      && theme.recipe !== "crater" && theme.recipe !== "lavaRock") {
     // crystalRgb, fractured and crater are deliberately RGB-leading: quantise the
     // fill directly, exactly as commit 929f18c did, so their multi-hue
     // shading survives.
     ops.push({ paletteRamp: { start: ramp[0], length: ramp[1] } });
   }
-  if (theme.recipe === "lavaFlow" || theme.recipe === "magmaPulse") {
+  if (theme.recipe === "lavaFlow" || theme.recipe === "magmaPulse"
+      || theme.recipe === "lavaRock") {
     ops.push({ paletteShift: { start: ramp[0], length: ramp[1], step: 1,
-      speed: theme.recipe === "lavaFlow" ? 0.8 + (n % 3) * 0.1 : 1.0,
+      speed: theme.recipe === "lavaFlow" ? 0.8 + (n % 3) * 0.1
+        : theme.recipe === "lavaRock" ? 0.7 + (n % 3) * 0.1 : 1.0,
       direction: 1, mode: "reflect" } });
   }
   return ops;
