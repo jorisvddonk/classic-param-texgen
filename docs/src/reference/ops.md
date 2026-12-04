@@ -59,6 +59,40 @@ background and let the dark rock/crust punch holes in it.
 At least one of `colours`, `ranges` or `luma` is required. The key applies to
 the whole paint op, including its border, trim and content.
 
+### Live example: lava over crystal
+
+The background is a faceted teal crystal. The lava layer on top keys out its
+own dark crust, so the crystal shows through the holes instead of being covered.
+
+<div class="texgen-playground" data-samples="general" data-texture="lava-over-crystal">
+<script type="text/plain" class="texgen-source">
+{
+  canvas: { width: 64, height: 64 },
+  textures: {
+    "lava-over-crystal": {
+      frames: 8,
+      seed: "transparency-demo",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "crystal", colour: [4, 16, 26],
+                           colour2: [50, 220, 215], colour3: [4, 44, 54],
+                           cells: 9 } } },
+        { glow: { radius: 2, amount: 0.45, colour: [80, 240, 230] } },
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "damage", colour: [18, 5, 2],
+                           colour2: [255, 150, 30], colour3: [0, 0, 0],
+                           cells: 10, contrast: 1.7, octaves: 3,
+                           roughness: 0.55, speed: 1.2, pulse: 0.75 },
+                   transparent: { luma: [0, 55] } } },
+        { grain: { amount: 0.02 } },
+        { glow: { radius: 2, amount: 0.35, colour: [255, 160, 60] } },
+      ],
+    },
+  },
+}
+</script>
+</div>
+
 ## `bevel`
 
 ```json5
