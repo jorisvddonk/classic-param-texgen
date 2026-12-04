@@ -3155,11 +3155,15 @@ function mountExamples(root: HTMLElement) {
       if (event.key === "Escape" && !document.querySelector(".texgen-playground.tg-max")) dismiss();
     };
     close.addEventListener("click", dismiss);
-    const outside = (event: Event) => {
-      if (!panel.contains(event.target as Node)) dismiss();
-    };
-    modal.addEventListener("pointerdown", outside);
-    modal.addEventListener("click", outside);
+    modal.addEventListener("click", event => {
+      if (panel.contains(event.target as Node)) return;
+      // Dismiss on the click itself: removing the modal on pointerdown lets
+      // the following click retarget the example card underneath and reopen
+      // the editor immediately.
+      event.preventDefault();
+      event.stopPropagation();
+      dismiss();
+    });
     document.addEventListener("keydown", onKey);
   }
 }
