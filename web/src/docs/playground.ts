@@ -3129,11 +3129,12 @@ function mountExamples(root: HTMLElement) {
   function openIdea(idea: any) {
     const modal = make("div", "tg-modal");
     const panel = make("div", "tg-modal-panel");
+    const backdrop = make("div", "tg-modal-backdrop");
     const bar = make("div", "tg-modal-bar");
     bar.append(make("b", "", idea.name),
                make("span", "", idea.theme + " · " + idea.description));
     const close = make("button", "tg-btn", "✕ close");
-    bar.append(close);
+    bar.append(make("span", "tg-modal-hint", "click outside to close"), close);
     const holder = make("div", "texgen-playground tg-modal-playground");
     const source = make<HTMLScriptElement>("script");
     source.type = "text/plain";
@@ -3141,7 +3142,7 @@ function mountExamples(root: HTMLElement) {
     source.textContent = idea.source;
     holder.append(source);
     panel.append(bar, holder);
-    modal.append(panel);
+    modal.append(backdrop, panel);
     document.body.append(modal);
     document.body.classList.add("tg-modal-open");
     mountPlayground(holder);
@@ -3150,20 +3151,39 @@ function mountExamples(root: HTMLElement) {
       modal.remove();
       document.body.classList.remove("tg-modal-open");
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("click", onDocumentClick, true);
+    };
+    const onDocumentClick = (event: MouseEvent) => {
+      if (panel.contains(event.target as Node)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      dismiss();
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !document.querySelector(".texgen-playground.tg-max")) dismiss();
     };
     close.addEventListener("click", dismiss);
-    modal.addEventListener("click", event => {
-      if (panel.contains(event.target as Node)) return;
-      // Dismiss on the click itself: removing the modal on pointerdown lets
-      // the following click retarget the example card underneath and reopen
-      // the editor immediately.
+    backdrop.addEventListener("click", event => {
       event.preventDefault();
       event.stopPropagation();
       dismiss();
     });
+    const previewPane = holder.querySelector(".tg-preview-pane");
+    const previewStage = holder.querySelector(".tg-stage");
+    const previewCheck = holder.querySelector(".tg-checker");
+    const closeOnPreviewBackground = (event: Event) => {
+      const target = event.target;
+      if (target === previewPane || target === previewStage
+          || target === previewCheck) {
+        event.preventDefault();
+        event.stopPropagation();
+        dismiss();
+      }
+    };
+    previewPane?.addEventListener("click", closeOnPreviewBackground);
+    previewStage?.addEventListener("click", closeOnPreviewBackground);
+    previewCheck?.addEventListener("click", closeOnPreviewBackground);
+    document.addEventListener("click", onDocumentClick, true);
     document.addEventListener("keydown", onKey);
   }
 }

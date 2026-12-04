@@ -740,9 +740,15 @@ body.tg-max-open { overflow: hidden; }
   backdrop-filter: blur(3px);
 }
 
+.tg-modal-backdrop { position: absolute; inset: 0; }
+
+.tg-modal-panel { position: relative; z-index: 1; }
+
+.tg-modal-hint { color: #7f8894; font: 10px var(--tg-mono); margin-left: auto; }
+
 .tg-modal-panel {
-  width: min(1180px, 100%);
-  height: min(94vh, 980px);
+  width: min(1080px, calc(100vw - 96px));
+  height: min(90vh, 920px);
   display: flex;
   flex-direction: column;
   border: 1px solid var(--tg-line-hot);
@@ -809,7 +815,13 @@ body.tg-modal-open { overflow: hidden; }
 @media (max-width: 700px) {
   .tg-ideas { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
   .tg-modal { padding: 0; }
-  .tg-modal-panel { height: 100vh; max-height: 100vh; border-radius: 0; }
+  .tg-modal-backdrop { position: absolute; inset: 0; }
+
+.tg-modal-panel { position: relative; z-index: 1; }
+
+.tg-modal-hint { color: #7f8894; font: 10px var(--tg-mono); margin-left: auto; }
+
+.tg-modal-panel { height: 100vh; max-height: 100vh; border-radius: 0; }
 }
 
 .tg-autocomplete {
