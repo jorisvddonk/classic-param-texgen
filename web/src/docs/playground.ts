@@ -2116,7 +2116,9 @@ function buildMaterialIdeas(startId: number): any[] {
         contrast: isRock ? 0.9 + random() * 1.1 : 1.1 + random() * 2.8,
         scale: 0.6 + random() * 1.8, speed: 0.35 + random() * 1.8,
         // Lava/magma breathe their hot pixels; the crust stays still.
-        ...(isLava ? { pulse: 0.55 + random() * 0.35 } : {}),
+        // Keep this draw-free: consuming an extra random value here shifts
+        // every later effect choice and changes the whole generated surface.
+        ...(isLava ? { pulse: 0.55 + ((id * 17) % 9) * 0.04 } : {}),
       });
       const baseKind = pick(theme.fills);
       const ops: any[] = [{
