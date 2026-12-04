@@ -269,13 +269,19 @@
 .tg-tok-lit { color: #d79bff; }
 .tg-tok-com { color: #5f7387; font-style: italic; }
 .tg-tok-punc { color: #8fa4b8; }
-.tg-tok-kind { font-weight: 700; }
+.tg-tok-kind {
+  font-weight: 800;
+  color: #b4f79b;
+  text-shadow: 0 0 5px #9be38b40;
+}
 .tg-tok-shape-kind { font-style: italic; }
 .tg-tok-mask {
-  font-weight: 700;
+  font-weight: 800;
+  color: #dcf8ff;
   background: #04070b;
-  border-radius: 2px;
-  padding: 0 2px;
+  border-radius: 3px;
+  padding: 0 3px;
+  box-shadow: 0 0 0 1px #2c4358, 0 0 7px #59d7ff2e;
 }
 
 .tg-toolbar {
