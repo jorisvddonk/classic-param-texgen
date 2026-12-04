@@ -49,18 +49,18 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "f26e26eec2d533c60bb5b4593f38bd5b33b15d7422a3c0f5a6a6b219c40df90f"
+    "2d2d321b30af2ef4ceaa50aefff56b8e05cc036999579d44e30ba4026df54c6a"
    ],
-   "sha256": "f26e26eec2d533c60bb5b4593f38bd5b33b15d7422a3c0f5a6a6b219c40df90f"
+   "sha256": "2d2d321b30af2ef4ceaa50aefff56b8e05cc036999579d44e30ba4026df54c6a"
   },
   "crater_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "8802286a3832312092b8bc7ebae93d617f65988408f6fc7c0e4069f4ff465db7"
+    "e5afecdb0b3a98402eda2623a6ee7c9c512078ba570020d1eb3504d529c2233f"
    ],
-   "sha256": "8802286a3832312092b8bc7ebae93d617f65988408f6fc7c0e4069f4ff465db7"
+   "sha256": "e5afecdb0b3a98402eda2623a6ee7c9c512078ba570020d1eb3504d529c2233f"
   },
   "strata_1": {
    "width": 64,
@@ -85,18 +85,18 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "d6641f7a462483ba569446d4c4799718e14e86a67bd0b586c2d8032d3085e45a"
+    "283d98377bc81f045c9af323243a5312884d77836e897b79c8516445dcbb7bd4"
    ],
-   "sha256": "d6641f7a462483ba569446d4c4799718e14e86a67bd0b586c2d8032d3085e45a"
+   "sha256": "283d98377bc81f045c9af323243a5312884d77836e897b79c8516445dcbb7bd4"
   },
   "fractured_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "8b2e4aa167942268e4d29765632d04eef32f1d7d1659219a4b86fb1e895553a5"
+    "149167e9221e4996377131c3548c1871e46fc73bed510ebd9bfa57e9163b0ba0"
    ],
-   "sha256": "8b2e4aa167942268e4d29765632d04eef32f1d7d1659219a4b86fb1e895553a5"
+   "sha256": "149167e9221e4996377131c3548c1871e46fc73bed510ebd9bfa57e9163b0ba0"
   },
   "crystal_1": {
    "width": 64,

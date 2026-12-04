@@ -2626,10 +2626,11 @@ function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n:
     firstFill.palette = { start: ramp[0], length: ramp[1] };
     firstFill.palette2 = { start: 183, length: 12 };
     firstFill.split = 0.7;
-  } else if (theme.recipe !== "crystalRgb") {
-    // crystalRgb is deliberately RGB-leading: quantise the crystal fill
-    // directly, exactly as commit 929f18c did, so its brown/gold facets
-    // and multi-hue shading survive.
+  } else if (theme.recipe !== "crystalRgb" && theme.recipe !== "fractured"
+      && theme.recipe !== "crater") {
+    // crystalRgb, fractured and crater are deliberately RGB-leading: quantise the
+    // fill directly, exactly as commit 929f18c did, so their multi-hue
+    // shading survives.
     ops.push({ paletteRamp: { start: ramp[0], length: ramp[1] } });
   }
   if (theme.recipe === "lavaFlow" || theme.recipe === "magmaPulse") {

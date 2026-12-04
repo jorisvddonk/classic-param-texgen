@@ -378,12 +378,6 @@
           "tile": {
             "blend": 8
           }
-        },
-        {
-          "paletteRamp": {
-            "start": 183,
-            "length": 25
-          }
         }
       ]
     },
@@ -452,12 +446,6 @@
         {
           "tile": {
             "blend": 8
-          }
-        },
-        {
-          "paletteRamp": {
-            "start": 189,
-            "length": 19
           }
         }
       ]
@@ -675,12 +663,6 @@
           "tile": {
             "blend": 8
           }
-        },
-        {
-          "paletteRamp": {
-            "start": 48,
-            "length": 32
-          }
         }
       ]
     },
@@ -756,12 +738,6 @@
         {
           "tile": {
             "blend": 8
-          }
-        },
-        {
-          "paletteRamp": {
-            "start": 189,
-            "length": 19
           }
         }
       ]
