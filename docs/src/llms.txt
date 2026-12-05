@@ -1,0 +1,140 @@
+# classic-param-texgen
+
+> A deterministic, palette-indexed texture generator. You describe a texture
+> in a JSON5 manifest of ordered ops, and the same engine renders it in Python
+> and TypeScript byte for byte.
+
+This file is the compact machine-readable entry point. Human docs are served
+at /book/ (for example http://127.0.0.1:8770/book/).
+
+## Start here
+
+- AI/LLM guide: /book/ai.html
+- Full docs: /book/
+- Examples gallery (1930 manifests): /book/examples.html
+- JSON Schema: /api/schema
+- Source models: src/texgen/model.py
+- TypeScript types: web/src/engine/types.ts
+
+## Minimal manifest
+
+```json5
+{
+  version: 1,
+  canvas: { width: 64, height: 64 },
+  palette: { file: "grey-palette.256", bits: 6 },
+  textures: {
+    panel: {
+      frames: 1,
+      seed: "panel",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [12, 13, 10] } } },
+        { paint: { shape: { kind: "chamfer", rect: [8, 8, 56, 56], corner: 6 },
+                   fill: { kind: "metal", colour: [38, 42, 46],
+                           colour2: [150, 158, 164], cells: 5 },
+                   border: { width: 2, style: "raised" } } },
+        { grain: { amount: 0.015 } },
+      ],
+    },
+  },
+}
+```
+
+Rect coordinates are `[x0, y0, x1, y1]`, with x1/y1 exclusive. Output is
+palette indices; `alpha_index` optionally marks one index transparent. The
+same manifest and seed always produce the same bytes.
+
+## Commands
+
+```sh
+texgen render panel.json5 --out out --png   # frames + PNG previews
+texgen serve panel.json5 --port 8770        # editor + API
+texgen schema                               # JSON Schema
+```
+
+Validation: `tools/render_hashes.py manifest.json5 manifest.golden.json`, then
+`npm run validate:<name>` in web/ and `pytest`.
+
+## Op keys
+
+- paint: shape + fill, optional border, trim, content, clip, transparent, mask
+- bevel, lines, grain, alpha
+- blur, sharpen, tint, duotone, contrast, emboss, edges, dither, vignette, glow
+- warp, relief, cracks, veins, erode, oxide, speckle, facet, shots, scratches,
+  stains, rivets, greeble, tile
+- paletteRamp, paletteShift
+
+## Paint
+
+```json5
+{ paint: {
+    shape: { kind: "rect", rect: [8, 8, 56, 56] },
+    fill: { kind: "rock", colour: [18, 16, 14],
+            colour2: [96, 88, 76], cells: 8 },
+    border: { width: 2, style: "raised" },
+    trim: [{ side: "in", size: 2, colour: [70, 4, 6] }],
+    content: { kind: "chart", ink: [150, 110, 210] },
+    clip: { kind: "rect", rect: [0, 0, 64, 64] },
+    mask: "holes",
+  } }
+```
+
+Shapes include whole, rect, chamfer, round, ellipse, ring, polygon, mask,
+regular, star, gear, cross, capsule, arch, diamond, triangle, hexagon,
+octagon, frame, grid, stripes, checker, waveplate, arrow, blob, chevron,
+tshape, lshape, ushape, hshape, semicircle, quarter, pentagon, heptagon,
+nonagon, decagon.
+
+Fills include flat, plasma, checker, stripes, dots, grid, rings, radial,
+swirl, noise, scanlines, carbon, hex, bricks, gradient, diamonds, waves,
+voronoi, circuit, halftone, camo, hologram, rock, lava, magma, ice, crystal,
+metal, rust, sand, marble, water, damage, paletteBands, colorPulse,
+mosaicShift, hatchFlow, dotWave, paletteNoise, panels, vent, pipes, grate,
+hexPlate, concrete, steel, brushed, profile.
+
+## Transparency and masks
+
+```json5
+{ paint: {
+    shape: { kind: "whole" },
+    fill: { kind: "damage", colour: [18, 5, 2],
+            colour2: [255, 150, 30], colour3: [0, 0, 0] },
+    transparent: { luma: [0, 55], as: "holes", sample: "first" },
+  } }
+```
+
+- `as` publishes keyed-out pixels as a named mask.
+- `sample: "first"` freezes the mask from its first rendered frame; `"live"`
+  recomputes per frame.
+- Producers must come before consumers.
+- `paint.mask` clips a later paint to the mask.
+- `glow.mask` focuses a glow; `infill`/`outfill` weight inside/outside
+  (1/0, 0/1, 1/1). `grow` expands, `feather` softens.
+- `glow.threshold` (default 110) and `glow.falloff` (default 145) tune bloom.
+  Glow only brightens where the source is bright enough; it is not a fill.
+
+## Animation
+
+- `frames: N`; animated fills/effects use frame progress.
+- `animate: [{ path, from, to, duration, ease, loop, pingpong }]`
+- `frame_ops` / `frame_patches` override ops per frame.
+
+## API
+
+- GET /api/manifest
+- GET /api/schema
+- GET /api/textures
+- POST /api/edit
+- GET /api/render/{name}/{frame}.png
+- GET /api/render/{name}/{frame}.idx
+- GET /api/render/{name}/{frame}.json
+
+## Gotchas
+
+- Do not invent fields; consult the schema/models.
+- `kind` discriminates shapes, fills and content.
+- Material surfaces should not contain screens/UI content.
+- Unknown mask names are errors.
+- `infill`/`outfill` are independent; set the unused side to 0.
+- Output is palette indices, not RGBA.

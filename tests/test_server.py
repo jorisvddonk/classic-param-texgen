@@ -61,6 +61,14 @@ def test_schema_and_textures(client):
     assert names == ["box"]
 
 
+def test_llms_txt(client):
+    api, _ = client
+    response = api.get("/llms.txt")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/plain")
+    assert "# classic-param-texgen" in response.text
+
+
 def test_server_is_read_only(client):
     """Stateless editor: no endpoint writes the manifest."""
     api, path = client

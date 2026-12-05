@@ -15,6 +15,7 @@ Endpoints
     GET  /api/render/{name}/{frame}.png
     GET  /api/render/{name}/{frame}.idx     raw indices + X- headers
     GET  /api/render/{name}/{frame}.json    {png: b64, indices: b64, meta}
+    GET  /llms.txt                     plain-text docs for AI/LLM agents
     GET  /                            the built web UI, if present
 """
 
@@ -193,6 +194,14 @@ def create_app(path: str | Path) -> FastAPI:
             "indices": base64.b64encode(indices).decode(),
             "manifest_hash": project.hash,
         }
+
+    @app.get("/llms.txt", include_in_schema=False)
+    def llms_txt():
+        for path in (BOOK_DIR / "llms.txt",
+                     ROOT / "docs" / "src" / "llms.txt"):
+            if path.exists():
+                return Response(path.read_text(), media_type="text/plain")
+        raise HTTPException(404, "no llms.txt")
 
     if (BOOK_DIR / "index.html").exists():
         app.mount("/book", StaticFiles(directory=BOOK_DIR, html=True), name="book")

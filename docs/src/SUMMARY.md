@@ -1,6 +1,7 @@
 # Summary
 
 [Introduction](index.md)
+- [AI / LLM guide](ai.md)
 - [Texture lab](playground.md)
 - [Source editor](editor.md)
 - [1930 ideas](examples.md)

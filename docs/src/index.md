@@ -7,6 +7,9 @@
 <div class="tg-chips"><span class="tg-chip">36 shapes</span><span class="tg-chip">49 fills</span><span class="tg-chip">80 content kinds</span><span class="tg-chip">Python + TypeScript</span><span class="tg-chip">byte-for-byte parity</span></div>
 </div>
 
+<p class="tg-note">For agents: <a href="/llms.txt">llms.txt</a> ·
+<a href="ai.md">AI / LLM guide</a></p>
+
 A generator for classic, palette-indexed game textures. You describe a texture
 in a **manifest** — shapes, fills, bezels, generated screen content, effects —
 and the engine renders it to palette indices, with an explicit transparent
