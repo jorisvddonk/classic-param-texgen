@@ -26,6 +26,8 @@ Canonical files:
 | what | where |
 | --- | --- |
 | plain-text summary | `/llms.txt` |
+| full markdown docs | `/llms-full.txt` |
+| this page as markdown | `/markdown/ai.md` |
 | JSON Schema | `GET /api/schema` |
 | manifest models | `src/texgen/model.py` |
 | TypeScript types | `web/src/engine/types.ts` |

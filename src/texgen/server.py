@@ -203,6 +203,28 @@ def create_app(path: str | Path) -> FastAPI:
                 return Response(path.read_text(), media_type="text/plain")
         raise HTTPException(404, "no llms.txt")
 
+    @app.get("/llms-full.txt", include_in_schema=False)
+    def llms_full_txt():
+        source = ROOT / "docs" / "src"
+        if not source.exists():
+            raise HTTPException(404, "no docs source")
+        order = [source / "ai.md", source / "index.md",
+                 source / "SUMMARY.md"]
+        seen = {path for path in order if path.exists()}
+        rest = sorted(path for path in source.rglob("*.md")
+                      if path not in seen)
+        parts = ["# classic-param-texgen — full documentation\n"]
+        for path in [*order, *rest]:
+            if not path.exists():
+                continue
+            parts.append(f"\n\n<!-- {path.relative_to(source)} -->\n\n")
+            parts.append(path.read_text())
+        return Response("".join(parts), media_type="text/plain")
+
+    if (ROOT / "docs" / "src").exists():
+        app.mount("/markdown", StaticFiles(directory=ROOT / "docs" / "src"),
+                  name="markdown")
+
     if (BOOK_DIR / "index.html").exists():
         app.mount("/book", StaticFiles(directory=BOOK_DIR, html=True), name="book")
 

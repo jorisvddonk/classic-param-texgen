@@ -68,6 +68,17 @@ def test_llms_txt(client):
     assert response.headers["content-type"].startswith("text/plain")
     assert "# classic-param-texgen" in response.text
 
+    full = api.get("/llms-full.txt")
+    assert full.status_code == 200
+    assert full.headers["content-type"].startswith("text/plain")
+    assert "# classic-param-texgen" in full.text
+    assert "reference/ops.md" in full.text
+
+    markdown = api.get("/markdown/ai.md")
+    assert markdown.status_code == 200
+    assert markdown.headers["content-type"].startswith("text/markdown")
+    assert "# AI / LLM guide" in markdown.text
+
 
 def test_server_is_read_only(client):
     """Stateless editor: no endpoint writes the manifest."""

@@ -16,6 +16,21 @@ at /book/ (for example http://127.0.0.1:8770/book/).
 - Source models: src/texgen/model.py
 - TypeScript types: web/src/engine/types.ts
 
+## Plain-text docs
+
+Read the markdown sources directly instead of the rendered HTML:
+
+- Full concatenated docs: /llms-full.txt
+- AI guide source: /markdown/ai.md
+- Table of contents: /markdown/SUMMARY.md
+- Manifest: /markdown/reference/manifest.md
+- Ops: /markdown/reference/ops.md
+- Shapes: /markdown/reference/shapes.md
+- Fills: /markdown/reference/fills.md
+- First texture: /markdown/tutorials/first-texture.md
+
+All docs are also available individually under /markdown/.
+
 ## Minimal manifest
 
 ```json5
