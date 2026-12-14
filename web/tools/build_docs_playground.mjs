@@ -10,10 +10,14 @@ import { build } from "esbuild";
 import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { generateLqIdeaData } from "./generate_docs_idea_data.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const web = resolve(here, "..");
 const root = resolve(web, "..");
+
+// Keep the compact Example vault data in sync with the manifests and source index.
+await generateLqIdeaData();
 
 const palette = await readFile(join(root, "manifests", "example-palette.256"));
 const paletteB64 = palette.toString("base64");

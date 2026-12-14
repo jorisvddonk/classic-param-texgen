@@ -1,0 +1,143 @@
+// Built-in sample manifests selectable from the playground toolbar.
+
+// ----------------------------------------------------------------- samples ----
+type Sample = { label: string; manifest: any };
+const sample = (label: string, ops: any[], frames = 1): Sample => ({
+  label,
+  manifest: {
+    canvas: { width: 64, height: 64 },
+    textures: { demo: { frames, ops } },
+  },
+});
+const sBg = { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } };
+const sPlate = (shape: any, fill: any, extra: any = {}) =>
+  ({ paint: { shape, fill, ...extra } });
+const sChamfer = { kind: "chamfer", rect: [10, 10, 54, 54], corner: 12 };
+const sRound = { kind: "round", rect: [10, 10, 54, 54], radius: 12 };
+const sStar = { kind: "polygon",
+  points: [[32, 5], [39, 24], [59, 24], [43, 36], [49, 58],
+           [32, 45], [15, 58], [21, 36], [5, 24], [25, 24]] };
+
+export const SAMPLES: Record<string, Sample[]> = {
+  general: [
+    sample("chamfer plate", [sBg, sPlate(sChamfer, { kind: "brushed", colour: [30, 46, 60], brushed: 0.06 })]),
+    sample("star sigil", [sBg, sPlate(sStar, { kind: "flat", colour: [60, 150, 200] })]),
+    sample("plasma", [sPlate({ kind: "whole" }, { kind: "plasma", colour: [3, 6, 16], colour2: [44, 12, 56], scale: 1.3 })], 8),
+    sample("transparent key", [
+      sPlate({ kind: "whole" }, { kind: "checker", colour: [40, 120, 220],
+                                  colour2: [10, 30, 20], cells: 8 }),
+      sPlate({ kind: "whole" }, { kind: "damage", colour: [10, 8, 6],
+                                  colour2: [220, 120, 40], cells: 8,
+                                  contrast: 1.6 },
+             { transparent: { luma: [0, 45] } }),
+    ]),
+    sample("screen", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] },
+      { kind: "flat", colour: [8, 10, 12] },
+      { border: { width: 2, style: "inset" }, content: { kind: "wave", ink: [80, 230, 200] } })], 6),
+    sample("trim stack", [sBg, sPlate({ kind: "polygon", points: [[12, 8], [52, 8], [52, 56], [12, 56]] },
+      { kind: "flat", colour: [26, 28, 30] },
+      { trim: [{ side: "in", size: 64, colour: [0, 0, 0] },
+               { side: "in", size: 3, colour: [70, 4, 6] },
+               { side: "out", size: 3, colour: [8, 10, 64], style: "raised" }] })]),
+    sample("raised bezel", [sBg, sPlate(sRound, { kind: "flat", colour: [34, 38, 42] },
+      { border: { width: 3, style: "raised", colour: [40, 90, 140], highlight: [150, 210, 255], shadow: [8, 18, 30] } })]),
+    sample("profile", [sBg, sPlate(sChamfer, { kind: "profile", stops: [[0, [10, 14, 36]], [0.5, [72, 158, 214]], [1, [12, 22, 52]]] })]),
+    sample("grain", [sBg, sPlate(sRound, { kind: "flat", colour: [52, 90, 120] }), { grain: { amount: 0.06 } }]),
+  ],
+  shapes: [
+    sample("round", [sBg, sPlate(sRound, { kind: "flat", colour: [60, 150, 200] })]),
+    sample("chamfer", [sBg, sPlate(sChamfer, { kind: "flat", colour: [60, 150, 200] })]),
+    sample("star", [sBg, sPlate(sStar, { kind: "flat", colour: [60, 150, 200] })]),
+    sample("mask cross", [sBg, sPlate({ kind: "mask", rects: [[24, 8, 40, 56], [8, 24, 56, 40]] }, { kind: "flat", colour: [60, 150, 200] })]),
+    sample("inset", [sBg, sPlate({ kind: "chamfer", rect: [6, 6, 58, 58], corner: 10, inset: 4 }, { kind: "flat", colour: [60, 150, 200] })]),
+    sample("whole", [sPlate({ kind: "whole" }, { kind: "flat", colour: [40, 90, 130] })]),
+    sample("tshape", [sBg, sPlate({ kind: "tshape", rect: [8, 8, 56, 56], thickness: 30 },
+                                  { kind: "flat", colour: [60, 150, 200] })]),
+    sample("semicircle", [sBg, sPlate({ kind: "semicircle", rect: [8, 8, 56, 56], direction: "up" },
+                                      { kind: "flat", colour: [60, 150, 200] })]),
+    sample("decagon", [sBg, sPlate({ kind: "decagon", rect: [8, 8, 56, 56] },
+                                   { kind: "flat", colour: [60, 150, 200] })]),
+  ],
+  fills: [
+    sample("flat", [sBg, sPlate(sChamfer, { kind: "flat", colour: [52, 128, 178] })]),
+    sample("profile", [sBg, sPlate(sChamfer, { kind: "profile", stops: [[0, [10, 14, 36]], [0.45, [72, 158, 214]], [1, [12, 22, 52]]] })]),
+    sample("brushed", [sBg, sPlate(sChamfer, { kind: "brushed", colour: [70, 132, 168], brushed: 0.12 })]),
+    sample("plasma", [sPlate({ kind: "whole" }, { kind: "plasma", colour: [3, 6, 16], colour2: [44, 12, 56], scale: 1.3, speed: 0.9 })], 8),
+    sample("combine", [sBg, sPlate(sChamfer, { kind: "brushed", colour: [60, 90, 120], brushed: 0.04 }), { grain: { amount: 0.02 } }]),
+    sample("checker", [sBg, sPlate(sChamfer, { kind: "checker", colour: [50, 120, 180], colour2: [220, 180, 60], cells: 9 })]),
+    sample("hologram", [sBg, sPlate(sChamfer, { kind: "hologram", colour: [30, 60, 120], colour2: [180, 240, 255], cells: 6 })]),
+    sample("voronoi", [sBg, sPlate(sChamfer, { kind: "voronoi", colour: [40, 60, 90], colour2: [200, 120, 60], cells: 12 })]),
+    sample("paletteBands", [sBg, sPlate(sChamfer, { kind: "paletteBands", colour: [20, 20, 30], colour2: [200, 40, 40], colour3: [40, 180, 80], cells: 5 })], 8),
+    sample("colorPulse", [sBg, sPlate(sChamfer, { kind: "colorPulse", colour: [30, 40, 80], colour2: [220, 180, 40] })], 8),
+  ],
+  borders: [
+    sample("raised", [sBg, sPlate(sRound, { kind: "flat", colour: [34, 38, 42] }, { border: { width: 3, style: "raised", colour: [40, 90, 140], highlight: [150, 210, 255], shadow: [8, 18, 30] } })]),
+    sample("inset", [sBg, sPlate(sRound, { kind: "flat", colour: [34, 38, 42] }, { border: { width: 3, style: "inset", colour: [40, 90, 140], highlight: [150, 210, 255], shadow: [8, 18, 30] } })]),
+    sample("flat ring", [sBg, sPlate(sRound, { kind: "flat", colour: [34, 38, 42] }, { border: { width: 3, style: "none", colour: [40, 90, 140] } })]),
+    sample("thick chamfer", [sBg, sPlate(sChamfer, { kind: "flat", colour: [30, 34, 38] }, { border: { width: 6, style: "raised", colour: [60, 100, 150] } })]),
+    sample("double edge", [sBg, sPlate(sStar, { kind: "flat", colour: [30, 34, 38] }, { border: { width: 2, style: "inset", colour: [70, 30, 30] } })]),
+  ],
+  trims: [
+    sample("red in", [sBg, sPlate(sChamfer, { kind: "flat", colour: [26, 28, 30] }, { trim: [{ side: "in", size: 2, colour: [70, 4, 6] }] })]),
+    sample("blue out", [sBg, sPlate(sChamfer, { kind: "flat", colour: [26, 28, 30] }, { trim: [{ side: "out", size: 2, colour: [8, 10, 64] }] })]),
+    sample("black fill + red", [sBg, sPlate(sChamfer, { kind: "flat", colour: [26, 28, 30] }, { trim: [{ side: "in", size: 64, colour: [0, 0, 0] }, { side: "in", size: 3, colour: [70, 4, 6] }] })]),
+    sample("stacked", [sBg, sPlate({ kind: "polygon", points: [[12, 8], [52, 8], [52, 56], [12, 56]] }, { kind: "flat", colour: [26, 28, 30] }, { trim: [{ side: "in", size: 64, colour: [0, 0, 0] }, { side: "in", size: 3, colour: [70, 4, 6] }, { side: "out", size: 3, colour: [8, 10, 64], style: "raised" }] })]),
+    sample("raised rim", [sBg, sPlate(sRound, { kind: "flat", colour: [30, 32, 34] }, { trim: [{ side: "in", size: 4, colour: [60, 64, 68], style: "raised", highlight: [190, 210, 230], shadow: [4, 6, 10] }] })]),
+  ],
+  content: [
+    sample("wave", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "wave", ink: [80, 230, 200] } })], 8),
+    sample("text", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "text", lines: ["TEXGEN", "LIVE"] } })]),
+    sample("fire", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "fire" } })], 8),
+    sample("chart", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "chart" } })], 8),
+    sample("plasma", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "plasma", ink: [16, 8, 40], ink2: [110, 30, 120] } })], 8),
+  ],
+  animations: [
+    sample("wave", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "wave", ink: [80, 230, 200] } })], 8),
+    sample("fire", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "fire" } })], 8),
+    sample("static", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "static" } })], 8),
+    sample("camera", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "camera" } })], 8),
+    sample("plasma", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "plasma" } })], 8),
+    sample("rain", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "rain", ink: [80, 220, 160] } })], 8),
+    sample("radar", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "radar", ink: [80, 220, 160] } })], 8),
+    sample("comet", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "comet", ink2: [220, 180, 60] } })], 8),
+    sample("chevronWipe", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "chevronWipe", ink: [220, 180, 60], ink2: [80, 220, 160] } })], 8),
+    sample("groundLights", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "groundLights", ink: [240, 180, 40] } })], 8),
+    sample("ticker", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "ticker", lines: ["TEXGEN  LIVE  FEED"], speed: 1.4 } })], 8),
+    sample("paletteBars", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "paletteBars", ink: [220, 170, 40], ink2: [50, 200, 160] } })], 8),
+    sample("paletteChase", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "paletteChase", ink: [220, 170, 40], ink2: [50, 200, 160] } })], 8),
+    { label: "tween", manifest: {
+        canvas: { width: 64, height: 64 },
+        textures: { demo: { frames: 12, ops: [
+          { paint: { shape: { kind: "whole" },
+                     fill: { kind: "paletteBands", colour: [10,10,20],
+                             colour2: [220,60,40], colour3: [40,200,90],
+                             cells: 5, offset_x: 0 } } },
+          { paint: { shape: { kind: "round", rect: [14,14,50,50], radius: 8 },
+                     fill: { kind: "flat", colour: [8,10,12] },
+                     content: { kind: "paletteBars", ink: [220,170,40],
+                                ink2: [50,200,160] } } },
+        ], animate: [
+          { path: "ops.0.fill.offset_x", from: 0, to: 36, duration: 11, ease: "linear" },
+          { path: "ops.0.fill.cells", from: 4, to: 12, duration: 11, ease: "sine", pingpong: true },
+          { path: "ops.1.shape.rect.0", from: 10, to: 18, duration: 11, ease: "quad" },
+        ] } },
+      } },
+  ],
+  screens: [
+    sample("text", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "text", lines: ["SYSTEM", "READY"] } })]),
+    sample("chart", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "chart" } })]),
+    sample("keys", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "keys" } })]),
+    sample("crest", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "crest" } })]),
+    sample("window", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "window" } })], 8),
+    sample("terminal", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "terminal", lines: ["> BOOT", "> LINK OK", "READY"] } })]),
+    sample("dashboard", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "dashboard" } })]),
+    sample("keypad", [sBg, sPlate({ kind: "rect", rect: [6, 6, 58, 58] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "keypad" } })]),
+  ],
+  frames: [
+    sample("blue plate", [sBg, sPlate(sChamfer, { kind: "flat", colour: [40, 80, 120] })]),
+    sample("red plate", [sBg, sPlate(sChamfer, { kind: "flat", colour: [130, 36, 36] })]),
+    sample("green plate", [sBg, sPlate(sChamfer, { kind: "flat", colour: [36, 130, 60] })]),
+    sample("star", [sBg, sPlate(sStar, { kind: "flat", colour: [60, 150, 200] })]),
+    sample("screen", [sBg, sPlate({ kind: "rect", rect: [8, 8, 56, 56] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "bars" } })]),
+  ]
+};
