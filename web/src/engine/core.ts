@@ -8,6 +8,7 @@
 import type { Border, Fill, Rect, Shape, Transparent, Trim } from "./types";
 
 export type Tri = [number, number, number];
+import { LQ_SOURCES } from "./demoSources";
 
 // ---------------------------------------------------------------- numeric ----
 
@@ -25,8 +26,280 @@ export function clamp(value: number): number {
   return pyRound(value);
 }
 
+const quiltCache = new Map<string, (Tri | null)[][]>();
+
+/** Block-sequential quilting over the tile dictionary, cached per render. */
+function quiltField(fill: any, seed: number, box: number[], table: any): (Tri | null)[][] {
+  const size = Math.max(1, fill.patch_size ?? 8);
+  const ov = Math.max(0, Math.min(size - 1, fill.patch_overlap ?? 0));
+  const stride = Math.max(1, size - ov);
+  const indices: number[][] | undefined = fill.patch_indices?.length ? fill.patch_indices : undefined;
+  const tiles: Tri[][] | undefined = fill.patches?.length ? fill.patches : undefined;
+  const count = indices ? indices.length : (tiles ? tiles.length : 0);
+  const weights: number[] = (fill.patch_weights && fill.patch_weights.length)
+    ? fill.patch_weights : new Array(count).fill(1);
+  const topk = Math.max(1, fill.patch_topk ?? 4);
+  const [x0, y0, x1, y1] = box;
+  const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+  const first = indices ? indices[0] : tiles![0];
+  const key = `${seed}|${x0},${y0},${w},${h}|${size}|${stride}|${topk}|${count}|`
+    + `${weights.slice(0, 3).join(",")}|${first.slice(0, 6).join(",")}`;
+  const cached = quiltCache.get(key);
+  if (cached) return cached;
+  const canvas: (Tri | null)[][] = Array.from({ length: h }, () => new Array(w).fill(null));
+  const filled: boolean[][] = Array.from({ length: h }, () => new Array(w).fill(false));
+  const quota = (fill.patch_quota ?? 0) > 0 && table;
+  const ncol = quota ? table.colours.length : 0;
+  const tileCounts: number[][] = [];
+  const target: number[] = new Array(ncol).fill(0);
+  const running: number[] = new Array(ncol).fill(0);
+  let placed = 0;
+  if (quota) {
+    for (let ti = 0; ti < count; ti++) {
+      const tile = indices ? indices[ti] : tiles![ti];
+      const cc = new Array(ncol).fill(0);
+      for (const v of tile) {
+        if (indices) cc[v]++;
+        else cc[Math.round(table.nearest(v as any))]++;
+      }
+      tileCounts.push(cc);
+    }
+    const wsum = weights.reduce((s, v) => s + v, 0) || 1;
+    for (let ti = 0; ti < count; ti++) {
+      for (let c = 0; c < ncol; c++) target[c] += weights[ti] * tileCounts[ti][c] / (wsum * size * size);
+    }
+  }
+  const coverageError = (counts: number[], total: number): number => {
+    if (!total) return 0;
+    let e = 0;
+    for (let c = 0; c < ncol; c++) e += Math.abs(counts[c] / total - target[c]);
+    return e;
+  };
+  for (let gy = 0; gy + size <= h || gy === 0; gy += stride) {
+    for (let gx = 0; gx + size <= w || gx === 0; gx += stride) {
+      let masked = 0;
+      for (let ly = 0; ly < size && gy + ly < h; ly++) {
+        for (let lx = 0; lx < size && gx + lx < w; lx++) {
+          if (filled[gy + ly][gx + lx]) masked++;
+        }
+      }
+      let ti: number;
+      if (masked === 0) {
+        const total = weights.reduce((s, v) => s + v, 0) || 1;
+        const pick = hash01(seed + 85, gx, gy) * total;
+        let acc = 0;
+        ti = count - 1;
+        for (let i = 0; i < count; i++) {
+          acc += weights[i];
+          if (pick < acc) { ti = i; break; }
+        }
+      } else {
+        const scored: [number, number][] = [];
+        for (let cand = 0; cand < count; cand++) {
+          const tile = indices ? indices[cand] : tiles![cand];
+          let ssd = 0;
+          for (let ly = 0; ly < size && gy + ly < h; ly++) {
+            for (let lx = 0; lx < size && gx + lx < w; lx++) {
+              if (!filled[gy + ly][gx + lx]) continue;
+              const at = ly * size + lx;
+              let tc: ArrayLike<number>;
+              if (indices) {
+                const idx = at < tile.length ? tile[at] : tile[0];
+                tc = table ? table.colours[idx] : [0, 0, 0];
+              } else {
+                tc = tile[at] ?? tile[0];
+              }
+              const px = canvas[gy + ly][gx + lx]!;
+              ssd += (tc[0]-px[0]) ** 2 + (tc[1]-px[1]) ** 2 + (tc[2]-px[2]) ** 2;
+            }
+          }
+          scored.push([ssd, cand]);
+        }
+        scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        let top = scored.slice(0, topk);
+        if (quota) {
+          const baseErr = coverageError(running, placed);
+          const kept: [number, number][] = [];
+          for (const [ssd, ti] of top) {
+            const proj = running.map((v, c) => v + tileCounts[ti][c]);
+            if (coverageError(proj, placed + size * size) <= baseErr + 1e-9) kept.push([ssd, ti]);
+          }
+          if (kept.length) top = kept;
+        }
+        const total = top.reduce((s, [, idx]) => s + weights[idx], 0) || 1;
+        const pick = hash01(seed + 85, gx, gy) * total;
+        let acc = 0;
+        ti = top[0][1];
+        for (const [, cand] of top) {
+          acc += weights[cand];
+          if (pick < acc) { ti = cand; break; }
+        }
+        const mergeCap = fill.patch_merge ?? 0;
+        if (mergeCap > 0) {
+          const ranked = top.map(([, c]) => c);
+          const order = [ti, ...ranked.filter((c) => c !== ti)];
+          for (const cand of order) {
+            const tileC = indices ? indices[cand] : tiles![cand];
+            let merges = 0;
+            for (let ly = 0; ly < size && gy + ly < h; ly++) {
+              for (let lx = 0; lx < size && gx + lx < w; lx++) {
+                const yy = gy + ly, xx = gx + lx;
+                if (filled[yy][xx]) continue;
+                const at = ly * size + lx;
+                let cc: ArrayLike<number>;
+                if (indices) {
+                  const idx = at < tileC.length ? tileC[at] : tileC[0];
+                  cc = table ? table.colours[idx] : [0, 0, 0];
+                } else {
+                  cc = tileC[at] ?? tileC[0];
+                }
+                for (const [ny, nx] of [[yy-1, xx], [yy+1, xx], [yy, xx-1], [yy, xx+1]]) {
+                  if (ny >= 0 && ny < h && nx >= 0 && nx < w && filled[ny][nx]) {
+                    const px = canvas[ny][nx]!;
+                    if (px[0] === cc[0] && px[1] === cc[1] && px[2] === cc[2]) { merges++; break; }
+                  }
+                }
+              }
+            }
+            if (merges <= mergeCap) { ti = cand; break; }
+          }
+        }
+      }
+      const tile = indices ? indices[ti] : tiles![ti];
+      for (let ly = 0; ly < size && gy + ly < h; ly++) {
+        for (let lx = 0; lx < size && gx + lx < w; lx++) {
+          if (filled[gy + ly][gx + lx]) continue;
+          const at = ly * size + lx;
+          if (indices) {
+            const idx = at < tile.length ? tile[at] : tile[0];
+            canvas[gy + ly][gx + lx] = table ? table.colours[idx] : [0, 0, 0];
+          } else {
+            canvas[gy + ly][gx + lx] = tile[at] ?? tile[0];
+          }
+        }
+      }
+      for (let ly = 0; ly < size && gy + ly < h; ly++) {
+        for (let lx = 0; lx < size && gx + lx < w; lx++) filled[gy + ly][gx + lx] = true;
+      }
+      if (quota) {
+        for (let c = 0; c < ncol; c++) running[c] += tileCounts[ti][c];
+        placed += size * size;
+      }
+    }
+  }
+  if (quiltCache.size > 8) quiltCache.clear();
+  quiltCache.set(key, canvas);
+  return canvas;
+}
+
 export function luma(rgb: ArrayLike<number>): number {
   return 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+}
+
+/** One subpixel of the supersampled confetti field. */
+function confettiSub(palette: Tri[], fill: any, seed: number, xx: number, yy: number,
+                     x0: number, y0: number, ss: number): Tri {
+  const cell = Math.max(1, fill.cells ?? 1) * ss;
+  const gx = Math.floor((xx - x0) / cell);
+  const gy = Math.floor((yy - y0) / cell);
+  let t: number;
+  if (fill.sequence === "r2") {
+    t = (((gx * 0.7548776662466927 + gy * 0.5698402909980532 + hash01(seed, 3, 5)
+          + hash01(seed + 31, Math.floor(gx / (8 * ss)), Math.floor(gy / (8 * ss)))) % 1) + 1) % 1;
+  } else {
+    t = hash01(seed + 17, gx, gy);
+  }
+  let colour = palette[Math.min(palette.length - 1, Math.floor(t * palette.length))];
+  const lump = fill.lump ?? 0;
+  if (lump > 0 && hash01(seed + 19, gx, gy) < lump) {
+    const lumpCell = Math.max(1, fill.lump_cells ?? 8) * ss;
+    const warpScale = Math.max(1, lumpCell * (fill.lump_warp ?? 2));
+    const wx = (fbm(seed + 43, xx, yy, warpScale, 2, 0.5) - 0.5)
+      * (fill.lump_jitter ?? 0) * lumpCell;
+    const wy = (fbm(seed + 47, xx, yy, warpScale, 2, 0.5) - 0.5)
+      * (fill.lump_jitter ?? 0) * lumpCell;
+    const lx = Math.floor((xx - x0 + wx) / lumpCell);
+    const ly = Math.floor((yy - y0 + wy) / lumpCell);
+    colour = palette[Math.min(palette.length - 1,
+      Math.floor(hash01(seed + 23, lx, ly) * palette.length))];
+  }
+  return colour;
+}
+
+const blockTiles = new Map<string, number>();
+
+/** Choose a tile whose overlap matches the already-placed neighbours.
+ *
+ *  Blocks are processed in raster order, so the overlapping pixels come from
+ *  earlier blocks; their colours are read from those blocks' cached tile
+ *  choices (the raster field is not yet painted there). */
+function seamTile(field: any, seed: number, bx: number, by: number, size: number,
+                  stride: number, weights: number[], indices: number[][] | undefined,
+                  tiles: RGB[][] | undefined, table: any, topk = 4,
+                  greedy = 0): number {
+  const key = `${seed}|${bx}|${by}`;
+  const cached = blockTiles.get(key);
+  if (cached !== undefined) return cached;
+  const ov = size - stride;
+  const offs: [number, number][] = [];
+  for (let ly = 0; ly < size; ly++) {
+    for (let lx = 0; lx < size; lx++) {
+      if ((by > 0 && ly < ov) || (bx > 0 && lx < ov)) offs.push([ly, lx]);
+    }
+  }
+  if (!offs.length) {
+    const choice = Math.floor(hash01(seed + 85, bx, by) * weights.length) % weights.length;
+    blockTiles.set(key, choice);
+    return choice;
+  }
+  const canvas: Tri[] = offs.map(([ly, lx]) => {
+    let nbx: number, nby: number, ny: number, nx: number;
+    if (by > 0 && ly < ov && bx > 0 && lx < ov) { nbx = bx - 1; nby = by - 1; ny = ly + stride; nx = lx + stride; }
+    else if (by > 0 && ly < ov) { nbx = bx; nby = by - 1; ny = ly + stride; nx = lx; }
+    else { nbx = bx - 1; nby = by; ny = ly; nx = lx + stride; }
+    const tiNb = blockTiles.get(`${seed}|${nbx}|${nby}`) ?? 0;
+    if (indices) {
+      const idx = indices[tiNb][ny * size + nx];
+      return table ? table.colours[idx] : [0, 0, 0];
+    }
+    return tiles![tiNb][ny * size + nx];
+  });
+  const scored: [number, number][] = [];
+  for (let ti = 0; ti < weights.length; ti++) {
+    const tile = indices ? indices[ti] : tiles![ti];
+    let ssd = 0;
+    for (let oi = 0; oi < offs.length; oi++) {
+      const [ly, lx] = offs[oi];
+      const at = ly * size + lx;
+      let tc: ArrayLike<number>;
+      if (indices) {
+        const idx = at < tile.length ? tile[at] : tile[0];
+        tc = table.colours[idx];
+      } else {
+        tc = tile[at] ?? tile[0];
+      }
+      const px = canvas[oi];
+      ssd += (tc[0]-px[0]) ** 2 + (tc[1]-px[1]) ** 2 + (tc[2]-px[2]) ** 2;
+    }
+    scored.push([ssd, ti]);
+  }
+  scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const top = scored.slice(0, Math.max(1, topk));
+  if (greedy > 0 && top.length > 1 && top[0][0] <= greedy * Math.max(1, top[1][0])) {
+    blockTiles.set(key, top[0][1]);
+    return top[0][1];
+  }
+  const total = top.reduce((s, [, ti]) => s + weights[ti], 0) || 1;
+  const pick = hash01(seed + 85, bx, by) * total;
+  let acc = 0;
+  let choice = top[0][1];
+  for (const [, ti] of top) {
+    acc += weights[ti];
+    if (pick < acc) { choice = ti; break; }
+  }
+  if (blockTiles.size > 8192) blockTiles.clear();
+  blockTiles.set(key, choice);
+  return choice;
 }
 
 /** True when this pixel should be keyed out of the painted layer. */
@@ -1050,6 +1323,297 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
           + (y + (fill.offset_y ?? 0) - y0) * sin;
         const step = Math.max(1, fill.cells ?? 8);
         rgb = Math.floor(u / step) % 2 ? colour2 : colour;
+      } else if (kind === "lattice") {
+        const nx = Math.max(2, fill.cells ?? 3);
+        const ny = Math.max(2, Math.round(nx * h / Math.max(1, w)));
+        const u = ((x + (fill.offset_x ?? 0) - x0) / Math.max(1, w)) * nx;
+        const v = ((y + (fill.offset_y ?? 0) - y0) / Math.max(1, h)) * ny;
+        let d1 = Math.abs((u + v) % 1);
+        d1 = Math.min(d1, 1 - d1);
+        let d2 = Math.abs((u - v) % 1);
+        d2 = Math.min(d2, 1 - d2);
+        const thickness = Math.max(0.006, (fill.scale ?? 1) * nx * 0.70710678 / Math.max(1, w));
+        rgb = Math.min(d1, d2) < thickness ? colour2 : colour;
+      } else if (kind === "confetti") {
+        let palette: Tri[] = [];
+        const expandEntries = (entries: (RGB | WeightedColour)[] | undefined): Tri[] => {
+          const out: Tri[] = [];
+          for (const entry of entries ?? []) {
+            if (Array.isArray(entry)) {
+              out.push(entry);
+            } else {
+              const weight = Math.max(1, Math.round(entry.weight ?? 1));
+              for (let k = 0; k < weight; k++) out.push(entry.colour);
+            }
+          }
+          return out;
+        };
+        palette = expandEntries(fill.colours);
+        if (!palette.length) palette.push(colour, colour2, fill.colour3 ?? [0, 0, 0]);
+        if (fill.colours2 && fill.colours2.length) {
+          // spatially varying palette: a coarse field picks the region
+          const region = fbm(seed + 71, x, y, Math.max(2, 8 * (fill.scale ?? 1)), 2, 0.5);
+          if (region > (fill.split ?? 0.5)) {
+            const second = expandEntries(fill.colours2);
+            if (second.length) palette = second;
+          }
+        }
+        const cell = Math.max(1, fill.cells ?? 8);
+        const gx = Math.floor((x + (fill.offset_x ?? 0) - x0) / cell);
+        const gy = Math.floor((y + (fill.offset_y ?? 0) - y0) / cell);
+        const t = fill.sequence === "r2"
+          ? (((gx * 0.7548776662466927 + gy * 0.5698402909980532 + hash01(seed, 3, 5)
+               + hash01(seed + 31, Math.floor(gx / 8), Math.floor(gy / 8))) % 1) + 1) % 1
+          : hash01(seed + 17, gx, gy);
+        let pick = Math.floor(t * palette.length) % palette.length;
+        let chosen = palette[pick];
+        const lump = fill.lump ?? 0;
+        if (lump > 0 && hash01(seed + 19, gx, gy) < lump) {
+          const lumpCell = Math.max(1, fill.lump_cells ?? 8);
+          // smooth domain warp bends the cell borders into organic blobs
+          const warpScale = Math.max(1, lumpCell * (fill.lump_warp ?? 2));
+          const wx = (fbm(seed + 43, x, y, warpScale, 2, 0.5) - 0.5)
+            * (fill.lump_jitter ?? 0) * lumpCell;
+          const wy = (fbm(seed + 47, x, y, warpScale, 2, 0.5) - 0.5)
+            * (fill.lump_jitter ?? 0) * lumpCell;
+          const lx = Math.floor((x + (fill.offset_x ?? 0) - x0 + wx) / lumpCell);
+          const ly = Math.floor((y + (fill.offset_y ?? 0) - y0 + wy) / lumpCell);
+          pick = Math.floor(hash01(seed + 23, lx, ly) * palette.length)
+            % palette.length;
+          chosen = palette[pick];
+        }
+        const lump2 = fill.lump2 ?? 0;
+        if (lump2 > 0 && hash01(seed + 37, gx, gy) < lump2) {
+          const lumpCell = Math.max(1, fill.lump2_cells ?? 6);
+          const warpScale = Math.max(1, lumpCell * (fill.lump2_warp ?? 2));
+          const wx = (fbm(seed + 43, x, y, warpScale, 2, 0.5) - 0.5)
+            * (fill.lump_jitter ?? 0) * lumpCell;
+          const wy = (fbm(seed + 47, x, y, warpScale, 2, 0.5) - 0.5)
+            * (fill.lump_jitter ?? 0) * lumpCell;
+          const lx = Math.floor((x + (fill.offset_x ?? 0) - x0 + wx) / lumpCell);
+          const ly = Math.floor((y + (fill.offset_y ?? 0) - y0 + wy) / lumpCell);
+          pick = Math.floor(hash01(seed + 41, lx, ly) * palette.length)
+            % palette.length;
+          chosen = palette[pick];
+        }
+        const markov = fill.markov ?? 0;
+        if (markov > 0 && hash01(seed + 67, x, y) < markov) {
+          // Markov persistence: copy an already-painted neighbour, which keeps
+          // the marginal distribution but grows clusters
+          if (x > 0) chosen = field.get(x - 1, y);
+          else if (y > 0) chosen = field.get(x, y - 1);
+        }
+        if (fill.transition?.length && fill.transition_colours?.length) {
+          // measured first-order colour chain in raster order
+          const k = fill.transition_colours.length;
+          const nearest = (c: Tri): number => {
+            let best = 1 << 30, bi = 0;
+            for (let ci = 0; ci < k; ci++) {
+              const cc = fill.transition_colours![ci];
+              const dd = (c[0]-cc[0])**2 + (c[1]-cc[1])**2 + (c[2]-cc[2])**2;
+              if (dd < best) { best = dd; bi = ci; }
+            }
+            return bi;
+          };
+          const left = x > 0 ? field.get(x - 1, y) : null;
+          const top = y > 0 ? field.get(x, y - 1) : null;
+          let row: number[] | null = null;
+          if (left && top) {
+            const i1 = nearest(left), i2 = nearest(top);
+            row = fill.transition[i1].map((v, j) => (v + fill.transition[i2][j]) * 0.5);
+          } else if (left) {
+            row = fill.transition[nearest(left)];
+          } else if (top) {
+            row = fill.transition[nearest(top)];
+          }
+          if (row) {
+            const u = hash01(seed + 71, x, y);
+            let acc = 0, pick = k - 1;
+            for (let j = 0; j < k; j++) {
+              acc += row[j];
+              if (u < acc) { pick = j; break; }
+            }
+            chosen = fill.transition_colours[pick];
+          }
+        }
+        const ss = Math.max(1, Math.round(fill.supersample ?? 1));
+        if (ss > 1) {
+          let ar = 0, ag = 0, ab = 0;
+          for (let sy = 0; sy < ss; sy++) {
+            for (let sx = 0; sx < ss; sx++) {
+              const sc = confettiSub(palette, fill, seed, x * ss + sx, y * ss + sy,
+                                     x0 * ss, y0 * ss, ss);
+              ar += sc[0];
+              ag += sc[1];
+              ab += sc[2];
+            }
+          }
+          rgb = [ar / (ss * ss), ag / (ss * ss), ab / (ss * ss)];
+        } else {
+          rgb = chosen;
+        }
+      } else if (kind === "mottle") {
+        const palette: Tri[] = [];
+        for (const entry of fill.colours ?? []) {
+          if (Array.isArray(entry)) {
+            palette.push(entry);
+          } else {
+            const weight = Math.max(1, Math.round(entry.weight ?? 1));
+            for (let k = 0; k < weight; k++) palette.push(entry.colour);
+          }
+        }
+        if (!palette.length) palette.push(colour, colour2, fill.colour3 ?? [0, 0, 0]);
+        const ang = ((fill.angle ?? 0) * Math.PI) / 180;
+        const stretch = Math.max(0.05, fill.stretch ?? 1);
+        const u = (x * Math.cos(ang) + y * Math.sin(ang)) * stretch;
+        const v = (-x * Math.sin(ang) + y * Math.cos(ang)) / stretch;
+        let n = fbm(seed + 53, u, v, Math.max(1, fill.cells ?? 8),
+                    fill.octaves ?? 3, fill.roughness ?? 0.5);
+        n = Math.min(1, Math.max(0, 0.5 + (n - 0.5) * (fill.contrast ?? 1.6)));
+        const families = fill.families ?? 0;
+        if (families > 1 && palette.length) {
+          // palette families at the coarse scale, a high-pass field picks the
+          // exact colour inside the chosen family
+          const ordered = [...palette].sort((a, b) => luma(a) - luma(b));
+          const per = ordered.length / families;
+          const fi = Math.min(families - 1, Math.floor(n * families));
+          const fam = ordered.slice(Math.floor(fi * per), Math.floor((fi + 1) * per));
+          let n2 = fbm(seed + 57, u, v, Math.max(1, (fill.cells ?? 8) * 0.5),
+                       fill.octaves ?? 3, fill.roughness ?? 0.5);
+          n2 = Math.min(1, Math.max(0, 0.5 + (n2 - 0.5) * (fill.contrast ?? 1.6)));
+          rgb = fam[Math.min(fam.length - 1, Math.floor(n2 * fam.length))];
+        } else {
+          rgb = palette[Math.min(palette.length - 1, Math.floor(n * palette.length))];
+        }
+        if ((fill.dither ?? 0) > 0 && hash01(seed + 59, x, y) < (fill.dither ?? 0)) {
+          rgb = palette[Math.min(palette.length - 1,
+            Math.floor(hash01(seed + 61, x, y) * palette.length))];
+        }
+      } else if (kind === "blobs") {
+        // stamp discs on a jittered grid, then dither their edges
+        const palette: Tri[] = [];
+        for (const entry of fill.colours ?? []) {
+          if (Array.isArray(entry)) {
+            palette.push(entry);
+          } else {
+            const weight = Math.max(1, Math.round(entry.weight ?? 1));
+            for (let k = 0; k < weight; k++) palette.push(entry.colour);
+          }
+        }
+        if (!palette.length) palette.push(colour, colour2, fill.colour3 ?? [0, 0, 0]);
+        const cell = Math.max(2, fill.cells ?? 8);
+        const gx0 = Math.floor(x / cell);
+        const gy0 = Math.floor(y / cell);
+        let bestD = 1e9;
+        let bestR = 1;
+        let bestCol: Tri | null = null;
+        for (let oy = -1; oy <= 1; oy++) {
+          for (let ox = -1; ox <= 1; ox++) {
+            const cx = gx0 + ox + 128;
+            const cy = gy0 + oy + 128;
+            const px = (gx0 + ox + hash01(seed + 101, cx, cy)) * cell;
+            const py = (gy0 + oy + hash01(seed + 103, cx, cy)) * cell;
+            const radius = (0.35 + 0.65 * hash01(seed + 107, cx, cy)) * cell * (fill.scale ?? 1);
+            const d = Math.sqrt((x - px) ** 2 + (y - py) ** 2);
+            if (d < radius && d < bestD) {
+              bestD = d;
+              bestR = radius;
+              bestCol = palette[Math.min(palette.length - 1,
+                Math.floor(hash01(seed + 109, cx, cy) * palette.length))];
+            }
+          }
+        }
+        if (bestCol) {
+          rgb = bestCol;
+          let speckle = fill.blend ?? 0;
+          if (bestD > bestR * 0.7) speckle = Math.max(speckle, fill.dither ?? 0);
+          if (speckle > 0 && hash01(seed + 113, x, y) < speckle) {
+            rgb = palette[Math.min(palette.length - 1,
+              Math.floor(hash01(seed + 61, x, y) * palette.length))];
+          }
+        } else if (fill.coverage) {
+          rgb = [255, 0, 255];
+        } else {
+          rgb = palette[Math.min(palette.length - 1,
+            Math.floor(hash01(seed + 61, x, y) * palette.length))];
+        }
+      } else if (kind === "patchdict") {
+        // tile a dictionary of small patches across the canvas
+        const size = Math.max(1, fill.patch_size ?? 8);
+        const tiles = fill.patches ?? [];
+        const indices = fill.patch_indices ?? [];
+        const count = tiles.length || indices.length;
+        if (count) {
+          const overlap = Math.max(0, Math.min(size - 1, fill.patch_overlap ?? 0));
+          const stride = Math.max(1, size - overlap);
+          const blocksX = field.width > size ? Math.floor((field.width - size) / stride) + 1 : 1;
+          const blocksY = field.height > size ? Math.floor((field.height - size) / stride) + 1 : 1;
+          // a pixel belongs to the earliest block that covers it, so the first
+          // block paints its full extent and later ones keep overlaps
+          const px_ = x + (fill.offset_x ?? 0) - x0;
+          const py_ = y + (fill.offset_y ?? 0) - y0;
+          const bx = Math.min(px_ >= size ? Math.max(0, Math.floor((px_ - size) / stride) + 1) : 0, blocksX - 1);
+          const by = Math.min(py_ >= size ? Math.max(0, Math.floor((py_ - size) / stride) + 1) : 0, blocksY - 1);
+          const weights = (fill.patch_weights && fill.patch_weights.length)
+            ? fill.patch_weights : new Array(count).fill(1);
+          let ti: number;
+          if (overlap > 0) {
+            ti = seamTile(field, seed, bx, by, size, stride, weights,
+                          indices.length ? indices : undefined,
+                          tiles.length ? tiles : undefined, table,
+                          fill.patch_topk ?? 4, fill.patch_greedy ?? 0);
+          } else {
+            const total = weights.reduce((s, w) => s + w, 0) || 1;
+            const pick = Math.floor(hash01(seed + 83, bx, by) * total);
+            let acc = 0;
+            ti = count - 1;
+            for (let i = 0; i < weights.length; i++) {
+              acc += weights[i];
+              if (pick < acc) { ti = i; break; }
+            }
+          }
+          const lx = ((x + (fill.offset_x ?? 0) - x0 - bx * stride) % size + size) % size;
+          const ly = ((y + (fill.offset_y ?? 0) - y0 - by * stride) % size + size) % size;
+          if (overlap > 0 && ((bx > 0 && lx < overlap) || (by > 0 && ly < overlap))) {
+            // keep the pixels placed by earlier blocks
+            rgb = field.get(x, y);
+            // fall through to the end of this branch
+          } else {
+          const at = ly * size + lx;
+          if (indices.length) {
+            const tileIdx = indices[ti];
+            const idx = at < tileIdx.length ? tileIdx[at] : tileIdx[0];
+            rgb = table ? table.colours[idx] : colour;
+          } else {
+            const tile = tiles[ti];
+            rgb = at < tile.length ? tile[at] : tile[0];
+          }
+          }
+        } else {
+          rgb = colour;
+        }
+      } else if (kind === "quilt") {
+        const canvas = quiltField(fill, seed, [x0, y0, x1, y1], table);
+        rgb = canvas[y - y0]?.[x - x0] ?? colour;
+      } else if (kind === "streaks") {
+        const angle = ((fill.angle ?? 0) * Math.PI) / 180;
+        const u = (x + (fill.offset_x ?? 0) - x0) * Math.cos(angle)
+          + (y + (fill.offset_y ?? 0) - y0) * Math.sin(angle);
+        const period = Math.max(2, fill.cells ?? 8);
+        const wobble = fbm(seed + 91, x, y, Math.max(2, period * 0.5), 2,
+                           fill.roughness ?? 0.5) - 0.5;
+        let t = 0.5 + 0.5 * Math.sin(
+          (u + wobble * period * Math.max(0, fill.scale ?? 0)) / period * TAU);
+        t = Math.pow(t, Math.max(0.2, fill.contrast ?? 1.0));
+        rgb = mix(colour, colour2, t);
+      } else if (kind === "hazard") {
+        const ax = Math.max(2, Math.trunc(w / 64) * 2);
+        const ay = Math.max(2, Math.trunc(h / 64) * 2);
+        const u = ((x + (fill.offset_x ?? 0) - x0) / Math.max(1, w)) * ax
+          + ((y + (fill.offset_y ?? 0) - y0) / Math.max(1, h)) * ay;
+        const bands = Math.max(1, fill.cells ?? 3);
+        const duty = Math.min(0.95, Math.max(0.05, fill.duty ?? 0.5));
+        rgb = (u * bands) % 1 < duty ? colour2 : colour;
       } else if (kind === "dots") {
         const cell = Math.max(2, fill.cells ?? 8);
         const dx = positiveMod(x - x0 + 0.5, cell) - cell / 2;
@@ -1678,6 +2242,86 @@ export function warpEffect(field: Field, amount = 4, scale = 10, seed = 0): void
   }
 }
 
+const sourceCache = new Map<string, Uint8Array>();
+
+export function softenEffect(field: Field, amount = 0.5, passes = 1): void {
+  const w = field.width, h = field.height;
+  const a = Math.max(0, Math.min(1, amount));
+  for (let pass = 0; pass < Math.max(1, passes); pass++) {
+    const src = new Int32Array(field.rgb);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let r = 0, g = 0, b = 0, count = 0;
+        const neighbours = [[y - 1, x], [y + 1, x], [y, x - 1], [y, x + 1]];
+        for (const [ny, nx] of neighbours) {
+          if (ny < 0 || ny >= h || nx < 0 || nx >= w) continue;
+          const at = (ny * w + nx) * 3;
+          r += src[at]; g += src[at + 1]; b += src[at + 2]; count++;
+        }
+        if (!count) continue;
+        const at = (y * w + x) * 3;
+        field.rgb[at] = clamp(src[at] + (r / count - src[at]) * a);
+        field.rgb[at + 1] = clamp(src[at + 1] + (g / count - src[at + 1]) * a);
+        field.rgb[at + 2] = clamp(src[at + 2] + (b / count - src[at + 2]) * a);
+      }
+    }
+  }
+}
+
+export function sourceEffect(field: Field, spec: any, table: any): void {
+  const key = String(spec.file);
+  let raw = sourceCache.get(key);
+  if (!raw) {
+    const encoded = LQ_SOURCES[key];
+    if (!encoded) throw new Error(`source not found: ${key}`);
+    const bin = atob(encoded);
+    raw = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+    sourceCache.set(key, raw);
+  }
+  const sw = Math.max(1, spec.width | 0), sh = Math.max(1, spec.height | 0);
+  const ox = spec.offset_x ?? 0, oy = spec.offset_y ?? 0;
+  const w = field.width, h = field.height;
+  for (let sy = 0; sy < sh; sy++) {
+    for (let sx = 0; sx < sw; sx++) {
+      const at = sy * sw + sx;
+      if (at >= raw.length) break;
+      let tx = sx + ox, ty = sy + oy;
+      if (spec.wrap) { tx %= w; ty %= h; }
+      if (tx < 0 || ty < 0 || tx >= w || ty >= h) continue;
+      const [r, g, b] = table.toRgb(raw[at]);
+      const dst = (ty * w + tx) * 3;
+      field.rgb[dst] = r; field.rgb[dst + 1] = g; field.rgb[dst + 2] = b;
+    }
+  }
+}
+
+export function striateEffect(field: Field, amount = 10, period = 8,
+                              angle = 0, scale = 0.4, contrast = 1,
+                              seed = 0): void {
+  const w = field.width, h = field.height;
+  const rad = (angle * Math.PI) / 180;
+  const ca = Math.cos(rad), sa = Math.sin(rad);
+  const span = Math.max(2, period);
+  const shaped = Math.max(0.2, contrast);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const u = x * ca + y * sa;
+      const wobble = fbm(seed + 91, x, y, Math.max(2, span * 0.5), 2, 0.55) - 0.5;
+      let value = Math.sin((u + wobble * span * Math.max(0, scale))
+                           / span * TAU);
+      value = Math.pow(0.5 + 0.5 * value, shaped) * 2 - 1;
+      const delta = value * amount;
+      if (delta) {
+        const at = (y * w + x) * 3;
+        field.rgb[at] = clamp(field.rgb[at] + delta);
+        field.rgb[at + 1] = clamp(field.rgb[at + 1] + delta);
+        field.rgb[at + 2] = clamp(field.rgb[at + 2] + delta);
+      }
+    }
+  }
+}
+
 export function reliefEffect(field: Field, strength = 1, angle = 45): void {
   const w = field.width, h = field.height;
   const src = new Float64Array(w * h);
@@ -1904,10 +2548,70 @@ function quietCut(source: Int32Array, w: number, h: number, axis: number, blend:
   return best;
 }
 
+function adjacentCost(source: Int32Array, w: number, h: number,
+                      axis: number, i: number): number {
+  let total = 0, count = 0;
+  if (axis === 0) {
+    for (let y = 0; y < h; y += 2) {
+      const a = (y * w + i - 1) * 3, b = (y * w + i) * 3;
+      total += Math.abs(source[a] - source[b])
+        + Math.abs(source[a + 1] - source[b + 1])
+        + Math.abs(source[a + 2] - source[b + 2]);
+      count += 3;
+    }
+  } else {
+    for (let x = 0; x < w; x += 2) {
+      const a = ((i - 1) * w + x) * 3, b = (i * w + x) * 3;
+      total += Math.abs(source[a] - source[b])
+        + Math.abs(source[a + 1] - source[b + 1])
+        + Math.abs(source[a + 2] - source[b + 2]);
+      count += 3;
+    }
+  }
+  return total / Math.max(1, count);
+}
+
+function alreadyTiles(source: Int32Array, w: number, h: number): boolean {
+  let total = 0, count = 0;
+  for (let y = 0; y < h; y += 2) {
+    const a = (y * w + w - 1) * 3, b = (y * w) * 3;
+    total += Math.abs(source[a] - source[b])
+      + Math.abs(source[a + 1] - source[b + 1])
+      + Math.abs(source[a + 2] - source[b + 2]);
+    count += 3;
+  }
+  const wrapX = total / Math.max(1, count);
+  total = 0; count = 0;
+  for (let x = 0; x < w; x += 2) {
+    const a = ((h - 1) * w + x) * 3, b = x * 3;
+    total += Math.abs(source[a] - source[b])
+      + Math.abs(source[a + 1] - source[b + 1])
+      + Math.abs(source[a + 2] - source[b + 2]);
+    count += 3;
+  }
+  const wrapY = total / Math.max(1, count);
+  const diffs: number[] = [];
+  const stepx = Math.max(1, Math.trunc(w / 64));
+  for (let i = 1; i < w; i += stepx) diffs.push(adjacentCost(source, w, h, 0, i));
+  const stepy = Math.max(1, Math.trunc(h / 64));
+  for (let i = 1; i < h; i += stepy) diffs.push(adjacentCost(source, w, h, 1, i));
+  diffs.sort((a, b) => a - b);
+  const high = diffs.length
+    ? diffs[Math.min(diffs.length - 1, Math.trunc(diffs.length * 0.9))] : 0;
+  const localX = Math.max(adjacentCost(source, w, h, 0, 1),
+                          adjacentCost(source, w, h, 0, w - 1));
+  const localY = Math.max(adjacentCost(source, w, h, 1, 1),
+                          adjacentCost(source, w, h, 1, h - 1));
+  return wrapX <= Math.max(high, localX) * 1.1 + 2
+    && wrapY <= Math.max(high, localY) * 1.1 + 2;
+}
+
 export function tileEffect(field: Field, blendIn = 8, cut?: [number, number]): [number, number] {
   const w = field.width, h = field.height;
   const blend = Math.max(1, Math.min(blendIn, Math.trunc(w / 2), Math.trunc(h / 2)));
   const source = new Int32Array(field.rgb);
+  if (cut && cut[0] === 0 && cut[1] === 0) return [0, 0];
+  if (!cut && alreadyTiles(source, w, h)) return [0, 0];
   const ox = cut ? Math.max(1, Math.min(w - 1, cut[0])) : quietCut(source, w, h, 0, blend);
   const oy = cut ? Math.max(1, Math.min(h - 1, cut[1])) : quietCut(source, w, h, 1, blend);
   for (let y = 0; y < h; y++) {

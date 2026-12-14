@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field as dataclass_field
+from pathlib import Path
 
 from . import borders, content, effects, fills, masks as mask_ops, shapes, trims, tweens
 from .field import Field, seed_of
 from .model import (AlphaOp, BevelOp, BlurOp, ContrastOp, DitherOp,
                     DuotoneOp, EdgesOp, EmbossOp, GlowOp, GrainOp, LinesOp,
                     Manifest, PaintOp, SharpenOp, Texture, TintOp, VignetteOp,
-                    WarpOp, ReliefOp, CracksOp, VeinsOp, ErodeOp, OxideOp,
+                    WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp, CracksOp, VeinsOp, ErodeOp, OxideOp,
                     SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
                     TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp)
 from .palette import ColourTable
@@ -23,10 +25,27 @@ class Rendered:
     frames: list[bytes] = dataclass_field(default_factory=list)
     alpha_index: int | None = None
     masks: dict[str, list[bytes]] = dataclass_field(default_factory=dict)
+    # text metadata embedded in PNG output (generator + texture source)
+    metadata: dict[str, str] = dataclass_field(default_factory=dict)
 
-    def png(self, frame: int = 0, table: ColourTable | None = None) -> bytes:
+    def png(self, frame: int = 0, table: ColourTable | None = None,
+            metadata: bool = True) -> bytes:
         from .preview import frames_to_png
-        return frames_to_png(self, frame, table)
+        return frames_to_png(self, frame, table, metadata=metadata)
+
+
+def _source_metadata(texture: Texture) -> dict[str, str]:
+    """Generator identity and the texture's source, for PNG text chunks."""
+    from . import __version__
+    source = json.dumps(texture.model_dump(exclude_defaults=True),
+                        separators=(",", ":"), ensure_ascii=True)
+    return {
+        "Generator": "classic-param-texgen",
+        "GeneratorVersion": __version__,
+        "Software": f"classic-param-texgen {__version__}",
+        "Texture": texture.name,
+        "TextureSource": source,
+    }
 
 
 def quantise(field: Field, table: ColourTable, exclude: int | None = None) -> bytes:
@@ -53,7 +72,8 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
     height = texture.height or 64
     seed = seed_of(texture.seed or texture.name)
     result = Rendered(name=texture.name, width=width, height=height,
-                      alpha_index=texture.alpha_index)
+                      alpha_index=texture.alpha_index,
+                      metadata=_source_metadata(texture))
     tile_cuts: dict[int, tuple[int, int]] = {}
     stable_masks: dict[str, list[float]] = {}
     for frame in range(texture.frames):
@@ -177,6 +197,33 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
                 effects.warp(field, op.warp)
             elif isinstance(op, ReliefOp):
                 effects.relief(field, op.relief)
+            elif isinstance(op, StriateOp):
+                effects.striate(field, op.striate, seed)
+            elif isinstance(op, SoftenOp):
+                effects.soften(field, op.soften)
+            elif isinstance(op, SourceOp):
+                src = op.source
+                root = Path(__file__).resolve().parents[2]
+                candidates = [Path(src.file), Path.cwd() / src.file,
+                              root / src.file,
+                              root / "manifests" / src.file]
+                path = next((p for p in candidates if p.exists()), None)
+                if path is None:
+                    raise ValueError(f"source not found: {src.file}")
+                raw = path.read_bytes()
+                for sy in range(src.height):
+                    for sx in range(src.width):
+                        at = sy * src.width + sx
+                        if at >= len(raw):
+                            break
+                        tx = sx + src.offset_x
+                        ty = sy + src.offset_y
+                        if src.wrap:
+                            tx %= width
+                            ty %= height
+                        if 0 <= tx < width and 0 <= ty < height:
+                            field.rgb[ty * width + tx] = list(
+                                table.to_rgb(raw[at]))
             elif isinstance(op, CracksOp):
                 effects.cracks(field, op.cracks)
             elif isinstance(op, VeinsOp):
@@ -227,5 +274,12 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
 
 def render(manifest: Manifest, table: ColourTable | None = None) -> dict[str, Rendered]:
     table = table or ColourTable([(0, 0, 0)] * 256)
-    return {name: render_texture(texture, table)
-            for name, texture in manifest.textures.items()}
+    result = {name: render_texture(texture, table)
+              for name, texture in manifest.textures.items()}
+    for rendered in result.values():
+        if manifest.name:
+            rendered.metadata["Manifest"] = manifest.name
+        if manifest.palette is not None:
+            rendered.metadata["Palette"] = (f"{manifest.palette.file} "
+                                            f"({manifest.palette.bits} bits)")
+    return result

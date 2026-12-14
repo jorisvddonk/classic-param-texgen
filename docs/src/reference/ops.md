@@ -220,6 +220,7 @@ Ten whole-canvas filters, applied in list order:
 | op | example | effect |
 | --- | --- | --- |
 | `blur` | `{ blur: { radius: 2, passes: 1 } }` | box blur |
+| `soften` | `{ soften: { amount: 0.4, passes: 1 } }` | blend each pixel with its 4-neighbours |
 | `sharpen` | `{ sharpen: { amount: 0.8 } }` | unsharp edges |
 | `tint` | `{ tint: { colour: [220,120,40], amount: .45 } }` | colour wash |
 | `duotone` | `{ duotone: { colour: [8,12,40], colour2: [240,220,120] } }` | luma → two colours |
@@ -241,6 +242,8 @@ Eight more ops for material work:
 | --- | --- | --- |
 | `warp` | `{ warp: { amount: 4, scale: 10 } }` | domain distortion |
 | `relief` | `{ relief: { strength: 1.2, angle: 45 } }` | directional height light |
+| `striate` | `{ striate: { amount: 8, period: 6, angle: 0 } }` | additive directional streaks over the existing surface |
+| `source` | `{ source: { file: "example-source/x.idx", width: 64, height: 64 } }` | exact palette-index bitmap from a bundled source |
 | `cracks` | `{ cracks: { amount: .8, colour: [8,4,2], cells: 8 } }` | Voronoi fracture network |
 | `veins` | `{ veins: { amount: .8, colour: [240,220,140], cells: 8 } }` | bright cell edges |
 | `erode` | `{ erode: { amount: .35, scale: 7 } }` | noise erosion |
@@ -286,12 +289,21 @@ lava.
 
 ## Tiling
 
-`tile` makes a texture wrap. It finds the quietest adjacent column and row
-pair within the outer blend band (the least colour difference), shifts a
-copy so the wrap seam falls on that pair, then cross-fades the outer `blend` pixels into that copy with a
-smoothstep mask. Because the edge samples a normal adjacent pair instead of a
-flat average, the texture keeps its detail and the seam is no stronger than an
-ordinary pixel-to-pixel step. `blend` controls the feather width.
+`tile` makes a texture wrap. It first checks whether the texture already
+wraps: the colour jump across the left/right and top/bottom seams is compared
+with both a high percentile of the interior pixel-to-pixel steps and the step
+immediately beside the edges. If the seam is no worse, the op does nothing.
+This matters for structured tiles (grids, borders, half-grooves, trim bands at
+the edges) where an unnecessary cross-fade would erase or smear the pattern;
+a sparse strong edge feature is not a seam.
+
+When the seam *is* stronger than the interior, it finds the quietest adjacent
+column and row pair within the outer blend band (the least colour difference),
+shifts a copy so the wrap seam falls on that pair, then cross-fades the outer
+`blend` pixels into that copy with a smoothstep mask. Because the edge samples
+a normal adjacent pair instead of a flat average, the texture keeps its detail
+and the seam is no stronger than an ordinary pixel-to-pixel step. `blend`
+controls the feather width.
 
 ```json5
 { tile: { blend: 8 } }
@@ -303,7 +315,9 @@ ordinary pixel-to-pixel step. `blend` controls the feather width.
 | `scale` | warp, erode, oxide | `7–10` |
 | `cells` | cracks, veins, facet | `8` |
 | `strength` | relief, facet | `0.6–1.0` |
-| `angle` | relief | `45` |
+| `angle` | relief, striate | `45` / `0` |
+| `period` | striate | `8` | stripe spacing in pixels |
+| `amount` | striate | `10` | luminance delta of the streaks |
 | `colour` | cracks, veins, oxide | op-specific |
 | `light`, `dark` | speckle | light/dark flecks |
 | `seed` | warp, cracks, veins, erode, oxide, speckle, facet, shots, scratches, stains | `0` |

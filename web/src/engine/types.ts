@@ -2,6 +2,12 @@
 // is the source of truth and this file is kept in step with it.
 
 export type RGB = [number, number, number];
+
+/** One entry of a weighted colour list: a colour plus how often it counts. */
+export interface WeightedColour {
+  colour: RGB;
+  weight?: number;
+}
 export type Rect = [number, number, number, number];
 export type Point = [number, number];
 
@@ -14,7 +20,8 @@ export type ShapeKind =
   | "quarter" | "pentagon" | "heptagon" | "nonagon" | "decagon";
 export type FillKind =
   | "flat" | "profile" | "brushed" | "plasma" | "none"
-  | "checker" | "stripes" | "dots" | "grid" | "rings" | "radial" | "swirl"
+  | "checker" | "stripes" | "streaks" | "confetti" | "hazard" | "lattice" | "dots" | "grid" | "rings" | "radial" | "swirl"
+  | "mottle" | "blobs" | "patchdict" | "quilt"
   | "noise" | "scanlines" | "carbon" | "hex" | "bricks" | "gradient"
   | "diamonds" | "waves" | "voronoi" | "circuit" | "halftone" | "camo"
   | "hologram" | "rock" | "lava" | "magma" | "ice" | "crystal" | "metal"
@@ -92,6 +99,59 @@ export interface Fill {
   palette?: { start?: number; length?: number; normalize?: boolean; reverse?: boolean };
   palette2?: { start?: number; length?: number; normalize?: boolean; reverse?: boolean };
   split?: number;
+  duty?: number;
+  colours?: (RGB | WeightedColour)[];
+  /** confetti: second weighted palette for the region selected by split */
+  colours2?: (RGB | WeightedColour)[];
+  /** confetti: fraction of pixels that take a coarse lump colour instead */
+  lump?: number;
+  /** confetti: coarse lump cell size */
+  lump_cells?: number;
+  /** confetti: fraction of pixels that take a second, finer lump colour */
+  lump2?: number;
+  /** confetti: second lump cell size */
+  lump2_cells?: number;
+  /** confetti: shifts lump cell borders per row/column (0 = regular grid, 1 = full) */
+  lump_jitter?: number;
+  /** confetti: warp feature size as a multiple of the lump cell */
+  lump_warp?: number;
+  /** confetti: warp feature size for the second lump layer */
+  lump2_warp?: number;
+  /** confetti: neighbour-copy probability (Markov persistence) */
+  markov?: number;
+  /** confetti: measured colour-transition matrix (rows sum to 1) and its colours */
+  transition?: number[][];
+  transition_colours?: RGB[];
+  /** confetti: per-pixel pick order, hashed noise or a balanced R2 sequence */
+  sequence?: "hash" | "r2";
+  /** confetti: render at NxN subpixels and box-downsample (single quantisation) */
+  supersample?: number;
+  /** mottle: fraction of pixels replaced by a local weighted dither */
+  dither?: number;
+  /** mottle: anisotropy of the fBm field, oriented by angle */
+  stretch?: number;
+  /** mottle: palette families selected by the smooth field (0/1 = off) */
+  families?: number;
+  /** blobs: interior speckle rate (dither the disc fill with the fine core) */
+  blend?: number;
+  /** patchdict: dictionary of patch_size x patch_size RGB tiles (row-major) */
+  patches?: RGB[][];
+  /** patchdict: the same tiles as palette indices (compact) */
+  patch_indices?: number[][];
+  patch_weights?: number[];
+  patch_size?: number;
+  /** patchdict: overlap with already-placed tiles and match it (quilting) */
+  patch_overlap?: number;
+  /** patchdict: number of best-matching candidates kept for the weighted pick */
+  patch_topk?: number;
+  /** patchdict: if the best seam SSD is this fraction of the runner-up, take it */
+  patch_greedy?: number;
+  /** quilt: restrict the pick to tiles that do not increase the palette-coverage error */
+  patch_quota?: number;
+  /** quilt: reject the picked tile when it merges more than this many pixels */
+  patch_merge?: number;
+  /** blobs: leave non-disc pixels unpainted (sentinel keyed by transparent) */
+  coverage?: boolean;
   /** Animate this fill's bright areas toward colour2 without moving the
    *  dark/crust detail. 0 = static, 1 = full pulse. */
   pulse?: number;
@@ -190,6 +250,11 @@ export type Op = (
   | { glow: Glow }
   | { warp: { amount?: number; scale?: number; seed?: number } }
   | { relief: { strength?: number; angle?: number } }
+  | { striate: { amount?: number; period?: number; angle?: number;
+               scale?: number; contrast?: number; seed?: number } }
+  | { source: { file: string; width: number; height: number;
+               offset_x?: number; offset_y?: number; wrap?: boolean } }
+  | { soften: { amount?: number; passes?: number } }
   | { cracks: { amount?: number; colour?: RGB; cells?: number; seed?: number } }
   | { veins: { amount?: number; colour?: RGB; cells?: number; seed?: number } }
   | { erode: { amount?: number; scale?: number; seed?: number } }

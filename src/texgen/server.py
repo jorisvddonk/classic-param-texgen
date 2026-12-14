@@ -158,9 +158,9 @@ def create_app(path: str | Path) -> FastAPI:
         }
 
     @app.get("/api/render/{name}/{frame}.png")
-    def render_png(name: str, frame: int):
+    def render_png(name: str, frame: int, metadata: bool = True):
         texture, _ = project.frame(name, frame)
-        png = frames_to_png(texture, frame, project.table)
+        png = frames_to_png(texture, frame, project.table, metadata=metadata)
         return Response(png, media_type="image/png",
                         headers={"X-Manifest-Hash": project.hash})
 
@@ -180,9 +180,9 @@ def create_app(path: str | Path) -> FastAPI:
             })
 
     @app.get("/api/render/{name}/{frame}.json")
-    def render_both(name: str, frame: int):
+    def render_both(name: str, frame: int, metadata: bool = True):
         texture, indices = project.frame(name, frame)
-        png = frames_to_png(texture, frame, project.table)
+        png = frames_to_png(texture, frame, project.table, metadata=metadata)
         return {
             "name": name,
             "frame": frame,

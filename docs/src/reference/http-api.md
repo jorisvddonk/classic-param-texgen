@@ -83,6 +83,9 @@ The golden hash file sitting next to the manifest
 ### `GET /api/render/{name}/{frame}.png`
 
 A PNG. Transparency is written as alpha 0 for the texture's `alpha_index`.
+The PNG carries `tEXt` metadata describing its generator and source
+(`Generator`, `GeneratorVersion`, `Software`, `Texture`, `Manifest`,
+`Palette`, `TextureSource`); pass `?metadata=false` to omit it.
 
 ### `GET /api/render/{name}/{frame}.idx`
 

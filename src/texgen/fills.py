@@ -5,7 +5,296 @@ from __future__ import annotations
 import math
 
 from .field import Field, clamp, luma, mix, rnd
-from .model import Fill, Rect, Transparent
+from .model import Fill, Rect, Transparent, WeightedColour
+
+
+def expand_colours(entries) -> list[tuple[int, int, int]]:
+    """Flatten a weighted colour list into a palette of repeated colours."""
+    out: list[tuple[int, int, int]] = []
+    for entry in entries or []:
+        if isinstance(entry, WeightedColour):
+            out.extend([tuple(entry.colour)] * entry.weight)
+        else:
+            out.append(tuple(entry))
+    return out
+
+
+def pick_weighted(entries, t: float) -> tuple[int, int, int]:
+    """Pick from a weighted colour list; ``t`` in [0,1) is the uniform draw."""
+    total = sum(weight for _, weight in entries)
+    target = int(t * total)
+    acc = 0
+    for colour, weight in entries:
+        acc += weight
+        if target < acc:
+            return colour
+    return entries[-1][0]
+
+
+_BLOCK_TILES: dict = {}
+_QUILT_CACHE: dict = {}
+
+
+def _quilt_field(fill, seed, box, table):
+    """Block-sequential quilting over the tile dictionary, cached per render."""
+    size = max(1, fill.patch_size)
+    ov = max(0, min(size - 1, fill.patch_overlap))
+    stride = max(1, size - ov)
+    indices = fill.patch_indices
+    tiles = fill.patches
+    count = len(indices) or len(tiles)
+    weights = fill.patch_weights or [1] * count
+    topk = max(1, fill.patch_topk)
+    x0, y0, x1, y1 = box
+    w, h = max(1, x1 - x0), max(1, y1 - y0)
+    key = (seed, (x0, y0, w, h), size, stride, topk, count, fill.patch_quota,
+           tuple(weights[:3]),
+           tuple((indices[0][:6] if indices else tiles[0][:3])))
+    cached = _QUILT_CACHE.get(key)
+    if cached is not None:
+        return cached
+    canvas = [[None] * w for _ in range(h)]
+    filled = [[False] * w for _ in range(h)]
+    quota = fill.patch_quota > 0 and table is not None
+    if quota:
+        ncol = len(table.colours)
+        tile_counts = []
+        for ti in range(count):
+            tile = indices[ti] if indices else tiles[ti]
+            cc = [0] * ncol
+            for v in tile:
+                if indices:
+                    cc[v] += 1
+                else:
+                    cc[int(table.nearest(tuple(v)))] += 1
+            tile_counts.append(cc)
+        target = [0.0] * ncol
+        wsum = sum(weights) or 1
+        for ti in range(count):
+            for c, v in enumerate(tile_counts[ti]):
+                target[c] += weights[ti] * v / (wsum * size * size)
+        running = [0] * ncol
+        placed = 0
+
+        def coverage_error(counts, total):
+            if not total:
+                return 0.0
+            return sum(abs(counts[c] / total - target[c]) for c in range(ncol))
+    starts_y = list(range(0, h - size + 1, stride)) if h >= size else [0]
+    starts_x = list(range(0, w - size + 1, stride)) if w >= size else [0]
+    for gy in starts_y:
+        for gx in starts_x:
+            mask_count = 0
+            for ly in range(size):
+                for lx in range(size):
+                    if gy + ly < h and gx + lx < w and filled[gy + ly][gx + lx]:
+                        mask_count += 1
+            if mask_count == 0:
+                total = sum(weights) or 1
+                pick = _hash01(seed + 85, gx, gy) * total
+                acc = 0
+                ti = count - 1
+                for i, wgt in enumerate(weights):
+                    acc += wgt
+                    if pick < acc:
+                        ti = i
+                        break
+            else:
+                scored = []
+                for ti in range(count):
+                    tile = indices[ti] if indices else tiles[ti]
+                    ssd = 0
+                    for ly in range(size):
+                        yy = gy + ly
+                        if yy >= h:
+                            break
+                        for lx in range(size):
+                            xx = gx + lx
+                            if xx >= w or not filled[yy][xx]:
+                                continue
+                            at = ly * size + lx
+                            if indices:
+                                idx = tile[at] if at < len(tile) else tile[0]
+                                tc = table.colours[idx] if table is not None else (0, 0, 0)
+                            else:
+                                tc = tile[at] if at < len(tile) else tile[0]
+                            px = canvas[yy][xx]
+                            ssd += (tc[0]-px[0])**2 + (tc[1]-px[1])**2 + (tc[2]-px[2])**2
+                    scored.append((ssd, ti))
+                scored.sort()
+                top = scored[:topk]
+                if quota:
+                    base_err = coverage_error(running, placed)
+                    kept = []
+                    for ssd, ti in top:
+                        proj = [running[c] + tile_counts[ti][c] for c in range(ncol)]
+                        if coverage_error(proj, placed + size * size) <= base_err + 1e-9:
+                            kept.append((ssd, ti))
+                    if kept:
+                        top = kept
+                total = sum(weights[ti] for _, ti in top) or 1
+                pick = _hash01(seed + 85, gx, gy) * total
+                acc = 0
+                ti = top[0][1]
+                for _, cand in top:
+                    acc += weights[cand]
+                    if pick < acc:
+                        ti = cand
+                        break
+                if fill.patch_merge > 0:
+                    # post-pass on the chosen tile: cap merges into existing
+                    # same-colour components, try the next candidate otherwise
+                    ranked = [cand for _, cand in top]
+                    try_order = [ti] + [c for c in ranked if c != ti]
+                    for cand in try_order:
+                        tile_c = indices[cand] if indices else tiles[cand]
+                        merges = 0
+                        for ly in range(size):
+                            yy = gy + ly
+                            if yy >= h:
+                                break
+                            for lx in range(size):
+                                xx = gx + lx
+                                if xx >= w or filled[yy][xx]:
+                                    continue
+                                at = ly * size + lx
+                                if indices:
+                                    idx = tile_c[at] if at < len(tile_c) else tile_c[0]
+                                    cc = table.colours[idx] if table is not None else (0, 0, 0)
+                                else:
+                                    cc = tile_c[at] if at < len(tile_c) else tile_c[0]
+                                for ny, nx in ((yy-1, xx), (yy+1, xx), (yy, xx-1), (yy, xx+1)):
+                                    if 0 <= ny < h and 0 <= nx < w and filled[ny][nx] and canvas[ny][nx] == tuple(cc):
+                                        merges += 1
+                                        break
+                        if merges <= fill.patch_merge:
+                            ti = cand
+                            break
+            tile = indices[ti] if indices else tiles[ti]
+            for ly in range(size):
+                yy = gy + ly
+                if yy >= h:
+                    break
+                for lx in range(size):
+                    xx = gx + lx
+                    if xx >= w:
+                        break
+                    if filled[yy][xx]:
+                        continue
+                    at = ly * size + lx
+                    if indices:
+                        idx = tile[at] if at < len(tile) else tile[0]
+                        canvas[yy][xx] = tuple(table.colours[idx]) if table is not None else tuple(fill.colour)
+                    else:
+                        canvas[yy][xx] = tuple(tile[at]) if at < len(tile) else tuple(tile[0])
+                    filled[yy][xx] = True
+            if quota:
+                for c in range(ncol):
+                    running[c] += tile_counts[ti][c]
+                placed += size * size
+            for ly in range(size):
+                for lx in range(size):
+                    if gy + ly < h and gx + lx < w:
+                        filled[gy + ly][gx + lx] = True
+    if len(_QUILT_CACHE) > 8:
+        _QUILT_CACHE.clear()
+    _QUILT_CACHE[key] = canvas
+    return canvas
+
+
+def _seam_tile(field, seed, bx, by, size, stride, weights, indices, tiles, table,
+               x0, y0, topk=4, greedy=0.0):
+    """Choose a tile whose overlap matches the already-placed neighbours.
+
+    Blocks are processed in raster order, so the overlapping pixels come from
+    earlier blocks; their colours are read from those blocks' cached tile
+    choices (the raster field is not yet painted there).
+    """
+    key = (seed, bx, by)
+    cached = _BLOCK_TILES.get(key)
+    if cached is not None:
+        return cached
+    ov = size - stride
+    offs = [(ly, lx) for ly in range(size) for lx in range(size)
+            if (by > 0 and ly < ov) or (bx > 0 and lx < ov)]
+    if not offs:
+        choice = int(_hash01(seed + 85, bx, by) * len(weights)) % len(weights)
+        _BLOCK_TILES[key] = choice
+        return choice
+    canvas = []
+    for ly, lx in offs:
+        if by > 0 and ly < ov and bx > 0 and lx < ov:
+            nb, ny, nx = (bx - 1, by - 1), ly + stride, lx + stride
+        elif by > 0 and ly < ov:
+            nb, ny, nx = (bx, by - 1), ly + stride, lx
+        else:
+            nb, ny, nx = (bx - 1, by), ly, lx + stride
+        ti_nb = _BLOCK_TILES.get((seed, nb[0], nb[1]), 0)
+        if indices:
+            idx = indices[ti_nb][ny * size + nx]
+            canvas.append(tuple(table.colours[idx]) if table is not None else (0, 0, 0))
+        else:
+            canvas.append(tuple(tiles[ti_nb][ny * size + nx]))
+    cache_key = (seed, bx, by)
+    scored = []
+    for ti in range(len(weights)):
+        tile = indices[ti] if indices else tiles[ti]
+        ssd = 0
+        for (ly, lx), px in zip(offs, canvas):
+            at = ly * size + lx
+            if indices:
+                idx = tile[at] if at < len(tile) else tile[0]
+                tc = table.colours[idx] if table is not None else (0, 0, 0)
+            else:
+                tc = tile[at] if at < len(tile) else tile[0]
+            ssd += (tc[0]-px[0])**2 + (tc[1]-px[1])**2 + (tc[2]-px[2])**2
+        scored.append((ssd, ti))
+    scored.sort()
+    top = scored[:max(1, topk)]
+    if greedy > 0 and len(top) > 1 and top[0][0] <= greedy * max(1.0, top[1][0]):
+        _BLOCK_TILES[key] = top[0][1]
+        return top[0][1]
+    total = sum(weights[ti] for _, ti in top) or 1
+    pick = _hash01(seed + 85, bx, by) * total
+    acc = 0
+    choice = top[0][1]
+    for _, ti in top:
+        acc += weights[ti]
+        if pick < acc:
+            choice = ti
+            break
+    if len(_BLOCK_TILES) > 8192:
+        _BLOCK_TILES.clear()
+    _BLOCK_TILES[cache_key] = choice
+    return choice
+
+
+# R2 low-discrepancy sequence: two irrational strides that spread points evenly
+R2_ALPHA = 0.7548776662466927
+R2_BETA = 0.5698402909980532
+
+
+def _confetti_sub(entries, fill, seed, xx, yy, x0, y0, ss):
+    """One subpixel of the supersampled confetti field."""
+    cell = max(1, fill.cells) * ss
+    gx = (xx - x0) // cell
+    gy = (yy - y0) // cell
+    if fill.sequence == "r2":
+        phase = _hash01(seed, 3, 5)
+        jitter = _hash01(seed + 31, gx // (8 * ss), gy // (8 * ss))
+        t = (gx * R2_ALPHA + gy * R2_BETA + phase + jitter) % 1.0
+    else:
+        t = _hash01(seed + 17, gx, gy)
+    colour = pick_weighted(entries, t)
+    if fill.lump > 0 and _hash01(seed + 19, gx, gy) < fill.lump:
+        lump_cell = max(1, fill.lump_cells) * ss
+        warp_scale = max(1.0, lump_cell * fill.lump_warp)
+        wx = (_fbm(seed + 43, xx, yy, warp_scale, 2, 0.5) - 0.5) * fill.lump_jitter * lump_cell
+        wy = (_fbm(seed + 47, xx, yy, warp_scale, 2, 0.5) - 0.5) * fill.lump_jitter * lump_cell
+        lx = int((xx - x0 + wx) // lump_cell)
+        ly = int((yy - y0 + wy) // lump_cell)
+        colour = pick_weighted(entries, _hash01(seed + 23, lx, ly))
+    return colour
 
 
 def is_transparent(rgb, spec: Transparent) -> bool:
@@ -412,6 +701,247 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                      + (y + fill.offset_y - y0) * math.sin(angle))
                 step = max(1, fill.cells)
                 colour = colour2 if int(math.floor(u / step)) % 2 else fill.colour
+            elif fill.kind == "lattice":
+                # Tileable diamond lattice in normalised coordinates.  Both
+                # diagonal families are integer bands, so a full wrap shifts
+                # them by whole periods and the lines meet at the seam.
+                nx = max(2, fill.cells)
+                ny = max(2, int(round(nx * h / max(1, w))))
+                u = (x + fill.offset_x - x0) / max(1, w) * nx
+                v = (y + fill.offset_y - y0) / max(1, h) * ny
+                d1 = abs((u + v) % 1.0)
+                d1 = min(d1, 1.0 - d1)
+                d2 = abs((u - v) % 1.0)
+                d2 = min(d2, 1.0 - d2)
+                thickness = max(0.006, fill.scale * nx * 0.70710678 / max(1, w))
+                colour = colour2 if min(d1, d2) < thickness else fill.colour
+            elif fill.kind == "confetti":
+                entries = [(tuple(c), 1) for c in expand_colours(fill.colours)]
+                if not entries:
+                    entries = [(fill.colour, 1), (fill.colour2, 1), (fill.colour3, 1)]
+                if fill.colours2:
+                    # spatially varying palette: a coarse field picks the region
+                    region = _fbm(seed + 71, x, y, max(2.0, 8.0 * fill.scale), 2, 0.5)
+                    if region > fill.split:
+                        entries = [(tuple(c), 1) for c in expand_colours(fill.colours2)]
+                cell = max(1, fill.cells)
+                gx = (x + fill.offset_x - x0) // cell
+                gy = (y + fill.offset_y - y0) // cell
+                if fill.sequence == "r2":
+                    phase = _hash01(seed, 3, 5)
+                    # per-block phase jitter breaks up the R2 lattice repeats
+                    jitter = _hash01(seed + 31, gx // 8, gy // 8)
+                    t = (gx * R2_ALPHA + gy * R2_BETA + phase + jitter) % 1.0
+                else:
+                    t = _hash01(seed + 17, gx, gy)
+                colour = pick_weighted(entries, t)
+                if fill.lump > 0 and _hash01(seed + 19, gx, gy) < fill.lump:
+                    lump_cell = max(1, fill.lump_cells)
+                    # smooth domain warp bends the cell borders into organic blobs
+                    warp_scale = max(1.0, lump_cell * fill.lump_warp)
+                    wx = (_fbm(seed + 43, x, y, warp_scale, 2, 0.5) - 0.5) * fill.lump_jitter * lump_cell
+                    wy = (_fbm(seed + 47, x, y, warp_scale, 2, 0.5) - 0.5) * fill.lump_jitter * lump_cell
+                    lx = int((x + fill.offset_x - x0 + wx) // lump_cell)
+                    ly = int((y + fill.offset_y - y0 + wy) // lump_cell)
+                    colour = pick_weighted(entries, _hash01(seed + 23, lx, ly))
+                if fill.markov > 0 and _hash01(seed + 67, x, y) < fill.markov:
+                    # Markov persistence: copy an already-painted neighbour,
+                    # which keeps the marginal distribution but grows clusters
+                    if x > 0:
+                        colour = tuple(field.rgb[base + x - 1])
+                    elif y > 0:
+                        colour = tuple(field.rgb[(y - 1) * field.width])
+                if fill.transition and fill.transition_colours:
+                    # measured first-order colour chain in raster order
+                    k = len(fill.transition_colours)
+
+                    def _nearest(rgb):
+                        best, bi = 1 << 30, 0
+                        for ci, cc in enumerate(fill.transition_colours):
+                            dd = ((rgb[0] - cc[0]) ** 2 + (rgb[1] - cc[1]) ** 2
+                                  + (rgb[2] - cc[2]) ** 2)
+                            if dd < best:
+                                best, bi = dd, ci
+                        return bi
+
+                    left = field.rgb[base + x - 1] if x > 0 else None
+                    top = field.rgb[(y - 1) * field.width + x] if y > 0 else None
+                    row = None
+                    if left is not None and top is not None:
+                        i1, i2 = _nearest(left), _nearest(top)
+                        row = [(fill.transition[i1][j] + fill.transition[i2][j]) * 0.5
+                               for j in range(k)]
+                    elif left is not None:
+                        row = fill.transition[_nearest(left)]
+                    elif top is not None:
+                        row = fill.transition[_nearest(top)]
+                    if row is not None:
+                        u = _hash01(seed + 71, x, y)
+                        acc = 0.0
+                        pick = k - 1
+                        for j in range(k):
+                            acc += row[j]
+                            if u < acc:
+                                pick = j
+                                break
+                        colour = tuple(fill.transition_colours[pick])
+                if fill.lump2 > 0 and _hash01(seed + 37, gx, gy) < fill.lump2:
+                    lump_cell = max(1, fill.lump2_cells)
+                    warp_scale = max(1.0, lump_cell * fill.lump2_warp)
+                    wx = (_fbm(seed + 43, x, y, warp_scale, 2, 0.5) - 0.5) * fill.lump_jitter * lump_cell
+                    wy = (_fbm(seed + 47, x, y, warp_scale, 2, 0.5) - 0.5) * fill.lump_jitter * lump_cell
+                    lx = int((x + fill.offset_x - x0 + wx) // lump_cell)
+                    ly = int((y + fill.offset_y - y0 + wy) // lump_cell)
+                    colour = pick_weighted(entries, _hash01(seed + 41, lx, ly))
+                if fill.supersample > 1:
+                    ss = fill.supersample
+                    ar = ag = ab = 0.0
+                    for sy in range(ss):
+                        for sx in range(ss):
+                            sc = _confetti_sub(entries, fill, seed, x * ss + sx,
+                                               y * ss + sy, x0 * ss, y0 * ss, ss)
+                            ar += sc[0]
+                            ag += sc[1]
+                            ab += sc[2]
+                    colour = (ar / (ss * ss), ag / (ss * ss), ab / (ss * ss))
+            elif fill.kind == "mottle":
+                # smooth multi-octave field chooses from the weighted palette,
+                # with a fine weighted dither breaking up the flat regions
+                palette = expand_colours(fill.colours) or [fill.colour, fill.colour2, fill.colour3]
+                entries = [(c, 1) for c in palette]
+                ang = math.radians(fill.angle)
+                stretch = max(0.05, fill.stretch)
+                u = (x * math.cos(ang) + y * math.sin(ang)) * stretch
+                v = (-x * math.sin(ang) + y * math.cos(ang)) / stretch
+                n = _fbm(seed + 53, u, v, max(1.0, fill.cells), fill.octaves,
+                         fill.roughness)
+                n = min(1.0, max(0.0, 0.5 + (n - 0.5) * fill.contrast))
+                if fill.families > 1:
+                    # palette families at the coarse scale, a high-pass field
+                    # picks the exact colour inside the chosen family
+                    ordered = sorted(palette, key=lambda c: 0.299*c[0] + 0.587*c[1] + 0.114*c[2])
+                    per = len(ordered) / fill.families
+                    fi = min(fill.families - 1, int(n * fill.families))
+                    fam = ordered[int(fi * per):int((fi + 1) * per)]
+                    n2 = _fbm(seed + 57, u, v, max(1.0, fill.cells * 0.5),
+                              fill.octaves, fill.roughness)
+                    n2 = min(1.0, max(0.0, 0.5 + (n2 - 0.5) * fill.contrast))
+                    colour = fam[min(len(fam) - 1, int(n2 * len(fam)))]
+                else:
+                    colour = pick_weighted(entries, n)
+                if fill.dither > 0 and _hash01(seed + 59, x, y) < fill.dither:
+                    colour = pick_weighted(entries, _hash01(seed + 61, x, y))
+            elif fill.kind == "blobs":
+                # stamp discs on a jittered grid, then dither their edges
+                entries = [(tuple(c), 1) for c in expand_colours(fill.colours)]
+                if not entries:
+                    entries = [(fill.colour, 1), (fill.colour2, 1), (fill.colour3, 1)]
+                cell = max(2, fill.cells)
+                gx0 = x // cell
+                gy0 = y // cell
+                best_d = 1e9
+                best_col = None
+                best_r = 1.0
+                for oy in (-1, 0, 1):
+                    for ox in (-1, 0, 1):
+                        cx = gx0 + ox + 128
+                        cy = gy0 + oy + 128
+                        px = (gx0 + ox + _hash01(seed + 101, cx, cy)) * cell
+                        py = (gy0 + oy + _hash01(seed + 103, cx, cy)) * cell
+                        radius = (0.35 + 0.65 * _hash01(seed + 107, cx, cy)) * cell * fill.scale
+                        d = math.sqrt((x - px) ** 2 + (y - py) ** 2)
+                        if d < radius and d < best_d:
+                            best_d = d
+                            best_r = radius
+                            best_col = pick_weighted(entries, _hash01(seed + 109, cx, cy))
+                if best_col is not None:
+                    colour = best_col
+                    speckle = fill.blend
+                    if best_d > best_r * 0.7:
+                        speckle = max(speckle, fill.dither)
+                    if speckle > 0 and _hash01(seed + 113, x, y) < speckle:
+                        colour = pick_weighted(entries, _hash01(seed + 61, x, y))
+                elif fill.coverage:
+                    colour = (255, 0, 255)
+                else:
+                    colour = pick_weighted(entries, _hash01(seed + 61, x, y))
+            elif fill.kind == "patchdict":
+                # tile a dictionary of small patches across the canvas
+                size = max(1, fill.patch_size)
+                count = len(fill.patches) or len(fill.patch_indices)
+                if count:
+                    overlap = max(0, min(size - 1, fill.patch_overlap))
+                    stride = max(1, size - overlap)
+                    blocks_x = max(1, (field.width - size) // stride + 1) if field.width > size else 1
+                    blocks_y = max(1, (field.height - size) // stride + 1) if field.height > size else 1
+                    # a pixel belongs to the earliest block that covers it, so the
+                    # first block paints its full extent and later ones keep overlaps
+                    px_ = x + fill.offset_x - x0
+                    py_ = y + fill.offset_y - y0
+                    bx = min(max(0, (px_ - size) // stride + 1) if px_ >= size else 0, blocks_x - 1)
+                    by = min(max(0, (py_ - size) // stride + 1) if py_ >= size else 0, blocks_y - 1)
+                    weights = fill.patch_weights or [1] * count
+                    if overlap:
+                        ti = _seam_tile(field, seed, bx, by, size, stride, weights,
+                                        fill.patch_indices, fill.patches, table,
+                                        x0, y0, fill.patch_topk, fill.patch_greedy)
+                    else:
+                        total = sum(weights) or 1
+                        pick = int(_hash01(seed + 83, bx, by) * total)
+                        acc = 0
+                        ti = count - 1
+                        for i, w in enumerate(weights):
+                            acc += w
+                            if pick < acc:
+                                ti = i
+                                break
+                    lx = x + fill.offset_x - x0 - bx * stride
+                    ly = y + fill.offset_y - y0 - by * stride
+                    if overlap and ((bx > 0 and lx < overlap) or (by > 0 and ly < overlap)):
+                        # keep the pixels placed by earlier blocks
+                        colour = tuple(field.rgb[base + x])
+                        continue
+                    at = ly * size + lx
+                    if fill.patch_indices:
+                        tile_idx = fill.patch_indices[ti]
+                        idx = tile_idx[at] if at < len(tile_idx) else tile_idx[0]
+                        colour = tuple(table.colours[idx]) if table is not None else fill.colour
+                    else:
+                        tile = fill.patches[ti]
+                        colour = tuple(tile[at]) if at < len(tile) else tuple(tile[0])
+                else:
+                    colour = fill.colour
+            elif fill.kind == "quilt":
+                box_key = (x0, y0, x1, y1)
+                canvas = _quilt_field(fill, seed, box_key, table)
+                colour = canvas[y - y0][x - x0] or fill.colour
+            elif fill.kind == "streaks":
+                # Soft parallel streaks: a sine profile across the stroke
+                # direction, domain-warped by low-frequency noise.
+                angle = math.radians(fill.angle)
+                u = ((x + fill.offset_x - x0) * math.cos(angle)
+                     + (y + fill.offset_y - y0) * math.sin(angle))
+                period = max(2.0, fill.cells)
+                wobble = _fbm(seed + 91, x, y, max(2.0, period * 0.5),
+                              2, fill.roughness) - 0.5
+                t = 0.5 + 0.5 * math.sin(
+                    (u + wobble * period * max(0.0, fill.scale))
+                    / period * 6.283185307179586)
+                t = t ** max(0.2, fill.contrast)
+                colour = mix(fill.colour, colour2, t)
+            elif fill.kind == "hazard":
+                # Tileable diagonal hazard bands.  The coordinate is
+                # normalised per axis and multiplied by even integers, so a
+                # full-texture wrap adds an even number of bands and the
+                # stripe phase matches exactly on every edge.
+                ax = max(2, (w // 64) * 2)
+                ay = max(2, (h // 64) * 2)
+                u = ((x + fill.offset_x - x0) / max(1, w) * ax
+                     + (y + fill.offset_y - y0) / max(1, h) * ay)
+                bands = max(1, fill.cells)
+                duty = min(0.95, max(0.05, fill.duty))
+                colour = (colour2 if (u * bands) % 1.0 < duty
+                          else fill.colour)
             elif fill.kind == "dots":
                 cell = max(2, fill.cells)
                 dx = _mod(x - x0 + 0.5, cell) - cell / 2.0

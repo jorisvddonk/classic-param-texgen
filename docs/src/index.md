@@ -4,7 +4,7 @@
 <div class="tg-kicker">palette-indexed texture lab</div>
 <h2>Describe it. Watch it render.</h2>
 <p>Every image below is drawn by the real engine in your browser — not a screenshot. Edit the JSON, scrub the frames, hover a pixel. The same bytes come out of the CLI.</p>
-<div class="tg-chips"><span class="tg-chip">36 shapes</span><span class="tg-chip">49 fills</span><span class="tg-chip">80 content kinds</span><span class="tg-chip">Python + TypeScript</span><span class="tg-chip">byte-for-byte parity</span></div>
+<div class="tg-chips"><span class="tg-chip">36 shapes</span><span class="tg-chip">53 fills</span><span class="tg-chip">80 content kinds</span><span class="tg-chip">Python + TypeScript</span><span class="tg-chip">byte-for-byte parity</span></div>
 </div>
 
 <p class="tg-note">For agents: <a href="/llms.txt">llms.txt</a> ·
@@ -84,7 +84,7 @@ preview in the editor is exactly what the CLI writes.
 | click around the editor | [Edit in the browser](tutorials/browser-editor.md) |
 | do a specific job | [How-to guides](how-to/install.md) |
 | look up a field or a flag | [Reference](reference/manifest.md) |
-| steal a ready-made texture | [1930 ideas](examples.md) |
+| steal a ready-made texture | [2060 ideas](examples.md) |
 | understand how it works | [Explanation](explanation/architecture.md) |
 
 ## The one-paragraph version

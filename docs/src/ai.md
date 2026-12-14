@@ -18,7 +18,7 @@ generators. The canonical plain-text version is <a href="/llms.txt">
    index transparent.
 4. The same manifest renders byte-for-byte in Python and TypeScript. If you
    change it, validate against the golden hashes.
-5. Prefer copying an existing manifest from `manifests/` or the 1930 examples
+5. Prefer copying an existing manifest from `manifests/` or the 2060 examples
    and changing fields, rather than inventing a new schema from scratch.
 
 Canonical files:
@@ -32,7 +32,7 @@ Canonical files:
 | manifest models | `src/texgen/model.py` |
 | TypeScript types | `web/src/engine/types.ts` |
 | reference | [Manifest](reference/manifest.md), [Ops](reference/ops.md) |
-| worked examples | `manifests/*.json5`, [1930 ideas](examples.md) |
+| worked examples | `manifests/*.json5`, [2060 ideas](examples.md) |
 | validation | [Validate parity](how-to/validate.md) |
 
 ## Minimal manifest
@@ -117,7 +117,7 @@ Shapes: `whole`, `rect`, `chamfer`, `round`, `ellipse`, `ring`, `polygon`,
 `hshape`, `semicircle`, `quarter`, `pentagon`, `heptagon`, `nonagon`,
 `decagon`.
 
-Fills: `flat`, `plasma`, `checker`, `stripes`, `dots`, `grid`, `rings`,
+Fills: `flat`, `plasma`, `checker`, `stripes`, `streaks`, `confetti`, `hazard`, `lattice`, `dots`, `grid`, `rings`,
 `radial`, `swirl`, `noise`, `scanlines`, `carbon`, `hex`, `bricks`,
 `gradient`, `diamonds`, `waves`, `voronoi`, `circuit`, `halftone`, `camo`,
 `hologram`, `rock`, `lava`, `magma`, `ice`, `crystal`, `metal`, `rust`,

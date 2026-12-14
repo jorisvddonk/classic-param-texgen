@@ -45,13 +45,16 @@ classic-param-texgen 0.1.0
 ## `render`
 
 ```
-texgen render MANIFEST [--out DIR] [--png] [--texture NAME]...
+texgen render MANIFEST [--out DIR] [--png] [--no-metadata] [--texture NAME]...
 ```
 
 Renders every texture (or the named ones) and writes:
 
 - `DIR/raw/<name>.<frame>.idx` — palette indices, `width*height` bytes
-- `DIR/png/<name>.<frame>.png` — preview, only with `--png`
+- `DIR/png/<name>.<frame>.png` — preview, only with `--png`; by default the PNG
+  carries `tEXt` metadata: `Generator`, `GeneratorVersion`, `Software`,
+  `Texture`, `Manifest`, `Palette` and `TextureSource` (the texture's source as
+  JSON). `--no-metadata` omits it.
 
 Defaults: `--out out`.
 

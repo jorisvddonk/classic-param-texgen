@@ -153,6 +153,36 @@ def test_alpha_index_is_forced_and_excluded():
     assert all(value != 255 for value in frame[16 * 8:16 * 9])
 
 
+def _text_chunks(png: bytes) -> dict[str, str]:
+    out = {}
+    pos = 8
+    while pos < len(png):
+        length = int.from_bytes(png[pos:pos + 4], "big")
+        tag = png[pos + 4:pos + 8]
+        data = png[pos + 8:pos + 8 + length]
+        if tag == b"tEXt":
+            key, _, value = data.partition(b"\x00")
+            out[key.decode("latin-1")] = value.decode("latin-1")
+        pos += 12 + length
+    return out
+
+
+def test_png_embeds_generator_and_texture_source():
+    import json
+    rendered = render(manifest([solid([255, 0, 0])]), table())["t"]
+    png = rendered.png(0, table())
+    assert png == rendered.png(0, table())  # deterministic
+    chunks = _text_chunks(png)
+    assert chunks["Generator"] == "classic-param-texgen"
+    assert chunks["GeneratorVersion"]
+    assert chunks["Software"].startswith("classic-param-texgen ")
+    assert chunks["Texture"] == "t"
+    source = json.loads(chunks["TextureSource"])
+    assert source["name"] == "t"
+    assert source["ops"][0]["paint"]["fill"]["colour"] == [255, 0, 0]
+    assert _text_chunks(rendered.png(0, table(), metadata=False)) == {}
+
+
 def test_content_kinds_render():
     kinds = ["text", "glyphs", "wave", "bars", "chart", "keys", "fire",
              "static", "broken", "crest", "window", "camera"]

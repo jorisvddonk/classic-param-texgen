@@ -12,9 +12,9 @@ from .palette import PaletteError, load_palette
 from .render import render
 
 
-def _write_png(path: Path, rendered, table, frame: int) -> None:
+def _write_png(path: Path, rendered, table, frame: int, metadata: bool = True) -> None:
     from .preview import frames_to_png
-    path.write_bytes(frames_to_png(rendered, frame, table))
+    path.write_bytes(frames_to_png(rendered, frame, table, metadata=metadata))
 
 
 def cmd_render(args: argparse.Namespace) -> int:
@@ -37,7 +37,8 @@ def cmd_render(args: argparse.Namespace) -> int:
             still = out / "png"
             still.mkdir(exist_ok=True)
             for frame in range(len(texture.frames)):
-                _write_png(still / f"{name}.{frame:02d}.png", texture, table, frame)
+                _write_png(still / f"{name}.{frame:02d}.png", texture, table,
+                           frame, metadata=not args.no_metadata)
         print(f"{name}: {len(texture.frames)} frame(s) "
               f"{texture.width}x{texture.height}")
     return 0
@@ -117,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
     render_parser.add_argument("manifest")
     render_parser.add_argument("--out", default="out")
     render_parser.add_argument("--png", action="store_true")
+    render_parser.add_argument("--no-metadata", action="store_true",
+                               help="omit generator/source metadata from PNGs")
     render_parser.add_argument("--texture", action="append",
                                help="only these texture names (repeatable)")
     render_parser.set_defaults(func=cmd_render)

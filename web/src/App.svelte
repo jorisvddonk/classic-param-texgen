@@ -11,7 +11,7 @@
   import { setValue as editSet, insertValue as editInsert,
            deleteValue as editDelete, moveValue as editMove,
            insertKey as editInsertKey, deleteKey as editDeleteKey,
-           renameKey as editRename } from "./json5edit";
+           renameKey as editRename, parse as parseJSON5 } from "./json5edit";
 
   let manifestText = "";
   let originalText = "";      // what was loaded; reload restores this
@@ -34,6 +34,9 @@
   let selectedOp = 0;
   let dragIndex = null;
   let tab = "inspect";
+  let importText = "";
+  let importName = "";
+  let importError = "";
 
   let golden = null;
   let verifyResult = null;
@@ -456,6 +459,87 @@
     commit({ insertKeys: [[["textures"], name, copy]] });
     select(name);
     showToast("texture duplicated", true);
+  }
+
+  /** Pasted JSON -> [name, texture] entries.
+   *
+   * Accepts a texture entry, a docs playground entry ({ key, tex }) and a
+   * manifest snippet with a textures object.
+   */
+  function texturesFromJSON(text) {
+    const value = parseJSON5(text).value;
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      throw new Error("expected a JSON object");
+    }
+    if (value.textures && typeof value.textures === "object") {
+      return Object.entries(value.textures);
+    }
+    if (value.tex && typeof value.tex === "object") {
+      return [[value.key ?? value.tex.name ?? "imported", value.tex]];
+    }
+    if (value.ops) return [[value.key ?? value.name ?? "imported", value]];
+    throw new Error("no texture ops or textures found in the JSON");
+  }
+
+  function importTexture() {
+    importError = "";
+    let entries;
+    try {
+      entries = texturesFromJSON(importText);
+    } catch (e) {
+      importError = e.message ?? String(e);
+      return;
+    }
+    if (!entries.length) {
+      importError = "nothing to import";
+      return;
+    }
+    const taken = new Set(Object.keys(manifest.textures));
+    const wanted = importName.trim();
+    const inserts = [];
+    const names = [];
+    for (const [rawName, rawValue] of entries) {
+      const value = JSON.parse(JSON.stringify(rawValue));
+      delete value.name;
+      let name = (wanted && entries.length === 1 ? wanted : String(rawName || "imported"))
+        .replace(/[^\w.-]+/g, "_");
+      if (!name) name = "imported";
+      if (taken.has(name)) {
+        const base = name;
+        let n = 2;
+        while (taken.has(`${base}_${n}`)) n++;
+        name = `${base}_${n}`;
+      }
+      taken.add(name);
+      try {
+        // pre-validate: commit() would otherwise change the text before failing
+        renderAll({ ...manifest, textures: { [name]: value } }, table);
+      } catch (e) {
+        importError = `${name}: ${e.message ?? e}`;
+        return;
+      }
+      inserts.push([["textures"], name, value]);
+      names.push(name);
+    }
+    commit({ insertKeys: inserts });
+    select(names[0]);
+    importText = "";
+    importName = "";
+    showToast(`imported ${names.join(", ")}`, true);
+  }
+
+  function deleteTexture() {
+    const name = selected;
+    if (!name || !manifest.textures[name]) return;
+    if (Object.keys(manifest.textures).length <= 1) {
+      error = "cannot delete the last texture";
+      return;
+    }
+    const next = Object.keys(manifest.textures).find(key => key !== name);
+    commit({ deleteKeys: [["textures", name]] });
+    if (error) return;
+    if (next) select(next);
+    showToast(`deleted ${name}`, true);
   }
 
   function localOps(tex = textureValue, at = frame) {
@@ -1456,6 +1540,7 @@
     <div class="tabs">
       <button class:active={tab === "inspect"} onclick={() => (tab = "inspect")}>inspect</button>
       <button class:active={tab === "verify"} onclick={() => (tab = "verify")}>verify</button>
+      <button class:active={tab === "advanced"} onclick={() => (tab = "advanced")}>advanced</button>
     </div>
 
     {#if tab === "verify"}
@@ -1481,6 +1566,37 @@
             </ul>
           {/if}
         {/if}
+      </section>
+    {:else if tab === "advanced"}
+      <section class="advanced">
+        <h2>import texture</h2>
+        <p class="muted">
+          Paste a texture entry, a docs playground entry
+          (<code>&#123;"key", "tex"&#125;</code>) or a manifest snippet with
+          <code>textures</code>.
+        </p>
+        <textarea bind:value={importText} spellcheck="false"
+                  placeholder={'{\n  "ops": [ … ]\n}'}></textarea>
+        <input class="importname" type="text" bind:value={importName}
+               placeholder="name override (optional)" spellcheck="false" />
+        <div class="importactions">
+          <button onclick={importTexture} disabled={!importText.trim()}>import</button>
+          <button onclick={() => { importText = ""; importName = ""; importError = ""; }}>
+            clear
+          </button>
+        </div>
+        {#if importError}<p class="bad">{importError}</p>{/if}
+
+        <h2>delete texture</h2>
+        <p class="muted">
+          Removes <b>{selected ?? "–"}</b> from the set. Undo brings it back.
+        </p>
+        <div class="importactions">
+          <button class="danger" onclick={deleteTexture}
+                  disabled={!selected || textures.length <= 1}>
+            delete {selected}
+          </button>
+        </div>
       </section>
     {:else if textureValue}
       <h2>
@@ -1859,6 +1975,26 @@
   .verify { display: flex; flex-direction: column; gap: 10px; }
   .verdict { font-weight: 600; }
   .problems { margin: 0; padding-left: 16px; color: #ffb4b4; font-size: 11px; }
+
+  .advanced { display: flex; flex-direction: column; gap: 8px; }
+  .advanced textarea {
+    min-height: 180px; resize: vertical;
+    font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #121821; color: #e6ebf2; border: 1px solid #2b3542;
+    border-radius: 4px; padding: 6px;
+  }
+  .advanced input.importname {
+    background: #121821; color: #e6ebf2; border: 1px solid #2b3542;
+    border-radius: 4px; padding: 2px 6px; font: inherit;
+  }
+  .importactions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .advanced button {
+    background: #1b222a; color: #cfe0f0; border: 1px solid #2b3542;
+    border-radius: 4px; padding: 2px 10px; font: inherit; cursor: pointer;
+  }
+  .advanced button.danger { border-color: #5a2b2b; color: #ff8a8a; }
+  .advanced button.danger:hover:not(:disabled) { background: #2b1616; }
+  .advanced button:disabled { opacity: .45; cursor: default; }
 
   h2 { font-size: 13px; margin: 0 0 8px; color: #9fd0ff; display: flex;
        align-items: center; gap: 8px; }

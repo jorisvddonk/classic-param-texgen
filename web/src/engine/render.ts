@@ -3,7 +3,7 @@
 import { ColourTable, Field, bevel, bbox, blurEffect, contrast, dither,
          duotone, edges, emboss, glow, grain, guideLines, paintBorder,
          paintFill, paintTrim, seedOf, sharpen, shapeMask, tint,
-         vignette, warpEffect, reliefEffect, cracksEffect, veinsEffect,
+         vignette, warpEffect, reliefEffect, striateEffect, softenEffect, sourceEffect, cracksEffect, veinsEffect,
          erodeEffect, oxideEffect, speckleEffect, facetEffect, shotsEffect,
          scratchesEffect, stainsEffect, tileEffect, isTransparent,
          paletteShiftIndices, paletteRampEffect, rivetsEffect,
@@ -176,6 +176,14 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
                  op.warp.seed ?? 0);
     } else if ("relief" in op) {
       reliefEffect(field, op.relief.strength ?? 1, op.relief.angle ?? 45);
+    } else if ("striate" in op) {
+      striateEffect(field, op.striate.amount ?? 10, op.striate.period ?? 8,
+                    op.striate.angle ?? 0, op.striate.scale ?? 0.4,
+                    op.striate.contrast ?? 1, op.striate.seed ?? 0);
+    } else if ("soften" in op) {
+      softenEffect(field, op.soften.amount ?? 0.5, op.soften.passes ?? 1);
+    } else if ("source" in op) {
+      sourceEffect(field, op.source, table);
     } else if ("cracks" in op) {
       cracksEffect(field, op.cracks.amount ?? 0.8,
                    op.cracks.colour ?? [4, 4, 4], op.cracks.cells ?? 8,

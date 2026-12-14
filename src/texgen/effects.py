@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from .field import Field, clamp, luma, mix, rnd
 from .model import (Alpha, Bevel, Blur, Contrast, Dither, Duotone, Edges,
                     Emboss, Glow, Grain, Lines, Sharpen, Tint, Vignette,
@@ -232,6 +234,58 @@ def warp(field: Field, spec: Warp) -> None:
             field.rgb[y * w + x] = list(source[sy * w + sx])
 
 
+def soften(field: Field, spec: Soften) -> None:
+    w, h = field.width, field.height
+    amount = max(0.0, min(1.0, spec.amount))
+    for _ in range(max(1, spec.passes)):
+        source = [list(px) for px in field.rgb]
+        for y in range(h):
+            for x in range(w):
+                total = [0.0, 0.0, 0.0]
+                count = 0
+                for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                    if 0 <= ny < h and 0 <= nx < w:
+                        px = source[ny * w + nx]
+                        total[0] += px[0]; total[1] += px[1]; total[2] += px[2]
+                        count += 1
+                if not count:
+                    continue
+                px = source[y * w + x]
+                field.rgb[y * w + x] = [
+                    clamp(px[c] + (total[c] / count - px[c]) * amount)
+                    for c in range(3)]
+
+
+def striate(field: Field, spec: Striate, seed: int) -> None:
+    """Add soft directional streaks on top of the existing surface.
+
+    Unlike a stripes fill this never replaces the mottling: it only adds or
+    subtracts a few luminance levels, so concrete keeps its grain and metal
+    keeps its dirt.
+    """
+    from .fills import _fbm
+
+    w, h = field.width, field.height
+    angle = math.radians(spec.angle)
+    ca, sa = math.cos(angle), math.sin(angle)
+    period = max(2, spec.period)
+    amount = spec.amount
+    contrast = max(0.2, spec.contrast)
+    for y in range(h):
+        for x in range(w):
+            u = x * ca + y * sa
+            wobble = _fbm(spec.seed + 91, x, y, max(2.0, period * 0.5),
+                          2, 0.55) - 0.5
+            value = math.sin((u + wobble * period * max(0.0, spec.scale))
+                             / period * 6.283185307179586)
+            value = (0.5 + 0.5 * value) ** contrast * 2.0 - 1.0
+            delta = value * amount
+            index = y * w + x
+            if delta:
+                px = field.rgb[index]
+                field.rgb[index] = [clamp(px[c] + delta) for c in range(3)]
+
+
 def relief(field: Field, spec: Relief) -> None:
     import math
 
@@ -431,11 +485,81 @@ def _quiet_cut(source: list[list[float]], w: int, h: int, axis: int, blend: int)
     return best
 
 
+def _adjacent_cost(source: list[list[float]], w: int, h: int,
+                   axis: int, i: int) -> float:
+    """Mean RGB distance between adjacent columns (axis 0) or rows (axis 1)."""
+    total = 0.0
+    count = 0
+    if axis == 0:
+        for y in range(0, h, 2):
+            a, b = y * w + i - 1, y * w + i
+            total += (abs(source[a][0] - source[b][0])
+                      + abs(source[a][1] - source[b][1])
+                      + abs(source[a][2] - source[b][2]))
+            count += 3
+    else:
+        for x in range(0, w, 2):
+            a, b = (i - 1) * w + x, i * w + x
+            total += (abs(source[a][0] - source[b][0])
+                      + abs(source[a][1] - source[b][1])
+                      + abs(source[a][2] - source[b][2]))
+            count += 3
+    return total / max(1, count)
+
+
+def _already_tiles(source: list[list[float]], w: int, h: int) -> bool:
+    """True when the texture already wraps as well as its own edge detail.
+
+    A sparse strong feature (a border groove, a trim line) legitimately makes
+    the wrap step bigger than the *median* pixel step, so compare against both
+    a high percentile of the interior steps and the step right next to the
+    edges.  Blending those textures would erase the very feature that makes
+    them tile.
+    """
+    total = 0.0
+    count = 0
+    for y in range(0, h, 2):
+        a, b = y * w + w - 1, y * w
+        total += (abs(source[a][0] - source[b][0])
+                  + abs(source[a][1] - source[b][1])
+                  + abs(source[a][2] - source[b][2]))
+        count += 3
+    wrap_x = total / max(1, count)
+    total, count = 0.0, 0
+    for x in range(0, w, 2):
+        a, b = (h - 1) * w + x, x
+        total += (abs(source[a][0] - source[b][0])
+                  + abs(source[a][1] - source[b][1])
+                  + abs(source[a][2] - source[b][2]))
+        count += 3
+    wrap_y = total / max(1, count)
+    diffs: list[float] = []
+    stepx = max(1, w // 64)
+    for i in range(1, w, stepx):
+        diffs.append(_adjacent_cost(source, w, h, 0, i))
+    stepy = max(1, h // 64)
+    for i in range(1, h, stepy):
+        diffs.append(_adjacent_cost(source, w, h, 1, i))
+    diffs.sort()
+    high = (diffs[min(len(diffs) - 1, int(len(diffs) * 0.9))]
+            if diffs else 0.0)
+    local_x = max(_adjacent_cost(source, w, h, 0, 1),
+                  _adjacent_cost(source, w, h, 0, w - 1))
+    local_y = max(_adjacent_cost(source, w, h, 1, 1),
+                  _adjacent_cost(source, w, h, 1, h - 1))
+    return (wrap_x <= max(high, local_x) * 1.1 + 2.0
+            and wrap_y <= max(high, local_y) * 1.1 + 2.0)
+
 def tile(field: Field, spec: Tile, cut=None):
     w, h = field.width, field.height
     blend = max(1, min(spec.blend, w // 2, h // 2))
     source = [list(px) for px in field.rgb]
+    if cut is not None and cut[0] == 0 and cut[1] == 0:
+        # the quality gate chose not to blend on the first frame
+        return (0, 0)
     if cut is None:
+        if _already_tiles(source, w, h):
+            return (0, 0)
         ox = _quiet_cut(source, w, h, 0, blend)
         oy = _quiet_cut(source, w, h, 1, blend)
     else:

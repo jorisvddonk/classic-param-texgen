@@ -13,7 +13,7 @@ produces the same pixels on both engines.
 
 | field | type | default | notes |
 | --- | --- | --- | --- |
-| `kind` | 49 kinds, see below | `flat` | `none` paints nothing |
+| `kind` | 55 kinds, see below | `flat` | `none` paints nothing |
 | `colour` | `[r,g,b]` | `[0,0,0]` | 0..255 RGB; the base / first colour |
 | `colour2` | `[r,g,b]` | `[0,0,0]` | second colour of the mix or pattern |
 | `colour3` | `[r,g,b]` | `[0,0,0]` | third colour: veins, hot spots, mortar, voids |
@@ -24,6 +24,26 @@ produces the same pixels on both engines.
 | `speed` | float | `1.0` | animation speed in frames for animated fills |
 | `cells` | int | `8` | pattern cell size, band width or facet scale |
 | `angle` | degrees | `0` | `stripes`, `gradient`, `carbon` direction |
+| `duty` | float 0..1 | `0.5` | `hazard` bright-band fraction of each period |
+| `colours` | `[[r,g,b]` or `{colour, weight}`, …] | `[]` | `confetti` weighted palette; a `{colour, weight}` entry counts as `weight` copies |
+| `colours2` | same as `colours` | `[]` | `confetti` second weighted palette for the region selected by `split` |
+| `lump` | float 0..1 | `0` | `confetti` fraction of pixels that take a coarse lump colour instead |
+| `lump_cells` | int | `8` | `confetti` coarse lump cell size |
+| `lump2` | float 0..1 | `0` | `confetti` fraction of pixels that take a second, finer lump colour |
+| `lump2_cells` | int | `6` | `confetti` second lump cell size |
+| `lump_jitter` | float 0..1 | `0` | `confetti` shifts lump cell borders per row/column; 0 is a regular grid |
+| `lump_warp` | float > 0 | `2` | `confetti` warp feature size as a multiple of the lump cell |
+| `lump2_warp` | float > 0 | `2` | `confetti` warp feature size for the second lump layer |
+| `markov` | float 0..1 | `0` | `confetti` neighbour-copy probability; grows clusters without changing the palette mix |
+| `transition` | `[[float, …], …]` | `[]` | `confetti` measured colour-transition matrix (rows sum to 1) for raster-order Markov generation |
+| `transition_colours` | `[[r,g,b], …]` | `[]` | colours indexing the `transition` rows/columns |
+| `dither` | float 0..1 | `0` | `mottle` fraction of pixels replaced by a fine weighted dither |
+| `stretch` | float > 0 | `1` | `mottle` anisotropy of the fBm field, oriented by `angle` |
+| `families` | int | `0` | `mottle` palette families picked by the smooth field; a high-pass field picks the colour inside the family |
+| `blend` | float 0..1 | `0` | `blobs` interior speckle rate; dithers the disc fill with the fine core |
+| `coverage` | bool | `false` | `blobs` leaves non-disc pixels unpainted (sentinel keyed by `transparent`) |
+| `sequence` | `hash` \| `r2` | `hash` | `confetti` pick order: hashed noise or a balanced R2 low-discrepancy sequence (seed phase, 8px block jitter) |
+| `supersample` | int | `1` | `confetti` render at NxN subpixels and box-downsample (single quantisation) |
 | `contrast` | float | `1.6` | threshold push for `noise`, `rock`, `camo`, `magma` |
 | `octaves` | int | `3` | fBm octave count for natural fills |
 | `roughness` | float | `0.5` | fBm octave falloff |
@@ -35,11 +55,27 @@ produces the same pixels on both engines.
 | `palette`, `palette2` | `{start, length}` | — | per-op palette-leading: map this fill's luminance onto a palette ramp (or two, chosen by `split`) |
 | `split` | 0..1 | `0.5` | noise threshold for switching between `palette` and `palette2` |
 
+`patchdict` tiles a dictionary of `patch_size` x `patch_size` RGB tiles across the
+canvas, choosing each tile by `patch_weights`; it is how a measured patch vocabulary
+can be carried as manifest data. `patch_indices` carries the same tiles as palette
+indices, `patch_overlap` matches each tile's edge against the already-placed
+neighbours (seam matching) and `patch_topk` keeps the best N candidates for the
+weighted pick; with `patch_greedy` the best candidate is taken outright when its
+seam error is that fraction of the runner-up's. `quilt` runs the same dictionary
+placement block-sequentially into a cached field, so each tile is chosen against
+fully-placed neighbours; `patch_quota` restricts the pick to tiles that do not
+increase the palette-coverage error and `patch_merge` rejects a tile that merges
+more than that many pixels into an existing same-colour component.
+
+`blobs` stamps discs on a jittered grid: `cells` is the grid spacing, `scale`
+multiplies the sampled radius, `dither` roughens the disc edges, and each disc's
+colour is drawn from `colours`.
+
 `colour`, `colour2` and `colour3` are interpreted per fill: a mix for the
 natural fills, alternating bands for the pattern fills, and ink/void/edge for
 the mech fills.
 
-## All 49 fills, live
+## All 55 fills, live
 
 <div class="texgen-gallery" data-gallery="fills"></div>
 
@@ -124,6 +160,10 @@ for scale and `offset_x`/`offset_y` to scroll. `angle` is in degrees.
 | --- | --- | --- |
 | `checker` | alternating square tiles | `cells`, offsets |
 | `stripes` | alternating bands along `angle` | `cells`, `angle` |
+| `streaks` | soft parallel streaks (noise-warped sine) | `cells`, `angle`, `scale`, `contrast` |
+| `confetti` | weighted per-pixel colour noise (a colour list, duplicates weight it) | `colours`, `cells` |
+| `hazard` | diagonal hazard bands that tile on every edge (phase-correct at the wrap) | `cells`, `duty` |
+| `lattice` | tileable diamond lattice lines (normalised, meets on every edge) | `cells`, `scale` |
 | `dots` | regular dot grid, dots largest at the top | `cells` |
 | `grid` | grid lines every `cells`, line width `cells / 4` | `cells` |
 | `rings` | concentric sine rings from the box centre | `cells`, `speed` |
@@ -252,3 +292,107 @@ and CLI use.
 }
 </script>
 </div>
+
+## Style oracle and Pareto frontier
+
+`tools/style_oracle.py` measures how close a texture is to a reference in
+*style* rather than in pixels:
+
+- **Patch distance** - every 3x3, 5x5 and 7x7 luminance patch is normalised to
+  zero mean and unit norm (brightness and contrast drop out), and the two-sided
+  nearest-neighbour distance between the candidate's patch distribution and the
+  reference's is measured. The reference set is augmented with all rotations and
+  one reflection, so the score is orientation invariant.
+- **Palette coverage** - the 16-level colour histogram intersection, which
+  penalises collapsing onto a subset of the palette.
+- **Per-colour shape** - mean and max connected-component size for the five
+  dominant colours, which catches "one giant blob plus speckle" fields.
+
+Each scale is normalised against a random-palette field, so `0` is
+reference-like and `1` is random-like. Validation on the LibreQuake
+`reference block` reference: the classic scores `0`, a rotated copy `0.12`, shuffled
+pixels `0.76`.
+
+### Frontier
+
+Measured on `reference block` (64x64). Lower is better.
+
+| model | patch | hist | shape | total | look |
+| --- | --- | --- | --- | --- | --- |
+| classic | 0 | 100% | 0 | 0 | 0 |
+| parametric composite | 0.812 | 95.3% | 1.902 | 2.762 | 0.227 |
+| patch dictionary (jittered, k=256) | 0.684 | 97.0% | 0.056 | 0.771 | 0.307 |
+| seam patchdict (top-k 4) | 0.566 | 95.0% | 0.087 | 0.704 | 0.130 |
+| seam patchdict (top-k 2, greedy 0.02) | 0.526 | 96.2% | 0.077 | 0.640 | 0.252 |
+| quilt (1681 tiles, overlap 4, merge cap 5, top-k 2) | 0.564 | 96.6% | 0.071 | 0.669 | - |
+| annealed arrangement | 0.568 | 95.0% | 0.068 | 0.687 | 0.111 |
+
+The three metrics disagree by construction: the parametric composite has the
+best look distance among parametric manifests but the worst shape term, the
+seam dictionary is best on patch distance, and the annealed arrangement is best
+on look and shape but is a per-pixel field rather than a manifest.
+
+### What the frontier says
+
+No parameterized manifest reaches the reference. Matching global statistics
+(histogram, spectrum, pair rates, transition matrix) still scores 0.7-0.8 on
+the patch metric: global statistics do not determine the local patch
+vocabulary.
+
+Families that carry patches (dictionaries, seam matching) reach 0.5-0.6. The
+closest arrangement found (look 0.111) is only reachable by coordinated
+pixel-level moves and cannot be expressed as a fill.
+
+The residual is the reference's phase structure: the oracle is matched exactly
+only by a field assembled from the reference's own patches. Carrying patch data
+in the manifest closes the gap - that is what `patchdict` and `quilt` do with
+palette indices - but it is the same trade-off as the `source` op, and it has
+been ruled out for this project.
+
+Within parameterized manifests the conclusion is that exact style capture is
+unattainable. The best parameterized model is the seam dictionary (0.526
+patch-only, 0.130 look); the best coverage-compliant alternative is the quilt
+(0.564 patch, 96.6% coverage). The transferable deliverable is the oracle and
+its benchmark: they turn "does it look like the reference" into a reproducible,
+orientation-invariant score.
+
+## Darkness oracle
+
+The style oracle constrains the local patch vocabulary but not the *grande
+features*: a missing groove, a divider on the wrong row or an invented band can
+leave it almost unchanged. `tools/darkness_oracle.py` targets those directly by
+comparing darkness structure at coarse scales:
+
+- **Block statistics** at 2, 4, 8, 16 and 32 px - mean luminance, 10th
+  percentile (thin dark lines survive pooling) and the fraction of pixels below
+  the reference's dark threshold.
+- **Column/row marginals** of the same statistics, with +/-1 px alignment
+  tolerance, plus a whole-image alignment search, so a line one pixel off is not
+  scored as a missing line.
+- Coarse scales carry more weight than fine ones (32 px counts 2.5x a 4 px
+  block), because that is where grande features live.
+
+Every channel is normalised by the distance a shuffled copy of the reference
+scores on that channel: `0` is an exact structural match, `1` is
+structureless. Procedural candidates are rendered with several seeds and their
+profiles are averaged before comparison, so seed noise does not mask systematic
+structure error.
+
+`tools/darkness_bench.py` runs the oracle over the Example Metal set, rendering each
+texture with five seeds against the LibreQuake original, and fails when a
+texture regresses past its recorded budget:
+
+| texture | darkness | texture | darkness |
+| --- | --- | --- | --- |
+| reference block | 0.45 | reference_slat | 1.22 |
+| reference_rect | 0.76 | reference_lit2b | 1.25 |
+| reference_flat | 0.81 | blu_a | 1.49 |
+| reference_sqr | 1.11 | blk_a | 1.84 |
+| reference_sqrd | 2.16 | blk_b | 4.87 |
+
+Scores above `1` flag textures whose large-scale darkness structure is still
+further from the original than random noise - currently `blk_b`
+(missing the row-13 band and half the original's dark mass), `reference_sqrd`,
+`blk_a` and `blu_a`. The benchmark runs in the test suite, and
+the per-channel breakdown (`--details`) points at which scale or profile is
+responsible, which is what a targeted fix should target.

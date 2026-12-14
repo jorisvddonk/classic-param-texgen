@@ -11,7 +11,7 @@ at /book/ (for example http://127.0.0.1:8770/book/).
 
 - AI/LLM guide: /book/ai.html
 - Full docs: /book/
-- Examples gallery (1930 manifests): /book/examples.html
+- Examples gallery (2060 manifests): /book/examples.html
 - JSON Schema: /api/schema
 - Source models: src/texgen/model.py
 - TypeScript types: web/src/engine/types.ts
@@ -101,7 +101,7 @@ octagon, frame, grid, stripes, checker, waveplate, arrow, blob, chevron,
 tshape, lshape, ushape, hshape, semicircle, quarter, pentagon, heptagon,
 nonagon, decagon.
 
-Fills include flat, plasma, checker, stripes, dots, grid, rings, radial,
+Fills include flat, plasma, checker, stripes, streaks, confetti, hazard, lattice, dots, grid, rings, radial,
 swirl, noise, scanlines, carbon, hex, bricks, gradient, diamonds, waves,
 voronoi, circuit, halftone, camo, hologram, rock, lava, magma, ice, crystal,
 metal, rust, sand, marble, water, damage, paletteBands, colorPulse,

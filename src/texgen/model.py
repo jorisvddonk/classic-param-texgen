@@ -73,11 +73,30 @@ class Shape(BaseModel):
         return self
 
 
+class WeightedColour(BaseModel):
+    """One entry of a weighted colour list.
+
+    A plain ``[r,g,b]`` entry counts once; this object lets a colour carry an
+    explicit weight instead of being repeated in the list.
+    """
+
+    colour: RGB
+    weight: int = 1
+
+    @field_validator("weight")
+    @classmethod
+    def _weight_positive(cls, value: int) -> int:
+        if value < 1:
+            raise ValueError("weight must be >= 1")
+        return value
+
+
 class Fill(BaseModel):
     kind: Literal[
         "flat", "profile", "brushed", "plasma", "none",
         # extended fills
-        "checker", "stripes", "dots", "grid", "rings", "radial", "swirl",
+        "checker", "stripes", "streaks", "confetti", "hazard", "lattice", "dots", "grid", "rings", "radial", "swirl",
+        "mottle", "blobs", "patchdict", "quilt",
         "noise", "scanlines", "carbon", "hex", "bricks", "gradient",
         "diamonds", "waves", "voronoi", "circuit", "halftone", "camo",
         "hologram",
@@ -116,6 +135,62 @@ class Fill(BaseModel):
     palette: PaletteRamp | None = None
     palette2: PaletteRamp | None = None
     split: float = 0.5
+    # hazard: fraction of each period occupied by colour2 (bright band)
+    duty: float = 0.5
+    # confetti: weighted colour list, entries are [r,g,b] or { colour, weight }
+    colours: list[RGB | WeightedColour] = Field(default_factory=list)
+    # confetti: second weighted palette for the region selected by split
+    colours2: list[RGB | WeightedColour] = Field(default_factory=list)
+    # confetti: fraction of pixels that take a coarse lump colour instead
+    lump: float = 0.0
+    # confetti: coarse lump cell size in pixels
+    lump_cells: int = 8
+    # confetti: second, finer lump layer for smaller blotches
+    lump2: float = 0.0
+    # confetti: second lump cell size in pixels
+    lump2_cells: int = 6
+    # confetti: shifts lump cell borders per row/column (0 = regular grid, 1 = full)
+    lump_jitter: float = 0.0
+    # confetti: warp feature size as a multiple of the lump cell
+    lump_warp: float = 2.0
+    # confetti: warp feature size for the second lump layer
+    lump2_warp: float = 2.0
+    # confetti: neighbour-copy probability (Markov persistence)
+    markov: float = 0.0
+    # confetti: measured colour-transition matrix (rows sum to 1) and its colours
+    transition: list[list[float]] = Field(default_factory=list)
+    transition_colours: list[RGB] = Field(default_factory=list)
+    # confetti: per-pixel pick order, hashed noise or a balanced R2 sequence
+    sequence: Literal["hash", "r2"] = "hash"
+    # confetti: render at NxN subpixels and box-downsample (single quantisation)
+    supersample: int = 1
+    # mottle: fraction of pixels replaced by a local weighted dither
+    dither: float = 0.0
+    # mottle: anisotropy of the fBm field, oriented by angle
+    stretch: float = 1.0
+    # mottle: palette families selected by the smooth field (0/1 = off)
+    families: int = 0
+    # blobs: interior speckle rate (dither the disc fill with the fine core)
+    blend: float = 0.0
+    # patchdict: dictionary of patch_size x patch_size RGB tiles (row-major)
+    patches: list[list[RGB]] = Field(default_factory=list)
+    # patchdict: the same tiles as palette indices (compact, 1 byte per pixel)
+    patch_indices: list[list[int]] = Field(default_factory=list)
+    patch_weights: list[int] = Field(default_factory=list)
+    patch_size: int = 8
+    # patchdict: overlap with already-placed tiles and match it (quilting)
+    patch_overlap: int = 0
+    # patchdict: number of best-matching candidates kept for the weighted pick
+    patch_topk: int = 4
+    # patchdict: if the best seam SSD is this fraction of the runner-up, take it
+    patch_greedy: float = 0.0
+    # quilt: restrict the pick to tiles that do not increase the palette-coverage error
+    patch_quota: float = 0.0
+    # quilt: reject the picked tile when it merges more than this many pixels into
+    # an existing same-colour component (0 = off)
+    patch_merge: int = 0
+    # blobs: leave non-disc pixels unpainted (sentinel keyed by transparent)
+    coverage: bool = False
 
 
 class Border(BaseModel):
@@ -306,6 +381,30 @@ class Warp(BaseModel):
 class Relief(BaseModel):
     strength: float = 1.0
     angle: float = 45.0
+
+class Striate(BaseModel):
+    """Additive directional streaks over the existing surface."""
+    amount: float = 10.0
+    period: int = 8
+    angle: float = 0.0
+    scale: float = 0.4
+    contrast: float = 1.0
+    seed: int = 0
+
+class Soften(BaseModel):
+    """Blend each pixel with its 4-neighbours (subtle softness)."""
+    amount: float = 0.5
+    passes: int = 1
+
+
+class Source(BaseModel):
+    """Exact palette-index bitmap from a bundled source file."""
+    file: str
+    width: int
+    height: int
+    offset_x: int = 0
+    offset_y: int = 0
+    wrap: bool = False
 
 
 class Cracks(BaseModel):
@@ -501,6 +600,16 @@ class WarpOp(OpBase):
 class ReliefOp(OpBase):
     relief: Relief
 
+class StriateOp(OpBase):
+    striate: Striate
+
+class SoftenOp(OpBase):
+    soften: Soften
+
+
+class SourceOp(OpBase):
+    source: Source
+
 
 class CracksOp(OpBase):
     cracks: Cracks
@@ -561,7 +670,7 @@ class GreebleOp(OpBase):
 Op = Annotated[
     Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp, SharpenOp,
           TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp, DitherOp,
-          VignetteOp, GlowOp, WarpOp, ReliefOp, CracksOp, VeinsOp, ErodeOp,
+          VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp, CracksOp, VeinsOp, ErodeOp,
           OxideOp, SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
           TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp],
     Field(discriminator=None),
@@ -571,7 +680,7 @@ Op = Annotated[
 # a left-to-right union is fine but we make it explicit for error messages.
 OpUnion = Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp,
                 SharpenOp, TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp,
-                DitherOp, VignetteOp, GlowOp, WarpOp, ReliefOp, CracksOp,
+                DitherOp, VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp, CracksOp,
                 VeinsOp, ErodeOp, OxideOp, SpeckleOp, FacetOp, ShotsOp,
                 ScratchesOp, StainsOp, TileOp, PaletteShiftOp, PaletteRampOp,
                 RivetsOp, GreebleOp]

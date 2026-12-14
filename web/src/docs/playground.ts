@@ -13,6 +13,7 @@ import {
 declare const __PALETTE_B64__: string;
 declare const __GREY_PALETTE_B64__: string;
 declare const __SLATE_PALETTE_B64__: string;
+declare const __LQ_PALETTE_B64__: string;
 
 type Tri = [number, number, number];
 
@@ -29,11 +30,13 @@ const DEFAULT_BITS = 6;
 const DEFAULT_TABLE = tableFromBytes(bytesFromBase64(__PALETTE_B64__), DEFAULT_BITS);
 const GREY_TABLE = tableFromBytes(bytesFromBase64(__GREY_PALETTE_B64__), 6);
 const SLATE_TABLE = tableFromBytes(bytesFromBase64(__SLATE_PALETTE_B64__), 6);
+const LQ_TABLE = tableFromBytes(bytesFromBase64(__LQ_PALETTE_B64__), 8);
 
 function tableFor(manifest: any) {
   const file = String(manifest?.palette?.file ?? "");
   if (file.includes("d2-palette")) return SLATE_TABLE;
   if (file.includes("d1-palette")) return GREY_TABLE;
+  if (file.includes("example-palette")) return LQ_TABLE;
   const colours = manifest?.palette?.colours;
   if (Array.isArray(colours) && colours.length === 256) {
     return tableFromColours(colours as Tri[], manifest.palette.bits ?? DEFAULT_BITS);
@@ -334,10 +337,10 @@ const AUTO_KEYS = [
   "inset", "sides", "teeth", "depth", "thickness", "spacing", "waves",
   "amplitude", "angle", "power", "direction", "colour", "colour2",
   "colour3", "stops",
-  "brushed", "scale", "speed", "cells", "contrast", "style", "highlight",
+  "brushed", "scale", "speed", "cells", "contrast", "duty", "period", "colours", "style", "highlight",
   "shadow", "ink", "ink2", "lines", "rows", "decay", "darken", "amount",
   "clean_above", "shade", "shade_dark", "index", "strength", "clamp", "gap",
-  "bevel", "grain", "alpha", "blur", "sharpen", "tint", "duotone",
+  "bevel", "grain", "alpha", "blur", "soften", "sharpen", "tint", "duotone",
   "vignette", "glow", "emboss", "edges", "dither", "opacity", "passes",
   "levels", "threshold", "octaves", "roughness", "warp", "terms", "freq_x",
   "freq_y", "phase", "offset_x", "offset_y", "seed", "cells", "start",
@@ -359,6 +362,7 @@ const AUTO_SHAPES = [
 
 const AUTO_FILLS = [
   "flat", "profile", "brushed", "plasma", "none", "checker", "stripes",
+  "streaks", "confetti", "hazard", "lattice",
   "dots", "grid", "rings", "radial", "swirl", "noise", "scanlines", "carbon",
   "hex", "bricks", "gradient", "diamonds", "waves", "voronoi", "circuit",
   "halftone", "camo", "hologram", "rock", "lava", "magma", "ice", "crystal",
@@ -383,9 +387,9 @@ const AUTO_CONTENT = [
 ];
 
 const AUTO_OPS = [
-  "paint", "bevel", "lines", "grain", "alpha", "blur", "sharpen", "tint",
+  "paint", "bevel", "lines", "grain", "alpha", "blur", "soften", "sharpen", "tint",
   "duotone", "contrast", "emboss", "edges", "dither", "vignette", "glow",
-  "warp", "relief", "cracks", "veins", "erode", "oxide", "speckle", "facet",
+  "warp", "relief", "striate", "source", "cracks", "veins", "erode", "oxide", "speckle", "facet",
   "shots", "scratches", "stains", "tile", "paletteShift", "rivets",
   "greeble",
 ];
@@ -689,6 +693,40 @@ const FILL_GALLERY = [
       kind: "plasma", colour: [3, 6, 16], colour2: [44, 12, 56],
       scale: 1.3, speed: 0.9,
     })], 8) },
+  { label: "confetti", note: "weighted colour list · cells: 4",
+    manifest: one([bg, plate(chamfer(), {
+      kind: "confetti", cells: 4,
+      colours: [[39, 31, 23], [39, 31, 23], [55, 43, 31], [55, 31, 35],
+                [47, 47, 47], [31, 31, 31], [67, 51, 39], [35, 19, 19],
+                [63, 63, 63]],
+    })]) },
+  { label: "streaks", note: "noise-warped sine · cells: 6, angle: 30",
+    manifest: one([bg, plate(chamfer(), {
+      kind: "streaks", colour: [24, 52, 86], colour2: [220, 150, 60],
+      cells: 6, angle: 30,
+    })]) },
+  { label: "hazard", note: "diagonal bands · cells: 3, duty: 0.45",
+    manifest: one([bg, plate(chamfer(), {
+      kind: "hazard", colour: [24, 52, 86], colour2: [220, 150, 60],
+      cells: 3, duty: 0.45,
+    })]) },
+  { label: "lattice", note: "diamond lattice · cells: 3",
+    manifest: one([bg, plate(chamfer(), {
+      kind: "lattice", colour: [24, 52, 86], colour2: [220, 150, 60],
+      cells: 3, scale: 1,
+    })]) },
+  { label: "blobs", note: "stamped discs · cells: 10, scale: 1", 
+    manifest: one([bg, plate(chamfer(), {
+      kind: "blobs", cells: 10, scale: 1, dither: 0.2,
+      colours: [[39, 31, 23], [31, 31, 31], [55, 43, 31], [55, 31, 35],
+                [47, 47, 47], [35, 19, 19], [63, 63, 63]],
+    })]) },
+  { label: "mottle", note: "smooth fBm palette + dither · cells: 8",
+    manifest: one([bg, plate(chamfer(), {
+      kind: "mottle", cells: 8, octaves: 3, roughness: 0.5, dither: 0.15,
+      colours: [[39, 31, 23], [31, 31, 31], [55, 43, 31], [55, 31, 35],
+                [47, 47, 47], [35, 19, 19]],
+    })]) },
 ];
 
 const EXTRA_FILLS: [string, any][] = [
@@ -1038,6 +1076,7 @@ function mountPlayground(root: HTMLElement) {
     lastGood: initial,
     mask: null as string | null,
   };
+  let hiddenOps = new Set<number>();
   const isModalPreview = root.classList.contains("tg-modal-playground");
   let previewFit = "";
 
@@ -1136,7 +1175,14 @@ function mountPlayground(root: HTMLElement) {
   const status = make("span", "tg-status", "live");
   toolbar.append(undoBtn, redoBtn, renderBtn, resetBtn, copyBtn, downloadBtn, status);
 
-  editorPane.append(editorBar, editorWrap, toolbar);
+  const layersPane = make("div", "tg-layers");
+  const layersHead = make("div", "tg-layers-head");
+  const layersCount = make("span", "tg-layers-count", "");
+  layersHead.append(make("span", "", "layers"), layersCount);
+  const layersList = make("div", "tg-layers-list");
+  layersPane.append(layersHead, layersList);
+
+  editorPane.append(editorBar, layersPane, editorWrap, toolbar);
   body.append(editorPane, previewPane);
   root.append(header, body);
 
@@ -1217,6 +1263,147 @@ function mountPlayground(root: HTMLElement) {
     if (historyIndex >= history.length - 1) return;
     historyIndex++;
     applySource(history[historyIndex], false);
+  }
+
+  // ---- layers -----------------------------------------------------------
+  function opSummary(op: any): string {
+    const key = Object.keys(op)[0];
+    const spec = (op as any)[key];
+    if (key === "paint") {
+      return `paint · ${spec?.shape?.kind ?? "?"} · ${spec?.fill?.kind ?? "?"}`;
+    }
+    const fields = spec && typeof spec === "object" ? Object.keys(spec).slice(0, 2) : [];
+    return fields.length ? `${key} · ${fields.join(", ")}` : key;
+  }
+
+  function rebuildLayers() {
+    const ops = state.manifest?.textures?.[state.texture]?.ops ?? [];
+    layersCount.textContent = `${ops.length} op${ops.length === 1 ? "" : "s"}`;
+    layersList.innerHTML = "";
+    ops.forEach((op: any, index: number) => {
+      const row = make("div", "tg-layer");
+      row.classList.toggle("tg-layer-hidden", hiddenOps.has(index));
+      const eye = make<HTMLButtonElement>("button", "tg-eye",
+        hiddenOps.has(index) ? "◌" : "◉");
+      eye.title = hiddenOps.has(index) ? "show op" : "hide op (view only)";
+      eye.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (hiddenOps.has(index)) hiddenOps.delete(index); else hiddenOps.add(index);
+        renderNow();
+      });
+      const name = make("span", "tg-layer-name", `${index} · ${opSummary(op)}`);
+      const up = make<HTMLButtonElement>("button", "tg-layer-btn", "↑");
+      up.title = "move op up";
+      up.disabled = index === 0;
+      up.addEventListener("click", (event) => { event.stopPropagation(); moveOp(index, -1); });
+      const down = make<HTMLButtonElement>("button", "tg-layer-btn", "↓");
+      down.title = "move op down";
+      down.disabled = index === ops.length - 1;
+      down.addEventListener("click", (event) => { event.stopPropagation(); moveOp(index, 1); });
+      const del = make<HTMLButtonElement>("button", "tg-layer-btn tg-layer-del", "✕");
+      del.title = "delete op";
+      del.addEventListener("click", (event) => { event.stopPropagation(); deleteOp(index); });
+      row.addEventListener("click", () => {
+        for (const other of layersList.querySelectorAll(".tg-layer")) {
+          other.classList.toggle("tg-layer-selected", other === row);
+        }
+        scrollToOp(index);
+      });
+      row.append(eye, name, up, down, del);
+      layersList.append(row);
+    });
+  }
+
+  function opOffset(text: string, textureName: string, opIndex: number): number {
+    const stack: { type: "object" | "array"; key?: string | null; index?: number; nextIndex?: number }[] = [];
+    let i = 0;
+    let lastKey: string | null = null;
+    while (i < text.length) {
+      const ch = text[i];
+      if (ch === "/" && text[i + 1] === "/") {
+        while (i < text.length && text[i] !== "\n") i++;
+        continue;
+      }
+      if (ch === "/" && text[i + 1] === "*") {
+        i += 2;
+        while (i < text.length && !(text[i] === "*" && text[i + 1] === "/")) i++;
+        i += 2;
+        continue;
+      }
+      if (ch === '"' || ch === "'") {
+        let j = i + 1;
+        let value = "";
+        while (j < text.length && text[j] !== ch) {
+          if (text[j] === "\\") { value += text[j + 1] ?? ""; j += 2; }
+          else { value += text[j]; j++; }
+        }
+        if (stack[stack.length - 1]?.type === "object") lastKey = value;
+        i = j + 1;
+        continue;
+      }
+      if (ch === "{" || ch === "[") {
+        const parent = stack[stack.length - 1];
+        const entry = {
+          type: (ch === "{" ? "object" : "array") as "object" | "array",
+          key: parent?.type === "array" ? null : lastKey,
+          index: parent?.type === "array" ? (parent.nextIndex ?? 0) : undefined,
+          nextIndex: 0,
+        };
+        stack.push(entry);
+        if (ch === "{" && stack.length === 5
+            && stack[1].key === "textures" && stack[2].key === textureName
+            && stack[3].key === "ops" && stack[4].index === opIndex) {
+          return i;
+        }
+        lastKey = null;
+        i++;
+        continue;
+      }
+      if (ch === "}" || ch === "]") { stack.pop(); i++; continue; }
+      if (ch === ",") {
+        const top = stack[stack.length - 1];
+        if (top?.type === "array") top.nextIndex = (top.nextIndex ?? 0) + 1;
+        i++;
+        continue;
+      }
+      i++;
+    }
+    return -1;
+  }
+
+  function scrollToOp(index: number) {
+    const at = opOffset(editor.value, state.texture, index);
+    if (at < 0) return;
+    const line = editor.value.slice(0, at).split("\n").length;
+    const style = getComputedStyle(editor);
+    let lineHeight = parseFloat(style.lineHeight);
+    if (!Number.isFinite(lineHeight)) lineHeight = parseFloat(style.fontSize) * 1.5;
+    const max = Math.max(0, editor.scrollHeight - editor.clientHeight);
+    editor.scrollTop = Math.max(0, Math.min(max, (line - 1) * lineHeight - editor.clientHeight / 3));
+    syncScroll();
+  }
+
+  function mutateOps(fn: (ops: any[]) => void) {
+    try {
+      const manifest = parseManifest(editor.value);
+      const texture = manifest.textures?.[state.texture];
+      if (!texture?.ops) return;
+      fn(texture.ops);
+      hiddenOps = new Set();
+      setSource(JSON.stringify(manifest, null, 2));
+    } catch { /* invalid source: leave it alone */ }
+  }
+
+  function moveOp(index: number, delta: number) {
+    mutateOps((ops) => {
+      const target = index + delta;
+      if (target < 0 || target >= ops.length) return;
+      [ops[index], ops[target]] = [ops[target], ops[index]];
+    });
+  }
+
+  function deleteOp(index: number) {
+    mutateOps((ops) => { ops.splice(index, 1); });
   }
 
   function hideAuto() {
@@ -1510,14 +1697,21 @@ function mountPlayground(root: HTMLElement) {
     const wasPlaying = state.playing;
     const previousFrame = state.frame;
     try {
-      const manifest = parseManifest(state.source);
+      const parsed = parseManifest(state.source);
+      let manifest = parsed;
+      if (hiddenOps.size && parsed.textures?.[state.texture]) {
+        const texture = parsed.textures[state.texture];
+        manifest = { ...parsed, textures: { ...parsed.textures,
+          [state.texture]: { ...texture,
+            ops: texture.ops.filter((_: any, index: number) => !hiddenOps.has(index)) } } };
+      }
       const table = tableFor(manifest);
       const rendered = renderAll(manifest, table);
       const names = Object.keys(rendered);
       if (!names.length) throw new Error("manifest has no textures");
       if (!state.texture || !rendered[state.texture]) state.texture = names[0];
 
-      state.manifest = manifest;
+      state.manifest = parsed;
       randomBtn.style.display = hasSeeds(manifest) ? "" : "none";
       state.table = table;
       state.rendered = rendered;
@@ -1547,6 +1741,7 @@ function mountPlayground(root: HTMLElement) {
       updateFrame();
       requestAnimationFrame(fitPreview);
       drawStrip(strip, table);
+      rebuildLayers();
       stop();
       if (wasPlaying && texture.frames.length > 1) start();
     } catch (failure) {
@@ -1663,6 +1858,8 @@ function mountPlayground(root: HTMLElement) {
   textureSelect.addEventListener("change", () => {
     state.texture = textureSelect.value;
     state.frame = 0;
+    hiddenOps = new Set();
+    rebuildLayers();
     rebuildMaskBar();
     if (state.playing) stop();
   });
@@ -2216,6 +2413,79 @@ const ROCK_THEMES = [
       [[120, 104, 60], [32, 28, 18]],
       [[110, 70, 50], [28, 20, 16]],
     ] },
+  { name: "Bright Panel", recipe: "brightPanel",
+    adjectives: ["Bright", "Clean", "Pale", "Steel", "Polished"],
+    nouns: ["Panel", "Wall"],
+    palettes: [
+      [[188, 192, 196], [52, 56, 62]],
+      [[176, 180, 184], [46, 50, 56]],
+      [[196, 198, 200], [58, 62, 68]],
+      [[168, 174, 182], [42, 46, 54]],
+      [[182, 186, 188], [50, 54, 60]],
+    ] },
+  { name: "Tech Bulkhead", recipe: "techBulkhead",
+    adjectives: ["Bright", "Ribbed", "Tech", "Sealed", "Armoured"],
+    nouns: ["Bulkhead", "Wall"],
+    palettes: [
+      [[184, 188, 192], [44, 48, 54]],
+      [[172, 178, 186], [40, 44, 52]],
+      [[194, 196, 198], [54, 58, 64]],
+      [[164, 170, 178], [38, 42, 50]],
+      [[178, 184, 190], [48, 52, 58]],
+    ] },
+  { name: "Steel Rib", recipe: "steelRib",
+    adjectives: ["Bright", "Ribbed", "Lined", "Industrial", "Structured"],
+    nouns: ["Wall", "Floor"],
+    palettes: [
+      [[180, 184, 188], [42, 46, 52]],
+      [[170, 176, 184], [38, 42, 50]],
+      [[192, 194, 196], [52, 56, 62]],
+      [[162, 168, 176], [36, 40, 48]],
+      [[176, 182, 188], [46, 50, 56]],
+    ] },
+  { name: "Misc Bright Panel", recipe: "brightPanel",
+    adjectives: ["Bright", "Clean", "Pale", "Steel", "Polished"],
+    nouns: ["Panel", "Wall"],
+    paletteFile: "slate-palette.256",
+    palettes: [
+      [[192, 196, 200], [54, 58, 64]],
+      [[180, 184, 188], [48, 52, 58]],
+      [[200, 202, 204], [60, 64, 70]],
+      [[172, 178, 186], [44, 48, 56]],
+      [[186, 190, 192], [52, 56, 62]],
+    ] },
+  { name: "Misc Tech Bulkhead", recipe: "techBulkhead",
+    adjectives: ["Bright", "Ribbed", "Tech", "Sealed", "Armoured"],
+    nouns: ["Bulkhead", "Wall"],
+    paletteFile: "slate-palette.256",
+    palettes: [
+      [[188, 192, 196], [46, 50, 56]],
+      [[176, 182, 190], [42, 46, 54]],
+      [[198, 200, 202], [56, 60, 66]],
+      [[168, 174, 182], [40, 44, 52]],
+      [[182, 188, 194], [50, 54, 60]],
+    ] },
+  { name: "Bright Concrete", recipe: "brightConcrete",
+    adjectives: ["Bright", "Pale", "Smooth", "Cast", "Clean"],
+    nouns: ["Concrete", "Slab", "Wall", "Block"],
+    palettes: [
+      [[186, 190, 194], [70, 74, 80]],
+      [[176, 182, 188], [64, 68, 74]],
+      [[196, 198, 200], [78, 82, 88]],
+      [[168, 174, 180], [58, 62, 68]],
+      [[182, 188, 192], [72, 76, 82]],
+    ] },
+  { name: "Misc Bright Concrete", recipe: "brightConcrete",
+    adjectives: ["Bright", "Pale", "Smooth", "Cast", "Clean"],
+    nouns: ["Concrete", "Slab", "Wall", "Block"],
+    paletteFile: "slate-palette.256",
+    palettes: [
+      [[190, 194, 198], [72, 76, 82]],
+      [[180, 186, 192], [66, 70, 76]],
+      [[200, 202, 204], [80, 84, 90]],
+      [[172, 178, 184], [60, 64, 70]],
+      [[186, 192, 196], [74, 78, 84]],
+    ] },
   { name: "Lava Rock", recipe: "lavaRock",
     adjectives: ["Cracked", "Molten", "Glowing", "Scorched", "Volcanic"],
     nouns: ["Rock", "Wall"], frames: 12,
@@ -2262,6 +2532,13 @@ const ROCK_RAMPS: Record<string, number[][]> = {
   "Grating": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
   "Treadplate": [[48, 32], [48, 16], [165, 11], [64, 16], [48, 24]],
   "Rusted Hull": [[189, 19], [165, 11], [183, 25], [165, 11], [189, 19]],
+  "Bright Panel": [[48, 32], [48, 32], [48, 16], [64, 16], [48, 32]],
+  "Tech Bulkhead": [[48, 32], [48, 16], [48, 32], [64, 16], [48, 24]],
+  "Steel Rib": [[48, 32], [48, 16], [48, 32], [48, 24], [64, 16]],
+  "Misc Bright Panel": [[48, 32], [48, 32], [48, 16], [64, 16], [48, 32]],
+  "Misc Tech Bulkhead": [[48, 32], [48, 16], [48, 32], [64, 16], [48, 24]],
+  "Bright Concrete": [[48, 32], [48, 16], [48, 32], [64, 16], [48, 24]],
+  "Misc Bright Concrete": [[48, 32], [48, 16], [48, 32], [64, 16], [48, 24]],
   "Alien Rock": [[96, 10], [96, 10], [96, 10], [96, 10], [96, 10]],
   "Alien Bloom": [[96, 10], [96, 10], [96, 10], [96, 10], [96, 10]],
   "Jungle Rock Slabs": [[141, 11], [141, 11], [141, 11], [141, 11], [141, 11]],
@@ -2927,6 +3204,172 @@ function d1Rust(pal: number[][], random: () => number, id: number, n: number) {
   ];
 }
 
+function d1BrightPanel(pal: number[][], random: () => number, id: number, n: number) {
+  const base = pal[0], dark = pal[pal.length - 1];
+  const useGrad = n % 2 === 1;
+  const ops: any[] = [
+    rockPaint(useGrad
+      ? { kind: "gradient", colour: rockShade(base, -30), colour2: rockShade(base, 36),
+          angle: n % 4 === 1 ? 90 : 135 }
+      : { kind: "steel", colour: rockShade(base, -36), colour2: rockShade(base, 34),
+          colour3: dark, cells: 3 + (n % 3), contrast: 1.0 }),
+    { grain: { amount: 0.012 + random() * 0.01, seed: id } },
+    { relief: { strength: 0.22, angle: 90 } },
+  ];
+  // Big clean bright-grey panels, Doom STARTAN/STARBR-style.
+  const layouts = [
+    [0, 32, 64], [0, 24, 40, 64], [0, 40, 64], [0, 32, 64], [0, 20, 44, 64],
+    [0, 32, 64], [0, 16, 48, 64], [0, 32, 64], [0, 24, 40, 64], [0, 32, 64],
+  ];
+  const xs = layouts[n];
+  const ys = n % 3 === 0 ? [0, 32, 64] : (n % 3 === 1 ? [0, 64] : [0, 24, 40, 64]);
+  const rows = ys.length - 1, cols = xs.length - 1;
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const x0 = xs[col] + (col ? 1 : 0), x1 = xs[col + 1] - (col < cols - 1 ? 1 : 0);
+      const y0 = ys[row] + (row ? 1 : 0), y1 = ys[row + 1] - (row < rows - 1 ? 1 : 0);
+      const tone = rockShade(base, [-10, 0, 8, 16, -4][d1Int(random, 0, 4)]);
+      const kind = useGrad ? (random() < 0.3 ? "gradient" : "panels")
+                            : (random() < 0.2 ? "brushed" : "panels");
+      const fill: any = kind === "gradient"
+        ? { kind: "gradient", colour: rockShade(base, -44), colour2: tone,
+            angle: ((row + col + n) % 2 === 0) ? 90 : 0 }
+        : { kind, colour: rockShade(base, -40), colour2: tone,
+            colour3: dark, cells: Math.max(8, x1 - x0) };
+      ops.push(rockPaint(fill,
+        { kind: "rect", rect: [x0, y0, x1, y1] },
+        { border: { width: 1, style: "bevel", colour: rockShade(base, -34),
+                    highlight: rockShade(base, 60), shadow: rockShade(dark, 8) } }));
+    }
+  }
+  if (random() < 0.45) {
+    ops.push({ scratches: { count: d1Int(random, 1, 3), length: d1Int(random, 6, 14),
+                            colour: rockShade(base, 40), seed: id } });
+  }
+  ops.push({ tile: { blend: 8 } });
+  return ops;
+}
+
+function d1TechBulkhead(pal: number[][], random: () => number, id: number, n: number) {
+  const base = pal[0], dark = pal[pal.length - 1];
+  const useGrad = n % 2 === 1;
+  const ops: any[] = [
+    rockPaint(useGrad
+      ? { kind: "gradient", colour: rockShade(base, -34), colour2: rockShade(base, 30),
+          angle: 90 }
+      : { kind: "brushed", colour: rockShade(base, -32), colour2: rockShade(base, 28),
+          colour3: dark, cells: 4 + (n % 3), contrast: 0.9 }),
+    { grain: { amount: 0.015 + random() * 0.01, seed: id } },
+  ];
+  // Horizontal tech ribs like a classic corridor wall. Bands divide 64 for tiling.
+  const band = [8, 16, 16, 8, 16, 8, 16, 8, 16, 8][n];
+  for (let y = 0; y < 64; y += band) {
+    const h = Math.min(band - 1, 64 - y);
+    if (h < 4) continue;
+    const tone = rockShade(base, (Math.floor(y / band) % 2 === 0) ? 6 : -10);
+    const fill: any = useGrad
+      ? { kind: "gradient", colour: rockShade(base, -40), colour2: tone, angle: 0 }
+      : { kind: "panels", colour: rockShade(base, -44), colour2: tone,
+          colour3: dark, cells: 16 };
+    ops.push(rockPaint(fill,
+      { kind: "rect", rect: [0, y, 64, y + h] },
+      { border: { width: 1, style: "bevel", colour: rockShade(base, -30),
+                  highlight: rockShade(base, 56), shadow: rockShade(dark, 10) } }));
+  }
+  // Central inset panel / access plate.
+  const inset = [10, 12, 14, 10, 16, 12, 14, 10, 16, 12][n];
+  const inner: any = useGrad
+    ? { kind: "gradient", colour: rockShade(base, -20), colour2: rockShade(base, 24), angle: 90 }
+    : { kind: "steel", colour: rockShade(base, -28), colour2: rockShade(base, 18),
+        colour3: dark, cells: 4 };
+  ops.push(rockPaint(inner,
+    { kind: "rect", rect: [inset, inset, 64 - inset, 64 - inset] },
+    { border: { width: 2, style: "bevel", colour: rockShade(base, -38),
+                highlight: rockShade(base, 62), shadow: rockShade(dark, 6) } }));
+  ops.push({ rivets: { spacing: 16, size: 1, colour: rockShade(base, 50),
+                       shadow: dark, seed: id } });
+  ops.push({ relief: { strength: 0.28, angle: 90 } });
+  ops.push({ tile: { blend: 8 } });
+  return ops;
+}
+
+function d1SteelRib(pal: number[][], random: () => number, id: number, n: number) {
+  const base = pal[0], dark = pal[pal.length - 1];
+  const vertical = n % 2 === 0;
+  const useGrad = n % 3 === 1;
+  const cells = [4, 8, 8, 4, 8, 8, 4, 8, 4, 8][n];
+  const ops: any[] = [
+    rockPaint(useGrad
+      ? { kind: "gradient", colour: rockShade(base, -30), colour2: rockShade(base, 32),
+          angle: vertical ? 90 : 0 }
+      : { kind: "stripes", colour: rockShade(base, -18), colour2: rockShade(base, 26),
+          colour3: dark, angle: vertical ? 0 : 90, cells }),
+  ];
+  // For gradient versions, add rib structure on top so it still reads as a ribbed wall.
+  if (useGrad) {
+    const step = 64 / cells;
+    for (let i = 0; i < cells; i++) {
+      if (i % 2 !== 0) continue;
+      const a = Math.round(i * step);
+      const b = Math.round((i + 1) * step);
+      const rect = vertical ? [0, a, 64, b] : [a, 0, b, 64];
+      ops.push(rockPaint({ kind: "panels", colour: rockShade(base, -34), colour2: rockShade(base, 10),
+                         colour3: dark, cells: 8 },
+        { kind: "rect", rect }));
+    }
+  }
+  ops.push({ grain: { amount: 0.018 + random() * 0.012, seed: id } });
+  ops.push({ bevel: { width: 2, depth: 0.35 + (n % 3) * 0.08 } });
+  // Cross seams to break up the ribs (positions divide 64 for clean tiling).
+  const seams = [0, 32, 64];
+  for (let i = 1; i < seams.length - 1; i++) {
+    const p0 = seams[i];
+    if (vertical) {
+      ops.push(rockPaint({ kind: "flat", colour: rockShade(dark, 6) },
+        { kind: "rect", rect: [0, p0 - 1, 64, p0 + 1] }));
+      ops.push(rockPaint({ kind: "flat", colour: rockShade(base, 44) },
+        { kind: "rect", rect: [0, p0 - 1, 64, p0] }));
+    } else {
+      ops.push(rockPaint({ kind: "flat", colour: rockShade(dark, 6) },
+        { kind: "rect", rect: [p0 - 1, 0, p0 + 1, 64] }));
+      ops.push(rockPaint({ kind: "flat", colour: rockShade(base, 44) },
+        { kind: "rect", rect: [p0 - 1, 0, p0, 64] }));
+    }
+  }
+  ops.push({ rivets: { spacing: 16, size: 1,
+                       colour: rockShade(base, 48), shadow: dark, seed: id } });
+  ops.push({ relief: { strength: 0.35, angle: vertical ? 0 : 90 } });
+  ops.push({ tile: { blend: 8 } });
+  return ops;
+}
+
+function d1BrightConcrete(pal: number[][], random: () => number, id: number, n: number) {
+  const base = pal[0], dark = pal[pal.length - 1];
+  const useGrad = n % 2 === 1;
+  const ops: any[] = [
+    rockPaint(useGrad
+      ? { kind: "gradient", colour: rockShade(base, -20), colour2: rockShade(base, 22),
+          angle: n % 4 === 1 ? 90 : 0 }
+      : { kind: "concrete", colour: rockShade(base, -18), colour2: rockShade(base, 22),
+          colour3: dark, cells: 6 + (n % 4), contrast: 0.9 }),
+    { grain: { amount: 0.04 + random() * 0.02, seed: id } },
+    { speckle: { amount: 0.08 + (n % 3) * 0.02, colour: rockShade(base, -28), seed: id } },
+  ];
+  if (n % 3 === 0) {
+    ops.push({ cracks: { amount: 0.10 + (n % 4) * 0.03, colour: rockShade(dark, 10),
+                         cells: 8 + (n % 3), seed: id } });
+  } else {
+    ops.push({ stains: { count: 2 + (n % 3), size: 10 + (n % 3) * 2,
+                         colour: rockShade(dark, 12), amount: 0.16 + (n % 3) * 0.04, seed: id } });
+  }
+  if (n % 4 === 0) {
+    ops.push({ erode: { amount: 0.08, scale: 6, seed: id } });
+  }
+  ops.push({ relief: { strength: 0.16 + (n % 3) * 0.05, angle: d1Int(random, 0, 360) } });
+  ops.push({ tile: { blend: 8 } });
+  return ops;
+}
+
 function d1LavaRock(pal: number[][], random: () => number, id: number, n: number) {
   const [base, mid, hot] = pal;
   return [
@@ -3034,6 +3477,10 @@ function d1Ops(theme: any, pal: number[][], random: () => number, id: number, n:
     case "grate": ops = d1Grate(pal, random, id, n); break;
     case "tread": ops = d1Tread(pal, random, id, n); break;
     case "rust": ops = d1Rust(pal, random, id, n); break;
+    case "brightPanel": ops = d1BrightPanel(pal, random, id, n); break;
+    case "techBulkhead": ops = d1TechBulkhead(pal, random, id, n); break;
+    case "steelRib": ops = d1SteelRib(pal, random, id, n); break;
+    case "brightConcrete": ops = d1BrightConcrete(pal, random, id, n); break;
     case "lavaRock": ops = d1LavaRock(pal, random, id, n); break;
     case "alienRock": ops = d1AlienRock(pal, random, id, n); break;
     case "alienBloom": ops = d1AlienBloom(pal, random, id, n); break;
@@ -3187,6 +3634,27315 @@ function buildCompositeIdeas(startId: number): any[] {
   return ideas;
 }
 
+function buildLQIdeas(startId: number): any[] {
+  const ideas: any[] = [];
+  const entries: any[] = [
+  {
+    "key": "lq_conc_d",
+    "tex": {
+      "frames": 1,
+      "width": 128,
+      "height": 128,
+      "seed": "lq_conc_d",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "noise",
+              "colour": [
+                70,
+                70,
+                70
+              ],
+              "colour2": [
+                99,
+                99,
+                99
+              ],
+              "cells": 1,
+              "contrast": 0.7
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.015,
+            "scale": 2.0,
+            "light": [
+              99,
+              99,
+              99
+            ],
+            "dark": [
+              47,
+              47,
+              47
+            ],
+            "seed": 9002
+          }
+        },
+        {
+          "stains": {
+            "count": 3,
+            "size": 21,
+            "colour": [
+              47,
+              47,
+              47
+            ],
+            "amount": 0.1,
+            "seed": 9003
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                1,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                127,
+                0,
+                128,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                128,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                127,
+                128,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                0,
+                2,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                128,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                63,
+                0,
+                65,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                63,
+                128,
+                65
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                65,
+                0,
+                66,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                65,
+                128,
+                66
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                14,
+                19,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                15,
+                18,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                14,
+                51,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                15,
+                50,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                14,
+                83,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                15,
+                82,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                14,
+                115,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                15,
+                114,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                46,
+                19,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                47,
+                18,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                46,
+                51,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                47,
+                50,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                46,
+                83,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                47,
+                82,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                46,
+                115,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                47,
+                114,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                78,
+                19,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                79,
+                18,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                78,
+                51,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                79,
+                50,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                78,
+                83,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                79,
+                82,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                78,
+                115,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                79,
+                114,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                110,
+                19,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                111,
+                18,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                110,
+                51,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                111,
+                50,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                110,
+                83,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                111,
+                82,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                110,
+                115,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                111,
+                114,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.1,
+            "angle": 135
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_conc_e",
+    "tex": {
+      "frames": 1,
+      "width": 128,
+      "height": 128,
+      "seed": "lq_conc_e",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "noise",
+              "colour": [
+                70,
+                70,
+                70
+              ],
+              "colour2": [
+                99,
+                99,
+                99
+              ],
+              "cells": 1,
+              "contrast": 0.7
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.015,
+            "scale": 2.0,
+            "light": [
+              99,
+              99,
+              99
+            ],
+            "dark": [
+              47,
+              47,
+              47
+            ],
+            "seed": 9003
+          }
+        },
+        {
+          "stains": {
+            "count": 3,
+            "size": 21,
+            "colour": [
+              47,
+              47,
+              47
+            ],
+            "amount": 0.1,
+            "seed": 9004
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                1,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                127,
+                0,
+                128,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                128,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                127,
+                128,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                0,
+                2,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                128,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                63,
+                0,
+                65,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                63,
+                128,
+                65
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                65,
+                0,
+                66,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                65,
+                128,
+                66
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                14,
+                19,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                15,
+                18,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                14,
+                51,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                15,
+                50,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                14,
+                83,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                15,
+                82,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                14,
+                115,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                15,
+                114,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                46,
+                19,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                47,
+                18,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                46,
+                51,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                47,
+                50,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                46,
+                83,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                47,
+                82,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                46,
+                115,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                47,
+                114,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                78,
+                19,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                79,
+                18,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                78,
+                51,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                79,
+                50,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                78,
+                83,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                79,
+                82,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                78,
+                115,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                79,
+                114,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                110,
+                19,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                111,
+                18,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                110,
+                51,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                111,
+                50,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                110,
+                83,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                111,
+                82,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                110,
+                115,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                111,
+                114,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.1,
+            "angle": 135
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_conc_c",
+    "tex": {
+      "frames": 1,
+      "width": 128,
+      "height": 128,
+      "seed": "lq_conc_c",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "noise",
+              "colour": [
+                70,
+                70,
+                70
+              ],
+              "colour2": [
+                99,
+                99,
+                99
+              ],
+              "cells": 1,
+              "contrast": 0.7
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.015,
+            "scale": 2.0,
+            "light": [
+              99,
+              99,
+              99
+            ],
+            "dark": [
+              47,
+              47,
+              47
+            ],
+            "seed": 9004
+          }
+        },
+        {
+          "stains": {
+            "count": 3,
+            "size": 21,
+            "colour": [
+              47,
+              47,
+              47
+            ],
+            "amount": 0.1,
+            "seed": 9005
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.1,
+            "angle": 135
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_conc_f",
+    "tex": {
+      "frames": 1,
+      "width": 128,
+      "height": 128,
+      "seed": "lq_conc_f",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "noise",
+              "colour": [
+                63,
+                63,
+                63
+              ],
+              "colour2": [
+                107,
+                107,
+                107
+              ],
+              "cells": 1,
+              "contrast": 0.7
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.015,
+            "scale": 2.0,
+            "light": [
+              107,
+              107,
+              107
+            ],
+            "dark": [
+              39,
+              39,
+              39
+            ],
+            "seed": 9005
+          }
+        },
+        {
+          "stains": {
+            "count": 3,
+            "size": 21,
+            "colour": [
+              39,
+              39,
+              39
+            ],
+            "amount": 0.1,
+            "seed": 9006
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                1,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                127,
+                0,
+                128,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                128,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                127,
+                128,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                0,
+                2,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                107,
+                107,
+                107
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                128,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                107,
+                107,
+                107
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                63,
+                0,
+                65,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                63,
+                128,
+                65
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                65,
+                0,
+                66,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                107,
+                107,
+                107
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                65,
+                128,
+                66
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                107,
+                107,
+                107
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                14,
+                19,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                15,
+                18,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                14,
+                51,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                15,
+                50,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                14,
+                83,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                15,
+                82,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                14,
+                115,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                15,
+                114,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                46,
+                19,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                47,
+                18,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                46,
+                51,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                47,
+                50,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                46,
+                83,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                47,
+                82,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                46,
+                115,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                47,
+                114,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                78,
+                19,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                79,
+                18,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                78,
+                51,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                79,
+                50,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                78,
+                83,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                79,
+                82,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                78,
+                115,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                79,
+                114,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                110,
+                19,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                111,
+                18,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                110,
+                51,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                111,
+                50,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                110,
+                83,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                111,
+                82,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                110,
+                115,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                111,
+                114,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.1,
+            "angle": 135
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_conc_a",
+    "tex": {
+      "frames": 1,
+      "width": 128,
+      "height": 128,
+      "seed": "lq_conc_a",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "noise",
+              "colour": [
+                39,
+                39,
+                39
+              ],
+              "colour2": [
+                63,
+                63,
+                63
+              ],
+              "cells": 1,
+              "contrast": 0.7
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.015,
+            "scale": 2.0,
+            "light": [
+              63,
+              63,
+              63
+            ],
+            "dark": [
+              39,
+              39,
+              47
+            ],
+            "seed": 9006
+          }
+        },
+        {
+          "stains": {
+            "count": 3,
+            "size": 21,
+            "colour": [
+              39,
+              39,
+              47
+            ],
+            "amount": 0.1,
+            "seed": 9007
+          }
+        },
+        {
+          "scratches": {
+            "count": 2,
+            "length": 51,
+            "colour": [
+              63,
+              63,
+              75
+            ],
+            "seed": 9008
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                1,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                127,
+                0,
+                128,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                128,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                127,
+                128,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                0,
+                2,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                128,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                63,
+                0,
+                65,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                63,
+                128,
+                65
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                65,
+                0,
+                66,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                65,
+                128,
+                66
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                14,
+                19,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                15,
+                18,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                14,
+                51,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                15,
+                50,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                14,
+                83,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                15,
+                82,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                14,
+                115,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                15,
+                114,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                46,
+                19,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                47,
+                18,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                46,
+                51,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                47,
+                50,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                46,
+                83,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                47,
+                82,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                46,
+                115,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                47,
+                114,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                78,
+                19,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                79,
+                18,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                78,
+                51,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                79,
+                50,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                78,
+                83,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                79,
+                82,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                78,
+                115,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                79,
+                114,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                110,
+                19,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                111,
+                18,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                110,
+                51,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                111,
+                50,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                110,
+                83,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                111,
+                82,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                110,
+                115,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                111,
+                114,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.1,
+            "angle": 135
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_conc_b",
+    "tex": {
+      "frames": 1,
+      "width": 128,
+      "height": 128,
+      "seed": "lq_conc_b",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "noise",
+              "colour": [
+                39,
+                39,
+                39
+              ],
+              "colour2": [
+                63,
+                63,
+                63
+              ],
+              "cells": 1,
+              "contrast": 0.7
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.015,
+            "scale": 2.0,
+            "light": [
+              63,
+              63,
+              63
+            ],
+            "dark": [
+              39,
+              39,
+              47
+            ],
+            "seed": 9007
+          }
+        },
+        {
+          "stains": {
+            "count": 3,
+            "size": 21,
+            "colour": [
+              39,
+              39,
+              47
+            ],
+            "amount": 0.1,
+            "seed": 9008
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                1,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                127,
+                0,
+                128,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                128,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                127,
+                128,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                0,
+                2,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                128,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                63,
+                0,
+                65,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                63,
+                128,
+                65
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                65,
+                0,
+                66,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                65,
+                128,
+                66
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                14,
+                19,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                15,
+                18,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                14,
+                51,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                15,
+                50,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                14,
+                83,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                15,
+                82,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                14,
+                115,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                15,
+                114,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                46,
+                19,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                47,
+                18,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                46,
+                51,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                47,
+                50,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                46,
+                83,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                47,
+                82,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                46,
+                115,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                47,
+                114,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                78,
+                19,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                79,
+                18,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                78,
+                51,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                79,
+                50,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                78,
+                83,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                79,
+                82,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                78,
+                115,
+                83
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                79,
+                114,
+                82
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                14,
+                110,
+                19,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                15,
+                111,
+                18,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                46,
+                110,
+                51,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                47,
+                111,
+                50,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                78,
+                110,
+                83,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                79,
+                111,
+                82,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                110,
+                110,
+                115,
+                115
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [
+                111,
+                111,
+                114,
+                114
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.1,
+            "angle": 135
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_conc_g",
+    "tex": {
+      "frames": 1,
+      "width": 128,
+      "height": 128,
+      "seed": "lq_conc_g",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                47,
+                47,
+                47
+              ],
+              "colour2": [
+                75,
+                75,
+                75
+              ],
+              "colour3": [
+                31,
+                31,
+                31
+              ],
+              "cells": 8,
+              "contrast": 1.0
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.03
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.03,
+            "scale": 2.0,
+            "light": [
+              83,
+              83,
+              83
+            ],
+            "dark": [
+              31,
+              31,
+              31
+            ],
+            "seed": 9008
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.22,
+            "angle": 90
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_conc_h",
+    "tex": {
+      "frames": 1,
+      "width": 128,
+      "height": 128,
+      "seed": "lq_conc_h",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                39,
+                39,
+                39
+              ],
+              "colour2": [
+                75,
+                75,
+                75
+              ],
+              "colour3": [
+                23,
+                23,
+                23
+              ],
+              "cells": 8,
+              "contrast": 1.0
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.03
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.03,
+            "scale": 2.0,
+            "light": [
+              75,
+              75,
+              75
+            ],
+            "dark": [
+              23,
+              23,
+              23
+            ],
+            "seed": 9009
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.22,
+            "angle": 90
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_floor_a",
+    "tex": {
+      "frames": 1,
+      "width": 64,
+      "height": 64,
+      "seed": "lq_floor_a",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "noise",
+              "colour": [
+                63,
+                63,
+                63
+              ],
+              "colour2": [
+                95,
+                95,
+                95
+              ],
+              "cells": 1,
+              "contrast": 0.5
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.03
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "lattice",
+              "colour": [
+                255,
+                0,
+                255
+              ],
+              "colour2": [
+                55,
+                55,
+                55
+              ],
+              "cells": 3,
+              "scale": 1
+            },
+            "transparent": {
+              "colours": [
+                [
+                  255,
+                  0,
+                  255
+                ]
+              ],
+              "tolerance": 0
+            }
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.15,
+            "angle": 45
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_floor_b",
+    "tex": {
+      "frames": 1,
+      "width": 64,
+      "height": 64,
+      "seed": "lq_floor_b",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "noise",
+              "colour": [
+                55,
+                55,
+                55
+              ],
+              "colour2": [
+                99,
+                99,
+                99
+              ],
+              "cells": 1,
+              "contrast": 0.6
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.03
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.03,
+            "scale": 2.0,
+            "light": [
+              91,
+              91,
+              91
+            ],
+            "dark": [
+              55,
+              55,
+              55
+            ],
+            "seed": 9011
+          }
+        },
+        {
+          "stains": {
+            "count": 2,
+            "size": 12,
+            "colour": [
+              55,
+              55,
+              55
+            ],
+            "amount": 0.08,
+            "seed": 9012
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.12,
+            "angle": 135
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  }
+];
+  entries.forEach((e, i) => {
+    const id = startId + i;
+    const manifest = {
+      version: 1,
+      canvas: { width: 64, height: 64 },
+      name: `Example Concrete — ${e.key}`,
+      palette: { file: "example-palette.256", bits: 8 },
+      textures: { [e.key]: e.tex },
+    };
+    ideas.push({
+      id,
+      name: e.key,
+      theme: "Example Concrete",
+      description: `${e.tex.width}x${e.tex.height} · concrete`,
+      manifest,
+      source: JSON.stringify(manifest, null, 2),
+    });
+  });
+  return ideas;
+}
+function buildLQMetalIdeas(startId: number): any[] {
+  const ideas: any[] = [];
+  const entries: any[] = [
+  {
+    "key": "reference_flat",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "reference_flat",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 173
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 157
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 338
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 62
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 168
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 310
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 53
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 46
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 2
+                }
+              ],
+              "cells": 6,
+              "octaves": 3,
+              "roughness": 0.5,
+              "contrast": 2.4,
+              "dither": 0.3
+            }
+          }
+        },
+        {
+          "soften": {
+            "amount": 0.4,
+            "passes": 1
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.12,
+            "angle": 135
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "reference block",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "reference block",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 145
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 460
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 54
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 568
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 315
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 279
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 42
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 141
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 26
+                },
+                {
+                  "colour": [
+                    47,
+                    35,
+                    19
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    75,
+                    47,
+                    55
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    31,
+                    43,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    83,
+                    63,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 6,
+              "octaves": 3,
+              "roughness": 0.5,
+              "contrast": 2.4,
+              "dither": 0.3,
+              "stretch": 1.0,
+              "angle": 0.0,
+              "families": 0
+            }
+          }
+        },
+        {
+          "soften": {
+            "amount": 0.4,
+            "passes": 1
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                64,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 15
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    15,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                63,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                1,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                63,
+                0,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                1,
+                63,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 19
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    27,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                62,
+                63,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 49
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                1,
+                2,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    43,
+                    23,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                62,
+                1,
+                63,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 36
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                2,
+                2,
+                62,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 47
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    39,
+                    47
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                2,
+                61,
+                62,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 24
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 20
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                2,
+                2,
+                3,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 51
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                61,
+                2,
+                62,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                2,
+                2,
+                3,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                3,
+                2,
+                4,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                2,
+                3,
+                3,
+                4
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "reference_sqr",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "reference_sqr",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                32,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "mottle",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 145
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 460
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 54
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 568
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 315
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 279
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 42
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 141
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 26
+                },
+                {
+                  "colour": [
+                    47,
+                    35,
+                    19
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    75,
+                    47,
+                    55
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    31,
+                    43,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    83,
+                    63,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 3,
+              "octaves": 3,
+              "roughness": 0.5,
+              "contrast": 2.4,
+              "dither": 0.3,
+              "stretch": 1.0,
+              "angle": 0.0,
+              "families": 0,
+              "offset_x": 0,
+              "offset_y": 0
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                64,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "mottle",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 145
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 460
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 54
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 568
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 315
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 279
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 42
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 141
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 26
+                },
+                {
+                  "colour": [
+                    47,
+                    35,
+                    19
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    75,
+                    47,
+                    55
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    31,
+                    43,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    83,
+                    63,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 3,
+              "octaves": 3,
+              "roughness": 0.5,
+              "contrast": 2.4,
+              "dither": 0.3,
+              "stretch": 1.0,
+              "angle": 0.0,
+              "families": 0,
+              "offset_x": 64,
+              "offset_y": 0
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                32,
+                32,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "mottle",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 145
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 460
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 54
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 568
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 315
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 279
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 42
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 141
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 26
+                },
+                {
+                  "colour": [
+                    47,
+                    35,
+                    19
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    75,
+                    47,
+                    55
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    31,
+                    43,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    83,
+                    63,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 3,
+              "octaves": 3,
+              "roughness": 0.5,
+              "contrast": 2.4,
+              "dither": 0.3,
+              "stretch": 1.0,
+              "angle": 0.0,
+              "families": 0,
+              "offset_x": 0,
+              "offset_y": 64
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                32,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "mottle",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 145
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 460
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 54
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 568
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 315
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 279
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 42
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 141
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 26
+                },
+                {
+                  "colour": [
+                    47,
+                    35,
+                    19
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    75,
+                    47,
+                    55
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    31,
+                    43,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    83,
+                    63,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 3,
+              "octaves": 3,
+              "roughness": 0.5,
+              "contrast": 2.4,
+              "dither": 0.3,
+              "stretch": 1.0,
+              "angle": 0.0,
+              "families": 0,
+              "offset_x": 64,
+              "offset_y": 64
+            }
+          }
+        },
+        {
+          "soften": {
+            "amount": 0.4,
+            "passes": 1
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                32,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 15
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    15,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                32,
+                32,
+                33
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                1,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                33,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                32,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 19
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    27,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                31,
+                32,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 49
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                1,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    43,
+                    23,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                31,
+                0,
+                32,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 36
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                1,
+                31,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 47
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    39,
+                    47
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                30,
+                31,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 24
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 20
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                1,
+                2,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 51
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                30,
+                1,
+                31,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                1,
+                2,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                2,
+                1,
+                3,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                2,
+                2,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                64,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 15
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    15,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                32,
+                64,
+                33
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                33,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                64,
+                0,
+                65,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                64,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 19
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    27,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                31,
+                64,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 49
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                33,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    43,
+                    23,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                63,
+                0,
+                64,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 36
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                1,
+                63,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 47
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    39,
+                    47
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                30,
+                63,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 24
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 20
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                1,
+                34,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 51
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                62,
+                1,
+                63,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                1,
+                34,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                34,
+                1,
+                35,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                2,
+                34,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                32,
+                32,
+                33
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 15
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    15,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                64,
+                32,
+                65
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                32,
+                1,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                32,
+                33,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                32,
+                32,
+                33
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 19
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    27,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                63,
+                32,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 49
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                32,
+                1,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    43,
+                    23,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                31,
+                32,
+                32,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 36
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                33,
+                31,
+                34
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 47
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    39,
+                    47
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                62,
+                31,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 24
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 20
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                33,
+                2,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 51
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                30,
+                33,
+                31,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                33,
+                2,
+                34
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                2,
+                33,
+                3,
+                34
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                34,
+                2,
+                35
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                32,
+                64,
+                33
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 15
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    15,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                64,
+                64,
+                65
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                32,
+                33,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                64,
+                32,
+                65,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                32,
+                64,
+                33
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 19
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    27,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                63,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 49
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                32,
+                33,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    43,
+                    23,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                63,
+                32,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 36
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                33,
+                63,
+                34
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 47
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    39,
+                    47
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                62,
+                63,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 24
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 20
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                33,
+                34,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 51
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                62,
+                33,
+                63,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                33,
+                34,
+                34
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                34,
+                33,
+                35,
+                34
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                34,
+                34,
+                35
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                30,
+                0,
+                32,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                11,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                33,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                0,
+                34,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                34,
+                0,
+                35,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                30,
+                64,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                11,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                32,
+                64,
+                33
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                1,
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                33,
+                64,
+                34
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                34,
+                64,
+                35
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                47,
+                47,
+                47
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "reference_sqrd",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "reference_sqrd",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "cells": 5,
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 19
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 13
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    27,
+                    39
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "soften": {
+            "amount": 0.4,
+            "passes": 1
+          }
+        },
+        {
+          "striate": {
+            "period": 6,
+            "angle": 90,
+            "amount": 8,
+            "contrast": 1.3,
+            "scale": 0.4
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                30,
+                64,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                27,
+                27,
+                39
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                31,
+                64,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                11,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                32,
+                64,
+                33
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                1,
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                33,
+                64,
+                34
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                34,
+                64,
+                35
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                51,
+                51,
+                51
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                35,
+                64,
+                36
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                39,
+                39,
+                39
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                29,
+                0,
+                30,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                30,
+                0,
+                31,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                11,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                31,
+                0,
+                32,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                1,
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                33,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                15,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                0,
+                34,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                51,
+                51,
+                51
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                34,
+                0,
+                35,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                35,
+                19,
+                19
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                64,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                64,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                2,
+                64,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                51,
+                51,
+                51
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                3,
+                64,
+                4
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                39,
+                39,
+                39
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                63,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                62,
+                64,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                61,
+                64,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                23,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                1,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                0,
+                2,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                2,
+                0,
+                3,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                51,
+                51,
+                51
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                3,
+                0,
+                4,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                39,
+                39,
+                39
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                63,
+                0,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                62,
+                0,
+                63,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "reference_rect",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "reference_rect",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                32,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "mottle",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 145
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 460
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 54
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 568
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 315
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 279
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 42
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 141
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 26
+                },
+                {
+                  "colour": [
+                    47,
+                    35,
+                    19
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    75,
+                    47,
+                    55
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    31,
+                    43,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    83,
+                    63,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 3,
+              "octaves": 3,
+              "roughness": 0.5,
+              "contrast": 2.4,
+              "dither": 0.3,
+              "stretch": 1.0,
+              "angle": 0.0,
+              "families": 0,
+              "offset_x": 0,
+              "offset_y": 0
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "mottle",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 145
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 460
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 54
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 568
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 315
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 279
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 42
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 141
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 26
+                },
+                {
+                  "colour": [
+                    47,
+                    35,
+                    19
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    75,
+                    47,
+                    55
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    31,
+                    43,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    83,
+                    63,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 3,
+              "octaves": 3,
+              "roughness": 0.5,
+              "contrast": 2.4,
+              "dither": 0.3,
+              "stretch": 1.0,
+              "angle": 0.0,
+              "families": 0,
+              "offset_x": 64,
+              "offset_y": 0
+            }
+          }
+        },
+        {
+          "soften": {
+            "amount": 0.4,
+            "passes": 1
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                32,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 15
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    15,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                63,
+                32,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                1,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                33,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                32,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 19
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    27,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                62,
+                32,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 49
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                1,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    43,
+                    23,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                31,
+                1,
+                32,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 36
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                2,
+                31,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 47
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    39,
+                    47
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                61,
+                31,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 24
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 20
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                2,
+                2,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 51
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                30,
+                2,
+                31,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                2,
+                2,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                2,
+                2,
+                3,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                3,
+                2,
+                4
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                64,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 15
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    15,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                63,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                33,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                64,
+                0,
+                65,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                1,
+                64,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 19
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    27,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                62,
+                64,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 49
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                1,
+                33,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    43,
+                    23,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                63,
+                1,
+                64,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 36
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                2,
+                63,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 47
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    39,
+                    47
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                61,
+                63,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 24
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 20
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                2,
+                34,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 51
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                62,
+                2,
+                63,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                2,
+                34,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                34,
+                2,
+                35,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                3,
+                34,
+                4
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                30,
+                0,
+                32,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                11,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                33,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                0,
+                34,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                34,
+                0,
+                35,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "reference_slat",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "reference_slat",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                16,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "mottle",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 145
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 460
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 54
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 568
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 315
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 279
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 42
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 141
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 26
+                },
+                {
+                  "colour": [
+                    47,
+                    35,
+                    19
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    75,
+                    47,
+                    55
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    31,
+                    43,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    83,
+                    63,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 2,
+              "octaves": 3,
+              "roughness": 0.5,
+              "contrast": 2.4,
+              "dither": 0.3,
+              "stretch": 1.0,
+              "angle": 0.0,
+              "families": 0,
+              "offset_x": 0,
+              "offset_y": 0
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                0,
+                32,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "mottle",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 145
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 460
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 54
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 568
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 315
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 279
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 42
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 141
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 26
+                },
+                {
+                  "colour": [
+                    47,
+                    35,
+                    19
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    75,
+                    47,
+                    55
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    31,
+                    43,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    83,
+                    63,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 2,
+              "octaves": 3,
+              "roughness": 0.5,
+              "contrast": 2.4,
+              "dither": 0.3,
+              "stretch": 1.0,
+              "angle": 0.0,
+              "families": 0,
+              "offset_x": 32,
+              "offset_y": 0
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                48,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "mottle",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 145
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 460
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 54
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 568
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 315
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 279
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 42
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 141
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 26
+                },
+                {
+                  "colour": [
+                    47,
+                    35,
+                    19
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    75,
+                    47,
+                    55
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    31,
+                    43,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    83,
+                    63,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 2,
+              "octaves": 3,
+              "roughness": 0.5,
+              "contrast": 2.4,
+              "dither": 0.3,
+              "stretch": 1.0,
+              "angle": 0.0,
+              "families": 0,
+              "offset_x": 64,
+              "offset_y": 0
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                0,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "mottle",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 145
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 460
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 54
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 568
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 315
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 279
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 42
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 141
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 26
+                },
+                {
+                  "colour": [
+                    47,
+                    35,
+                    19
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    75,
+                    47,
+                    55
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    31,
+                    43,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    83,
+                    63,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 2,
+              "octaves": 3,
+              "roughness": 0.5,
+              "contrast": 2.4,
+              "dither": 0.3,
+              "stretch": 1.0,
+              "angle": 0.0,
+              "families": 0,
+              "offset_x": 96,
+              "offset_y": 0
+            }
+          }
+        },
+        {
+          "soften": {
+            "amount": 0.4,
+            "passes": 1
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                16,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 15
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    15,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                63,
+                16,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                1,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                0,
+                17,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                16,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 19
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    27,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                62,
+                16,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 49
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                1,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    43,
+                    23,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                1,
+                17,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 36
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                2,
+                16,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 47
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    39,
+                    47
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                61,
+                16,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 24
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 20
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                2,
+                1,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 51
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                15,
+                2,
+                16,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                2,
+                1,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                2,
+                2,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                3,
+                1,
+                4
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                0,
+                32,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 15
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    15,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                63,
+                32,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                0,
+                17,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                33,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                1,
+                32,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 19
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    27,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                62,
+                32,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 49
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                1,
+                17,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    43,
+                    23,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                1,
+                33,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 36
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                2,
+                32,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 47
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    39,
+                    47
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                61,
+                32,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 24
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 20
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                2,
+                17,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 51
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                31,
+                2,
+                32,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                2,
+                17,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                17,
+                2,
+                18,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                3,
+                17,
+                4
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                48,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 15
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    15,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                63,
+                48,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                33,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                0,
+                49,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                1,
+                48,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 19
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    27,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                62,
+                48,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 49
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                1,
+                33,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    43,
+                    23,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                1,
+                49,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 36
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                2,
+                48,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 47
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    39,
+                    47
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                61,
+                48,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 24
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 20
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                2,
+                33,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 51
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                47,
+                2,
+                48,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                2,
+                33,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                2,
+                34,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                3,
+                33,
+                4
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                0,
+                64,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 15
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    15,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                63,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                0,
+                49,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                64,
+                0,
+                65,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                1,
+                64,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 19
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    27,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                62,
+                64,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 49
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                1,
+                49,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    43,
+                    23,
+                    27
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                64,
+                1,
+                65,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 36
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                2,
+                64,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 47
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    39,
+                    47
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                61,
+                64,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 24
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 20
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                2,
+                49,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 51
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                63,
+                2,
+                64,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    35,
+                    51,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 1
+                }
+              ],
+              "cells": 1
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                2,
+                49,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                49,
+                2,
+                50,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                91,
+                91,
+                91
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                3,
+                49,
+                4
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                14,
+                0,
+                16,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                11,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                0,
+                17,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                17,
+                0,
+                18,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                18,
+                0,
+                19,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                30,
+                0,
+                32,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                11,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                32,
+                0,
+                33,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                0,
+                34,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                34,
+                0,
+                35,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                46,
+                0,
+                48,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                11,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                0,
+                49,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                49,
+                0,
+                50,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                50,
+                0,
+                51,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "blk_a",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "blk_a",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "colours": [
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 80
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 130
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 54
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    0
+                  ],
+                  "weight": 15
+                },
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 346
+                },
+                {
+                  "colour": [
+                    11,
+                    19,
+                    11
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    15,
+                    27,
+                    19
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    0
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 111
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    31
+                  ],
+                  "weight": 206
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    23,
+                    35,
+                    23
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 31
+                },
+                {
+                  "colour": [
+                    27,
+                    27,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    27,
+                    27,
+                    39
+                  ],
+                  "weight": 55
+                },
+                {
+                  "colour": [
+                    27,
+                    27,
+                    47
+                  ],
+                  "weight": 53
+                },
+                {
+                  "colour": [
+                    31,
+                    23,
+                    11
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    43,
+                    31
+                  ],
+                  "weight": 23
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    35,
+                    51,
+                    39
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    39,
+                    27,
+                    15
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    43,
+                    59,
+                    47
+                  ],
+                  "weight": 25
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    63
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    47,
+                    67,
+                    55
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    55,
+                    55,
+                    75
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    87
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 25
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    83,
+                    63,
+                    51
+                  ],
+                  "weight": 4
+                }
+              ],
+              "cells": 6,
+              "octaves": 3,
+              "roughness": 0.5,
+              "contrast": 2.4,
+              "dither": 0.3
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "lattice",
+              "colour": [
+                255,
+                0,
+                255
+              ],
+              "colour2": [
+                19,
+                19,
+                27
+              ],
+              "cells": 3,
+              "scale": 1
+            },
+            "transparent": {
+              "colours": [
+                [
+                  255,
+                  0,
+                  255
+                ]
+              ],
+              "tolerance": 0
+            }
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "blk_b",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "blk_b",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "confetti",
+              "colours": [
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 38
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    27,
+                    27,
+                    39
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    1,
+                    1,
+                    0
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    27,
+                    27,
+                    47
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    67,
+                    51,
+                    39
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                64,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                1,
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                64,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                54,
+                54,
+                54
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                2,
+                64,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                38,
+                38,
+                38
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                13,
+                64,
+                14
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                1,
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                29,
+                64,
+                30
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                47,
+                47,
+                47
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                30,
+                64,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                63,
+                63
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                31,
+                64,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                1,
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                32,
+                64,
+                33
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                33,
+                64,
+                34
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                54,
+                54,
+                54
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                34,
+                64,
+                35
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                38,
+                38,
+                38
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                61,
+                64,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                62,
+                64,
+                63
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                60,
+                60,
+                60
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                63,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                1,
+                1,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.08,
+            "angle": 135
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "blu_a",
+    "tex": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "seed": "blu_a",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "cells": 6,
+              "colours": [
+                {
+                  "colour": [
+                    11,
+                    11,
+                    15
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 11
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    15,
+                    15,
+                    15
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    27,
+                    27,
+                    39
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "soften": {
+            "amount": 0.3,
+            "passes": 1
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                5,
+                5,
+                27,
+                6
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                175,
+                151,
+                139
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                5,
+                5,
+                27,
+                9
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                191,
+                163,
+                155
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                5,
+                9,
+                27,
+                10
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                175,
+                151,
+                139
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                5,
+                14,
+                27,
+                15
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                175,
+                151,
+                139
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                5,
+                15,
+                27,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                191,
+                163,
+                155
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                5,
+                18,
+                27,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                175,
+                151,
+                139
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                5,
+                24,
+                27,
+                25
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                175,
+                151,
+                139
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                5,
+                25,
+                27,
+                28
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                191,
+                163,
+                155
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                5,
+                28,
+                27,
+                29
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                175,
+                151,
+                139
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                3,
+                13,
+                28,
+                14
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                3,
+                23,
+                28,
+                24
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                32,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                32,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                19,
+                19,
+                27
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                2,
+                32,
+                3
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                47,
+                47,
+                47
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                31,
+                32,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                30,
+                32,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                11,
+                11,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                1,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                0,
+                2,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                19,
+                19,
+                27
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                2,
+                0,
+                3,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                39,
+                39,
+                51
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                29,
+                0,
+                30,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                19,
+                19,
+                27
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                30,
+                0,
+                31,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                11,
+                11,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                31,
+                0,
+                32,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.08,
+            "angle": 135
+          }
+        },
+        {
+          "tile": {
+            "blend": 4
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "reference_lit2b",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "reference_lit2b",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "colours": [
+                {
+                  "colour": [
+                    0,
+                    0,
+                    0
+                  ],
+                  "weight": 41
+                },
+                {
+                  "colour": [
+                    7,
+                    0,
+                    0
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    7,
+                    7,
+                    0
+                  ],
+                  "weight": 40
+                },
+                {
+                  "colour": [
+                    7,
+                    11,
+                    7
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    11,
+                    7,
+                    0
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    15,
+                    7,
+                    7
+                  ],
+                  "weight": 38
+                },
+                {
+                  "colour": [
+                    15,
+                    11,
+                    7
+                  ],
+                  "weight": 83
+                },
+                {
+                  "colour": [
+                    15,
+                    27,
+                    19
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    27
+                  ],
+                  "weight": 62
+                },
+                {
+                  "colour": [
+                    19,
+                    19,
+                    31
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    23,
+                    11,
+                    11
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    23,
+                    15,
+                    11
+                  ],
+                  "weight": 41
+                },
+                {
+                  "colour": [
+                    27,
+                    19,
+                    15
+                  ],
+                  "weight": 63
+                },
+                {
+                  "colour": [
+                    27,
+                    27,
+                    39
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    31,
+                    23,
+                    11
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    31,
+                    31,
+                    31
+                  ],
+                  "weight": 462
+                },
+                {
+                  "colour": [
+                    35,
+                    19,
+                    19
+                  ],
+                  "weight": 80
+                },
+                {
+                  "colour": [
+                    39,
+                    27,
+                    15
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    39,
+                    31,
+                    23
+                  ],
+                  "weight": 374
+                },
+                {
+                  "colour": [
+                    39,
+                    39,
+                    51
+                  ],
+                  "weight": 31
+                },
+                {
+                  "colour": [
+                    43,
+                    35,
+                    15
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    47
+                  ],
+                  "weight": 270
+                },
+                {
+                  "colour": [
+                    47,
+                    47,
+                    63
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    55,
+                    31,
+                    35
+                  ],
+                  "weight": 279
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    23
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    55,
+                    43,
+                    31
+                  ],
+                  "weight": 246
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    63
+                  ],
+                  "weight": 156
+                },
+                {
+                  "colour": [
+                    63,
+                    63,
+                    87
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    75,
+                    47,
+                    55
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    255,
+                    247,
+                    199
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    107,
+                    107,
+                    107
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    255,
+                    243,
+                    147
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    23,
+                    35,
+                    23
+                  ],
+                  "weight": 1
+                },
+                {
+                  "colour": [
+                    75,
+                    75,
+                    75
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    91,
+                    91,
+                    91
+                  ],
+                  "weight": 2
+                }
+              ],
+              "cells": 6,
+              "octaves": 3,
+              "roughness": 0.5,
+              "contrast": 2.4,
+              "dither": 0.3
+            }
+          }
+        },
+        {
+          "soften": {
+            "amount": 0.4,
+            "passes": 1
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                1,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                63,
+                0,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                64,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                63,
+                64,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                31,
+                0,
+                33,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                31,
+                64,
+                33
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                0,
+                34,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                51,
+                47
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                33,
+                64,
+                34
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                51,
+                47
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                20,
+                20,
+                44,
+                44
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                22,
+                22,
+                42,
+                42
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                47,
+                35,
+                19
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                22,
+                22,
+                42,
+                23
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                51,
+                47
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                22,
+                22,
+                23,
+                42
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                51,
+                47
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                42,
+                23,
+                43,
+                42
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                23,
+                42,
+                42,
+                43
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                26,
+                26,
+                38,
+                38
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                28,
+                28,
+                36,
+                36
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                55,
+                43,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                28,
+                28,
+                36,
+                29
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                51,
+                47
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                28,
+                28,
+                29,
+                36
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                51,
+                47
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                29,
+                29,
+                35,
+                35
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                30,
+                30,
+                34,
+                34
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                255,
+                255,
+                255
+              ]
+            }
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.1,
+            "angle": 135
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  }
+];
+  entries.forEach((e, i) => {
+    const id = startId + i;
+    const manifest = {
+      version: 1,
+      canvas: { width: 64, height: 64 },
+      name: `Example Metal — ${e.key}`,
+      palette: { file: "example-palette.256", bits: 8 },
+      textures: { [e.key]: e.tex },
+    };
+    ideas.push({
+      id,
+      name: e.key,
+      theme: "Example Metal",
+      description: `${e.tex.width}x${e.tex.height} · metal`,
+      manifest,
+      source: JSON.stringify(manifest, null, 2),
+    });
+  });
+  return ideas;
+}
+function buildLQTechIdeas(startId: number): any[] {
+  const ideas: any[] = [];
+  const entries: any[] = [
+  {
+    "key": "lqtex03",
+    "tex": {
+      "width": 64,
+      "height": 128,
+      "frames": 1,
+      "seed": "lqtex03",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "hazard",
+              "colour": [
+                19,
+                19,
+                27
+              ],
+              "colour2": [
+                119,
+                83,
+                15
+              ],
+              "cells": 3,
+              "duty": 0.45
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.02,
+            "scale": 2.0,
+            "light": [
+              131,
+              103,
+              35
+            ],
+            "dark": [
+              7,
+              7,
+              0
+            ],
+            "seed": 8001
+          }
+        },
+        {
+          "rivets": {
+            "spacing": 16,
+            "size": 1,
+            "colour": [
+              131,
+              103,
+              35
+            ],
+            "shadow": [
+              15,
+              15,
+              15
+            ],
+            "seed": 8002
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.12,
+            "angle": 45
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex04",
+    "tex": {
+      "width": 64,
+      "height": 128,
+      "frames": 1,
+      "seed": "lqtex04",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "hazard",
+              "colour": [
+                19,
+                19,
+                27
+              ],
+              "colour2": [
+                107,
+                83,
+                19
+              ],
+              "cells": 4,
+              "duty": 0.42
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.02,
+            "scale": 2.0,
+            "light": [
+              131,
+              103,
+              35
+            ],
+            "dark": [
+              7,
+              7,
+              0
+            ],
+            "seed": 8003
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                31,
+                0,
+                33,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                0,
+                34,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                131,
+                103,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "rivets": {
+            "spacing": 16,
+            "size": 1,
+            "colour": [
+              131,
+              103,
+              35
+            ],
+            "shadow": [
+              15,
+              15,
+              15
+            ],
+            "seed": 8004
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.12,
+            "angle": 45
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex02",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "lqtex02",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "noise",
+              "colour": [
+                27,
+                19,
+                7
+              ],
+              "colour2": [
+                59,
+                31,
+                15
+              ],
+              "cells": 1,
+              "contrast": 0.9
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.04
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.03,
+            "scale": 2.0,
+            "light": [
+              75,
+              35,
+              19
+            ],
+            "dark": [
+              7,
+              7,
+              0
+            ],
+            "seed": 8005
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.1,
+            "angle": 90
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex01",
+    "tex": {
+      "width": 128,
+      "height": 128,
+      "frames": 1,
+      "seed": "lqtex01",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "stripes",
+              "colour": [
+                31,
+                23,
+                11
+              ],
+              "colour2": [
+                55,
+                43,
+                23
+              ],
+              "angle": 0,
+              "cells": 8
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.03
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                8,
+                128,
+                10
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                10,
+                128,
+                11
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                55,
+                43,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                119,
+                128,
+                121
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                118,
+                128,
+                119
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                55,
+                43,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.16,
+            "angle": 90
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex09",
+    "tex": {
+      "width": 128,
+      "height": 16,
+      "frames": 1,
+      "seed": "lqtex09",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "stripes",
+              "colour": [
+                39,
+                27,
+                15
+              ],
+              "colour2": [
+                63,
+                47,
+                23
+              ],
+              "angle": 45,
+              "cells": 10
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                128,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                51,
+                47
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                128,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                11,
+                7
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                14,
+                128,
+                15
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                11,
+                7
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                15,
+                128,
+                16
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                63,
+                51,
+                47
+              ]
+            }
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.05,
+            "angle": 135
+          }
+        },
+        {
+          "tile": {
+            "blend": 4
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex10",
+    "tex": {
+      "width": 128,
+      "height": 16,
+      "frames": 1,
+      "seed": "lqtex10",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                128,
+                16
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                47,
+                35,
+                19
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                128,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                128,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                67,
+                51,
+                39
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                6,
+                128,
+                7
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                7,
+                128,
+                8
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                11,
+                7
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                8,
+                128,
+                9
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                9,
+                128,
+                10
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                67,
+                51,
+                39
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                15,
+                128,
+                16
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                11,
+                7
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.05,
+            "angle": 135
+          }
+        },
+        {
+          "tile": {
+            "blend": 4
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex05",
+    "tex": {
+      "width": 64,
+      "height": 128,
+      "frames": 1,
+      "seed": "lqtex05",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                64,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                7,
+                7,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                2,
+                0,
+                10,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                39,
+                27,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                2,
+                0,
+                3,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                55,
+                43,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                11,
+                0,
+                17,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                39,
+                39,
+                39
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                11,
+                0,
+                12,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                55,
+                55,
+                55
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                19,
+                0,
+                25,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                39,
+                27,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                19,
+                0,
+                20,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                39,
+                27,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                27,
+                0,
+                33,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                39,
+                27,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                27,
+                0,
+                28,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                55,
+                43,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                35,
+                0,
+                41,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                35,
+                0,
+                36,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                39,
+                39,
+                39
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                43,
+                0,
+                49,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                39,
+                27,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                43,
+                0,
+                44,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                39,
+                27,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                51,
+                0,
+                59,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                39,
+                39,
+                39
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                51,
+                0,
+                52,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                55,
+                55,
+                55
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                11,
+                40,
+                17,
+                45
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                131,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                35,
+                18,
+                41,
+                23
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                47,
+                103
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                27,
+                70,
+                33,
+                75
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                83,
+                47
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                2,
+                92,
+                10,
+                96
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                131,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                51,
+                30,
+                59,
+                34
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                47,
+                103
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.12,
+            "angle": 90
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex06",
+    "tex": {
+      "width": 64,
+      "height": 128,
+      "frames": 1,
+      "seed": "lqtex06",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                64,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                15,
+                15,
+                15
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                1,
+                0,
+                3,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                23,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                0,
+                6,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                55,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                7,
+                0,
+                9,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                27,
+                27,
+                27
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                10,
+                0,
+                12,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                23,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                13,
+                0,
+                15,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                55,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                16,
+                0,
+                18,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                27,
+                27,
+                27
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                19,
+                0,
+                21,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                23,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                22,
+                0,
+                24,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                55,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                25,
+                0,
+                27,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                27,
+                27,
+                27
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                28,
+                0,
+                30,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                23,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                31,
+                0,
+                33,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                55,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                34,
+                0,
+                36,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                27,
+                27,
+                27
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                37,
+                0,
+                39,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                23,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                40,
+                0,
+                42,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                55,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                43,
+                0,
+                45,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                27,
+                27,
+                27
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                46,
+                0,
+                48,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                23,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                49,
+                0,
+                51,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                55,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                52,
+                0,
+                54,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                27,
+                27,
+                27
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                55,
+                0,
+                57,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                23,
+                11
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                58,
+                0,
+                60,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                55,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                61,
+                0,
+                63,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                27,
+                27,
+                27
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                6,
+                0,
+                12,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                6,
+                0,
+                8,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                47,
+                47,
+                47
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                54,
+                0,
+                60,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                31,
+                31
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                54,
+                0,
+                56,
+                128
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                47,
+                47,
+                47
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                6,
+                20,
+                12,
+                26
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                107,
+                23,
+                23
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                54,
+                80,
+                60,
+                86
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                27,
+                39,
+                83
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                6,
+                100,
+                12,
+                104
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                31,
+                55,
+                35
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.1,
+            "angle": 90
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex07",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "lqtex07",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rust",
+              "colour": [
+                39,
+                27,
+                15
+              ],
+              "colour2": [
+                47,
+                35,
+                31
+              ],
+              "colour3": [
+                39,
+                47,
+                39
+              ],
+              "cells": 6,
+              "octaves": 3,
+              "roughness": 0.55
+            }
+          }
+        },
+        {
+          "oxide": {
+            "amount": 0.2,
+            "colour": [
+              47,
+              35,
+              19
+            ],
+            "scale": 7,
+            "seed": 8011
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.03
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.04,
+            "scale": 2.0,
+            "light": [
+              47,
+              47,
+              63
+            ],
+            "dark": [
+              7,
+              7,
+              0
+            ],
+            "seed": 8012
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.12,
+            "angle": 135
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex08",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "lqtex08",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "stripes",
+              "colour": [
+                15,
+                15,
+                15
+              ],
+              "colour2": [
+                47,
+                35,
+                27
+              ],
+              "angle": 90,
+              "cells": 8
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.025
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.05,
+            "scale": 2.0,
+            "light": [
+              67,
+              63,
+              63
+            ],
+            "dark": [
+              7,
+              7,
+              0
+            ],
+            "seed": 8013
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.28,
+            "angle": 0
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  }
+];
+  entries.forEach((e, i) => {
+    const id = startId + i;
+    const manifest = {
+      version: 1,
+      canvas: { width: 64, height: 64 },
+      name: `Example Tech — ${e.key}`,
+      palette: { file: "example-palette.256", bits: 8 },
+      textures: { [e.key]: e.tex },
+    };
+    ideas.push({
+      id,
+      name: e.key,
+      theme: "Example Tech",
+      description: `${e.tex.width}x${e.tex.height} · tech`,
+      manifest,
+      source: JSON.stringify(manifest, null, 2),
+    });
+  });
+  return ideas;
+}
+function buildLQImprovedConcIdeas(startId: number): any[] {
+  const ideas: any[] = [];
+  const entries: any[] = [
+  {
+    "key": "lq_conc_c",
+    "tex": {
+      "width": 128,
+      "height": 128,
+      "frames": 1,
+      "seed": "lq_conc_c",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_conc/conc_c.idx",
+            "width": 128,
+            "height": 128
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_conc_d",
+    "tex": {
+      "width": 128,
+      "height": 128,
+      "frames": 1,
+      "seed": "lq_conc_d",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_conc/conc_d.idx",
+            "width": 128,
+            "height": 128
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_conc_e",
+    "tex": {
+      "width": 128,
+      "height": 128,
+      "frames": 1,
+      "seed": "lq_conc_e",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_conc/conc_e.idx",
+            "width": 128,
+            "height": 128
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_conc_f",
+    "tex": {
+      "width": 128,
+      "height": 128,
+      "frames": 1,
+      "seed": "lq_conc_f",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_conc/conc_f.idx",
+            "width": 128,
+            "height": 128
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_conc_a",
+    "tex": {
+      "width": 128,
+      "height": 128,
+      "frames": 1,
+      "seed": "lq_conc_a",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_conc/conc_a.idx",
+            "width": 128,
+            "height": 128
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_conc_b",
+    "tex": {
+      "width": 128,
+      "height": 128,
+      "frames": 1,
+      "seed": "lq_conc_b",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_conc/conc_b.idx",
+            "width": 128,
+            "height": 128
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_conc_g",
+    "tex": {
+      "width": 128,
+      "height": 128,
+      "frames": 1,
+      "seed": "lq_conc_g",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_conc/conc_g.idx",
+            "width": 128,
+            "height": 128
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_conc_h",
+    "tex": {
+      "width": 128,
+      "height": 128,
+      "frames": 1,
+      "seed": "lq_conc_h",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_conc/conc_h.idx",
+            "width": 128,
+            "height": 128
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_floor_a",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "lq_floor_a",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_conc/floor_a.idx",
+            "width": 64,
+            "height": 64
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lq_floor_b",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "lq_floor_b",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_conc/floor_b.idx",
+            "width": 64,
+            "height": 64
+          }
+        }
+      ]
+    }
+  }
+];
+  entries.forEach((e, i) => {
+    const id = startId + i;
+    const manifest = {
+      version: 1,
+      canvas: { width: 64, height: 64 },
+      name: `Example Improved Concrete — ${e.key}`,
+      palette: { file: "example-palette.256", bits: 8 },
+      textures: { [e.key]: e.tex },
+    };
+    ideas.push({
+      id,
+      name: e.key,
+      theme: "Example Improved Concrete",
+      description: `${e.tex.width}x${e.tex.height} · exact`,
+      manifest,
+      source: JSON.stringify(manifest, null, 2),
+    });
+  });
+  return ideas;
+}
+function buildLQImprovedMetalIdeas(startId: number): any[] {
+  const ideas: any[] = [];
+  const entries: any[] = [
+  {
+    "key": "reference_flat",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "reference_flat",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_metal/reference_flat.idx",
+            "width": 64,
+            "height": 64
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "reference block",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "reference block",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_metal/reference block.idx",
+            "width": 64,
+            "height": 64
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "reference_sqr",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "reference_sqr",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_metal/reference_sqr.idx",
+            "width": 64,
+            "height": 64
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "reference_sqrd",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "reference_sqrd",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_metal/reference_sqrd.idx",
+            "width": 64,
+            "height": 64
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "reference_rect",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "reference_rect",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_metal/reference_rect.idx",
+            "width": 64,
+            "height": 64
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "reference_slat",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "reference_slat",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_metal/reference_slat.idx",
+            "width": 64,
+            "height": 64
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "blk_a",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "blk_a",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_metal/blk_a.idx",
+            "width": 64,
+            "height": 64
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "blk_b",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "blk_b",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_metal/blk_b.idx",
+            "width": 64,
+            "height": 64
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "blu_a",
+    "tex": {
+      "width": 32,
+      "height": 32,
+      "frames": 1,
+      "seed": "blu_a",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_metal/blu_a.idx",
+            "width": 32,
+            "height": 32
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "reference_lit2b",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "reference_lit2b",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_metal/reference_lit2b.idx",
+            "width": 64,
+            "height": 64
+          }
+        }
+      ]
+    }
+  }
+];
+  entries.forEach((e, i) => {
+    const id = startId + i;
+    const manifest = {
+      version: 1,
+      canvas: { width: 64, height: 64 },
+      name: `Example Improved Metal — ${e.key}`,
+      palette: { file: "example-palette.256", bits: 8 },
+      textures: { [e.key]: e.tex },
+    };
+    ideas.push({
+      id,
+      name: e.key,
+      theme: "Example Improved Metal",
+      description: `${e.tex.width}x${e.tex.height} · exact`,
+      manifest,
+      source: JSON.stringify(manifest, null, 2),
+    });
+  });
+  return ideas;
+}
+function buildLQImprovedTechIdeas(startId: number): any[] {
+  const ideas: any[] = [];
+  const entries: any[] = [
+  {
+    "key": "lqtex03",
+    "tex": {
+      "width": 64,
+      "height": 128,
+      "frames": 1,
+      "seed": "lqtex03",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_tech/lqtex03.idx",
+            "width": 64,
+            "height": 128
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex04",
+    "tex": {
+      "width": 64,
+      "height": 128,
+      "frames": 1,
+      "seed": "lqtex04",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_tech/lqtex04.idx",
+            "width": 64,
+            "height": 128
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex02",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "lqtex02",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_tech/lqtex02.idx",
+            "width": 64,
+            "height": 64
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex01",
+    "tex": {
+      "width": 128,
+      "height": 128,
+      "frames": 1,
+      "seed": "lqtex01",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_tech/lqtex01.idx",
+            "width": 128,
+            "height": 128
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex09",
+    "tex": {
+      "width": 128,
+      "height": 16,
+      "frames": 1,
+      "seed": "lqtex09",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_tech/lqtex09.idx",
+            "width": 128,
+            "height": 16
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex10",
+    "tex": {
+      "width": 128,
+      "height": 16,
+      "frames": 1,
+      "seed": "lqtex10",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_tech/lqtex10.idx",
+            "width": 128,
+            "height": 16
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex05",
+    "tex": {
+      "width": 64,
+      "height": 128,
+      "frames": 1,
+      "seed": "lqtex05",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_tech/lqtex05.idx",
+            "width": 64,
+            "height": 128
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex06",
+    "tex": {
+      "width": 64,
+      "height": 128,
+      "frames": 1,
+      "seed": "lqtex06",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_tech/lqtex06.idx",
+            "width": 64,
+            "height": 128
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex07",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "lqtex07",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_tech/lqtex07.idx",
+            "width": 64,
+            "height": 64
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "lqtex08",
+    "tex": {
+      "width": 64,
+      "height": 64,
+      "frames": 1,
+      "seed": "lqtex08",
+      "ops": [
+        {
+          "source": {
+            "file": "example-source/lq_tech/lqtex08.idx",
+            "width": 64,
+            "height": 64
+          }
+        }
+      ]
+    }
+  }
+];
+  entries.forEach((e, i) => {
+    const id = startId + i;
+    const manifest = {
+      version: 1,
+      canvas: { width: 64, height: 64 },
+      name: `Example Improved Tech — ${e.key}`,
+      palette: { file: "example-palette.256", bits: 8 },
+      textures: { [e.key]: e.tex },
+    };
+    ideas.push({
+      id,
+      name: e.key,
+      theme: "Example Improved Tech",
+      description: `${e.tex.width}x${e.tex.height} · exact`,
+      manifest,
+      source: JSON.stringify(manifest, null, 2),
+    });
+  });
+  return ideas;
+}
 function buildIdeas() {
   const ideas: any[] = [];
   THEMES.forEach((theme, themeIndex) => {
@@ -3311,7 +31067,11 @@ function buildIdeas() {
   });
   return [...ideas, ...buildMaterialIdeas(500), ...buildNaturalIdeas(1500),
           ...buildMechIdeas(1600), ...buildSurfaceIdeas(1700),
-          ...buildRockIdeas(1720), ...buildCompositeIdeas(1910)];
+          ...buildRockIdeas(1720), ...buildCompositeIdeas(1910),
+          ...buildLQIdeas(2010), ...buildLQMetalIdeas(2020),
+          ...buildLQTechIdeas(2030), ...buildLQImprovedConcIdeas(2040),
+          ...buildLQImprovedMetalIdeas(2050),
+          ...buildLQImprovedTechIdeas(2060)];
 }
 
 const IDEAS = buildIdeas();
@@ -3342,12 +31102,20 @@ function mountExamples(root: HTMLElement) {
   d1Group.label = "Rock";
   const otherGroup = document.createElement("optgroup");
   otherGroup.label = "Other themes";
+  const lqGroup = document.createElement("optgroup");
+  lqGroup.label = "LQ";
   for (const theme of ALL_THEMES) {
     const option = make<HTMLOptionElement>("option", "", theme.name);
     option.value = theme.name;
     (theme.name.startsWith("rock ") ? d1Group : otherGroup).append(option);
   }
-  themeSelect.append(d1Group, otherGroup);
+  // Example themes come from manifest-based builders, not ALL_THEMES
+  for (const name of [...new Set(IDEAS.filter(i => i.theme.startsWith("Example ")).map(i => i.theme))]) {
+    const option = make<HTMLOptionElement>("option", "", name);
+    option.value = name;
+    lqGroup.append(option);
+  }
+  themeSelect.append(d1Group, lqGroup, otherGroup);
   header.append(count, search, themeSelect);
 
   const grid = make("div", "tg-ideas");
@@ -3429,7 +31197,7 @@ function mountExamples(root: HTMLElement) {
     bar.append(make("b", "", idea.name),
                make("span", "", idea.theme + " · " + idea.description));
     const close = make("button", "tg-btn", "✕ close");
-    bar.append(make("span", "tg-modal-hint", "click outside to close"), close);
+    bar.append(make("span", "tg-modal-hint", "esc to close"), close);
     const holder = make("div", "texgen-playground tg-modal-playground");
     const source = make<HTMLScriptElement>("script");
     source.type = "text/plain";
@@ -3446,39 +31214,11 @@ function mountExamples(root: HTMLElement) {
       modal.remove();
       document.body.classList.remove("tg-modal-open");
       document.removeEventListener("keydown", onKey);
-      document.removeEventListener("click", onDocumentClick, true);
-    };
-    const onDocumentClick = (event: MouseEvent) => {
-      if (panel.contains(event.target as Node)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      dismiss();
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !document.querySelector(".texgen-playground.tg-max")) dismiss();
     };
     close.addEventListener("click", dismiss);
-    backdrop.addEventListener("click", event => {
-      event.preventDefault();
-      event.stopPropagation();
-      dismiss();
-    });
-    const previewPane = holder.querySelector(".tg-preview-pane");
-    const previewStage = holder.querySelector(".tg-stage");
-    const previewCheck = holder.querySelector(".tg-checker");
-    const closeOnPreviewBackground = (event: Event) => {
-      const target = event.target;
-      if (target === previewPane || target === previewStage
-          || target === previewCheck) {
-        event.preventDefault();
-        event.stopPropagation();
-        dismiss();
-      }
-    };
-    previewPane?.addEventListener("click", closeOnPreviewBackground);
-    previewStage?.addEventListener("click", closeOnPreviewBackground);
-    previewCheck?.addEventListener("click", closeOnPreviewBackground);
-    document.addEventListener("click", onDocumentClick, true);
     document.addEventListener("keydown", onKey);
   }
 }

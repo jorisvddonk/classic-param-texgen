@@ -4,8 +4,8 @@
  "manifest": "manifests/mech-slots.json5",
  "engine": "python",
  "counts": {
-  "textures": 36,
-  "frames": 146
+  "textures": 44,
+  "frames": 154
  },
  "textures": {
   "fine_1": {
@@ -31,18 +31,18 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "0b723f4bf9cf772ee8dc222c20e9446aa62b4fe4195bdf5a2b6b22357f659495"
+    "0ca8f29795d1b4181d09bdedf1b8a708852d4d0e37af2847bd9aa743744be0a8"
    ],
-   "sha256": "0b723f4bf9cf772ee8dc222c20e9446aa62b4fe4195bdf5a2b6b22357f659495"
+   "sha256": "0ca8f29795d1b4181d09bdedf1b8a708852d4d0e37af2847bd9aa743744be0a8"
   },
   "cobble_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "b59acf0bfd0331081dbdd21ecdd1cef792cf7f4f3f56169a6f6dbc704988b38b"
+    "f6a641f04c43313194ccda9c385356705a2a0e869d579528e7c5733b83fe4a01"
    ],
-   "sha256": "b59acf0bfd0331081dbdd21ecdd1cef792cf7f4f3f56169a6f6dbc704988b38b"
+   "sha256": "f6a641f04c43313194ccda9c385356705a2a0e869d579528e7c5733b83fe4a01"
   },
   "crater_1": {
    "width": 64,
@@ -67,36 +67,36 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "67015abc1fd042b2e21453115e72abcb1114323058c84a07744653b7c5c640c9"
+    "d514a1e3b17c5a6f7e554ddc6f8b4706ad92413c865668715b7344e12f623a0c"
    ],
-   "sha256": "67015abc1fd042b2e21453115e72abcb1114323058c84a07744653b7c5c640c9"
+   "sha256": "d514a1e3b17c5a6f7e554ddc6f8b4706ad92413c865668715b7344e12f623a0c"
   },
   "strata_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "811abb386b30e473ea49d313d713753286fec893c9f97375675a4038ae824c96"
+    "e1184ff37d9566dbee955c10617ea590f5166d164a94dfa99a1334b110b32bd9"
    ],
-   "sha256": "811abb386b30e473ea49d313d713753286fec893c9f97375675a4038ae824c96"
+   "sha256": "e1184ff37d9566dbee955c10617ea590f5166d164a94dfa99a1334b110b32bd9"
   },
   "fractured_1": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "283d98377bc81f045c9af323243a5312884d77836e897b79c8516445dcbb7bd4"
+    "c41a893003599069195727df1956eb23c6b30fb748e9f010cda9995b4e0883ef"
    ],
-   "sha256": "283d98377bc81f045c9af323243a5312884d77836e897b79c8516445dcbb7bd4"
+   "sha256": "c41a893003599069195727df1956eb23c6b30fb748e9f010cda9995b4e0883ef"
   },
   "fractured_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "149167e9221e4996377131c3548c1871e46fc73bed510ebd9bfa57e9163b0ba0"
+    "9abe8f566d12db34605400258eed58744f919ffdd759a3433136a32d6f1759a9"
    ],
-   "sha256": "149167e9221e4996377131c3548c1871e46fc73bed510ebd9bfa57e9163b0ba0"
+   "sha256": "9abe8f566d12db34605400258eed58744f919ffdd759a3433136a32d6f1759a9"
   },
   "crystal_1": {
    "width": 64,
@@ -139,20 +139,20 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "3767648aa30cb9a053bd6605f198e792642ebf4b84989d7818a89490e6532810",
-    "138a34a7180fe86063bdbb726675294fd32975cd68960cc09b62e34fa814f14a",
-    "fc7237408e6a00dd0add65e08293796abd67587f176ea081a087d48765b07ee4",
-    "943c280ed08b4577126d372a661b491f52d70598694861049d403d4c069765c5",
-    "1bd2f98fb9a64aad98767773f59a4e537ddbc963275042dadd2ce510f64faf03",
-    "1ca8548cfed6dda871d0181d79d005348c7e605b7ce99caf3a66e4515a747261",
-    "85139c4b6e2f951528f0ed9bc4332f29f54eb2089c7b519cfeff4849a520cda6",
-    "97f7eb9ee407d9f8397b27e94dfd61f9e2007e28c11043877ff962454191d4d6",
-    "82e1d0586edc4111fbe804b8487ae583fea5a91f0b04d9d4147f5a8c53b3aa73",
-    "dc8828be53de58f1d48b9a361f0b011c2eb32e799a1ae7df2bd7d3ce6d02ac17",
-    "aab4a7fdd1ec0506931b1d885eda7b50b1c566d568621be1c5e2b1119d5dc4d4",
-    "f1f6bf1c7c9c53ca3a6cb9fcd92ac4189222e02e694a6ec3527f4cca64511250"
+    "acbcb01f950a150e413a16def5cde2484c6a2387b08cceaf4afe2b01b9f6aaba",
+    "608bbf5fc8a27958785b4e006d2eef810310dc84ae689f3d15a036c73af9d879",
+    "75480769d73b3b09c992de26814609540f4c85ba7d3e3e9ef87d63411768ad6c",
+    "d657928b07e51da6413cf2d3fb4dba434664c39f983fa76c1e577310c5bbf173",
+    "76a8bfcb5f87131ed53f5b21eef8da67b3ca4fe76dbfc277eb646e5c7066c473",
+    "3756e2cf539863275ccdb4761c92fe69a5e3cfb4bee6cba5722df3e70da602f9",
+    "1b7c658bed05921db1693bea98e7d382a46ae70ef1ef3d052082db7aadd739f9",
+    "c72e0f73d8e35ba03faeace61d17ae5aff2df194f3b2b16b12b12548d45da3aa",
+    "303856fd4ad5649b4e6a340fef701f7c3160269899bd63e89b07fb9cd3445599",
+    "899dbf62ec7510208e915207ba4e59fefd9fe90a4c45574b876eb6c490360bd5",
+    "a9ee5d9e633ed5d8d9d87675d85d9b3e5ba1750c923e8e6145a9fc7c23fb4496",
+    "6a51181054f2d827548685dd3a7cb8c333a4f9cc21bf0d58ff3cda8759a76cd6"
    ],
-   "sha256": "e50c6ea28c7b30d91edc45bb935006cdd29f820d37f58176281178527582ba33"
+   "sha256": "46e746b53c9999128ff3558bb975665fbd25117484141aab5168b7c6c9e4bf36"
   },
   "alienRock_2": {
    "width": 64,
@@ -237,18 +237,18 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "b32d6230dd5cf984a63fe0127f40a5b102bbf693f413a5c66ef4aa03576fab7d"
+    "b3baa718a2c6384dee069ed5bdef1bbcc6a8188046dc93e385019fc7fcff06d3"
    ],
-   "sha256": "b32d6230dd5cf984a63fe0127f40a5b102bbf693f413a5c66ef4aa03576fab7d"
+   "sha256": "b3baa718a2c6384dee069ed5bdef1bbcc6a8188046dc93e385019fc7fcff06d3"
   },
   "pipe_2": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "a0c96032ee3a32699cee8d7b31a7fb102a639cab9db0851645078ec9aa183a4c"
+    "fbed4e14741833a9d7614ba04aeace12d10cf94335653236069d61e84466a553"
    ],
-   "sha256": "a0c96032ee3a32699cee8d7b31a7fb102a639cab9db0851645078ec9aa183a4c"
+   "sha256": "fbed4e14741833a9d7614ba04aeace12d10cf94335653236069d61e84466a553"
   },
   "louver_1": {
    "width": 64,
@@ -300,9 +300,9 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "a625c8de89fa588aa774fda6cd89f631847267cbff492c1cc2aedc5c49df7098"
+    "a382382fdce6e0b880bff2679e0d990cdc3332e029e2b8445bc16abf0a34fd10"
    ],
-   "sha256": "a625c8de89fa588aa774fda6cd89f631847267cbff492c1cc2aedc5c49df7098"
+   "sha256": "a382382fdce6e0b880bff2679e0d990cdc3332e029e2b8445bc16abf0a34fd10"
   },
   "rust_1": {
    "width": 64,
@@ -318,9 +318,81 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "18cd1fe2ab63566014fc4f4def2549c7e675dfd3c8f7366c76fa36bcab607231"
+    "a4effddc723d23caf9211d6b01087f3b6dc834de26786536fe9ae55356db7146"
    ],
-   "sha256": "18cd1fe2ab63566014fc4f4def2549c7e675dfd3c8f7366c76fa36bcab607231"
+   "sha256": "a4effddc723d23caf9211d6b01087f3b6dc834de26786536fe9ae55356db7146"
+  },
+  "brightPanel_1": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "155b55e878a5fa81f52930a3a57ce44eb798eb730c0b98a63d0d12655437d2b9"
+   ],
+   "sha256": "155b55e878a5fa81f52930a3a57ce44eb798eb730c0b98a63d0d12655437d2b9"
+  },
+  "brightPanel_2": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "8ee0b9cc5b679a2e7242c90d4992cb717eb9ded4faef8c3585df76ea54b11a48"
+   ],
+   "sha256": "8ee0b9cc5b679a2e7242c90d4992cb717eb9ded4faef8c3585df76ea54b11a48"
+  },
+  "techBulkhead_1": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "860391e42fa0af9f1637e00d5a894165f24f5350ccdf569881389788e6127c7b"
+   ],
+   "sha256": "860391e42fa0af9f1637e00d5a894165f24f5350ccdf569881389788e6127c7b"
+  },
+  "techBulkhead_2": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "55ca5330c6d23810aa7407d884312cc7a07432d0ca712aabe8d1c1cec759e2aa"
+   ],
+   "sha256": "55ca5330c6d23810aa7407d884312cc7a07432d0ca712aabe8d1c1cec759e2aa"
+  },
+  "steelRib_1": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "6d9ef56b852535b2d081e899b8e6291a9f50abc922108eb40cdc08383c2d206b"
+   ],
+   "sha256": "6d9ef56b852535b2d081e899b8e6291a9f50abc922108eb40cdc08383c2d206b"
+  },
+  "steelRib_2": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "6bc5a55d3caa0c39d1c7dfa4c373cd3532e6958aa161b0e61ef4570e0d69c2c6"
+   ],
+   "sha256": "6bc5a55d3caa0c39d1c7dfa4c373cd3532e6958aa161b0e61ef4570e0d69c2c6"
+  },
+  "brightConcrete_1": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "4ee66a1a00b51a85f2de4e46a5c70e5d64bba4d6d7f7a847159e3b0361d87e99"
+   ],
+   "sha256": "4ee66a1a00b51a85f2de4e46a5c70e5d64bba4d6d7f7a847159e3b0361d87e99"
+  },
+  "brightConcrete_2": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "a5076cd000724d48f4c71b0221d75ec0688c6b07cf85503dbc34990519fa78eb"
+   ],
+   "sha256": "a5076cd000724d48f4c71b0221d75ec0688c6b07cf85503dbc34990519fa78eb"
   },
   "lavaRock_1": {
    "width": 64,

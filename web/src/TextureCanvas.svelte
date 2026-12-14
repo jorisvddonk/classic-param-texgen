@@ -20,6 +20,8 @@
     }
     if (offscreen.width !== w || offscreen.height !== h) {
       offscreen.width = w; offscreen.height = h;
+    }
+    if (canvas.width !== w * zoom || canvas.height !== h * zoom) {
       canvas.width = w * zoom; canvas.height = h * zoom;
     }
     const octx = offscreen.getContext("2d");
