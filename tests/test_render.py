@@ -494,3 +494,20 @@ def test_reference_exposes_masks_to_later_ops():
     rendered = render(manifest, table())
     assert "holes" in rendered["base"].masks
     assert "holes" in rendered["child"].masks
+
+
+def test_virtual_textures_are_not_rendered_but_can_be_referenced():
+    base_ops = [solid([200, 40, 40]), {"contrast": {"amount": 0.4}}]
+    manifest = _multi_manifest({
+        "base": {"virtual": True, "frames": 1, "seed": "shared",
+                 "ops": base_ops},
+        "child": {"frames": 1, "seed": "shared",
+                  "ops": [{"reference": "base"}]},
+    })
+    rendered = render(manifest, table())
+    assert set(rendered) == {"child"}
+
+    direct = _multi_manifest({
+        "base": {"frames": 1, "seed": "shared", "ops": base_ops},
+    })
+    assert rendered["child"].frames == render(direct, table())["base"].frames

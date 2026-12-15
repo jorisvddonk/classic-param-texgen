@@ -80,6 +80,7 @@ Validation: `tools/render_hashes.py manifest.json5 manifest.golden.json`, then
   stains, rivets, greeble, tile
 - paletteRamp, paletteShift
 - reference: splice another texture's effective ops into this texture
+  (source textures marked `virtual: true` are definition-only and not rendered)
 
 ## Paint
 

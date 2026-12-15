@@ -99,7 +99,8 @@ first texture's definitions:
 
 `reference` expands the named texture's effective ops for the current frame at
 that position, so later ops build on the shared definition instead of copying
-it. The editor's duplicate workflow still works for one-off variants: select the
+it. Add `virtual: true` to a shared definition texture when it should not be
+rendered as a standalone output. The editor's duplicate workflow still works for one-off variants: select the
 texture, copy the file section, then change `content.kind`
 (`glyphs` → `broken` → `fire`).
 

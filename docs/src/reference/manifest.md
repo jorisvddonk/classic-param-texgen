@@ -69,6 +69,7 @@ allowed. The pydantic models in `src/texgen/model.py` are authoritative, and
 
 ```json5
 { textures: { panel: {
+    virtual: false,
     frames: 6,
     seed: "panel",
     width: 64,
@@ -83,6 +84,7 @@ allowed. The pydantic models in `src/texgen/model.py` are authoritative, and
 
 | field | type | default | notes |
 | --- | --- | --- | --- |
+| `virtual` | bool | `false` | definition-only: not rendered, but usable by `reference` ops |
 | `frames` | int ≥ 1 | `1` | number of frames to render |
 | `seed` | string | texture name | feeds the deterministic RNG |
 | `width`, `height` | int | canvas size | per-texture override |

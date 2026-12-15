@@ -4,7 +4,7 @@
 
 const AUTO_KEYS = [
   "version", "name", "canvas", "width", "height", "palette", "file", "bits",
-  "colours", "textures", "frames", "seed", "alpha_index", "guides", "ops",
+  "colours", "textures", "virtual", "frames", "seed", "alpha_index", "guides", "ops",
   "frame_ops", "frame_patches", "reference", "paint", "shape", "fill", "border", "trim",
   "content", "clip", "kind", "rect", "corner", "radius", "points", "rects",
   "inset", "sides", "teeth", "depth", "thickness", "spacing", "waves",

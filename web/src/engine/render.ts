@@ -392,6 +392,7 @@ export function renderManifest(manifest: Manifest,
   const out: Record<string, Rendered> = {};
   for (const [name, texture] of Object.entries(manifest.textures)) {
     texture.name = name;
+    if (texture.virtual) continue;
     out[name] = renderTexture(texture, table, manifest);
   }
   return out;

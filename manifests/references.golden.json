@@ -4,19 +4,10 @@
  "manifest": "manifests/references.json5",
  "engine": "python",
  "counts": {
-  "textures": 3,
-  "frames": 3
+  "textures": 2,
+  "frames": 2
  },
  "textures": {
-  "base_steel": {
-   "width": 64,
-   "height": 64,
-   "alpha_index": null,
-   "frames": [
-    "66084d189b156b167a7f2e8f6a47c443817233410e4d3bf58c5653e257bc52e2"
-   ],
-   "sha256": "66084d189b156b167a7f2e8f6a47c443817233410e4d3bf58c5653e257bc52e2"
-  },
   "copper_variant": {
    "width": 64,
    "height": 64,

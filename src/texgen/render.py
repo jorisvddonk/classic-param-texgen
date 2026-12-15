@@ -311,7 +311,8 @@ def render_texture(texture: Texture, table: ColourTable,
 def render(manifest: Manifest, table: ColourTable | None = None) -> dict[str, Rendered]:
     table = table or ColourTable([(0, 0, 0)] * 256)
     result = {name: render_texture(texture, table, manifest)
-              for name, texture in manifest.textures.items()}
+              for name, texture in manifest.textures.items()
+              if not texture.virtual}
     for rendered in result.values():
         if manifest.name:
             rendered.metadata["Manifest"] = manifest.name

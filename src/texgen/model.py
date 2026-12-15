@@ -704,6 +704,8 @@ class Texture(BaseModel):
     """One named texture: frames sharing the same op list and seed."""
 
     name: str = ""
+    # definition-only texture: skipped by render(), usable via reference ops
+    virtual: bool = False
     frames: int = 1
     seed: str | None = None
     width: int | None = None

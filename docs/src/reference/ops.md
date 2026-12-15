@@ -283,6 +283,11 @@ by the referenced ops are available to later ops in the referencing texture.
 References must name a texture in the same manifest. Unknown names and cycles
 are render errors.
 
+Set `virtual: true` on a texture to keep it as a reusable definition without
+emitting it in the rendered output. Virtual textures still participate in
+references, nested references and animation, and are skipped by `render()`
+and the browser's `renderManifest()`.
+
 ## Palette shift
 
 ```json5

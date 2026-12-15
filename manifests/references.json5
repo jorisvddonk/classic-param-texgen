@@ -5,6 +5,7 @@
   palette: { file: "example-palette.256", bits: 8 },
   textures: {
     base_steel: {
+      virtual: true,
       frames: 1,
       seed: "reference-base",
       ops: [

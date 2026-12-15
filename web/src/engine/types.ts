@@ -290,6 +290,8 @@ export interface Tween {
 
 export interface Texture {
   name: string;
+  /** definition-only texture: skipped by renderManifest(), usable via reference ops */
+  virtual?: boolean;
   frames?: number;
   seed?: string | null;
   width?: number | null;
