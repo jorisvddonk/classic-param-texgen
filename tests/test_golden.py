@@ -23,6 +23,8 @@ CASES = [
      ROOT / "manifests" / "transparency.golden.json"),
     (ROOT / "manifests" / "masks.json5",
      ROOT / "manifests" / "masks.golden.json"),
+    (ROOT / "manifests" / "brushedmetal.json5",
+     ROOT / "manifests" / "brushedmetal.golden.json"),
 ]
 
 

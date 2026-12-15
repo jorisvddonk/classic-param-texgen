@@ -89,6 +89,11 @@ const FILL_GALLERY = [
     manifest: one([bg, plate(chamfer(), {
       kind: "brushed", colour: [70, 132, 168], brushed: 0.12,
     })]) },
+  { label: "brushedMetal", note: "classic brushed-metal reference-style streaks · angle: 0",
+    manifest: one([bg, plate(chamfer(), {
+      kind: "brushedMetal", colour: [178, 178, 178], cells: 8,
+      angle: 0, contrast: 1.6,
+    })]) },
   { label: "plasma", note: "animated summed sines", animated: true,
     manifest: one([plate({ kind: "whole" }, {
       kind: "plasma", colour: [3, 6, 16], colour2: [44, 12, 56],

@@ -382,3 +382,41 @@ def test_full_frame_ops_wins_over_frame_patches():
                        table())["t"].frames
     # the full list renders as-is; the patch is not applied on top of it
     assert with_patch[1] == full_only[1]
+
+
+def test_brushed_metal_supports_colour_and_angle():
+    import numpy as np
+    from texgen.field import Field
+    from texgen.fills import paint
+    from texgen.model import Fill
+
+    w = h = 32
+    mask = bytearray([1]) * (w * h)
+
+    def render(colour, angle):
+        field = Field(w, h)
+        paint(field, mask,
+              Fill(kind="brushedMetal", colour=colour, angle=angle,
+                   cells=8, contrast=1.6),
+              (0, 0, w, h), 1234)
+        return np.array(field.rgb, dtype=float).reshape(h, w, 3)
+
+    def corr(a, b):
+        a = a - a.mean()
+        b = b - b.mean()
+        return float((a * b).sum() / np.sqrt((a * a).sum() * (b * b).sum()))
+
+    def luma(img):
+        return 0.299 * img[:, :, 0] + 0.587 * img[:, :, 1] + 0.114 * img[:, :, 2]
+
+    grey = render([180, 180, 180], 0)
+    assert np.array_equal(grey[:, :, 0], grey[:, :, 1])
+    red = render([180, 40, 20], 0)
+    assert red[:, :, 0].max() > red[:, :, 1].max() > red[:, :, 2].max()
+    assert np.allclose(red[:, :, 0] / red[:, :, 0].mean(),
+                       grey[:, :, 0] / grey[:, :, 0].mean(), atol=0.02)
+
+    vertical = luma(render([180, 180, 180], 0))
+    assert corr(vertical[:, :-1], vertical[:, 1:]) < corr(vertical[:-1, :], vertical[1:, :])
+    horizontal = luma(render([180, 180, 180], 90))
+    assert corr(horizontal[:-1, :], horizontal[1:, :]) < corr(horizontal[:, :-1], horizontal[:, 1:])

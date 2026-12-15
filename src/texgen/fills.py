@@ -652,6 +652,31 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                 colour = mix(fill.colour, colour2, f)
                 if grain > 0.78:
                     colour = mix(colour, fill.colour3, 0.35)
+            elif fill.kind == "brushedMetal":
+                # classic brushed metal brushed-metal reference-style brushed metal: anisotropic fBm
+                # streaks stretched along the brush direction, a column tone
+                # bias, broad cloudy bands and a subtle row dither.
+                angle = math.radians(fill.angle)
+                ca, sa = math.cos(angle), math.sin(angle)
+                px = x + fill.offset_x - x0
+                py = y + fill.offset_y - y0
+                u = px * ca + py * sa
+                v = -px * sa + py * ca
+                cells = max(1.0, float(fill.cells))
+                scale = max(1.0, cells * 0.125)
+                stretch = max(2.0, cells * 1.9)
+                column = _fbm(seed + 11, u, 0.0, scale, 3, 0.55)
+                wave = _fbm(seed + 23, u, v / stretch, scale, 3, 0.55)
+                band = _fbm(seed + 37, u / (cells * 3.0), v / (cells * 2.0),
+                            1.0, 2, 0.5)
+                f = 0.40 * column + 0.30 * wave + 0.35 * band
+                dither = _noise2(seed + 303, u, v / max(2.0, cells * 1.5))
+                f += (0.15 if math.floor(v) & 1 else -0.15) * (dither - 0.5) * 2.0
+                f += (_hash01(seed + 404, math.floor(u), math.floor(v)) - 0.5) * 0.04
+                t = max(0.0, min(1.0, 0.5 + (f - 0.53) * fill.contrast))
+                factor = 0.80 + 0.40 * t
+                colour = (fill.colour[0] * factor, fill.colour[1] * factor,
+                          fill.colour[2] * factor)
             elif fill.kind == "rust":
                 grain = _fbm(seed + 17, x, y, max(1.0, fill.cells),
                              fill.octaves, fill.roughness)

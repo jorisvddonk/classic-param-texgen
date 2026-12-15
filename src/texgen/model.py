@@ -105,6 +105,7 @@ class Fill(BaseModel):
         "marble", "water", "damage", "paletteBands", "colorPulse",
         "mosaicShift", "hatchFlow", "dotWave", "paletteNoise",
         "panels", "vent", "pipes", "grate", "hexPlate", "concrete", "steel",
+        "brushedMetal",
     ] = "flat"
     colour: RGB = (0, 0, 0)
     colour2: RGB = (0, 0, 0)

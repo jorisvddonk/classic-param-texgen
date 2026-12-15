@@ -28,7 +28,7 @@ export type FillKind =
   | "rust" | "sand" | "marble" | "water" | "damage"
   | "paletteBands" | "colorPulse" | "mosaicShift" | "hatchFlow" | "dotWave"
   | "paletteNoise" | "panels" | "vent" | "pipes" | "grate" | "hexPlate"
-  | "concrete" | "steel";
+  | "concrete" | "steel" | "brushedMetal";
 export type BorderStyle =
   | "raised" | "inset" | "none" | "bevel" | "groove" | "ridge" | "outline"
   | "double" | "dashed" | "dotted" | "glow" | "gradient" | "notch";

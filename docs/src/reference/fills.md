@@ -13,7 +13,7 @@ produces the same pixels on both engines.
 
 | field | type | default | notes |
 | --- | --- | --- | --- |
-| `kind` | 55 kinds, see below | `flat` | `none` paints nothing |
+| `kind` | 58 kinds, see below | `flat` | `none` paints nothing |
 | `colour` | `[r,g,b]` | `[0,0,0]` | 0..255 RGB; the base / first colour |
 | `colour2` | `[r,g,b]` | `[0,0,0]` | second colour of the mix or pattern |
 | `colour3` | `[r,g,b]` | `[0,0,0]` | third colour: veins, hot spots, mortar, voids |
@@ -202,6 +202,7 @@ coordinates, and `lava`, `magma` and `water` animate with `speed`.
 | `ice` | faceted Voronoi ice with bright/dark edges | `cells`, `seed` |
 | `crystal` | prismatic Voronoi cells with banded facets | `cells`, `seed` |
 | `metal` | brushed metal: vertical streak plus fBm grain | `cells`, `octaves`, `roughness` |
+| `brushedMetal` | classic brushed metal `brushed-metal reference`-style brushed metal: vertical streaks, cloudy bands and fine dither, tinted around `colour`; `angle` rotates the brush direction | `cells`, `angle`, `contrast`, offsets |
 | `rust` | streaked rust with flaking patches | `cells`, `octaves`, `roughness` |
 | `sand` | fine sand with wind ripples | `cells`, `octaves`, `roughness` |
 | `marble` | warped marble veins with dark seams | `cells`, `octaves`, `roughness` |
@@ -211,6 +212,19 @@ coordinates, and `lava`, `magma` and `water` animate with `speed`.
 ```json5
 { kind: "lava", colour: [24, 4, 2], colour2: [210, 60, 10],
   colour3: [255, 210, 90], cells: 6, warp: 0.5, speed: 0.9 }
+```
+
+`brushedMetal` targets the look of a classic 64×64 brushed-metal tile like
+classic brushed metal's `brushed-metal reference`: strong parallel streaks, broad cloudy bands and a fine
+alternating-grain dither. `angle: 0` runs the streaks vertically (the original
+orientation), `angle: 90` horizontally. `colour` is the mid-tone metal tint —
+shading swings brighter and darker around it, so a single colour gives brass,
+copper or blue steel; `cells` scales the brush, and `contrast` the shading
+range.
+
+```json5
+{ kind: "brushedMetal", colour: [178, 178, 178], cells: 8,
+  angle: 0, contrast: 1.6 }
 ```
 
 ## Palette / animation fills

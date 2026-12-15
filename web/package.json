@@ -39,7 +39,8 @@
     "validate:transparency": "node tools/validate.mjs ../manifests/transparency.json5 ../manifests/transparency.golden.json",
     "validate:masks": "node tools/validate.mjs ../manifests/masks.json5 ../manifests/masks.golden.json",
     "validate:example-patchdict": "node tools/validate.mjs ../manifests/example-block-patchdict.json5 ../manifests/example-block-patchdict.golden.json",
-    "validate:example-seam": "node tools/validate.mjs ../manifests/example-block-seam.json5 ../manifests/example-block-seam.golden.json"
+    "validate:example-seam": "node tools/validate.mjs ../manifests/example-block-seam.json5 ../manifests/example-block-seam.golden.json",
+    "validate:brushedmetal": "node tools/validate.mjs ../manifests/brushedmetal.json5 ../manifests/brushedmetal.golden.json"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.0",

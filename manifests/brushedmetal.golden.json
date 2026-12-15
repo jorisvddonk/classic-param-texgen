@@ -1,0 +1,39 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/brushedmetal.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 3,
+  "frames": 3
+ },
+ "textures": {
+  "brushed_steel": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "7e4d8dd0d8ec374f880d95206e3c0c15201eaa059337ae7ab5b3f61f05f7f20a"
+   ],
+   "sha256": "7e4d8dd0d8ec374f880d95206e3c0c15201eaa059337ae7ab5b3f61f05f7f20a"
+  },
+  "brushed_copper": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "3bd65df21636c799a0a65de3e63c3259bf6b421954f499928efa084b47e40eba"
+   ],
+   "sha256": "3bd65df21636c799a0a65de3e63c3259bf6b421954f499928efa084b47e40eba"
+  },
+  "brushed_diagonal": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "c3212fa1e0e7860e735d428466ca5836f5e7d1ca0f51bc6d140c715282845ea7"
+   ],
+   "sha256": "c3212fa1e0e7860e735d428466ca5836f5e7d1ca0f51bc6d140c715282845ea7"
+  }
+ }
+}

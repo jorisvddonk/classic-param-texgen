@@ -42,6 +42,7 @@ const AUTO_FILLS = [
   "metal", "rust", "sand", "marble", "water", "damage", "paletteBands",
   "colorPulse", "mosaicShift", "hatchFlow", "dotWave", "paletteNoise",
   "panels", "vent", "pipes", "grate", "hexPlate", "concrete", "steel",
+  "brushedMetal",
 ];
 
 const AUTO_CONTENT = [

@@ -1276,6 +1276,30 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         const f = streak * 0.65 + grain * 0.35;
         rgb = mix(colour, colour2, f);
         if (grain > 0.78) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], 0.35);
+      } else if (kind === "brushedMetal") {
+        // classic brushed metal brushed-metal reference-style brushed metal: anisotropic fBm streaks
+        // stretched along the brush direction, a column tone bias, broad
+        // cloudy bands and a subtle row dither.
+        const angle = ((fill.angle ?? 0) * Math.PI) / 180;
+        const ca = Math.cos(angle), sa = Math.sin(angle);
+        const px = x + (fill.offset_x ?? 0) - x0;
+        const py = y + (fill.offset_y ?? 0) - y0;
+        const u = px * ca + py * sa;
+        const v = -px * sa + py * ca;
+        const cells = Math.max(1, fill.cells ?? 8);
+        const scale = Math.max(1, cells * 0.125);
+        const stretch = Math.max(2, cells * 1.9);
+        const column = fbm(seed + 11, u, 0, scale, 3, 0.55);
+        const wave = fbm(seed + 23, u, v / stretch, scale, 3, 0.55);
+        const band = fbm(seed + 37, u / (cells * 3), v / (cells * 2), 1, 2, 0.5);
+        let f = 0.40 * column + 0.30 * wave + 0.35 * band;
+        const dither = noise2(seed + 303, u, v / Math.max(2, cells * 1.5));
+        f += ((Math.floor(v) & 1) ? 0.15 : -0.15) * (dither - 0.5) * 2;
+        f += (hash01(seed + 404, Math.floor(u), Math.floor(v)) - 0.5) * 0.04;
+        const t = Math.max(0, Math.min(1,
+          0.5 + (f - 0.53) * (fill.contrast ?? 1.6)));
+        const factor = 0.80 + 0.40 * t;
+        rgb = [colour[0] * factor, colour[1] * factor, colour[2] * factor];
       } else if (kind === "rust") {
         const grain = fbm(seed + 17, x, y, Math.max(1, fill.cells ?? 8),
                           fill.octaves ?? 3, fill.roughness ?? 0.5);
