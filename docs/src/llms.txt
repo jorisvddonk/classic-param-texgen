@@ -141,7 +141,7 @@ hexPlate, concrete, steel, brushed, profile.
 
 - GET /api/manifest
 - GET /api/schema
-- GET /api/textures
+- GET /api/textures (includes virtual definitions and their flag)
 - POST /api/edit
 - GET /api/render/{name}/{frame}.png
 - GET /api/render/{name}/{frame}.idx

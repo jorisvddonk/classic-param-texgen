@@ -48,7 +48,7 @@ classic-param-texgen 0.1.0
 texgen render MANIFEST [--out DIR] [--png] [--no-metadata] [--texture NAME]...
 ```
 
-Renders every texture (or the named ones) and writes:
+Renders every non-virtual texture (or the named ones) and writes:
 
 - `DIR/raw/<name>.<frame>.idx` — palette indices, `width*height` bytes
 - `DIR/png/<name>.<frame>.png` — preview, only with `--png`; by default the PNG
@@ -64,9 +64,10 @@ Defaults: `--out out`.
 texgen check MANIFEST
 ```
 
-Parses, loads the palette, renders every frame in memory and verifies each
-frame's byte count. Prints a one-line summary. Exit code 2 on parse/validation
-errors.
+Parses, loads the palette, renders every non-virtual texture/frame in memory
+and verifies each frame's byte count. Prints a one-line summary, including how
+many `virtual` definition-only textures were skipped. Exit code 2 on
+parse/validation errors.
 
 ## `schema`
 

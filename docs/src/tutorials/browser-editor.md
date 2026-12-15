@@ -232,6 +232,23 @@ the golden file. Edits change the output, so an edited manifest fails until you
 download it and regenerate goldens — that is the check doing its job, not a
 bug.
 
+## 18. Reuse definitions and virtual textures
+
+The editor understands `reference` ops and `virtual` textures:
+
+- add a `reference` op from the **+ op** menu; the inspector lists the
+  manifest's textures so you can pick the definition to splice in
+- virtual textures appear in the gallery with an amber **virtual** badge and
+  can be selected, previewed and edited like any other texture; they are just
+  skipped when the manifest is rendered for output or verified against goldens
+- toggle **definition only** in the inspector to mark a texture virtual or make
+  it a normal rendered output again
+- editing a referenced or virtual texture re-renders dependent previews, so
+  changes to a shared base show up in the variants built on it
+
+When a virtual texture is selected, the canvas shows its preview; the verify
+tab still checks only the textures emitted by `render()`.
+
 ## What you learned
 
 - The editor never writes: edits live in the tab until you download them.
@@ -239,5 +256,7 @@ bug.
 - Editing one op on a shared frame only copies that op; whole-list changes
   make the frame local.
 - A mask can be built from a clicked colour without retyping any geometry.
+- `reference` ops and `virtual` textures share op definitions across textures;
+  virtual definitions preview and edit normally but are not rendered as output.
 - Reload is a guaranteed reset; the unload prompt protects you from doing it
   by accident.

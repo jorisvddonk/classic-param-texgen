@@ -6,7 +6,8 @@
   import Thumb from "./Thumb.svelte";
   import TweenEditor from "./TweenEditor.svelte";
   import { css, nearest } from "./fields.js";
-  import { parseManifest, tableFromBytes, renderAll, sha256 } from "./engine/index";
+  import { parseManifest, tableFromBytes, renderAll, renderTexture,
+         sha256 } from "./engine/index";
   import { maskToRects, rectsToMask, stamp as stampMask, line as lineMask } from "./mask";
   import { setValue as editSet, insertValue as editInsert,
            deleteValue as editDelete, moveValue as editMove,
@@ -151,15 +152,40 @@
     selectedOp = 0;
   }
 
+  function textureList(parsed, renderedMap) {
+    return Object.entries(parsed.textures ?? {}).map(([name, tex]) => {
+      const r = renderedMap[name];
+      return {
+        name,
+        width: r?.width ?? tex.width ?? parsed.canvas.width,
+        height: r?.height ?? tex.height ?? parsed.canvas.height,
+        frames: r?.frames.length ?? Math.max(1, tex.frames ?? 1),
+        alphaIndex: r?.alphaIndex ?? tex.alpha_index ?? null,
+        virtual: !!tex.virtual,
+      };
+    });
+  }
+
+  function renderPreviewOne(parsed, name) {
+    const tex = parsed.textures?.[name];
+    if (!tex) return undefined;
+    return renderTexture({ ...tex, name }, table, parsed);
+  }
+
+  function renderEditorAll(parsed) {
+    const out = renderAll(parsed, table);
+    for (const [name, tex] of Object.entries(parsed.textures ?? {})) {
+      if (!out[name]) out[name] = renderTexture({ ...tex, name }, table, parsed);
+    }
+    return out;
+  }
+
   function build(text) {
     manifest = parseManifest(text);
     const started = performance.now();
-    rendered = renderAll(manifest, table);
+    rendered = renderEditorAll(manifest);
     renderMs = performance.now() - started;
-    textures = Object.values(rendered).map(r => ({
-      name: r.name, width: r.width, height: r.height,
-      frames: r.frames.length, alphaIndex: r.alphaIndex,
-    }));
+    textures = textureList(manifest, rendered);
     if (!selected || !rendered[selected]) selected = textures[0]?.name ?? null;
   }
 
@@ -461,6 +487,19 @@
     showToast("texture duplicated", true);
   }
 
+  function toggleVirtual(on) {
+    if (!selected) return;
+    const has = Object.prototype.hasOwnProperty.call(textureValue ?? {}, "virtual");
+    if (on) {
+      if (has) setValue([...rootPath, "virtual"], true);
+      else commit({ insertKeys: [[rootPath, "virtual", true]] });
+    } else if (has) {
+      commit({ deleteKeys: [[...rootPath, "virtual"]] });
+    }
+    showToast(on ? `${selected} is definition-only now`
+                 : `${selected} renders again`, true);
+  }
+
   /** Pasted JSON -> [name, texture] entries.
    *
    * Accepts a texture entry, a docs playground entry ({ key, tex }) and a
@@ -495,6 +534,7 @@
       return;
     }
     const taken = new Set(Object.keys(manifest.textures));
+    const pending = { ...manifest.textures };
     const wanted = importName.trim();
     const inserts = [];
     const names = [];
@@ -511,9 +551,11 @@
         name = `${base}_${n}`;
       }
       taken.add(name);
+      pending[name] = value;
       try {
-        // pre-validate: commit() would otherwise change the text before failing
-        renderAll({ ...manifest, textures: { [name]: value } }, table);
+        // pre-validate with the rest of the manifest so references resolve
+        renderTexture({ ...value, name }, table,
+                      { ...manifest, textures: pending });
       } catch (e) {
         importError = `${name}: ${e.message ?? e}`;
         return;
@@ -772,17 +814,10 @@
     manifestText = text;
     manifest = parsed;
     const started = performance.now();
-    if (only && parsed.textures[only]) {
-      const one = renderAll({ ...parsed, textures: { [only]: parsed.textures[only] } },
-                            table)[only];
-      rendered = { ...rendered, [only]: one };
-    } else {
-      rendered = renderAll(manifest, table);
-    }
-    textures = Object.values(rendered).map(r => ({
-      name: r.name, width: r.width, height: r.height,
-      frames: r.frames.length, alphaIndex: r.alphaIndex,
-    }));
+    // references and virtual definitions mean any edit can affect other
+    // previews, so re-render the manifest for the editor
+    rendered = renderEditorAll(manifest);
+    textures = textureList(manifest, rendered);
     dirty = text !== originalText;
     paintBits = null;          // the mask may have changed under the brush
     if (!rendered[selected]) selected = textures[0]?.name ?? null;
@@ -887,9 +922,7 @@
 
   // ---- rendering helpers ----------------------------------------------
   function renderOne(name) {
-    const one = renderAll(
-      { ...manifest, textures: { [name]: manifest.textures[name] } }, table);
-    return one[name];
+    return renderPreviewOne(manifest, name);
   }
 
   function hiddenKey(name, at = frame) {
@@ -937,14 +970,14 @@
       const copy = { ...texture,
                      frame_ops: { ...texture.frame_ops,
                                   [String(name === selected ? frame : 0)]: ops } };
-      return renderAll({ ...manifest, textures: { [name]: copy } }, table)[name];
+      return renderTexture({ ...copy, name }, table, manifest);
     }
     const frameIndex = name === selected ? frame : 0;
     const base = withPatches(texture.ops ?? [],
                              texture.frame_patches?.[String(frameIndex)]);
     const ops = base.filter((_, index) => !hidden.has(index));
     const copy = { ...texture, ops };
-    return renderAll({ ...manifest, textures: { [name]: copy } }, table)[name];
+    return renderTexture({ ...copy, name }, table, manifest);
   }
 
   function opTemplate(kind) {
@@ -1002,6 +1035,11 @@
                                                           step: 1, speed: 1,
                                                           direction: 1,
                                                           mode: "cycle" } };
+    if (kind === "reference") {
+      const names = Object.keys(manifest?.textures ?? {})
+        .filter(name => name !== selected);
+      return { reference: names[0] ?? "" };
+    }
     return { alpha: { index: textureValue?.alpha_index ?? 255, rects: [] } };
   }
 
@@ -1178,6 +1216,10 @@
       const content = p.content?.kind;
       const base = content && content !== "none"
         ? `paint · ${shape} · ${content}` : `paint · ${shape}`;
+      return op.name ? `${op.name} · ${base}` : base;
+    }
+    if (kind === "reference") {
+      const base = `reference · ${op.reference || "?"}`;
       return op.name ? `${op.name} · ${base}` : base;
     }
     return op.name ? `${op.name} · ${kind}` : kind;
@@ -1381,7 +1423,10 @@
                    play={hovered === texture.name} />
           {/if}
           <span>{texture.name}</span>
-          <em>{texture.frames}f</em>
+          <em class:virtual={texture.virtual}
+              title={texture.virtual
+                ? "definition-only: previewed here, not rendered in output"
+                : null}>{texture.virtual ? "virtual" : `${texture.frames}f`}</em>
         </button>
       {/each}
     </div>
@@ -1608,9 +1653,14 @@
       </h2>
 
       <section class="fields">
+        <div class="field">
+          <label for="f-virtual">definition only</label>
+          <input id="f-virtual" type="checkbox" checked={!!textureValue.virtual}
+                 onchange={(e) => toggleVirtual(e.currentTarget.checked)} />
+        </div>
         {#each Object.entries(textureValue) as [key, value]}
-          {#if key !== "ops" && key !== "frame_ops" && key !== "frame_patches"
-                && key !== "animate"}
+          {#if key !== "virtual" && key !== "ops" && key !== "frame_ops"
+                && key !== "frame_patches" && key !== "animate"}
             <div class="field">
               <label for={`f-${key}`}>{key}</label>
               {#if typeof value === "number"}
@@ -1744,6 +1794,7 @@
             <option value="scratches">scratches</option>
             <option value="stains">stains</option>
             <option value="tile">tile</option>
+            <option value="reference">reference</option>
             <option value="paletteShift">palette shift</option>
             <option value="rivets">rivets</option>
             <option value="greeble">greeble</option>
@@ -1788,6 +1839,7 @@
           <OpEditor op={activeOps[selectedOp]}
                     path={[...opsPath, selectedOp]}
                     {setValue} {setMany} setName={setOpName}
+                    textureNames={Object.keys(manifest?.textures ?? {})}
                     palette={{ colours: table.colours, bits: table.bits }} />
         {/if}
       </section>
@@ -1829,6 +1881,7 @@
   .list button.active { background: #16202b; box-shadow: inset 3px 0 #4a90d9; }
   .list :global(canvas) { background: #000; }
   .list em { color: #6f7a87; font-style: normal; font-size: 11px; }
+  .list em.virtual { color: #ffca7a; }
 
   main { display: flex; flex-direction: column; min-width: 0; padding: 10px 14px; gap: 10px; }
   .toolbar { display: flex; align-items: center; gap: 10px; color: #9aa4b2;

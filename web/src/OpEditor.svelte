@@ -7,6 +7,7 @@
   export let setMany;
   export let setName = null;
   export let palette;
+  export let textureNames = [];
 
   $: kind = op && typeof op === "object"
     ? Object.keys(op).find(key => key !== "name") ?? "?"
@@ -46,6 +47,7 @@
   {#if body && typeof body === "object"}
     {#each entries as [key, value]}
       <ValueField label={key} {path} {setValue} {setMany} {palette}
+                  {textureNames}
                   value={value} childPath={[...path, kind, key]} />
     {/each}
     {#if kind === "paint" && !("trim" in body)}
@@ -56,6 +58,7 @@
     {/if}
   {:else if body !== null && body !== undefined}
     <ValueField label={kind} {path} {setValue} {setMany} {palette}
+                {textureNames}
                 value={body} childPath={[...path, kind]} />
   {/if}
 </div>

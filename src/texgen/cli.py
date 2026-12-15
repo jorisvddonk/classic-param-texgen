@@ -57,7 +57,9 @@ def cmd_check(args: argparse.Namespace) -> int:
         for frame, indices in enumerate(texture.frames):
             if len(indices) != texture.width * texture.height:
                 raise SystemExit(f"{name} frame {frame}: {len(indices)} bytes")
+    virtual = sum(1 for texture in manifest.textures.values() if texture.virtual)
     print(f"{len(rendered)} textures ok"
+          + (f", {virtual} virtual" if virtual else "")
           + (f", {len(missing)} empty" if missing else ""))
     return 0
 

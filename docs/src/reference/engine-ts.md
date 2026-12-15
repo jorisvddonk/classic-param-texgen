@@ -90,13 +90,15 @@ Reads a `.256` file (768 bytes).
 
 ### `renderAll(manifest, table): Record<string, Rendered>`
 
-Renders every texture. Each `Rendered` has `name`, `width`, `height`,
-`alphaIndex` and `frames: Uint8Array[]`.
+Renders every non-virtual texture. Each `Rendered` has `name`, `width`,
+`height`, `alphaIndex` and `frames: Uint8Array[]`. Textures marked
+`virtual: true` are skipped as outputs but remain available to `reference` ops.
 
 ### `renderTexture(texture, table, manifest): Rendered`
 
-One texture; needed when a texture's ops change but the rest of the manifest
-does not.
+One texture, with `manifest` supplied so `reference` ops and animation resolve.
+Useful for previewing a virtual definition on its own or re-rendering one
+texture after an edit.
 
 ### Shared, local and patched ops
 

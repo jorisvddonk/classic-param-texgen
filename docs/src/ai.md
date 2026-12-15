@@ -169,7 +169,7 @@ A paint op can key out colours while compositing:
 | --- | --- | --- |
 | GET | `/api/manifest` | source text, parsed value, hash |
 | GET | `/api/schema` | JSON Schema |
-| GET | `/api/textures` | names, sizes, frames, alpha index |
+| GET | `/api/textures` | names, sizes, frames, alpha index, virtual flag |
 | POST | `/api/edit` | apply edits and save |
 | GET | `/api/render/{name}/{frame}.png` | PNG preview |
 | GET | `/api/render/{name}/{frame}.idx` | raw palette indices |

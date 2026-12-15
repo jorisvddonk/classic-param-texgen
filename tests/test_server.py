@@ -98,3 +98,45 @@ def test_manifest_is_not_modified_by_reading(client):
     assert body["text"] == before
     assert "can_undo" not in body
     assert path.read_text() == before
+
+
+VIRTUAL_MANIFEST = """{
+  version: 1,
+  canvas: { width: 8, height: 8 },
+  palette: { colours: %s, bits: 6 },
+  textures: {
+    base: {
+      virtual: true,
+      frames: 1,
+      seed: "base",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [63, 0, 0] } } },
+      ],
+    },
+    variant: {
+      frames: 1,
+      seed: "base",
+      ops: [
+        { reference: "base" },
+        { contrast: { amount: 0.2 } },
+      ],
+    },
+  },
+}
+""" % COLOURS
+
+
+def test_virtual_textures_listed_and_previewable(tmp_path):
+    path = tmp_path / "virtual.json5"
+    path.write_text(VIRTUAL_MANIFEST)
+    api = TestClient(create_app(path))
+    listed = api.get("/api/textures").json()["textures"]
+    assert [(t["name"], t["virtual"]) for t in listed] == [
+        ("base", True), ("variant", False)]
+    preview = api.get("/api/render/base/0.png")
+    assert preview.status_code == 200
+    assert preview.content[:8] == b"\x89PNG\r\n\x1a\n"
+    variant = api.get("/api/render/variant/0.idx")
+    assert variant.status_code == 200
+    assert len(variant.content) == 64

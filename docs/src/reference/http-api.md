@@ -76,9 +76,14 @@ The golden hash file sitting next to the manifest
 
 ```json
 { "hash": "…", "textures": [
-  { "name": "panel", "width": 64, "height": 64, "frames": 6, "alpha_index": 255 }
+  { "name": "panel", "width": 64, "height": 64, "frames": 6,
+    "alpha_index": 255, "virtual": false }
 ] }
 ```
+
+The list includes every manifest texture, including `virtual: true`
+definition-only textures. Virtual textures are omitted from rendered output and
+goldens, but the render endpoints below still produce previews for them.
 
 ### `GET /api/render/{name}/{frame}.png`
 

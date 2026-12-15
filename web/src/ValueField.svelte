@@ -13,6 +13,7 @@
   export let setValue;
   export let setMany = null;
   export let palette;
+  export let textureNames = [];
   export let sibling = null;
 
   $: shown = pretty(label);
@@ -72,6 +73,7 @@
       if (text.includes("border")) return BORDER_STYLES;
       return STYLES;
     }
+    if (path[path.length - 1] === "reference") return textureNames;
     if (path[path.length - 1] === "direction") return DIRECTIONS;
     if (path[path.length - 1] === "mode") return ["cycle", "pingpong"];
     if (text.includes(".content.kind") || /\.kind$/.test(text) && text.includes("content"))
@@ -289,7 +291,7 @@
             !(label === "shape" && ((value.kind === "round" && key === "corner")
               || (value.kind === "chamfer" && key === "radius")))) as [key, child]}
           <ValueField label={key} {path} {setValue} {setMany} {palette}
-                      sibling={value}
+                      {textureNames} sibling={value}
                       value={child} childPath={[...childPath, key]} />
         {/each}
       </div>

@@ -31,13 +31,14 @@ export const SHAPES = [
 ];
 export const FILLS = [
   "flat", "profile", "brushed", "plasma", "none",
-  "checker", "stripes", "dots", "grid", "rings", "radial", "swirl", "noise",
-  "scanlines", "carbon", "hex", "bricks", "gradient", "diamonds", "waves",
-  "voronoi", "circuit", "halftone", "camo", "hologram", "rock", "lava",
-  "magma", "ice", "crystal", "metal", "rust", "sand", "marble", "water",
-  "damage", "paletteBands", "colorPulse", "mosaicShift", "hatchFlow",
-  "dotWave", "paletteNoise", "panels", "vent", "pipes", "grate",
-  "hexPlate", "concrete", "steel",
+  "checker", "stripes", "streaks", "confetti", "hazard", "lattice", "dots",
+  "grid", "rings", "radial", "swirl", "mottle", "blobs", "patchdict", "quilt",
+  "noise", "scanlines", "carbon", "hex", "bricks", "gradient", "diamonds",
+  "waves", "voronoi", "circuit", "halftone", "camo", "hologram", "rock",
+  "lava", "magma", "ice", "crystal", "metal", "rust", "sand", "marble",
+  "water", "damage", "paletteBands", "colorPulse", "mosaicShift", "hatchFlow",
+  "dotWave", "paletteNoise", "panels", "vent", "pipes", "grate", "hexPlate",
+  "concrete", "steel", "brushedMetal",
 ];
 export const CONTENT = [
   "none", "text", "glyphs", "wave", "bars", "chart", "keys", "fire",
@@ -68,6 +69,8 @@ export const DIRECTIONS = ["right", "left", "up", "down"];
 // mapping to documentation is obvious.
 export const LABELS = {
   frames: "frames",
+  virtual: "definition only",
+  reference: "texture",
   seed: "seed",
   width: "width",
   height: "height",

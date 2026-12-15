@@ -33,7 +33,7 @@ from .manifest import ManifestError, load
 from .model import Manifest
 from .palette import PaletteError, load_palette
 from .preview import frames_to_png
-from .render import Rendered, render
+from .render import Rendered, render, render_texture
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 WEB_DIST = ROOT / "web" / "dist"
@@ -51,6 +51,7 @@ class Project:
         self.manifest: Manifest | None = None
         self.table = None
         self.rendered: dict[str, Rendered] = {}
+        self.previews: dict[str, Rendered] = {}
         self.mtime = 0.0
         self.hash = ""
         self.reload()
@@ -76,12 +77,20 @@ class Project:
         except (ManifestError, PaletteError) as error:
             raise RuntimeError(str(error)) from error
         self.rendered = render(self.manifest, self.table)
+        self.previews = {}
         self.hash = self._hash(self.text)
 
     ATOMIC_LIMIT = 100
 
     def frame(self, name: str, frame: int) -> tuple[Rendered, bytes]:
         texture = self.rendered.get(name)
+        if texture is None and self.manifest is not None:
+            spec = self.manifest.textures.get(name)
+            if spec is not None and spec.virtual:
+                if name not in self.previews:
+                    self.previews[name] = render_texture(
+                        spec, self.table, self.manifest)
+                texture = self.previews[name]
         if texture is None:
             raise HTTPException(404, f"no texture {name!r}")
         if not 0 <= frame < len(texture.frames):
@@ -150,10 +159,11 @@ def create_app(path: str | Path) -> FastAPI:
                     "name": name,
                     "width": texture.width,
                     "height": texture.height,
-                    "frames": len(texture.frames),
+                    "frames": texture.frames,
                     "alpha_index": texture.alpha_index,
+                    "virtual": bool(texture.virtual),
                 }
-                for name, texture in project.rendered.items()
+                for name, texture in project.manifest.textures.items()
             ],
         }
 
