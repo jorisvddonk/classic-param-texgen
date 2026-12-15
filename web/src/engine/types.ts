@@ -254,6 +254,7 @@ export type Op = (
                scale?: number; contrast?: number; seed?: number } }
   | { source: { file: string; width: number; height: number;
                offset_x?: number; offset_y?: number; wrap?: boolean } }
+  | { reference: string }
   | { soften: { amount?: number; passes?: number } }
   | { cracks: { amount?: number; colour?: RGB; cells?: number; seed?: number } }
   | { veins: { amount?: number; colour?: RGB; cells?: number; seed?: number } }

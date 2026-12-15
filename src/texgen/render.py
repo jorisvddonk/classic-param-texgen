@@ -11,7 +11,8 @@ from .field import Field, seed_of
 from .model import (AlphaOp, BevelOp, BlurOp, ContrastOp, DitherOp,
                     DuotoneOp, EdgesOp, EmbossOp, GlowOp, GrainOp, LinesOp,
                     Manifest, PaintOp, SharpenOp, Texture, TintOp, VignetteOp,
-                    WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp, CracksOp, VeinsOp, ErodeOp, OxideOp,
+                    WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp,
+                    ReferenceOp, CracksOp, VeinsOp, ErodeOp, OxideOp,
                     SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
                     TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp)
 from .palette import ColourTable
@@ -67,7 +68,46 @@ def _transparency_mask(layer: Field, spec, width: int,
     return values
 
 
-def render_texture(texture: Texture, table: ColourTable) -> Rendered:
+def _effective_ops(texture: Texture, frame: int):
+    """The op list a texture actually uses for one frame."""
+    ops = texture.frame_ops.get(frame)
+    if ops is not None:
+        return list(ops)
+    ops = list(texture.ops)
+    for index, replacement in texture.frame_patches.get(frame, {}).items():
+        if 0 <= index < len(ops):
+            ops[index] = replacement
+    return ops
+
+
+def _expand_references(ops, texture: Texture, manifest: Manifest | None,
+                       frame: int, stack: tuple[str, ...]):
+    """Splice referenced textures' effective definitions into this op list."""
+    out = []
+    for op in ops:
+        if not isinstance(op, ReferenceOp):
+            out.append(op)
+            continue
+        if manifest is None:
+            raise ValueError(
+                f"reference {op.reference!r} needs a manifest context")
+        source = manifest.textures.get(op.reference)
+        if source is None:
+            raise ValueError(f"unknown reference {op.reference!r}")
+        if op.reference in stack:
+            chain = " -> ".join((*stack, op.reference))
+            raise ValueError(f"reference cycle: {chain}")
+        if source.animate:
+            source = source.model_copy(deep=True)
+            tweens.apply(source, frame)
+        out.extend(_expand_references(
+            _effective_ops(source, frame), source, manifest, frame,
+            (*stack, op.reference)))
+    return out
+
+
+def render_texture(texture: Texture, table: ColourTable,
+                   manifest: Manifest | None = None) -> Rendered:
     width = texture.width or 64
     height = texture.height or 64
     seed = seed_of(texture.seed or texture.name)
@@ -85,12 +125,8 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
         alpha_spec = None
         palette_specs = []
         ramp_specs = []
-        ops = tex.frame_ops.get(frame)
-        if ops is None:
-            ops = list(tex.ops)
-            for index, replacement in tex.frame_patches.get(frame, {}).items():
-                if 0 <= index < len(ops):
-                    ops[index] = replacement
+        ops = _expand_references(_effective_ops(tex, frame), tex, manifest,
+                                 frame, (texture.name,))
         for op_index, op in enumerate(ops):
             if isinstance(op, PaintOp):
                 paint = op.paint
@@ -274,7 +310,7 @@ def render_texture(texture: Texture, table: ColourTable) -> Rendered:
 
 def render(manifest: Manifest, table: ColourTable | None = None) -> dict[str, Rendered]:
     table = table or ColourTable([(0, 0, 0)] * 256)
-    result = {name: render_texture(texture, table)
+    result = {name: render_texture(texture, table, manifest)
               for name, texture in manifest.textures.items()}
     for rendered in result.values():
         if manifest.name:

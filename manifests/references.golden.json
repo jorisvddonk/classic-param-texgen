@@ -1,0 +1,39 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/references.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 3,
+  "frames": 3
+ },
+ "textures": {
+  "base_steel": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "66084d189b156b167a7f2e8f6a47c443817233410e4d3bf58c5653e257bc52e2"
+   ],
+   "sha256": "66084d189b156b167a7f2e8f6a47c443817233410e4d3bf58c5653e257bc52e2"
+  },
+  "copper_variant": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "0d3fae1eee1f7f05be5804f46b66d1b3662a3cedc8bf000cf4b5472653da1c45"
+   ],
+   "sha256": "0d3fae1eee1f7f05be5804f46b66d1b3662a3cedc8bf000cf4b5472653da1c45"
+  },
+  "nested_variant": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "f189aaeb23065fcc1c3467aa65127d144d380141bf6a0ca234249dda2e29e0ae"
+   ],
+   "sha256": "f189aaeb23065fcc1c3467aa65127d144d380141bf6a0ca234249dda2e29e0ae"
+  }
+ }
+}

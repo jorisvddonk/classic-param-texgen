@@ -94,6 +94,7 @@ Every op is a single-key object. Common keys:
 | `blur`, `sharpen`, `tint`, `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `glow` | whole-canvas filters |
 | `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, `shots`, `scratches`, `stains`, `rivets`, `greeble`, `tile` | material/relief effects |
 | `paletteRamp`, `paletteShift` | quantise luminance onto palette ranges / animate indices |
+| `reference` | splice another texture's effective ops here for compositional reuse |
 
 Paint fields:
 

@@ -612,6 +612,12 @@ class SourceOp(OpBase):
     source: Source
 
 
+class ReferenceOp(OpBase):
+    """Splice another texture's effective op definitions at this position."""
+
+    reference: str
+
+
 class CracksOp(OpBase):
     cracks: Cracks
 
@@ -671,7 +677,8 @@ class GreebleOp(OpBase):
 Op = Annotated[
     Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp, SharpenOp,
           TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp, DitherOp,
-          VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp, CracksOp, VeinsOp, ErodeOp,
+          VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp, ReferenceOp,
+          CracksOp, VeinsOp, ErodeOp,
           OxideOp, SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
           TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp],
     Field(discriminator=None),
@@ -681,7 +688,8 @@ Op = Annotated[
 # a left-to-right union is fine but we make it explicit for error messages.
 OpUnion = Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp,
                 SharpenOp, TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp,
-                DitherOp, VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp, CracksOp,
+                DitherOp, VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp,
+                SourceOp, ReferenceOp, CracksOp,
                 VeinsOp, ErodeOp, OxideOp, SpeckleOp, FacetOp, ShotsOp,
                 ScratchesOp, StainsOp, TileOp, PaletteShiftOp, PaletteRampOp,
                 RivetsOp, GreebleOp]

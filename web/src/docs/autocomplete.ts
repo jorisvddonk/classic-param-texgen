@@ -5,7 +5,7 @@
 const AUTO_KEYS = [
   "version", "name", "canvas", "width", "height", "palette", "file", "bits",
   "colours", "textures", "frames", "seed", "alpha_index", "guides", "ops",
-  "frame_ops", "frame_patches", "paint", "shape", "fill", "border", "trim",
+  "frame_ops", "frame_patches", "reference", "paint", "shape", "fill", "border", "trim",
   "content", "clip", "kind", "rect", "corner", "radius", "points", "rects",
   "inset", "sides", "teeth", "depth", "thickness", "spacing", "waves",
   "amplitude", "angle", "power", "direction", "colour", "colour2",
@@ -63,7 +63,7 @@ const AUTO_CONTENT = [
 const AUTO_OPS = [
   "paint", "bevel", "lines", "grain", "alpha", "blur", "soften", "sharpen", "tint",
   "duotone", "contrast", "emboss", "edges", "dither", "vignette", "glow",
-  "warp", "relief", "striate", "source", "cracks", "veins", "erode", "oxide", "speckle", "facet",
+  "warp", "relief", "striate", "source", "reference", "cracks", "veins", "erode", "oxide", "speckle", "facet",
   "shots", "scratches", "stains", "tile", "paletteShift", "rivets",
   "greeble",
 ];

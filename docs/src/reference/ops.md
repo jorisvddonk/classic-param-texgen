@@ -258,6 +258,31 @@ Eight more ops for material work:
 | `tile` | `{ tile: { blend: 8 } }` | wrap-blend onto the quietest cut for a seamless tile |
 | `paletteRamp` | `{ paletteRamp: { start: 48, length: 32 } }` | map luminance onto a real palette segment |
 
+## `reference`
+
+Splice another texture's definitions into this texture at this point:
+
+```json5
+{ textures: {
+    base: { seed: "panel", ops: [ /* base surface */ ] },
+    variant: { seed: "panel", ops: [
+      { reference: "base" },
+      /* extra ops build on top of the shared definition */
+      { tint: { colour: [220, 120, 40], amount: 0.25 } },
+    ] },
+  } }
+```
+
+The referenced texture's **effective ops for the current frame** are expanded
+inline: its `frame_ops`/`frame_patches` selection and `animate` tweens apply
+first, then its ops are inserted. References can nest. The referencing texture
+supplies the seed, size, palette, frame count and masks; named masks published
+by the referenced ops are available to later ops in the referencing texture.
+`lines` still uses the referencing texture's `guides`.
+
+References must name a texture in the same manifest. Unknown names and cycles
+are render errors.
+
 ## Palette shift
 
 ```json5

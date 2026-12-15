@@ -80,10 +80,26 @@ correctly:
 
 ## Variants that share geometry
 
-Two textures can reuse one shape by copying the ops list — or by making a second
-texture with the same numbers and a different `content`. The editor's duplicate
-workflow is: select the texture, copy the file section, change `content.kind`
-(`glyphs` → `broken` → `fire`). Because everything is explicit, the three stay
-in step only as long as you keep the numbers equal; there is no inheritance in
-the format.
+Two textures can reuse one shape by copying the ops list, or by referencing the
+first texture's definitions:
+
+```json5
+{ textures: {
+    "glyph-screen": {
+      ops: [ /* plate + screen + content.kind: "glyphs" */ ],
+    },
+    "broken-screen": {
+      ops: [
+        { reference: "glyph-screen" },
+        { paint: { /* a different content kind on top */ } },
+      ],
+    },
+  } }
+```
+
+`reference` expands the named texture's effective ops for the current frame at
+that position, so later ops build on the shared definition instead of copying
+it. The editor's duplicate workflow still works for one-off variants: select the
+texture, copy the file section, then change `content.kind`
+(`glyphs` → `broken` → `fire`).
 

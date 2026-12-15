@@ -420,3 +420,77 @@ def test_brushed_metal_supports_colour_and_angle():
     assert corr(vertical[:, :-1], vertical[:, 1:]) < corr(vertical[:-1, :], vertical[1:, :])
     horizontal = luma(render([180, 180, 180], 90))
     assert corr(horizontal[:-1, :], horizontal[1:, :]) < corr(horizontal[:, :-1], horizontal[:, 1:])
+
+
+def _multi_manifest(textures):
+    return Manifest.model_validate({
+        "version": 1,
+        "canvas": {"width": 16, "height": 16},
+        "palette": {"colours": [[0, 0, 0]] * 256, "bits": 6},
+        "textures": textures,
+    })
+
+
+def test_reference_splices_another_textures_ops():
+    base_ops = [solid([200, 40, 40]), {"contrast": {"amount": 0.4}}]
+    manifest = _multi_manifest({
+        "base": {"frames": 1, "seed": "shared", "ops": base_ops},
+        "copy": {"frames": 1, "seed": "shared",
+                 "ops": [{"reference": "base"}]},
+        "decorated": {"frames": 1, "seed": "shared",
+                      "ops": [{"reference": "base"}, solid([20, 80, 200])]},
+    })
+    rendered = render(manifest, table())
+    assert rendered["copy"].frames == rendered["base"].frames
+    assert rendered["decorated"].frames != rendered["base"].frames
+
+
+def test_reference_uses_the_referenced_textures_frame_ops():
+    red = [solid([200, 40, 40]), solid([200, 40, 40])]
+    green = [solid([20, 200, 40]), solid([20, 200, 40])]
+    manifest = _multi_manifest({
+        "base": {"frames": 2, "seed": "shared",
+                 "frame_ops": {"0": red, "1": green}},
+        "copy": {"frames": 2, "seed": "shared",
+                 "ops": [{"reference": "base"}]},
+    })
+    rendered = render(manifest, table())
+    assert rendered["copy"].frames == rendered["base"].frames
+
+
+def test_reference_errors_on_unknown_name_and_cycle():
+    import pytest
+
+    unknown = _multi_manifest({
+        "a": {"ops": [{"reference": "missing"}]},
+    })
+    with pytest.raises(ValueError, match="unknown reference"):
+        render(unknown, table())
+
+    cycle = _multi_manifest({
+        "a": {"ops": [{"reference": "b"}]},
+        "b": {"ops": [{"reference": "a"}]},
+    })
+    with pytest.raises(ValueError, match="reference cycle"):
+        render(cycle, table())
+
+
+def test_reference_exposes_masks_to_later_ops():
+    manifest = _multi_manifest({
+        "base": {"frames": 1, "seed": "shared", "ops": [
+            solid([0, 0, 0]),
+            {"paint": {"shape": {"kind": "whole"},
+                       "fill": {"kind": "checker", "colour": [0, 0, 0],
+                                "colour2": [0, 200, 0], "cells": 4},
+                       "transparent": {"colours": [[0, 0, 0]],
+                                       "as": "holes", "sample": "first"}}},
+        ]},
+        "child": {"frames": 1, "seed": "shared", "ops": [
+            {"reference": "base"},
+            {"paint": {"shape": {"kind": "whole"}, "mask": "holes",
+                       "fill": {"kind": "flat", "colour": [200, 0, 0]}}},
+        ]},
+    })
+    rendered = render(manifest, table())
+    assert "holes" in rendered["base"].masks
+    assert "holes" in rendered["child"].masks

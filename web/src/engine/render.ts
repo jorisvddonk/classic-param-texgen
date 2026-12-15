@@ -10,7 +10,46 @@ import { ColourTable, Field, bevel, bbox, blurEffect, contrast, dither,
          greebleEffect } from "./core";
 import { paintContent } from "./content";
 import { prepareMask } from "./masks";
-import type { Manifest, Rect, Rendered, Texture, Transparent } from "./types";
+import type { Manifest, Op, Rect, Rendered, Texture, Transparent } from "./types";
+
+function effectiveOps(texture: Texture, frame: number): Op[] {
+  const override = texture.frame_ops?.[String(frame)];
+  if (override) return [...override];
+  const ops = [...(texture.ops ?? [])];
+  const patches = texture.frame_patches?.[String(frame)];
+  if (patches) {
+    for (const [index, replacement] of Object.entries(patches)) {
+      const at = Number(index);
+      if (at >= 0 && at < ops.length) ops[at] = replacement;
+    }
+  }
+  return ops;
+}
+
+function expandOps(ops: Op[], texture: Texture, manifest: Manifest,
+                   frame: number, stack: Set<string>): Op[] {
+  const out: Op[] = [];
+  for (const op of ops) {
+    if (!("reference" in op)) {
+      out.push(op);
+      continue;
+    }
+    const source = manifest.textures[op.reference];
+    if (!source) throw new Error(`unknown reference ${JSON.stringify(op.reference)}`);
+    if (stack.has(op.reference)) {
+      throw new Error(`reference cycle: ${[...stack, op.reference].join(" -> ")}`);
+    }
+    let ref = source;
+    if (source.animate?.length) {
+      ref = JSON.parse(JSON.stringify(source)) as Texture;
+      applyTweens(ref, frame);
+    }
+    const next = new Set(stack);
+    next.add(op.reference);
+    out.push(...expandOps(effectiveOps(ref, frame), ref, manifest, frame, next));
+  }
+  return out;
+}
 
 function paintAlpha(indices: Uint8Array, rects: Rect[], index: number, width: number): void {
   for (const [x0, y0, x1, y1] of rects) {
@@ -48,17 +87,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
   const paletteSpecs: any[] = [];
   const rampSpecs: any[] = [];
 
-  let ops = texture.frame_ops?.[String(frame)];
-  if (!ops) {
-    ops = [...(texture.ops ?? [])];
-    const patches = texture.frame_patches?.[String(frame)];
-    if (patches) {
-      for (const [index, replacement] of Object.entries(patches)) {
-        const at = Number(index);
-        if (at >= 0 && at < ops.length) ops[at] = replacement;
-      }
-    }
-  }
+  const ops = expandOps(effectiveOps(texture, frame), texture, manifest,
+                        frame, new Set([texture.name]));
   for (let opIndex = 0; opIndex < ops.length; opIndex++) {
     const op = ops[opIndex];
     if ("paint" in op) {
