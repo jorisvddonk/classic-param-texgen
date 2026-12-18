@@ -4,7 +4,7 @@ WEB_SOURCES := $(shell find web/src -type f) web/index.html web/vite.config.js
 
 all: build
 
-build: python web
+build: python web docs
 
 # Python venv + editable install of `texgen` (and dev extras)
 python: .venv/.synced
@@ -25,7 +25,8 @@ web/node_modules: web/package.json web/package-lock.json
 	@touch $@
 
 docs: web/node_modules
-	npm --prefix web run docs
+	npm --prefix web run docs:playground
+	mdbook build docs
 
 serve: build
 	uv run texgen serve manifests/example.json5
