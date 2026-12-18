@@ -4,7 +4,7 @@
 - [AI / LLM guide](ai.md)
 - [Texture lab](playground.md)
 - [Source editor](editor.md)
-- [2060 ideas](examples.md)
+- [2100 ideas](examples.md)
 
 # Tutorials
 

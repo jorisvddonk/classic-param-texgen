@@ -1,4 +1,4 @@
-// The "2060 ideas" vault browser rendered on the examples chapter.
+// The "2100 ideas" vault browser rendered on the examples chapter.
 
 import { parseManifest } from "../engine/index";
 import {

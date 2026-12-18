@@ -84,7 +84,7 @@ preview in the editor is exactly what the CLI writes.
 | click around the editor | [Edit in the browser](tutorials/browser-editor.md) |
 | do a specific job | [How-to guides](how-to/install.md) |
 | look up a field or a flag | [Reference](reference/manifest.md) |
-| steal a ready-made texture | [2060 ideas](examples.md) |
+| steal a ready-made texture | [2100 ideas](examples.md) |
 | understand how it works | [Explanation](explanation/architecture.md) |
 
 ## The one-paragraph version
