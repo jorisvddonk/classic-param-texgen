@@ -465,6 +465,62 @@ class Greeble(BaseModel):
     seed: int = 0
 
 
+class Explosion(BaseModel):
+    """Animated sprite explosion / expanding shockwave ring.
+
+    Writes RGB pixels and a transparent-pixel mask into the canvas; set the
+    texture's ``alpha_index`` to key the empty pixels. ``colours`` is the
+    palette ramp ordered from outer/coolest to inner/hottest.
+    """
+
+    kind: Literal["fireball", "ring"] = "fireball"
+    colours: list[RGB] = Field(default_factory=lambda: [
+        (40, 4, 8), (150, 20, 8), (230, 100, 20), (255, 200, 60),
+        (255, 245, 205),
+    ])
+    radius: float = 0.50
+    seed: int = 0
+    particles: int = 36
+    debris: int = 24
+    cooling: float = 1.0
+    scale: float = 1.0
+    thickness: float = 0.30
+    fade: float = 0.30
+    curve: float = 1.30
+
+    @field_validator("colours")
+    @classmethod
+    def _ramp_size(cls, value: list[RGB]) -> list[RGB]:
+        if len(value) < 2:
+            raise ValueError("explosion needs at least two colour stops")
+        return value
+
+
+class Spark(BaseModel):
+    """Animated starburst muzzle flash / sparkle sprite.
+
+    Writes RGB pixels and a transparent-pixel mask into the canvas; set the
+    texture's ``alpha_index`` to key the empty pixels. ``colours`` runs from
+    outer/coolest to inner/hottest.
+    """
+
+    colours: list[RGB] = Field(default_factory=lambda: [
+        (255, 97, 4), (255, 200, 60), (255, 255, 240),
+    ])
+    rays: int = 10
+    radius: float = 0.40
+    core: float = 0.072
+    style: Literal["pulse", "flash"] = "pulse"
+    seed: int = 0
+
+    @field_validator("colours")
+    @classmethod
+    def _ramp_size(cls, value: list[RGB]) -> list[RGB]:
+        if len(value) < 2:
+            raise ValueError("spark needs at least two colour stops")
+        return value
+
+
 class Shots(BaseModel):
     count: int = 6
     size: int = 5
@@ -674,13 +730,22 @@ class GreebleOp(OpBase):
     greeble: Greeble
 
 
+class ExplosionOp(OpBase):
+    explosion: Explosion
+
+
+class SparkOp(OpBase):
+    spark: Spark
+
+
 Op = Annotated[
     Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp, SharpenOp,
           TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp, DitherOp,
           VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp, ReferenceOp,
           CracksOp, VeinsOp, ErodeOp,
           OxideOp, SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
-          TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp],
+          TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp,
+          ExplosionOp, SparkOp],
     Field(discriminator=None),
 ]
 
@@ -692,7 +757,7 @@ OpUnion = Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp,
                 SourceOp, ReferenceOp, CracksOp,
                 VeinsOp, ErodeOp, OxideOp, SpeckleOp, FacetOp, ShotsOp,
                 ScratchesOp, StainsOp, TileOp, PaletteShiftOp, PaletteRampOp,
-                RivetsOp, GreebleOp]
+                RivetsOp, GreebleOp, ExplosionOp, SparkOp]
 
 
 class DetectedLine(BaseModel):

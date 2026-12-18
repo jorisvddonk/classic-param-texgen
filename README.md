@@ -63,6 +63,7 @@ npm run validate:animations2        # 21 guidance/hazard animations
 npm run validate:borders             # 10 new border styles
 npm run validate:trims               # 10 new trim styles
 npm run validate:ops                 # 10 filter ops
+npm run validate:fx                  # explosion fireball/ring and spark effects
 npm run docs:check                  # every docs chapter has a live visual
 ```
 

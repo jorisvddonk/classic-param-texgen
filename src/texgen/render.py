@@ -14,7 +14,8 @@ from .model import (AlphaOp, BevelOp, BlurOp, ContrastOp, DitherOp,
                     WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp,
                     ReferenceOp, CracksOp, VeinsOp, ErodeOp, OxideOp,
                     SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
-                    TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp)
+                    TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp,
+                    ExplosionOp, SparkOp)
 from .palette import ColourTable
 
 
@@ -287,13 +288,23 @@ def render_texture(texture: Texture, table: ColourTable,
                 effects.rivets(field, op.rivets)
             elif isinstance(op, GreebleOp):
                 effects.greeble(field, op.greeble)
+            elif isinstance(op, ExplosionOp):
+                effects.explosion(field, op.explosion, frame, tex.frames, seed)
+            elif isinstance(op, SparkOp):
+                effects.spark(field, op.spark, frame, tex.frames, seed)
             elif isinstance(op, PaletteRampOp):
                 ramp_specs.append(op.paletteRamp)
             elif isinstance(op, AlphaOp):
                 alpha_spec = op.alpha
+        has_fx_alpha = any(field.alpha)
         exclude = texture.alpha_index
+        alpha_key = texture.alpha_index
         if alpha_spec is not None:
             exclude = alpha_spec.index
+            alpha_key = alpha_spec.index
+        elif has_fx_alpha and exclude is None:
+            exclude = 255
+            alpha_key = 255
         for spec in ramp_specs:
             effects.palette_ramp(field, spec, table)
         indices = bytearray(quantise(field, table, exclude))
@@ -301,6 +312,11 @@ def render_texture(texture: Texture, table: ColourTable,
             effects.palette_shift(indices, spec, frame, width, height)
         if alpha_spec is not None:
             effects.alpha(indices, alpha_spec, width)
+        if has_fx_alpha:
+            key = 255 if alpha_key is None else alpha_key
+            for index, flag in enumerate(field.alpha):
+                if flag:
+                    indices[index] = key
         for name, weights in current_masks.items():
             bitmap = bytes(255 if value > 0.5 else 0 for value in weights)
             result.masks.setdefault(name, []).append(bitmap)

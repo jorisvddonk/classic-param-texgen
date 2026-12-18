@@ -355,6 +355,77 @@ controls the feather width.
 | `rim` | shots | crater rim colour |
 | `blend` | tile | `8` |
 
+## `explosion`
+
+Generate an original animated explosion sprite: a fireball that expands, cools
+and breaks into drifting chunks/dust (`kind: "fireball"`, the default), or an
+expanding shockwave ring with a short core flash and debris (`kind: "ring"`).
+It paints RGB **and** a transparent-pixel mask; set the texture's
+`alpha_index` (usually `255`) so the empty pixels key out. No `alpha` op is
+needed.
+
+```json5
+{
+  frames: 7,
+  alpha_index: 255,
+  ops: [
+    { explosion: {
+        colours: [[85, 0, 0], [190, 4, 0], [255, 97, 4], [255, 180, 24],
+                  [255, 247, 40], [251, 255, 178]],
+        radius: 0.52, particles: 28, debris: 16,
+    } },
+  ],
+}
+```
+
+`colours` is the ramp from outer/coolest to inner/hottest. The effect is
+deterministic and both engines render identical bytes.
+
+| field | default | effect |
+| --- | --- | --- |
+| `kind` | `"fireball"` | `"fireball"` or `"ring"` |
+| `colours` | fire ramp | at least two RGB stops, outer → inner |
+| `radius` | `0.50` | maximum extent as a fraction of `min(width, height)` |
+| `seed` | `0` | added to the texture seed |
+| `particles` | `36` | fireball blob count |
+| `debris` | `24` | drifting chunk/speck count (also ring debris) |
+| `cooling` | `1.0` | cooling multiplier; lower cools/darkens faster |
+| `scale` | `1.0` | particle size multiplier |
+| `thickness` | `0.30` | ring band thickness relative to `radius` |
+| `fade` | `0.30` | late-ring fade amount |
+| `curve` | `1.30` | ring growth exponent |
+
+## `spark`
+
+Generate an animated starburst sparkle or muzzle flash: an irregular hot core
+with tapered rays. Like `explosion`, it writes its own transparent-pixel mask
+and uses the texture's `alpha_index`.
+
+```json5
+{
+  frames: 5,
+  width: 32,
+  height: 30,
+  alpha_index: 255,
+  ops: [
+    { spark: {
+        colours: [[255, 97, 4], [255, 178, 24], [255, 247, 40],
+                  [243, 247, 251]],
+        rays: 10, radius: 0.40, core: 0.072, style: "pulse",
+    } },
+  ],
+}
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `colours` | fire/white ramp | at least two RGB stops, outer → inner |
+| `rays` | `10` | ray spokes (varied length and width) |
+| `radius` | `0.40` | maximum ray extent as a fraction of `min(width, height)` |
+| `core` | `0.072` | hot-core radius as a fraction of `min(width, height)` |
+| `style` | `"pulse"` | `"pulse"` (sparkle swell) or `"flash"` (muzzle fade) |
+| `seed` | `0` | added to the texture seed |
+
 ## `alpha`
 
 ```json5

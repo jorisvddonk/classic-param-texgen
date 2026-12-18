@@ -21,7 +21,8 @@ const AUTO_KEYS = [
   "as", "sample", "mask", "mask_invert", "grow", "feather",
   "infill", "outfill", "falloff",
   "rects", "animate", "path", "from", "to", "duration", "delay", "ease",
-  "loop", "pingpong", "name",
+  "loop", "pingpong", "name", "particles", "debris", "cooling", "curve",
+  "fade", "rays", "core",
 ];
 
 const AUTO_SHAPES = [
@@ -65,7 +66,7 @@ const AUTO_OPS = [
   "duotone", "contrast", "emboss", "edges", "dither", "vignette", "glow",
   "warp", "relief", "striate", "source", "reference", "cracks", "veins", "erode", "oxide", "speckle", "facet",
   "shots", "scratches", "stains", "tile", "paletteShift", "rivets",
-  "greeble",
+  "greeble", "explosion", "spark",
 ];
 
 const AUTO_STYLES = [
@@ -100,6 +101,9 @@ const KEY_POOLS: Record<string, string[]> = {
   transparent: ["colours", "ranges", "luma", "tolerance", "as", "sample"],
   glow: ["radius", "amount", "colour", "mask", "infill", "outfill",
          "grow", "feather", "threshold", "falloff"],
+  explosion: ["kind", "colours", "radius", "seed", "particles", "debris",
+              "cooling", "scale", "thickness", "fade", "curve"],
+  spark: ["colours", "rays", "radius", "core", "style", "seed"],
   texture: ["frames", "seed", "width", "height", "alpha_index", "guides", "ops",
             "frame_ops", "frame_patches"],
   manifest: ["version", "name", "canvas", "palette", "textures"],

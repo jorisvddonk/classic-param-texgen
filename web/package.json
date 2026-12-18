@@ -41,7 +41,8 @@
     "validate:example-patchdict": "node tools/validate.mjs ../manifests/example-block-patchdict.json5 ../manifests/example-block-patchdict.golden.json",
     "validate:example-seam": "node tools/validate.mjs ../manifests/example-block-seam.json5 ../manifests/example-block-seam.golden.json",
     "validate:brushedmetal": "node tools/validate.mjs ../manifests/brushedmetal.json5 ../manifests/brushedmetal.golden.json",
-    "validate:references": "node tools/validate.mjs ../manifests/references.json5 ../manifests/references.golden.json"
+    "validate:references": "node tools/validate.mjs ../manifests/references.json5 ../manifests/references.golden.json",
+    "validate:fx": "node tools/validate.mjs ../manifests/fx.json5 ../manifests/fx.golden.json"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.0",

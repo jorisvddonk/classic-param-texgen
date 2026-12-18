@@ -43,6 +43,9 @@ class Field:
         self.height = height
         self.rgb: list[list[int]] = [[0, 0, 0] for _ in range(width * height)]
         self.mask: bytearray | None = None
+        # Pixels an effect keys out (1 = transparent). The renderer writes
+        # the texture alpha index over these after quantisation.
+        self.alpha: bytearray = bytearray(width * height)
 
     # -- clipping ---------------------------------------------------------
     def _visible(self, x: int, y: int) -> bool:

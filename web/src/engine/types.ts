@@ -217,6 +217,31 @@ export interface Glow {
   falloff?: number;
 }
 
+export interface Explosion {
+  kind?: "fireball" | "ring";
+  /** palette ramp from outer/coolest to inner/hottest */
+  colours?: RGB[];
+  radius?: number;
+  seed?: number;
+  particles?: number;
+  debris?: number;
+  cooling?: number;
+  scale?: number;
+  thickness?: number;
+  fade?: number;
+  curve?: number;
+}
+
+export interface Spark {
+  /** palette ramp from outer/coolest to inner/hottest */
+  colours?: RGB[];
+  rays?: number;
+  radius?: number;
+  core?: number;
+  style?: "pulse" | "flash";
+  seed?: number;
+}
+
 export interface Paint {
   shape: Shape;
   fill?: Fill;
@@ -275,6 +300,8 @@ export type Op = (
                 shadow?: RGB; seed?: number } }
   | { greeble: { count?: number; size?: number; colour?: RGB;
                  highlight?: RGB; seed?: number } }
+  | { explosion: Explosion }
+  | { spark: Spark }
 ) & { name?: string };
 
 export interface Tween {

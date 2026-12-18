@@ -670,3 +670,251 @@ def greeble(field: Field, spec: Greeble) -> None:
                 target = spec.highlight if edge else spec.colour
                 field.rgb[py * w + px] = [clamp(base[c] + (target[c] - base[c]) * 0.7)
                                           for c in range(3)]
+
+
+def _fx_smooth(a: float, b: float, x: float) -> float:
+    if b == a:
+        return 0.0 if x < a else 1.0
+    u = max(0.0, min(1.0, (x - a) / (b - a)))
+    return u * u * (3.0 - 2.0 * u)
+
+
+def _fx_jitter(x: int, y: int, frame: int) -> float:
+    v = math.sin(x * 12.9898 + y * 78.233 + frame * 37.719) * 43758.5453
+    return (v - math.floor(v)) - 0.5
+
+
+def _fx_ramp(spec) -> list[tuple[int, int, int]]:
+    return [(clamp(c[0]), clamp(c[1]), clamp(c[2])) for c in spec.colours]
+
+
+def _fx_fireball(field: Field, spec, frame: int, frames: int, seed: int) -> None:
+    ramp = _fx_ramp(spec)
+    n = len(ramp)
+    w, h = field.width, field.height
+    cx, cy = w / 2.0, h / 2.0
+    rmax = min(w, h) * spec.radius
+    t = frame / (frames - 1) if frames > 1 else 0.5
+    grow = 0.24 + 0.76 * (1.0 - (1.0 - min(1.0, t / 0.62)) ** 2.1)
+    tail = 0.78 if frames <= 5 else 0.87
+    shrink = 1.0 - tail * _fx_smooth(0.38, 1.0, t)
+    rscale = grow * shrink * spec.scale
+    spread = 0.05 + 0.95 * (1.0 - (1.0 - min(1.0, t / 0.92)) ** 1.9)
+    cool = (1.0 - 0.82 * _fx_smooth(0.34, 1.0, t)) * spec.cooling
+    base = (seed + spec.seed) & 0xFFFFFFFF
+
+    parts: list[tuple[float, float, float, float]] = []
+    count = max(0, int(spec.particles))
+    for k in range(count):
+        ang = 6.283185307179586 * rnd(base + 11, k * 7 + 1)
+        radf = (0.12 + 0.74 * rnd(base + 13, k * 7 + 2)) * spread
+        sizef = (0.15 + 0.19 * rnd(base + 17, k * 7 + 3)) * rscale
+        phase = 6.283185307179586 * rnd(base + 19, k * 7 + 4)
+        weight = 0.7 + 0.3 * rnd(base + 23, k * 7 + 5)
+        ang += 0.16 * t + 0.04 * math.sin(t * 4.0 + phase)
+        px = cx + math.cos(ang) * rmax * radf
+        py = cy + math.sin(ang) * rmax * radf
+        parts.append((px, py, max(0.75, rmax * sizef), weight))
+    center_r = rmax * (0.50 * rscale) * (1.0 - _fx_smooth(0.48, 0.78, t))
+    if center_r > 0.5:
+        parts.append((cx, cy, center_r, 1.15))
+    dc = max(0, int(spec.debris))
+    if t > 0.05 and dc:
+        for k in range(dc):
+            ang = (6.283185307179586 * k / dc + 0.27
+                   + (rnd(base + 31, k * 7 + 1) - 0.5) * 0.70)
+            dist = (rmax * (0.35 + 0.85 * spread)
+                    * (0.70 + 0.55 * rnd(base + 37, k * 7 + 2)))
+            sizef = max(0.65, rmax * (
+                0.016 + 0.020 * rnd(base + 41, k * 7 + 3)))
+            ht = 0.35 + 0.35 * rnd(base + 43, k * 7 + 4)
+            parts.append((cx + math.cos(ang) * dist,
+                          cy + math.sin(ang) * dist, sizef, ht))
+
+    values = [0.0] * (w * h)
+    for px, py, pr, ht in parts:
+        reach = int(math.ceil(pr)) + 1
+        x0, x1 = max(0, int(math.floor(px)) - reach), min(
+            w - 1, int(math.floor(px)) + reach)
+        y0, y1 = max(0, int(math.floor(py)) - reach), min(
+            h - 1, int(math.floor(py)) + reach)
+        if x0 > x1 or y0 > y1:
+            continue
+        inv = 1.0 / (pr * pr)
+        for y in range(y0, y1 + 1):
+            dy = y + 0.5 - py
+            dy2 = dy * dy
+            row = y * w
+            for x in range(x0, x1 + 1):
+                dx = x + 0.5 - px
+                q = (dx * dx + dy2) * inv
+                if q < 1.0:
+                    values[row + x] += ht * (1.0 - q) * (1.0 - q * 0.35)
+
+    alpha = bytearray(b"\x01") * (w * h)
+    for y in range(h):
+        row = y * w
+        for x in range(w):
+            f = values[row + x]
+            if f <= 0.0:
+                continue
+            nv = (math.sin(x * 0.31 + y * 0.17 + frame * 0.9)
+                  + math.sin(x * 0.13 - y * 0.29 - frame * 0.5 + 1.7)
+                  + math.sin(x * 0.47 + y * 0.41 + frame * 1.3 + 0.4)) / 3.0
+            f2 = f * (1.0 + 0.34 * nv)
+            if f2 < 0.14:
+                continue
+            heat = (f2 ** 0.72) * cool
+            pos = (heat * 2.8 - 0.22
+                   + nv * 0.55 * (1.0 - cool * 0.4))
+            pos = max(0.0, min(n - 1.0, pos))
+            jv = _fx_jitter(x, y, frame)
+            idx = max(0, min(n - 1, int(math.floor(pos + 0.5 + jv * 0.45))))
+            c = ramp[idx]
+            field.rgb[row + x] = [c[0], c[1], c[2]]
+            alpha[row + x] = 0
+    field.alpha = alpha
+
+
+def _fx_ring(field: Field, spec, frame: int, frames: int, seed: int) -> None:
+    ramp = _fx_ramp(spec)
+    n = len(ramp)
+    w, h = field.width, field.height
+    cx, cy = w / 2.0, h / 2.0
+    rmax = min(w, h) * spec.radius
+    t = frame / (frames - 1) if frames > 1 else 0.5
+    ring_r = rmax * (0.06 + 0.94 * (t ** spec.curve))
+    tenv = ((0.45 + 0.55 * _fx_smooth(0.05, 0.50, t))
+            * (1.0 - 0.50 * _fx_smooth(0.48, 1.0, t)))
+    thickness = max(1.0, rmax * spec.thickness * tenv)
+    fade = 1.0 - spec.fade * _fx_smooth(0.48, 1.0, t)
+    cool = 1.0 - 0.50 * t
+    base = (seed + spec.seed) & 0xFFFFFFFF
+    alpha = bytearray(b"\x01") * (w * h)
+    for y in range(h):
+        row = y * w
+        for x in range(w):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            r = math.hypot(dx, dy)
+            ang = math.atan2(dy, dx)
+            val = 0.0
+            d = abs(r - ring_r) / thickness
+            if d < 1.0:
+                band = 1.0 - d * d
+                seg = 0.6 + 0.4 * math.sin(ang * 5.0 + t * 2.2)
+                brk = 0.72 + 0.28 * math.sin(ang * 3.0 - t * 4.0 + 0.8)
+                if t > 0.55:
+                    brk *= max(0.0, 1.0 - (t - 0.55) / 0.45 * 0.55)
+                val = max(val, band * brk * seg * fade)
+            if t < 0.28:
+                core = rmax * 0.17 * (1.0 - t / 0.28)
+                if core > 0.4:
+                    cd = r / core
+                    if cd < 1.0:
+                        val = max(val, (1.0 - cd * cd) * 1.5)
+            if val <= 0.16:
+                continue
+            nv = (math.sin(x * 0.33 + y * 0.21 + frame * 1.1)
+                  + math.sin(x * 0.17 - y * 0.41 - frame * 0.7)) / 2.0
+            pos = (val * 1.4 + 0.15) * cool * n - 1.0 + nv * 0.6
+            pos = max(0.0, min(n - 1.0, pos))
+            jv = _fx_jitter(x, y, frame)
+            idx = max(0, min(n - 1, int(math.floor(pos + 0.5 + jv * 0.4))))
+            c = ramp[idx]
+            field.rgb[row + x] = [c[0], c[1], c[2]]
+            alpha[row + x] = 0
+
+    dc = max(0, int(spec.debris))
+    if t >= 0.15 and dc:
+        for k in range(dc):
+            ang = (6.283185307179586 * k / dc
+                   + (rnd(base + 51, k * 5 + 1) - 0.5) * 0.6)
+            dist = (rmax * (0.15 + 0.95 * t)
+                    * (0.70 + 0.45 * rnd(base + 53, k * 5 + 2)))
+            sx = cx + math.cos(ang) * dist
+            sy = cy + math.sin(ang) * dist
+            sr = 0.7 + 0.8 * rnd(base + 57, k * 5 + 3)
+            for y in range(max(0, int(math.floor(sy - sr - 1.0))),
+                           min(h, int(math.floor(sy + sr + 1.0)) + 2)):
+                for x in range(max(0, int(math.floor(sx - sr - 1.0))),
+                               min(w, int(math.floor(sx + sr + 1.0)) + 2)):
+                    d = math.hypot(x + 0.5 - sx, y + 0.5 - sy)
+                    if d <= sr:
+                        idx2 = max(0, min(n - 1, int(
+                            (1.0 - d / sr) * (n * 0.5)
+                            + n * 0.25 * (0.4 + 0.6 * t))))
+                        c = ramp[idx2]
+                        field.rgb[y * w + x] = [c[0], c[1], c[2]]
+                        alpha[y * w + x] = 0
+    field.alpha = alpha
+
+
+def explosion(field: Field, spec, frame: int, frames: int, seed: int) -> None:
+    """Render an animated explosion/fireball or shockwave ring sprite."""
+    if spec.kind == "ring":
+        _fx_ring(field, spec, frame, frames, seed)
+    else:
+        _fx_fireball(field, spec, frame, frames, seed)
+
+
+def spark(field: Field, spec, frame: int, frames: int, seed: int) -> None:
+    """Render an animated starburst sparkle or muzzle flash sprite."""
+    ramp = _fx_ramp(spec)
+    n = len(ramp)
+    w, h = field.width, field.height
+    cx, cy = w / 2.0, h / 2.0
+    rad = min(w, h)
+    t = frame / (frames - 1) if frames > 1 else 0.5
+    base = (seed + spec.seed) & 0xFFFFFFFF
+    if spec.style == "flash":
+        keys = (0.52, 0.98, 0.31)
+    else:
+        keys = (0.55, 0.82, 1.0, 0.80, 0.55)
+    fi = t * (len(keys) - 1)
+    j = int(math.floor(fi))
+    ft = fi - j
+    env = keys[j] * (1.0 - ft) + keys[min(len(keys) - 1, j + 1)] * ft
+    core_r = rad * spec.core * (0.72 + 0.28 * env)
+    ray_len = rad * spec.radius * (0.45 + 0.55 * env)
+    rays = max(1, int(spec.rays))
+    rays_data = []
+    for k in range(rays):
+        ang = (6.283185307179586 * k / rays + 0.18 * t
+               + (rnd(base + 31, k * 5 + 1) - 0.5) * 0.16)
+        lf = 0.65 + 0.35 * rnd(base + 37, k * 5 + 2)
+        wf = 0.8 + 0.5 * rnd(base + 41, k * 5 + 3)
+        rays_data.append((ang, lf, wf))
+    alpha = bytearray(b"\x01") * (w * h)
+    for y in range(h):
+        row = y * w
+        for x in range(w):
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            r = math.hypot(dx, dy)
+            ang = math.atan2(dy, dx)
+            val = 0.0
+            core_r_eff = core_r * (
+                0.70 + 0.38 * abs(math.cos(
+                    ang * (rays * 0.5) + 0.35
+                    + 0.22 * math.sin(t * 6.283185307179586 + 1.2))))
+            if r < core_r_eff:
+                q = r / core_r_eff
+                val = max(val, (1.0 - q * q) * 1.18)
+            for ra, lf, wf in rays_data:
+                da = abs((ang - ra + math.pi) % 6.283185307179586 - math.pi)
+                lm = ray_len * lf
+                if r > lm or r < 1.0:
+                    continue
+                halfw = (0.035 + 0.075 * (1.0 - r / lm)) * wf + 0.015
+                if da < halfw:
+                    s = (1.0 - da / halfw) * (1.0 - r / lm) ** 0.60
+                    val = max(val, s * 1.25 * env)
+            if val <= 0.22:
+                continue
+            pos = val * 0.85 * n + 0.15
+            jv = _fx_jitter(x, y, frame)
+            pos = max(0.0, min(n - 1.0, pos + jv * 0.45))
+            idx = max(0, min(n - 1, int(math.floor(pos + 0.5))))
+            c = ramp[idx]
+            field.rgb[row + x] = [c[0], c[1], c[2]]
+            alpha[row + x] = 0
+    field.alpha = alpha

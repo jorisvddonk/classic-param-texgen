@@ -1,0 +1,79 @@
+// Sprite effects: fireball/ring explosions and starburst sparks.
+// Effects write RGB pixels plus a transparency mask; alpha_index keys it out.
+{
+  version: 1,
+  name: "fx",
+  canvas: { width: 64, height: 64 },
+  palette: { file: "grey-palette.256", bits: 6 },
+  textures: {
+    explosion_fire: {
+      frames: 7,
+      width: 64,
+      height: 64,
+      alpha_index: 255,
+      ops: [
+        { explosion: {
+            colours: [[36, 0, 0], [85, 0, 0], [138, 4, 0], [190, 4, 0],
+                      [243, 8, 0], [251, 36, 4], [255, 97, 4], [255, 146, 20],
+                      [251, 198, 36], [255, 247, 40], [251, 255, 178]],
+            radius: 0.52, particles: 28, debris: 16,
+        } },
+      ],
+    },
+    explosion_ring: {
+      frames: 7,
+      width: 64,
+      height: 64,
+      alpha_index: 255,
+      ops: [
+        { explosion: {
+            kind: "ring",
+            colours: [[85, 0, 0], [138, 4, 0], [251, 36, 4], [255, 97, 4],
+                      [255, 146, 20], [255, 178, 24], [255, 247, 40],
+                      [251, 255, 178]],
+            radius: 0.44, thickness: 0.30, fade: 0.30, debris: 18,
+        } },
+      ],
+    },
+    explosion_smoke: {
+      frames: 6,
+      width: 64,
+      height: 64,
+      alpha_index: 255,
+      ops: [
+        { explosion: {
+            colours: [[20, 24, 12], [40, 45, 40], [73, 61, 57], [93, 93, 73],
+                      [113, 109, 105], [146, 125, 125], [194, 174, 166]],
+            radius: 0.36, cooling: 0.72, scale: 0.9,
+            particles: 24, debris: 12,
+        } },
+      ],
+    },
+    spark_pulse: {
+      frames: 5,
+      width: 32,
+      height: 30,
+      alpha_index: 255,
+      ops: [
+        { spark: {
+            colours: [[255, 97, 4], [255, 178, 24], [255, 247, 40],
+                      [243, 247, 251]],
+            rays: 10, radius: 0.40, core: 0.072, style: "pulse",
+        } },
+      ],
+    },
+    spark_flash: {
+      frames: 3,
+      width: 64,
+      height: 64,
+      alpha_index: 255,
+      ops: [
+        { spark: {
+            colours: [[251, 36, 4], [255, 146, 20], [251, 255, 178],
+                      [243, 247, 251]],
+            rays: 10, radius: 0.49, core: 0.105, style: "flash",
+        } },
+      ],
+    },
+  },
+}

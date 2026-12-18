@@ -349,6 +349,10 @@ const OPS_GALLERY = [
   { label: "tile", note: "seamless edges", manifest: one([bg, plate(round(), flat([52, 90, 120])), { tile: { blend: 8 } }]) },
   { label: "rivets", note: "riveted plate", manifest: one([bg, plate(round(), flat([52, 90, 120])), { rivets: { spacing: 10, size: 2 } }]) },
   { label: "greeble", note: "small mechanical details", manifest: one([bg, plate(round(), flat([52, 90, 120])), { greeble: { count: 20, size: 5 } }]) },
+  { label: "explosion", note: "animated fireball sprite", animated: true,
+    manifest: one([{ explosion: { radius: 0.5, particles: 22, debris: 10 } }], 7, { alpha_index: 255 }) },
+  { label: "spark", note: "animated starburst flash", animated: true,
+    manifest: one([{ spark: { rays: 10, radius: 0.4, style: "pulse" } }], 5, { alpha_index: 255 }) },
 ];
 
 const GALLERIES: Record<string, any[]> = {

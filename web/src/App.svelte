@@ -1031,6 +1031,9 @@
                                                 colour: [90, 90, 88],
                                                 highlight: [190, 190, 180],
                                                 seed: 1 } };
+    if (kind === "explosion") return { explosion: { kind: "fireball",
+                                                     radius: 0.5, seed: 1 } };
+    if (kind === "spark") return { spark: { rays: 10, radius: 0.4, seed: 1 } };
     if (kind === "paletteShift") return { paletteShift: { start: 0, length: 256,
                                                           step: 1, speed: 1,
                                                           direction: 1,
@@ -1798,6 +1801,8 @@
             <option value="paletteShift">palette shift</option>
             <option value="rivets">rivets</option>
             <option value="greeble">greeble</option>
+            <option value="explosion">explosion</option>
+            <option value="spark">spark</option>
             <option value="alpha">alpha</option>
           </select>
           <button onclick={() => addOp()}>+ op</button>

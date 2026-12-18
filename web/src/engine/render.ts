@@ -7,7 +7,7 @@ import { ColourTable, Field, bevel, bbox, blurEffect, contrast, dither,
          erodeEffect, oxideEffect, speckleEffect, facetEffect, shotsEffect,
          scratchesEffect, stainsEffect, tileEffect, isTransparent,
          paletteShiftIndices, paletteRampEffect, rivetsEffect,
-         greebleEffect } from "./core";
+         greebleEffect, explosionEffect, sparkEffect } from "./core";
 import { paintContent } from "./content";
 import { prepareMask } from "./masks";
 import type { Manifest, Op, Rect, Rendered, Texture, Transparent } from "./types";
@@ -265,23 +265,41 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
                     op.greeble.colour ?? [90, 90, 88],
                     op.greeble.highlight ?? [190, 190, 180],
                     op.greeble.seed ?? 0);
+    } else if ("explosion" in op) {
+      explosionEffect(field, op.explosion, frame,
+                      Math.max(1, texture.frames ?? 1), seed);
+    } else if ("spark" in op) {
+      sparkEffect(field, op.spark, frame,
+                  Math.max(1, texture.frames ?? 1), seed);
     } else if ("alpha" in op) {
       alphaRects = op.alpha.rects ?? [];
       alphaIndex = op.alpha.index ?? 255;
     }
   }
 
+  let hasFxAlpha = false;
+  for (let i = 0; i < field.alpha.length; i++) {
+    if (field.alpha[i]) { hasFxAlpha = true; break; }
+  }
+  let exclude = alphaIndex ?? -1;
+  if (hasFxAlpha && alphaIndex === null) exclude = 255;
   for (const spec of rampSpecs) paletteRampEffect(field, spec, table);
   const indices = new Uint8Array(width * height);
   for (let i = 0; i < indices.length; i++) {
     const base = i * 3;
     indices[i] = table.nearest([field.rgb[base], field.rgb[base + 1], field.rgb[base + 2]],
-                               alphaIndex ?? -1);
+                               exclude);
   }
   for (const spec of paletteSpecs) {
     paletteShiftIndices(indices, spec, frame, width, height);
   }
   if (alphaRects) paintAlpha(indices, alphaRects, alphaIndex ?? 255, width);
+  if (hasFxAlpha) {
+    const key = alphaIndex ?? 255;
+    for (let i = 0; i < indices.length; i++) {
+      if (field.alpha[i]) indices[i] = key;
+    }
+  }
   if (maskStore) {
     for (const [name, weights] of currentMasks) {
       const bitmap = new Uint8Array(width * height);

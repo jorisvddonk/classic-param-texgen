@@ -399,11 +399,14 @@ export class Field {
   height: number;
   rgb: Int32Array;          // width*height*3, 0..255
   mask: Uint8Array | null = null;
+  /** pixels an effect keys out (1 = transparent) */
+  alpha: Uint8Array;
 
   constructor(width: number, height: number) {
     this.width = width;
     this.height = height;
     this.rgb = new Int32Array(width * height * 3);
+    this.alpha = new Uint8Array(width * height);
   }
 
   private visible(x: number, y: number): boolean {
@@ -2824,4 +2827,275 @@ export function grain(field: Field, amount: number, cleanAbove: number, seed: nu
       if (n) field.add(x, y, n);
     }
   }
+}
+
+
+// ------------------------------------------------------------ sprite FX ----
+
+const FX_TAU = 6.283185307179586;
+const FX_EXPLOSION_COLOURS: Tri[] = [
+  [40, 4, 8], [150, 20, 8], [230, 100, 20], [255, 200, 60], [255, 245, 205],
+];
+const FX_SPARK_COLOURS: Tri[] = [
+  [255, 97, 4], [255, 200, 60], [255, 255, 240],
+];
+
+function fxSmooth(a: number, b: number, x: number): number {
+  if (b === a) return x < a ? 0 : 1;
+  const u = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return u * u * (3 - 2 * u);
+}
+
+function fxJitter(x: number, y: number, frame: number): number {
+  const v = Math.sin(x * 12.9898 + y * 78.233 + frame * 37.719) * 43758.5453;
+  return (v - Math.floor(v)) - 0.5;
+}
+
+function fxRamp(colours: RGB[] | undefined, fallback: Tri[]): Tri[] {
+  const source = colours && colours.length ? colours : fallback;
+  return source.map(c => [clamp(c[0]), clamp(c[1]), clamp(c[2])] as Tri);
+}
+
+function fxPut(field: Field, index: number, colour: Tri): void {
+  const at = index * 3;
+  field.rgb[at] = colour[0];
+  field.rgb[at + 1] = colour[1];
+  field.rgb[at + 2] = colour[2];
+}
+
+function fxFireball(field: Field, spec: any, frame: number, frames: number,
+                    seed: number): void {
+  const ramp = fxRamp(spec.colours, FX_EXPLOSION_COLOURS);
+  const n = ramp.length;
+  const w = field.width, h = field.height;
+  const cx = w / 2, cy = h / 2;
+  const rmax = Math.min(w, h) * (spec.radius ?? 0.50);
+  const t = frames > 1 ? frame / (frames - 1) : 0.5;
+  const grow = 0.24 + 0.76 * (1 - Math.pow(1 - Math.min(1, t / 0.62), 2.1));
+  const tail = frames <= 5 ? 0.78 : 0.87;
+  const shrink = 1 - tail * fxSmooth(0.38, 1, t);
+  const rscale = grow * shrink * (spec.scale ?? 1.0);
+  const spread = 0.05 + 0.95 * (1 - Math.pow(1 - Math.min(1, t / 0.92), 1.9));
+  const cool = (1 - 0.82 * fxSmooth(0.34, 1, t)) * (spec.cooling ?? 1.0);
+  const base = (seed + (spec.seed ?? 0)) >>> 0;
+  const parts: [number, number, number, number][] = [];
+  const count = Math.max(0, Math.trunc(spec.particles ?? 36));
+  for (let k = 0; k < count; k++) {
+    let ang = FX_TAU * rnd(base + 11, k * 7 + 1);
+    const radf = (0.12 + 0.74 * rnd(base + 13, k * 7 + 2)) * spread;
+    const sizef = (0.15 + 0.19 * rnd(base + 17, k * 7 + 3)) * rscale;
+    const phase = FX_TAU * rnd(base + 19, k * 7 + 4);
+    const weight = 0.7 + 0.3 * rnd(base + 23, k * 7 + 5);
+    ang += 0.16 * t + 0.04 * Math.sin(t * 4 + phase);
+    const px = cx + Math.cos(ang) * rmax * radf;
+    const py = cy + Math.sin(ang) * rmax * radf;
+    parts.push([px, py, Math.max(0.75, rmax * sizef), weight]);
+  }
+  const centerR = rmax * (0.50 * rscale) * (1 - fxSmooth(0.48, 0.78, t));
+  if (centerR > 0.5) parts.push([cx, cy, centerR, 1.15]);
+  const dc = Math.max(0, Math.trunc(spec.debris ?? 24));
+  if (t > 0.05 && dc) {
+    for (let k = 0; k < dc; k++) {
+      const ang = FX_TAU * k / dc + 0.27
+        + (rnd(base + 31, k * 7 + 1) - 0.5) * 0.70;
+      const dist = rmax * (0.35 + 0.85 * spread)
+        * (0.70 + 0.55 * rnd(base + 37, k * 7 + 2));
+      const sizef = Math.max(0.65, rmax * (
+        0.016 + 0.020 * rnd(base + 41, k * 7 + 3)));
+      const ht = 0.35 + 0.35 * rnd(base + 43, k * 7 + 4);
+      parts.push([cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist,
+                  sizef, ht]);
+    }
+  }
+  const values = new Float64Array(w * h);
+  for (const [px, py, pr, ht] of parts) {
+    const reach = Math.ceil(pr) + 1;
+    const x0 = Math.max(0, Math.floor(px) - reach);
+    const x1 = Math.min(w - 1, Math.floor(px) + reach);
+    const y0 = Math.max(0, Math.floor(py) - reach);
+    const y1 = Math.min(h - 1, Math.floor(py) + reach);
+    if (x0 > x1 || y0 > y1) continue;
+    const inv = 1 / (pr * pr);
+    for (let y = y0; y <= y1; y++) {
+      const dy = y + 0.5 - py;
+      const dy2 = dy * dy;
+      const row = y * w;
+      for (let x = x0; x <= x1; x++) {
+        const dx = x + 0.5 - px;
+        const q = (dx * dx + dy2) * inv;
+        if (q < 1) values[row + x] += ht * (1 - q) * (1 - q * 0.35);
+      }
+    }
+  }
+  const alpha = new Uint8Array(w * h).fill(1);
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const f = values[row + x];
+      if (f <= 0) continue;
+      const nv = (Math.sin(x * 0.31 + y * 0.17 + frame * 0.9)
+        + Math.sin(x * 0.13 - y * 0.29 - frame * 0.5 + 1.7)
+        + Math.sin(x * 0.47 + y * 0.41 + frame * 1.3 + 0.4)) / 3;
+      const f2 = f * (1 + 0.34 * nv);
+      if (f2 < 0.14) continue;
+      const heat = Math.pow(f2, 0.72) * cool;
+      let pos = heat * 2.8 - 0.22 + nv * 0.55 * (1 - cool * 0.4);
+      pos = Math.max(0, Math.min(n - 1, pos));
+      const jv = fxJitter(x, y, frame);
+      const idx = Math.max(0, Math.min(n - 1,
+        Math.floor(pos + 0.5 + jv * 0.45)));
+      fxPut(field, row + x, ramp[idx]);
+      alpha[row + x] = 0;
+    }
+  }
+  field.alpha = alpha;
+}
+
+function fxRing(field: Field, spec: any, frame: number, frames: number,
+                seed: number): void {
+  const ramp = fxRamp(spec.colours, FX_EXPLOSION_COLOURS);
+  const n = ramp.length;
+  const w = field.width, h = field.height;
+  const cx = w / 2, cy = h / 2;
+  const rmax = Math.min(w, h) * (spec.radius ?? 0.50);
+  const t = frames > 1 ? frame / (frames - 1) : 0.5;
+  const ringR = rmax * (0.06 + 0.94 * Math.pow(t, spec.curve ?? 1.30));
+  const tenv = (0.45 + 0.55 * fxSmooth(0.05, 0.50, t))
+    * (1 - 0.50 * fxSmooth(0.48, 1, t));
+  const thickness = Math.max(1, rmax * (spec.thickness ?? 0.30) * tenv);
+  const fade = 1 - (spec.fade ?? 0.30) * fxSmooth(0.48, 1, t);
+  const cool = 1 - 0.50 * t;
+  const base = (seed + (spec.seed ?? 0)) >>> 0;
+  const alpha = new Uint8Array(w * h).fill(1);
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+      const r = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      let val = 0;
+      const d = Math.abs(r - ringR) / thickness;
+      if (d < 1) {
+        const band = 1 - d * d;
+        const seg = 0.6 + 0.4 * Math.sin(ang * 5 + t * 2.2);
+        let brk = 0.72 + 0.28 * Math.sin(ang * 3 - t * 4 + 0.8);
+        if (t > 0.55) brk *= Math.max(0, 1 - (t - 0.55) / 0.45 * 0.55);
+        val = Math.max(val, band * brk * seg * fade);
+      }
+      if (t < 0.28) {
+        const core = rmax * 0.17 * (1 - t / 0.28);
+        if (core > 0.4) {
+          const cd = r / core;
+          if (cd < 1) val = Math.max(val, (1 - cd * cd) * 1.5);
+        }
+      }
+      if (val <= 0.16) continue;
+      const nv = (Math.sin(x * 0.33 + y * 0.21 + frame * 1.1)
+        + Math.sin(x * 0.17 - y * 0.41 - frame * 0.7)) / 2;
+      let pos = (val * 1.4 + 0.15) * cool * n - 1 + nv * 0.6;
+      pos = Math.max(0, Math.min(n - 1, pos));
+      const jv = fxJitter(x, y, frame);
+      const idx = Math.max(0, Math.min(n - 1,
+        Math.floor(pos + 0.5 + jv * 0.4)));
+      fxPut(field, row + x, ramp[idx]);
+      alpha[row + x] = 0;
+    }
+  }
+  const dc = Math.max(0, Math.trunc(spec.debris ?? 24));
+  if (t >= 0.15 && dc) {
+    for (let k = 0; k < dc; k++) {
+      const ang = FX_TAU * k / dc
+        + (rnd(base + 51, k * 5 + 1) - 0.5) * 0.6;
+      const dist = rmax * (0.15 + 0.95 * t)
+        * (0.70 + 0.45 * rnd(base + 53, k * 5 + 2));
+      const sx = cx + Math.cos(ang) * dist;
+      const sy = cy + Math.sin(ang) * dist;
+      const sr = 0.7 + 0.8 * rnd(base + 57, k * 5 + 3);
+      const yStart = Math.max(0, Math.floor(sy - sr - 1));
+      const yStop = Math.min(h, Math.floor(sy + sr + 1) + 2);
+      const xStart = Math.max(0, Math.floor(sx - sr - 1));
+      const xStop = Math.min(w, Math.floor(sx + sr + 1) + 2);
+      for (let y = yStart; y < yStop; y++) {
+        for (let x = xStart; x < xStop; x++) {
+          const d = Math.hypot(x + 0.5 - sx, y + 0.5 - sy);
+          if (d <= sr) {
+            const idx = Math.max(0, Math.min(n - 1, Math.trunc(
+              (1 - d / sr) * (n * 0.5) + n * 0.25 * (0.4 + 0.6 * t))));
+            fxPut(field, y * w + x, ramp[idx]);
+            alpha[y * w + x] = 0;
+          }
+        }
+      }
+    }
+  }
+  field.alpha = alpha;
+}
+
+export function explosionEffect(field: Field, spec: any, frame: number,
+                                frames: number, seed: number): void {
+  if ((spec.kind ?? "fireball") === "ring") fxRing(field, spec, frame, frames, seed);
+  else fxFireball(field, spec, frame, frames, seed);
+}
+
+export function sparkEffect(field: Field, spec: any, frame: number,
+                            frames: number, seed: number): void {
+  const ramp = fxRamp(spec.colours, FX_SPARK_COLOURS);
+  const n = ramp.length;
+  const w = field.width, h = field.height;
+  const cx = w / 2, cy = h / 2;
+  const rad = Math.min(w, h);
+  const t = frames > 1 ? frame / (frames - 1) : 0.5;
+  const base = (seed + (spec.seed ?? 0)) >>> 0;
+  const keys = (spec.style ?? "pulse") === "flash"
+    ? [0.52, 0.98, 0.31] : [0.55, 0.82, 1.0, 0.80, 0.55];
+  const fi = t * (keys.length - 1);
+  const j = Math.floor(fi);
+  const ft = fi - j;
+  const env = keys[j] * (1 - ft) + keys[Math.min(keys.length - 1, j + 1)] * ft;
+  const coreR = rad * (spec.core ?? 0.072) * (0.72 + 0.28 * env);
+  const rayLen = rad * (spec.radius ?? 0.40) * (0.45 + 0.55 * env);
+  const rays = Math.max(1, Math.trunc(spec.rays ?? 10));
+  const raysData: [number, number, number][] = [];
+  for (let k = 0; k < rays; k++) {
+    const ang = FX_TAU * k / rays + 0.18 * t
+      + (rnd(base + 31, k * 5 + 1) - 0.5) * 0.16;
+    const lf = 0.65 + 0.35 * rnd(base + 37, k * 5 + 2);
+    const wf = 0.8 + 0.5 * rnd(base + 41, k * 5 + 3);
+    raysData.push([ang, lf, wf]);
+  }
+  const alpha = new Uint8Array(w * h).fill(1);
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
+      const r = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx);
+      let val = 0;
+      const coreEff = coreR * (0.70 + 0.38 * Math.abs(Math.cos(
+        ang * (rays * 0.5) + 0.35 + 0.22 * Math.sin(t * FX_TAU + 1.2))));
+      if (r < coreEff) {
+        const q = r / coreEff;
+        val = Math.max(val, (1 - q * q) * 1.18);
+      }
+      for (const [ra, lf, wf] of raysData) {
+        const m = (((ang - ra + Math.PI) % FX_TAU) + FX_TAU) % FX_TAU;
+        const da = Math.abs(m - Math.PI);
+        const lm = rayLen * lf;
+        if (r > lm || r < 1) continue;
+        const halfw = (0.035 + 0.075 * (1 - r / lm)) * wf + 0.015;
+        if (da < halfw) {
+          const s = (1 - da / halfw) * Math.pow(1 - r / lm, 0.60);
+          val = Math.max(val, s * 1.25 * env);
+        }
+      }
+      if (val <= 0.22) continue;
+      let pos = val * 0.85 * n + 0.15;
+      const jv = fxJitter(x, y, frame);
+      pos = Math.max(0, Math.min(n - 1, pos + jv * 0.45));
+      const idx = Math.max(0, Math.min(n - 1, Math.floor(pos + 0.5)));
+      fxPut(field, row + x, ramp[idx]);
+      alpha[row + x] = 0;
+    }
+  }
+  field.alpha = alpha;
 }

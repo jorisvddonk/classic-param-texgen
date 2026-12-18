@@ -41,6 +41,7 @@ def load(name: str, path) -> Manifest:
     ("example-block.json5", 1),
     ("brushedmetal.json5", 3),
     ("references.json5", 2),
+    ("fx.json5", 5),
 ])
 def test_extended_kind_manifest(name, count, tmp_path):
     from pathlib import Path
