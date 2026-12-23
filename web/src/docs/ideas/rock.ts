@@ -1095,7 +1095,7 @@ export function buildRockIdeas(startId: number): any[] {
                   : anyTheme.recipe === "metalBrightConcrete"
                     ? `metal · metal concrete · classic ${d2ConcreteOgs[n]}`
                     : anyTheme.recipe === "impact"
-                      ? `wall · impact rock · ${["shot pocks", "soot scorch", "chipped spall", "blast crater", "dark bulkhead", "pitted rock", "rust blast", "steel pocks", "brick spall", "floor blast debris"][n]}`
+                      ? `wall · impact rock · ${["shot pocks", "soot scorch", "chipped spall", "blast crater", "dark bulkhead", "pitted rock", "rust blast", "steel pocks", "brick spall", "floor scatter"][n]}`
                       : `${family} · ${anyTheme.recipe} ${era} surface${frames > 1 ? ` · ${frames}f` : ""}`;
       ideas.push({ id, name, theme: theme.name, description,
         manifest, source: JSON.stringify(manifest, null, 2) });

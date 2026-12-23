@@ -654,7 +654,7 @@ and surface structure permit. Works well over steel or brushed metal plates.
 
 <div class="texgen-gallery" data-gallery="ops" data-op="speckle"></div>
 
-Sprinkles deterministic pits and flecks across the surface. Each affected
+Scatters deterministic pits and flecks across the surface. Each affected
 pixel gets either `light` or `dark`, making pitted concrete, foil or worn
 stone. `scale` changes the clump size.
 
@@ -715,7 +715,7 @@ with scorch, chipped rims, splatter and cracks use [`impact`](#impact).
 `impact` stamps coherent damage clusters onto an existing surface instead of
 single round spots. Each stamp is built from an irregular dark crater core, a
 broken bright chipped rim, a soft scorch/grime halo, radial splatter streaks
-with satellite droplets, dispersed pitting and fine radial cracks. It is
+with satellite droplets, scattered pitting and fine radial cracks. It is
 deterministic from `seed`, and `wrap: true` (default) lets stamps cross tile
 edges cleanly.
 
@@ -793,7 +793,7 @@ edges cleanly.
 | `scorch` | `0.55` | 0..1 soot/grime halo strength (raised to 0.95 for smoke smears) |
 | `core` | `0.85` | 0..1 irregular dark core strength (lower for pure smears) |
 | `splat` | `0.5` | 0..1 radial splatter streaks + satellite droplets |
-| `pits` | `0.35` | 0..1 dispersed pitting/speckle |
+| `pits` | `0.35` | 0..1 scattered pitting/speckle |
 | `cracks` | `0.3` | 0..1 fine radial cracks |
 | `chipped` | `0.55` | 0..1 broken bright rim around the crater |
 | `spread` | `2.2` | outer scorch halo radius as a multiple of `size` |

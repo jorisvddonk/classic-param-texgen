@@ -599,7 +599,7 @@ export const ROCK_THEMES = [
             "Spalled Concrete Wall", "Cratered Blast Wall",
             "Dark Bulkhead Impacts", "Pitted Rock Shot Wall",
             "Rust Hull Scorch Wall", "Brushed Steel Pocks",
-            "Damaged Brick Spall", "Floor Blast Debris"],
+            "Damaged Brick Spall", "Floor Blast Scatter"],
   },
 ];
 

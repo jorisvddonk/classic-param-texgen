@@ -459,7 +459,7 @@ def impact(field: Field, spec: Impact) -> None:
 
     Each stamp combines a soft irregular scorch/grime halo, an organic dark
     crater core, a broken chipped rim, radial splatter streaks and droplets,
-    dispersed pitting and fine radial cracks.  Positions/dimensions are fully
+    scattered pitting and fine radial cracks.  Positions/dimensions are fully
     deterministic; wrap=True stamps across edges so textures tile cleanly.
     """
     import math
