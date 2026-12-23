@@ -133,6 +133,24 @@ const FILL_GALLERY = [
       colours: [[39, 31, 23], [31, 31, 31], [55, 43, 31], [55, 31, 35],
                 [47, 47, 47], [35, 19, 19]],
     })]) },
+  { label: "cobbles", note: "packed stones, mortar seams · cells: 9",
+    manifest: one([bg, plate(chamfer(), {
+      kind: "cobbles",
+      colours: [[95, 95, 98], [118, 118, 122], [140, 140, 145], [78, 78, 82]],
+      colour3: [22, 24, 28], cells: 9, contrast: 1.8, warp: 0.5,
+    })]) },
+  { label: "rockFace", note: "mined rock face + fractures · cells: 14",
+    manifest: one([bg, plate(chamfer(), {
+      kind: "rockFace", cells: 14, seam: 0.085, warp: 0.65,
+      contrast: 0.95, facet: 0.25, crack: 0.006,
+      colours: [[102, 102, 104], [138, 138, 140], [78, 78, 82]],
+      colour3: [22, 24, 28],
+    })]) },
+  { label: "masonry", note: "brick courses · cells: 16, joint: 1",
+    manifest: one([bg, plate(chamfer(), {
+      kind: "masonry", cells: 16, roughness: 0.08, joint: 1,
+      colours: [[36, 32, 0], [57, 53, 20]], colour3: [69, 73, 77],
+    })]) },
 ];
 
 const EXTRA_FILLS: [string, any][] = [
@@ -155,6 +173,8 @@ const EXTRA_FILLS: [string, any][] = [
   ["panels", { cells: 9 }], ["vent", { cells: 7 }], ["pipes", { cells: 8 }],
   ["grate", { cells: 7 }], ["hexPlate", { cells: 9 }],
   ["concrete", { cells: 6 }], ["steel", { cells: 7 }],
+  ["pulseWave", { colour: [169, 22, 22], colour2: [255, 255, 255],
+                  waves: 1, peak: 0.85 }],
 ];
 
 for (const [kind, params] of EXTRA_FILLS) {
@@ -314,45 +334,192 @@ const SCREEN_GALLERY = SCREEN_NAMES.map(kind => ({
   label: kind, note: "screen", manifest: screenManifest(kind, 2),
 }));
 
-const OPS_GALLERY = [
-  { label: "flat plate", note: "no bevel",
-    manifest: one([bg, plate(chamfer(), flat([34, 38, 42]))]) },
-  { label: "bevel", note: "edge light from luma difference",
-    manifest: one([bg, plate(chamfer(), flat([34, 38, 42])),
-                   { bevel: { strength: 0.08, clamp: 12, gap: 110 } }]) },
-  { label: "clean", note: "no grain",
-    manifest: one([bg, plate(round(), flat([52, 90, 120]))]) },
-  { label: "grain", note: "deterministic noise",
-    manifest: one([bg, plate(round(), flat([52, 90, 120])),
-                   { grain: { amount: 0.06, clean_above: 235 } }]) },
-  { label: "blur", note: "soft focus", manifest: one([bg, plate(round(), flat([52, 130, 180])), { blur: { radius: 2 } }]) },
-  { label: "sharpen", note: "crisp edges", manifest: one([bg, plate(round(), flat([52, 130, 180])), { sharpen: { amount: 0.8 } }]) },
-  { label: "tint", note: "colour wash", manifest: one([bg, plate(round(), flat([52, 90, 120])), { tint: { colour: [220, 120, 40], amount: 0.45 } }]) },
-  { label: "duotone", note: "two-colour map", manifest: one([bg, plate(round(), flat([52, 90, 120])), { duotone: { colour: [8, 12, 40], colour2: [240, 220, 120] } }]) },
-  { label: "contrast", note: "punchy", manifest: one([bg, plate(round(), flat([52, 90, 120])), { contrast: { amount: 0.6 } }]) },
-  { label: "emboss", note: "raised relief", manifest: one([bg, plate(round(), flat([52, 90, 120])), { emboss: { strength: 1.2 } }]) },
-  { label: "edges", note: "outline only", manifest: one([bg, plate(round(), flat([52, 90, 120])), { edges: { threshold: 20 } }]) },
-  { label: "dither", note: "ordered palette", manifest: one([bg, plate(round(), flat([52, 90, 120])), { dither: { levels: 3 } }]) },
-  { label: "vignette", note: "dark corners", manifest: one([bg, plate(round(), flat([52, 90, 120])), { vignette: { amount: 0.7 } }]) },
-  { label: "glow", note: "bloom", manifest: one([bg, plate(round(), flat([52, 90, 120])), { glow: { radius: 2, amount: 0.7 } }]) },
-  { label: "warp", note: "domain distortion", manifest: one([bg, plate(round(), flat([52, 90, 120])), { warp: { amount: 4, scale: 9 } }]) },
-  { label: "relief", note: "directional light", manifest: one([bg, plate(round(), flat([52, 90, 120])), { relief: { strength: 1.2, angle: 45 } }]) },
-  { label: "cracks", note: "fracture network", manifest: one([bg, plate(round(), flat([52, 90, 120])), { cracks: { amount: 0.9, cells: 8 } }]) },
-  { label: "veins", note: "bright seams", manifest: one([bg, plate(round(), flat([52, 90, 120])), { veins: { amount: 0.8, cells: 7 } }]) },
-  { label: "erode", note: "weathering", manifest: one([bg, plate(round(), flat([52, 90, 120])), { erode: { amount: 0.4, scale: 6 } }]) },
-  { label: "oxide", note: "rust patches", manifest: one([bg, plate(round(), flat([52, 90, 120])), { oxide: { amount: 0.55, scale: 7 } }]) },
-  { label: "speckle", note: "pits and flecks", manifest: one([bg, plate(round(), flat([52, 90, 120])), { speckle: { amount: 0.15 } }]) },
-  { label: "facet", note: "crystal facets", manifest: one([bg, plate(round(), flat([52, 90, 120])), { facet: { cells: 10, strength: 0.8 } }]) },
-  { label: "shots", note: "bullet craters", manifest: one([bg, plate(round(), flat([52, 90, 120])), { shots: { count: 5, size: 4 } }]) },
-  { label: "scratches", note: "surface damage", manifest: one([bg, plate(round(), flat([52, 90, 120])), { scratches: { count: 12 } }]) },
-  { label: "stains", note: "spills and blood", manifest: one([bg, plate(round(), flat([52, 90, 120])), { stains: { count: 3, size: 10 } }]) },
-  { label: "tile", note: "seamless edges", manifest: one([bg, plate(round(), flat([52, 90, 120])), { tile: { blend: 8 } }]) },
-  { label: "rivets", note: "riveted plate", manifest: one([bg, plate(round(), flat([52, 90, 120])), { rivets: { spacing: 10, size: 2 } }]) },
-  { label: "greeble", note: "small mechanical details", manifest: one([bg, plate(round(), flat([52, 90, 120])), { greeble: { count: 20, size: 5 } }]) },
-  { label: "explosion", note: "animated fireball sprite", animated: true,
-    manifest: one([{ explosion: { radius: 0.5, particles: 22, debris: 10 } }], 7, { alpha_index: 255 }) },
+const concreteWall = (colour = [158, 156, 148], colour2 = [194, 192, 184]) =>
+  ({ kind: "concrete", colour, colour2, colour3: [126, 124, 118],
+     cells: 10, contrast: 0.45, octaves: 3, roughness: 0.35 });
+const steelPlate = (colour = [118, 126, 136], colour2 = [186, 194, 202]) =>
+  ({ kind: "steel", colour, colour2, colour3: [48, 54, 62], cells: 7 });
+const checkerPlate = (cells = 5, colour = [52, 106, 146],
+                      colour2 = [224, 202, 132]) =>
+  ({ kind: "checker", colour, colour2, cells });
+const plasmaPlate = (colour = [30, 52, 78], colour2 = [210, 170, 120]) =>
+  ({ kind: "plasma", colour, colour2, scale: 1.4, speed: 0.8 });
+const whole = (fill: any) => plate({ kind: "whole" }, fill);
+
+// Ops gallery manifests use the natural metal misc palette (with its grey ramps)
+// so material and lighting examples read like real surfaces. Palette-specific
+// ops keep explicit palettes where that makes their effect clearer.
+const opOne = (ops: any[], frames = 1, extra: any = {}) => {
+  const manifest: any = one(ops, frames, extra);
+  manifest.palette = { file: "misc-palette.256", bits: 6 };
+  return manifest;
+};
+
+export const OPS_GALLERY = [
+  { label: "paint", note: "shape + fill · gradient chamfer",
+    manifest: opOne([bg, plate(chamfer(), {
+      kind: "gradient", colour: [36, 78, 116], colour2: [228, 164, 84],
+      angle: 60,
+    })]) },
+  { label: "bevel", note: "strength: 0.25 · lifted checker edges",
+    manifest: opOne([whole(checkerPlate(4, [84, 104, 124], [154, 170, 186])),
+                     { bevel: { strength: 0.25, clamp: 28, gap: 110 } }]) },
+  { label: "lines", note: "guides → grooves · shade: -34",
+    manifest: opOne([bg, plate(chamfer(), {
+      kind: "brushed", colour: [104, 122, 140], brushed: 0.1,
+    }), { lines: { width: 1, shade: -34, shade_dark: -18 } }],
+    1, { guides: [[10, 14, 54, 14], [10, 32, 54, 32], [10, 50, 54, 50],
+                  [18, 8, 18, 56], [32, 8, 32, 56], [46, 8, 46, 56],
+                  [12, 52, 52, 12]] }) },
+  { label: "grain", note: "amount: 0.12 · deterministic noise",
+    manifest: opOne([whole(flat([118, 124, 130])),
+                     { grain: { amount: 0.12, clean_above: 235 } }]) },
+  { label: "alpha", note: "cut-out slots · alpha_index: 255",
+    manifest: opOne([plate({ kind: "rect", rect: [10, 10, 54, 54] }, {
+      kind: "gradient", colour: [36, 86, 132], colour2: [224, 174, 82],
+      angle: 0,
+    }), { alpha: { index: 255, rects: [[22, 10, 28, 54], [38, 10, 42, 54]] } }],
+    1, { alpha_index: 255 }) },
+  { label: "blur", note: "radius: 3 · passes: 2",
+    manifest: opOne([whole(checkerPlate(5)), { blur: { radius: 3, passes: 2 } }]) },
+  { label: "soften", note: "amount: 1 · passes: 2",
+    manifest: opOne([whole(checkerPlate(4)), { soften: { amount: 1, passes: 2 } }]) },
+  { label: "sharpen", note: "amount: 2 · crisp checker edges",
+    manifest: opOne([whole(checkerPlate(6, [74, 88, 104], [158, 174, 190])),
+                     { sharpen: { amount: 2 } }]) },
+  { label: "tint", note: "warm wash · amount: 0.6",
+    manifest: opOne([whole(plasmaPlate([24, 32, 44], [190, 200, 210])),
+                     { tint: { colour: [220, 120, 40], amount: 0.6 } }]) },
+  { label: "duotone", note: "luma → navy/amber",
+    manifest: opOne([whole(plasmaPlate([22, 22, 24], [232, 232, 232])),
+                     { duotone: { colour: [8, 12, 40], colour2: [240, 220, 120] } }]) },
+  { label: "contrast", note: "amount: 0.9 · mid-grey checker",
+    manifest: opOne([whole(checkerPlate(5, [88, 88, 88], [150, 150, 150])),
+                     { contrast: { amount: 0.9 } }]) },
+  { label: "emboss", note: "strength: 1.6 · diagonal relief",
+    manifest: opOne([whole(checkerPlate(6, [70, 84, 100], [160, 180, 200])),
+                     { emboss: { strength: 1.6 } }]) },
+  { label: "edges", note: "threshold: 22 · bright outlines",
+    manifest: opOne([whole(checkerPlate(6)),
+                     { edges: { threshold: 22, colour: [235, 245, 255] } }]) },
+  { label: "dither", note: "levels: 4 · ordered Bayer",
+    manifest: opOne([whole({
+      kind: "gradient", colour: [18, 18, 22], colour2: [235, 235, 235], angle: 60,
+    }), { dither: { levels: 4 } }]) },
+  { label: "vignette", note: "amount: 0.9 · dark corners",
+    manifest: opOne([whole(flat([158, 166, 176])),
+                     { vignette: { amount: 0.9, colour: [10, 12, 22] } }]) },
+  { label: "glow", note: "radius: 4 · warm bloom on dark steel",
+    manifest: opOne([whole(steelPlate([46, 52, 62], [88, 96, 110])),
+      plate({ kind: "round", rect: [24, 24, 40, 40], radius: 6 },
+            flat([255, 224, 130])),
+      { glow: { radius: 4, amount: 0.95, colour: [255, 170, 60],
+                threshold: 110, falloff: 80 } }]) },
+  { label: "warp", note: "amount: 6, scale: 8 · bent checker",
+    manifest: opOne([whole(checkerPlate(6)),
+                     { warp: { amount: 6, scale: 8, seed: 3 } }]) },
+  { label: "relief", note: "strength: 1.5, angle: 45",
+    manifest: opOne([whole(checkerPlate(6)),
+                     { relief: { strength: 1.5, angle: 45 } }]) },
+  { label: "striate", note: "amount: 24, period: 10, angle: 45 · raking light streaks",
+    manifest: opOne([whole(concreteWall()),
+      { striate: { amount: 24, period: 10, angle: 45, scale: 0.5,
+                   contrast: 2.6, seed: 0 } }]) },
+  { label: "source", note: "exact indices · lq_metal/reference_slat.idx",
+    manifest: { canvas: { width: 64, height: 64 },
+      palette: { file: "example-palette.256", bits: 8 },
+      textures: { demo: { frames: 1, ops: [
+        { source: { file: "example-source/lq_metal/reference_slat.idx",
+                    width: 64, height: 64 } },
+      ] } } } },
+  { label: "reference", note: "splices base ops · base is virtual",
+    manifest: { canvas: { width: 64, height: 64 },
+      palette: { file: "misc-palette.256", bits: 6 },
+      textures: {
+        demo: { frames: 1, ops: [{ reference: "base" }] },
+        base: { virtual: true, frames: 1, ops: [
+          whole(concreteWall()),
+          plate({ kind: "round", rect: [22, 22, 42, 42], radius: 8 },
+                flat([80, 132, 172])),
+          { bevel: { strength: 0.1, clamp: 16 } },
+        ] },
+      } } },
+  { label: "cracks", note: "amount: 0.9 · fracture network",
+    manifest: opOne([whole(concreteWall()),
+                     { cracks: { amount: 0.9, colour: [22, 20, 18], cells: 7, seed: 2 } }]) },
+  { label: "veins", note: "amount: 1.0 · bright seams",
+    manifest: opOne([whole(flat([28, 30, 36])),
+                     { veins: { amount: 1.0, colour: [240, 200, 90], cells: 7, seed: 3 } }]) },
+  { label: "erode", note: "amount: 0.45, scale: 6 · weathered",
+    manifest: opOne([whole(flat([86, 112, 136])),
+                     { erode: { amount: 0.45, scale: 6, seed: 4 } }]) },
+  { label: "oxide", note: "amount: 0.75 · rust on steel",
+    manifest: opOne([whole(steelPlate([118, 124, 130], [162, 168, 174])),
+                     { oxide: { amount: 0.75, colour: [170, 84, 34], scale: 6, seed: 5 } }]) },
+  { label: "speckle", note: "amount: 0.22 · pits and flecks",
+    manifest: opOne([whole(concreteWall()),
+                     { speckle: { amount: 0.22, scale: 2, light: [235, 225, 205],
+                                  dark: [20, 18, 16], seed: 6 } }]) },
+  { label: "facet", note: "cells: 7, strength: 1.2 · crystal facets",
+    manifest: opOne([whole(plasmaPlate([30, 44, 68], [170, 190, 220])),
+                     { facet: { cells: 7, strength: 1.2, seed: 7 } }]) },
+  { label: "shots", note: "count: 5, size: 5 · simple craters",
+    manifest: opOne([whole(concreteWall()),
+                     { shots: { count: 5, size: 5, colour: [12, 9, 7],
+                                rim: [230, 222, 205], seed: 8 } }]) },
+  { label: "impact burst", note: "shot burst · splat: 0.95, core: 0.85",
+    manifest: opOne([whole(concreteWall()),
+      { impact: { count: 1, size: 9, colour: [14, 9, 8], rim: [226, 218, 204],
+                  dirt: [70, 36, 30], scorch: 0.22, core: 0.85, splat: 0.95,
+                  pits: 0.35, cracks: 0.5, chipped: 0.15, spread: 2.0, seed: 3 } }]) },
+  { label: "impact scorch", note: "soot/grime smear · scorch: 0.95",
+    manifest: opOne([whole(steelPlate()),
+      { impact: { count: 3, size: 10, colour: [12, 10, 8], rim: [150, 148, 140],
+                  dirt: [38, 32, 27], scorch: 0.95, core: 0.28, splat: 0.1,
+                  pits: 0.35, cracks: 0.08, chipped: 0.1, spread: 2.5,
+                  angle: 15, seed: 63 } }]) },
+  { label: "impact spall", note: "pitted chipped concrete · pits/chipped: 0.95",
+    manifest: opOne([whole(concreteWall()),
+      { impact: { count: 3, size: 9, colour: [24, 22, 19], rim: [228, 222, 210],
+                  dirt: [104, 96, 84], scorch: 0.35, core: 0.55, splat: 0.12,
+                  pits: 0.95, cracks: 0.55, chipped: 0.95, spread: 2.4, seed: 25 } }]) },
+  { label: "impact blast", note: "large crater · size: 15, chipped: 0.85",
+    manifest: opOne([whole(concreteWall()),
+      { impact: { count: 1, size: 15, colour: [16, 14, 12], rim: [218, 212, 198],
+                  dirt: [58, 52, 44], scorch: 0.85, core: 0.98, splat: 0.6,
+                  pits: 0.65, cracks: 0.75, chipped: 0.85, spread: 2.0, seed: 0 } }]) },
+  { label: "scratches", note: "count: 14, length: 20 · bright metal scratches",
+    manifest: opOne([whole(steelPlate()),
+                     { scratches: { count: 14, length: 20, colour: [225, 225, 215], seed: 9 } }]) },
+  { label: "stains", note: "count: 4, size: 10 · spills",
+    manifest: opOne([whole(concreteWall()),
+                     { stains: { count: 4, size: 10, colour: [90, 28, 22],
+                                 amount: 0.75, seed: 10 } }]) },
+  { label: "tile", note: "seam blend · checker cells: 10 (not a divisor of 64)",
+    manifest: opOne([whole(checkerPlate(10)), { tile: { blend: 8 } }]) },
+  { label: "rivets", note: "spacing: 12, size: 3 · riveted steel sheet",
+    manifest: opOne([whole(steelPlate()),
+                     { rivets: { spacing: 12, size: 3, colour: [214, 218, 222],
+                                 shadow: [24, 28, 32], seed: 11 } }]) },
+  { label: "greeble", note: "count: 18, size: 8 · mechanical blocks",
+    manifest: opOne([whole(steelPlate([50, 56, 64], [86, 94, 104])),
+                     { greeble: { count: 18, size: 8, colour: [132, 138, 142],
+                                  highlight: [230, 232, 224], seed: 12 } }]) },
+  { label: "paletteShift", note: "hover: cycle palette indices · frames: 8",
+    animated: true,
+    manifest: one([bg, plate(round(), plasmaPlate([24, 52, 86], [220, 150, 60])),
+                   { paletteShift: { start: 0, length: 256, step: 1, speed: 1,
+                                     direction: 1, mode: "cycle" } }], 8) },
+  { label: "paletteRamp", note: "luma → palette ramp [32, 32) · false colour",
+    manifest: one([bg, plate(round(), plasmaPlate([10, 14, 24], [240, 230, 210])),
+                   { paletteRamp: { start: 32, length: 32, normalize: true } }]) },
+  { label: "explosion", note: "animated fireball sprite · hover to play", animated: true,
+    manifest: opOne([{ explosion: { radius: 0.8, particles: 18, debris: 8,
+                                     scale: 1.5, cooling: 0.9 } }],
+                    7, { alpha_index: 255 }) },
   { label: "spark", note: "animated starburst flash", animated: true,
-    manifest: one([{ spark: { rays: 10, radius: 0.4, style: "pulse" } }], 5, { alpha_index: 255 }) },
+    manifest: opOne([{ spark: { rays: 10, radius: 0.4, style: "pulse" } }],
+                    5, { alpha_index: 255 }) },
 ];
 
 const GALLERIES: Record<string, any[]> = {
@@ -369,7 +536,7 @@ const GALLERIES: Record<string, any[]> = {
 export function mountGallery(root: HTMLElement) {
   const name = root.dataset.gallery ?? "shapes";
   const custom = [...root.querySelectorAll<HTMLScriptElement>(".texgen-gallery-item")];
-  const items = custom.length
+  let items = custom.length
     ? custom.map((node, index) => ({
         label: node.dataset.label ?? `item ${index + 1}`,
         note: node.dataset.note ?? "",
@@ -377,6 +544,11 @@ export function mountGallery(root: HTMLElement) {
         text: true,
       }))
     : GALLERIES[name] ?? [];
+  const opFilter = root.dataset.op;
+  if (opFilter) {
+    items = items.filter(item =>
+      item.label === opFilter || item.label.startsWith(`${opFilter} `));
+  }
 
   root.innerHTML = "";
   root.classList.add("tg-gallery");

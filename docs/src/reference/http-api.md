@@ -20,8 +20,8 @@ matters; the server is a local development tool, not a public service.
       <text x="675" y="116" fill="#7f93a8">PNG, alpha index honoured</text>
       <text x="105" y="164" fill="#59d7ff">GET /api/render/panel/0.idx</text>
       <text x="675" y="164" fill="#7f93a8">raw bytes + X-* headers</text>
-      <text x="105" y="210" fill="#ff7a86">POST /api/edit</text>
-      <text x="675" y="210" fill="#ff7a86">405 · the server never writes</text>
+      <text x="105" y="210" fill="#8dff9b">POST /api/save</text>
+      <text x="675" y="210" fill="#8dff9b">validate + atomic write to disk</text>
     </g>
     <g stroke="#2f4a68" stroke-width="1.2" fill="none">
       <path d="M260 80 H 520"/><path d="M260 128 H 520"/><path d="M260 176 H 520"/>
@@ -48,6 +48,19 @@ matters; the server is a local development tool, not a public service.
 
 `hash` is the first 16 hex characters of the SHA-256 of `text`, so clients can
 tell when their copy is stale.
+
+### `POST /api/save`
+
+Body: `{ "text": "<full manifest text>", "texture": "<optional name>", "base_hash": "<optional hash>" }`.
+Without `texture` the whole text is validated and written. With `texture`, only
+that texture's raw span from `text` is spliced into the file on disk, so other
+local edits in the browser do not touch the file. The server validates the
+result (JSON5 + pydantic + palette), writes it atomically, and returns
+`{ ok, path, hash, text, texture? }`.
+If `base_hash` is provided and does not match the current file hash, the
+request is rejected with `409` so stale edits cannot overwrite external
+changes; invalid manifests return `422`. Comments and layout in `text` are
+preserved verbatim.
 
 ### `GET /api/schema`
 
@@ -110,16 +123,15 @@ Both forms at once:
   "png": "<base64>", "indices": "<base64>", "manifest_hash": "…" }
 ```
 
-Rendering endpoints read the in-memory manifest. The browser editor does not
-use these endpoints for previews — it renders client-side — but they are useful
-for scripts and other clients.
+Rendering endpoints read the in-memory manifest (re-rendered lazily after a
+save). The browser editor does not use these endpoints for previews — it
+renders client-side — but they are useful for scripts and other clients.
 
-## Read-only by design
+## Saving
 
-There are no write endpoints. The editor is stateless: it loads the manifest
-text, applies edits in the browser (span-preserving, so comments survive), and
-offers the result as a download. This server never writes to the file and
-`/api/reload` does not exist.
+`POST /api/save` is the only write endpoint. The editor applies span-preserving
+edits in the browser and sends the resulting manifest text to it; `/api/reload`
+and older live-edit endpoints do not exist.
 
 If a script needs to change a manifest, use the CLI or the span editor directly:
 

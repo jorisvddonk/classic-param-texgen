@@ -98,22 +98,25 @@ No JSON, no escaping.
 - field labels are human ("transparent index", "screen colour"), with the raw
   manifest key in the tooltip
 
-## 9. Undo everything, save nothing
+## 9. Undo, save and revert
 
-The editor is **stateless**. Every edit happens in the browser; nothing is
-written to disk. The toolbar shows **unsaved changes** as soon as the manifest
-text differs from what was loaded.
+Every edit happens in the browser first, on the manifest text (comments and
+formatting survive). The toolbar shows **unsaved changes** as soon as the
+text differs from what was loaded, and modified textures are shown in italic
+amber in the gallery.
 
 - **↶ / ↷** or ⌘Z / ⇧⌘Z undo and redo in memory
-- **save…** downloads the edited `manifest.json5` (comments and formatting
-  intact) — that is how you keep work
-- **revert** discards everything and returns to the loaded text
+- **save texture** saves just the selected modified texture back into the
+  manifest file on disk via `/api/save`; other textures with local unsaved
+  changes stay modified in the tab
+- **download** keeps a separate copy of `manifest.json5`
+- **revert** discards local changes and returns to the last loaded/saved text
 - closing or reloading with unsaved changes triggers the browser's unload
-  prompt; if you confirm, the page reloads from the original file
+  prompt
 
 The browser controls the wording of that prompt ("Changes you made may not be
 saved") — pages cannot customise it — but the behaviour is what you expect:
-reload means the old file.
+reload means the saved file.
 
 ## 10. Paint a mask
 
@@ -128,8 +131,9 @@ toolbar): paint/stop, erase, clear, brush size. `B` toggles painting.
 
 - drag on the canvas to paint; the brush size is a slider, **erase** removes,
   **clear** empties the layer
-- the painted pixels are decomposed into the rectangle runs the manifest
-  format uses, so a mask stays a normal `shape: {kind: "mask"}` value
+- the painted pixels are stored as compact base64 bit-packed data in the
+  manifest (`bits`), so a mask stays a normal `shape: {kind: "mask"}` value
+  (old `rects` masks load and paint fine too)
 - each stroke is one undoable edit; **+ new** in the gallery header creates a
   texture from a parameterised template (plate, chamfer, bevel) with no typing
 
@@ -175,6 +179,36 @@ other ops stay shared:
   (some local ops)
 - the **frame tools** panel in the inspector shows `N local ops`
 - **revert op** drops the selected op's copy and shares it again
+- tick **edit shared op** to make parameter edits change the shared op for
+  every frame directly (instead of creating a local copy); if the selected op
+  is already local, ticking it merges that copy back into the shared op
+- **apply to shared** writes the selected local op's current values into the
+  shared op and removes the local copy
+
+### View and edit masks
+
+The sidebar has **textures** and **masks** tabs. The masks tab lists every
+top-level reusable mask with a black/white thumbnail and its use count (how
+many textures reference it, including indirect/composite references); a
+**sort** selector switches between name, most used and least used. Select one
+to open it on the canvas as a black/white pixel view and edit it directly:
+
+- use **paint mask** / **clear** in the mask tools (left-drag draws,
+  right-drag erases, one undo per stroke); painting updates
+  `masks.<name>.bits` and re-renders every texture using that mask
+- edit its geometry fields (`rects`, `ellipses`, `circles`, `bits`, `ref`,
+  `inset`, `width`, `height`) directly in the inspector
+- the **used by** tab next to *advanced* shows every texture that references
+  the mask (including indirect references via composite masks and reference
+  ops) as live-animated cards; clicking a card opens that texture
+- the selection is kept in the URL hash (`#mask%3Aname`), like textures
+
+When the selected texture has named masks (from a named paint op, a
+`transparent.as` key, or a top-level `masks` definition), the toolbar also
+shows a **view** dropdown to see them in place: pick a mask name to switch the
+big canvas to black/white (frame slider still scrubs animated masks); pick
+**texture** to return. Mask painting shortcuts switch back to texture view
+automatically.
 
 The manifest records this as `frame_patches: { "N": { "op": { ...op } } }`.
 
@@ -193,7 +227,7 @@ object and the file goes back to its original bytes.
 
 Press **mask from colour** in the op buttons, then click any pixel on the
 canvas. The editor collects every pixel of that palette index in the current
-frame, converts the runs to rectangles, and inserts a new mask layer with that
+frame, encodes them as compact `bits`, and inserts a new mask layer with that
 colour as its fill. Escape cancels.
 
 The new layer is local to the frame if the frame was shared, so it does not
@@ -251,7 +285,8 @@ tab still checks only the textures emitted by `render()`.
 
 ## What you learned
 
-- The editor never writes: edits live in the tab until you download them.
+- Edits live in the tab until **save** writes the manifest file on disk (or
+  **download** exports a copy).
 - Undo, redo and per-op visibility are local.
 - Editing one op on a shared frame only copies that op; whole-list changes
   make the frame local.

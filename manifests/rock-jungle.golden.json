@@ -1,0 +1,102 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/rock-jungle.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 10,
+  "frames": 10
+ },
+ "textures": {
+  "jungle_01": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "7da94bb80cbe4490e0304ebc096018bf0a98a060aa6cf886650c2e10586989df"
+   ],
+   "sha256": "7da94bb80cbe4490e0304ebc096018bf0a98a060aa6cf886650c2e10586989df"
+  },
+  "jungle_02": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "16b24bd39456bed3b222c14351496f8772f66946d02d5c286a207ae65eba57c7"
+   ],
+   "sha256": "16b24bd39456bed3b222c14351496f8772f66946d02d5c286a207ae65eba57c7"
+  },
+  "jungle_03": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "feaf6912298974d67bbf9dcdb0876c1654fe34fad3d20aca833f06ea9b2838eb"
+   ],
+   "sha256": "feaf6912298974d67bbf9dcdb0876c1654fe34fad3d20aca833f06ea9b2838eb"
+  },
+  "jungle_04": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "4b391f7c8ccf66b3e1cbd812e2b2502e4469bc0c4f24e2e9010e2a5415b5beba"
+   ],
+   "sha256": "4b391f7c8ccf66b3e1cbd812e2b2502e4469bc0c4f24e2e9010e2a5415b5beba"
+  },
+  "jungle_05": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "b4aad2e39f27a47a425c75a7bb06cfda3797978981484a9ceabc5eb0cf52bd74"
+   ],
+   "sha256": "b4aad2e39f27a47a425c75a7bb06cfda3797978981484a9ceabc5eb0cf52bd74"
+  },
+  "jungle_06": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "935a203396f68d3b3311ce0e4eb7e9eb2cdf06d961d52a7f9d6d32450fa14e22"
+   ],
+   "sha256": "935a203396f68d3b3311ce0e4eb7e9eb2cdf06d961d52a7f9d6d32450fa14e22"
+  },
+  "jungle_07": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "9672d1aa4f89d4a363b15d1811529ffe9e01b5e26508bd10dbc340cb8dd0fb76"
+   ],
+   "sha256": "9672d1aa4f89d4a363b15d1811529ffe9e01b5e26508bd10dbc340cb8dd0fb76"
+  },
+  "jungle_08": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "662fd56c732afbe6405f7fa0b14c89a2ae12a7e9997b4fc736c89b550cc9e0d4"
+   ],
+   "sha256": "662fd56c732afbe6405f7fa0b14c89a2ae12a7e9997b4fc736c89b550cc9e0d4"
+  },
+  "jungle_09": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "691edb1215b6d3928241a0ec6df8337877241bb81c2f491cd2a71bed2056b83a"
+   ],
+   "sha256": "691edb1215b6d3928241a0ec6df8337877241bb81c2f491cd2a71bed2056b83a"
+  },
+  "jungle_10": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "ade16e7f3d7b074fcf61d0cc21efc97ae51944c46bb522422dd426fe859bf080"
+   ],
+   "sha256": "ade16e7f3d7b074fcf61d0cc21efc97ae51944c46bb522422dd426fe859bf080"
+  }
+ }
+}

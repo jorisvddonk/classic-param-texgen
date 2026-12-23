@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import array
 import math
 
 from .field import Field, clamp, luma, mix, rnd
@@ -66,36 +67,74 @@ def grain(field: Field, spec: Grain, seed: int) -> None:
                 field.add(x, y, n)
 
 
-def alpha(indices: bytearray, spec: Alpha, width: int) -> None:
+def alpha(indices: bytearray, spec: Alpha, width: int,
+          mask: list[float] | None = None) -> None:
     for x0, y0, x1, y1 in spec.rects:
         for y in range(y0, y1):
             base = y * width
             for x in range(x0, x1):
                 indices[base + x] = spec.index
+    if mask is not None:
+        for index, value in enumerate(mask):
+            on = value > 0.5
+            if spec.mask_invert:
+                on = not on
+            if on:
+                indices[index] = spec.index
 
 
-def blur(field: Field, spec: Blur) -> None:
+def blur(field: Field, spec: Blur,
+         mask: list[float] | None = None) -> None:
     radius = max(0, spec.radius)
     if radius == 0:
         return
+    # Mirror JS Float32Array mask storage so Python and TypeScript produce
+    # identical bytes.
+    weights = (None if mask is None
+               else array.array("f", mask).tolist())
     for _ in range(max(1, spec.passes)):
         source = [list(px) for px in field.rgb]
+        source_weights = (
+            None if weights is None
+            else [max(0.0, min(1.0, float(value))) for value in weights])
+        next_weights = None if source_weights is None else [0.0] * len(weights)
         w, h = field.width, field.height
         for y in range(h):
             for x in range(w):
                 sums = [0, 0, 0]
+                weight_sum = 0.0
                 count = 0
                 for oy in range(-radius, radius + 1):
                     yy = min(h - 1, max(0, y + oy))
                     for ox in range(-radius, radius + 1):
                         xx = min(w - 1, max(0, x + ox))
-                        px = source[yy * w + xx]
+                        at = yy * w + xx
+                        px = source[at]
                         sums[0] += px[0]
                         sums[1] += px[1]
                         sums[2] += px[2]
+                        if source_weights is not None:
+                            weight_sum += source_weights[at]
                         count += 1
-                field.rgb[y * w + x] = [sums[0] // count, sums[1] // count,
-                                        sums[2] // count]
+                blurred = [sums[0] // count, sums[1] // count,
+                           sums[2] // count]
+                index = y * w + x
+                if source_weights is None:
+                    field.rgb[index] = blurred
+                    continue
+                weight = weight_sum / count
+                next_weights[index] = weight
+                own = source[index]
+                if weight <= 0:
+                    field.rgb[index] = own
+                elif weight >= 1:
+                    field.rgb[index] = blurred
+                else:
+                    field.rgb[index] = [
+                        clamp(own[c] + (blurred[c] - own[c]) * weight)
+                        for c in range(3)]
+        weights = (None if next_weights is None
+                   else array.array("f", next_weights).tolist())
 
 
 def sharpen(field: Field, spec: Sharpen) -> None:
@@ -413,6 +452,174 @@ def shots(field: Field, spec: Shots) -> None:
             field.line(cx, cy, int(cx + math.cos(a) * length),
                        int(cy + math.sin(a) * length),
                        mix(spec.colour, spec.rim, edge))
+
+
+def impact(field: Field, spec: Impact) -> None:
+    """Stamp wall damage clusters.
+
+    Each stamp combines a soft irregular scorch/grime halo, an organic dark
+    crater core, a broken chipped rim, radial splatter streaks and droplets,
+    dispersed pitting and fine radial cracks.  Positions/dimensions are fully
+    deterministic; wrap=True stamps across edges so textures tile cleanly.
+    """
+    import math
+    from .fills import _fbm
+
+    w, h = field.width, field.height
+
+    def smoothstep(edge0: float, edge1: float, x: float) -> float:
+        t = (x - edge0) / max(1e-9, edge1 - edge0)
+        t = max(0.0, min(1.0, t))
+        return t * t * (3.0 - 2.0 * t)
+
+    def wrap_delta(v: float, n: int) -> float:
+        if not spec.wrap:
+            return v
+        if v > n * 0.5:
+            v -= n
+        elif v < -n * 0.5:
+            v += n
+        return v
+
+    for i in range(max(0, spec.count)):
+        cx = int(rnd(spec.seed, i * 29 + 1) * w)
+        cy = int(rnd(spec.seed, i * 29 + 2) * h)
+        radius = max(2.0, spec.size * (0.65 + 0.65 * rnd(spec.seed, i * 29 + 3)))
+        ang = math.radians(spec.angle) + (rnd(spec.seed, i * 29 + 4) - 0.5) * 0.5
+        ca, sa = math.cos(ang), math.sin(ang)
+        elong = 1.0 + 0.55 * rnd(spec.seed, i * 29 + 5)
+        reach = int(math.ceil(radius * max(1.5, spec.spread) * 1.35)) + 2
+
+        nrays = max(0, int(math.floor(0.5 + spec.splat * 6)))
+        rays = []
+        for k in range(nrays):
+            ra = rnd(spec.seed + i * 97, k * 7 + 1) * math.pi * 2
+            ln = radius * (1.0 + rnd(spec.seed + i * 97, k * 7 + 2)
+                           * spec.spread * 0.55)
+            wd = 0.8 + rnd(spec.seed + i * 97, k * 7 + 3) * 1.7
+            rays.append((math.cos(ra), math.sin(ra), ln, wd))
+
+        ncracks = max(0, int(math.floor(0.5 + spec.cracks * 4)))
+        cracks = []
+        for k in range(ncracks):
+            ra = rnd(spec.seed + i * 101, k * 7 + 1) * math.pi * 2
+            ln = radius * (1.0 + rnd(spec.seed + i * 101, k * 7 + 2) * 1.0)
+            wd = 0.45 + rnd(spec.seed + i * 101, k * 7 + 3) * 0.45
+            cracks.append((math.cos(ra), math.sin(ra), ln, wd))
+
+        npits = max(0, int(math.floor(0.5 + spec.pits * 9)))
+        pits = []
+        for k in range(npits):
+            pa = rnd(spec.seed + i * 103, k * 7 + 1) * math.pi * 2
+            pd = radius * (0.3 + math.sqrt(rnd(spec.seed + i * 103, k * 7 + 2))
+                           * spec.spread * 0.65)
+            pr = 0.5 + rnd(spec.seed + i * 103, k * 7 + 3) * 0.9
+            pdark = 0.45 + rnd(spec.seed + i * 103, k * 7 + 4) * 0.45
+            pits.append((cx + math.cos(pa) * pd, cy + math.sin(pa) * pd, pr, pdark))
+
+        ndrops = max(0, int(math.floor(0.5 + spec.splat * 9)))
+        drops = []
+        for k in range(ndrops):
+            da = rnd(spec.seed + i * 107, k * 7 + 1) * math.pi * 2
+            dd = radius * (0.9 + math.sqrt(rnd(spec.seed + i * 107, k * 7 + 2))
+                           * spec.spread * 0.9)
+            dr = 0.4 + rnd(spec.seed + i * 107, k * 7 + 3) * 0.95
+            drops.append((cx + math.cos(da) * dd, cy + math.sin(da) * dd, dr))
+
+        core_seed = spec.seed + i * 151
+        halo_seed = spec.seed + i * 157
+        for oy in range(-reach, reach + 1):
+            yy = cy + oy
+            if spec.wrap:
+                py = yy % h
+            elif yy < 0 or yy >= h:
+                continue
+            else:
+                py = yy
+            dy0 = float(oy)
+            for ox in range(-reach, reach + 1):
+                xx = cx + ox
+                if spec.wrap:
+                    px_ = xx % w
+                elif xx < 0 or xx >= w:
+                    continue
+                else:
+                    px_ = xx
+                dx0 = float(ox)
+                # elliptical warp around the chosen direction
+                rotu = (dx0 * ca + dy0 * sa) / elong
+                rotv = -dx0 * sa + dy0 * ca
+                r = math.hypot(rotu, rotv) / radius
+                if r > max(1.5, spec.spread) * 1.3:
+                    continue
+                n_halo = _fbm(halo_seed, rotu, rotv, max(2.0, radius * 0.85), 3, 0.55)
+                n_core = _fbm(core_seed, rotu, rotv, max(1.6, radius * 0.48), 3, 0.55)
+                n_det = _fbm(core_seed + 19, dx0, dy0, max(1.6, radius * 0.3), 2, 0.5)
+                idx = py * w + px_
+                base = field.rgb[idx]
+                pr0, pg0, pb0 = base[0], base[1], base[2]
+
+                def mix_to(target, f):
+                    nonlocal pr0, pg0, pb0
+                    f = max(0.0, min(1.0, f))
+                    pr0 += (target[0] - pr0) * f
+                    pg0 += (target[1] - pg0) * f
+                    pb0 += (target[2] - pb0) * f
+
+                if spec.scorch > 0.0:
+                    hd = r / max(0.5, spec.spread) + (n_halo - 0.5) * 0.55
+                    if hd < 1.0:
+                        fh = ((1.0 - hd) ** 1.55) * spec.scorch * (0.5 + 0.7 * n_det)
+                        mix_to(spec.dirt, min(0.74, fh))
+
+                if spec.splat > 0.0:
+                    for rx, ry, ln, wd in rays:
+                        along = dx0 * rx + dy0 * ry
+                        if 0.45 * radius <= along <= ln:
+                            wob = (n_det - 0.5) * 1.2 * min(1.0, along / radius)
+                            perp = abs(-dx0 * ry + dy0 * rx + wob)
+                            half = wd * (0.25 + 0.75 * (1.0 - along / ln)) * (0.65 + 0.6 * n_det)
+                            if perp < half:
+                                mix_to(spec.colour, min(0.72, spec.splat * (0.25 + 0.45 * (1.0 - along / ln))))
+                    for dcx, dcy, dr in drops:
+                        ddx = wrap_delta(xx - dcx, w)
+                        ddy = wrap_delta(yy - dcy, h)
+                        dd = math.hypot(ddx, ddy)
+                        if dd < dr:
+                            mix_to(spec.colour, 0.12 + 0.6 * (1.0 - dd / dr))
+
+                if spec.pits > 0.0:
+                    for pcx, pcy, pr, pdark in pits:
+                        ddx = wrap_delta(xx - pcx, w)
+                        ddy = wrap_delta(yy - pcy, h)
+                        dd = math.hypot(ddx, ddy)
+                        if dd < pr:
+                            mix_to(spec.colour if n_det > 0.45 else spec.dirt,
+                                   min(0.68, (1.0 - dd / pr) * pdark * (0.55 + 0.5 * n_det)))
+
+                core_d = r + (n_core - 0.5) * 0.75
+                if spec.core > 0.0 and core_d < 0.66:
+                    fc = (1.0 - smoothstep(0.15, 0.66, core_d)) * spec.core
+                    mix_to(spec.colour, min(0.93, fc * (0.82 + 0.3 * n_core)))
+                if spec.chipped > 0.0:
+                    ring = abs(core_d - 0.63)
+                    if ring < 0.28:
+                        fr = ((1.0 - smoothstep(0.0, 0.28, ring))
+                              * spec.chipped * smoothstep(0.22, 0.62, n_det))
+                        if fr > 0.01:
+                            mix_to(spec.rim, min(0.78, fr * 0.92))
+
+                if spec.cracks > 0.0:
+                    for rx, ry, ln, wd in cracks:
+                        along = dx0 * rx + dy0 * ry
+                        if 0.42 * radius < along < ln:
+                            wobble = (n_halo - 0.5) * 2.5 * min(1.0, along / radius)
+                            perp = abs(-dx0 * ry + dy0 * rx + wobble)
+                            half = wd * (1.0 - 0.78 * along / ln)
+                            if perp < half:
+                                mix_to(spec.colour, min(0.48, 0.5 * (1.0 - 0.65 * along / ln)))
+
+                field.rgb[idx] = [clamp(pr0), clamp(pg0), clamp(pb0)]
 
 
 def scratches(field: Field, spec: Scratches) -> None:

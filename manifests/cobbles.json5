@@ -1,0 +1,90 @@
+// Packed cobblestone fills on the generated rock palette: weighted stones,
+// dark mortar seams, domain-warped cell boundaries and the colour/colour2
+// fallback palette.
+{
+  "version": 1,
+  "name": "cobbles",
+  "canvas": { "width": 64, "height": 64 },
+  "palette": { "file": "grey-palette.256", "bits": 6 },
+  "textures": {
+    "grey_cobble": {
+      "frames": 1,
+      "seed": "cobbles-grey",
+      "ops": [
+        { "paint": {
+            "shape": { "kind": "whole" },
+            "fill": {
+              "kind": "cobbles",
+              "colours": [[105, 105, 105], [121, 121, 121],
+                          [137, 137, 137], [89, 89, 89]],
+              "colour3": [32, 32, 34],
+              "cells": 9, "contrast": 1.8, "warp": 0.5
+            } } },
+        { "grain": { "amount": 0.03, "seed": 4101 } },
+        { "tile": { "blend": 8 } }
+      ]
+    },
+    "scoria_cobble": {
+      "frames": 1,
+      "seed": "cobbles-scoria",
+      "ops": [
+        { "paint": {
+            "shape": { "kind": "whole" },
+            "fill": {
+              "kind": "cobbles",
+              "colours": [
+                { "colour": [120, 16, 10], "weight": 5 },
+                { "colour": [145, 26, 16], "weight": 3 },
+                { "colour": [100, 10, 6], "weight": 3 },
+                { "colour": [105, 105, 105], "weight": 2 },
+                { "colour": [80, 80, 84], "weight": 2 }
+              ],
+              "colour3": [36, 6, 4],
+              "cells": 9, "contrast": 1.8, "warp": 0.52
+            } } },
+        { "grain": { "amount": 0.035, "seed": 4102 } },
+        { "oxide": { "amount": 0.06, "colour": [150, 74, 34],
+                     "scale": 8, "seed": 4103 } },
+        { "tile": { "blend": 8 } }
+      ]
+    },
+    "moss_cobble": {
+      "frames": 1,
+      "seed": "cobbles-moss",
+      "ops": [
+        { "paint": {
+            "shape": { "kind": "whole" },
+            "fill": {
+              "kind": "cobbles",
+              "colours": [
+                { "colour": [36, 76, 24], "weight": 4 },
+                { "colour": [52, 96, 34], "weight": 4 },
+                { "colour": [24, 58, 14], "weight": 2 },
+                { "colour": [68, 114, 42], "weight": 2 },
+                { "colour": [16, 24, 14], "weight": 1 }
+              ],
+              "colour3": [12, 24, 8],
+              "cells": 10, "contrast": 1.7, "warp": 0.6
+            } } },
+        { "grain": { "amount": 0.03, "seed": 4104 } }
+      ]
+    },
+    "fallback_cobble": {
+      "frames": 1,
+      "seed": "cobbles-fallback",
+      "ops": [
+        { "paint": {
+            "shape": { "kind": "whole" },
+            "fill": {
+              "kind": "cobbles",
+              "colour": [132, 128, 120],
+              "colour2": [168, 162, 150],
+              "colour3": [28, 26, 22],
+              "cells": 7, "scale": 1.2, "contrast": 1.4,
+              "warp": 0.35, "offset_x": 3, "offset_y": 2
+            } } },
+        { "tile": { "blend": 8 } }
+      ]
+    }
+  }
+}

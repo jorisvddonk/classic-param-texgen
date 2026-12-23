@@ -5,6 +5,7 @@ import { buildMaterialIdeas, buildNaturalIdeas, buildMechIdeas, buildSurfaceIdea
 import { buildRockIdeas } from "./rock";
 import { buildCompositeIdeas } from "./composite";
 import { buildEffectIdeas } from "./effects";
+import { buildPulseWaveIdeas } from "./pulsewave";
 import { buildLQIdeas, buildLQMetalIdeas, buildLQTechIdeas,
          buildLQImprovedConcIdeas, buildLQImprovedMetalIdeas,
          buildLQImprovedTechIdeas } from "./lq";
@@ -20,7 +21,8 @@ function buildIdeas() {
           ...buildLQTechIdeas(2030), ...buildLQImprovedConcIdeas(2040),
           ...buildLQImprovedMetalIdeas(2050),
           ...buildEffectIdeas(2060),
-          ...buildLQImprovedTechIdeas(2100)];
+          ...buildLQImprovedTechIdeas(2100),
+          ...buildPulseWaveIdeas(2110)];
 }
 
 export const IDEAS = buildIdeas();

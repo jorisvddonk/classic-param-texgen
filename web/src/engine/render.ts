@@ -1,10 +1,10 @@
 // Manifest -> frames, ported 1:1 from src/texgen/render.py.
 
 import { ColourTable, Field, bevel, bbox, blurEffect, contrast, dither,
-         duotone, edges, emboss, glow, grain, guideLines, paintBorder,
+         dilate, duotone, edges, emboss, glow, grain, guideLines, paintBorder,
          paintFill, paintTrim, seedOf, sharpen, shapeMask, tint,
          vignette, warpEffect, reliefEffect, striateEffect, softenEffect, sourceEffect, cracksEffect, veinsEffect,
-         erodeEffect, oxideEffect, speckleEffect, facetEffect, shotsEffect,
+         erodeEffect, oxideEffect, speckleEffect, facetEffect, shotsEffect, impactEffect,
          scratchesEffect, stainsEffect, tileEffect, isTransparent,
          paletteShiftIndices, paletteRampEffect, rivetsEffect,
          greebleEffect, explosionEffect, sparkEffect } from "./core";
@@ -72,6 +72,73 @@ function transparencyMask(layer: Field, spec: Transparent,
   return out;
 }
 
+function paintFootprint(mask: Uint8Array, paint: any,
+                        width: number, height: number): Uint8Array {
+  let touched = mask;
+  const border = paint.border;
+  if (border) {
+    const borderWidth = Math.max(0, border.width ?? 2);
+    if (borderWidth > 0 && (border.style ?? "raised") !== "none") {
+      const outer = dilate(mask, width, height, borderWidth);
+      if (border.clip) {
+        const [cx0, cy0, cx1, cy1] = border.clip;
+        for (let y = 0; y < height; y++) {
+          const base = y * width;
+          for (let x = 0; x < width; x++) {
+            if (outer[base + x]
+                && !(x >= cx0 && x < cx1 && y >= cy0 && y < cy1)) {
+              outer[base + x] = 0;
+            }
+          }
+        }
+      }
+      const union = new Uint8Array(mask.length);
+      for (let i = 0; i < union.length; i++) {
+        union[i] = touched[i] || outer[i] ? 1 : 0;
+      }
+      touched = union;
+    }
+  }
+  let maxOut = 0;
+  for (const trim of paint.trim ?? []) {
+    if ((trim.side ?? "in") === "out") {
+      maxOut = Math.max(maxOut, Math.max(0, Math.trunc(trim.size ?? 2)));
+    }
+  }
+  if (maxOut > 0) {
+    const outer = dilate(mask, width, height, maxOut);
+    const union = new Uint8Array(mask.length);
+    for (let i = 0; i < union.length; i++) {
+      union[i] = touched[i] || outer[i] ? 1 : 0;
+    }
+    touched = union;
+  }
+  return touched;
+}
+
+function resolveNamedMask(name: string, currentMasks: Map<string, Float32Array>,
+                          manifest: Manifest, width: number, height: number,
+                          previousMask: Uint8Array | null = null): Float32Array {
+  if (name === "@previous") {
+    if (!previousMask)
+      throw new Error("no previous paint shape for mask '@previous'");
+    const ref = new Float32Array(previousMask.length);
+    for (let i = 0; i < previousMask.length; i++) {
+      ref[i] = previousMask[i] ? 1 : 0;
+    }
+    return ref;
+  }
+  let ref = currentMasks.get(name);
+  if (!ref && manifest.masks?.[name]) {
+    const bits = shapeMask(width, height, { kind: "mask", ref: name }, manifest);
+    ref = new Float32Array(bits.length);
+    for (let i = 0; i < bits.length; i++) ref[i] = bits[i] ? 1 : 0;
+    currentMasks.set(name, ref);
+  }
+  if (!ref) throw new Error(`unknown mask ${JSON.stringify(name)}`);
+  return ref;
+}
+
 function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
                    frame: number,
                    tileCuts: Map<number, [number, number]> = new Map(),
@@ -82,8 +149,11 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
   const seed = seedOf(texture.seed ?? texture.name);
   const field = new Field(width, height);
   const currentMasks = new Map<string, Float32Array>();
+  let lastPaintMask: Uint8Array | null = null;
   let alphaRects: Rect[] | null = null;
   let alphaIndex: number | null = texture.alpha_index ?? null;
+  let alphaMask: Float32Array | null = null;
+  let alphaMaskInvert = false;
   const paletteSpecs: any[] = [];
   const rampSpecs: any[] = [];
 
@@ -93,24 +163,33 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
     const op = ops[opIndex];
     if ("paint" in op) {
       const paint = op.paint;
-      let mask = shapeMask(width, height, paint.shape);
+      let mask = shapeMask(width, height, paint.shape, manifest);
       let box: Rect | null = null;
       if (paint.clip) {
-        const clip = shapeMask(width, height, paint.clip);
+        const clip = shapeMask(width, height, paint.clip, manifest);
         const combined = new Uint8Array(mask.length);
         for (let i = 0; i < mask.length; i++) combined[i] = mask[i] && clip[i] ? 1 : 0;
         mask = combined;
         box = bbox(clip, width, height);
       }
       if (paint.mask) {
-        const ref = currentMasks.get(paint.mask);
-        if (!ref) throw new Error(`unknown mask ${JSON.stringify(paint.mask)}`);
+        const ref = resolveNamedMask(paint.mask, currentMasks, manifest,
+                                     width, height, lastPaintMask);
         for (let i = 0; i < mask.length; i++) {
           if (!mask[i]) continue;
           let on = ref[i] > 0.5;
           if (paint.mask_invert) on = !on;
           if (!on) mask[i] = 0;
         }
+      }
+      const footprint = paintFootprint(mask, paint, width, height);
+      lastPaintMask = footprint;
+      if (op.name) {
+        const weights = new Float32Array(footprint.length);
+        for (let i = 0; i < footprint.length; i++) {
+          weights[i] = footprint[i] ? 1 : 0;
+        }
+        currentMasks.set(op.name, weights);
       }
       if (!box) box = bbox(mask, width, height);
       if (box[2] <= box[0]) continue;
@@ -170,7 +249,16 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
     } else if ("grain" in op) {
       grain(field, op.grain.amount ?? 0, op.grain.clean_above ?? 232, seed);
     } else if ("blur" in op) {
-      blurEffect(field, op.blur.radius ?? 1, op.blur.passes ?? 1);
+      let weights: Float32Array | null = null;
+      if (op.blur.mask) {
+        const ref = resolveNamedMask(op.blur.mask, currentMasks, manifest,
+                                     width, height, lastPaintMask);
+        weights = prepareMask(ref, width, height, op.blur.grow ?? 0,
+                              op.blur.feather ?? 0,
+                              op.blur.infill ?? 1,
+                              op.blur.outfill ?? 0);
+      }
+      blurEffect(field, op.blur.radius ?? 1, op.blur.passes ?? 1, weights);
     } else if ("sharpen" in op) {
       sharpen(field, op.sharpen.amount ?? 0.6);
     } else if ("tint" in op) {
@@ -191,8 +279,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
     } else if ("glow" in op) {
       let weights: Float32Array | null = null;
       if (op.glow.mask) {
-        const ref = currentMasks.get(op.glow.mask);
-        if (!ref) throw new Error(`unknown mask ${JSON.stringify(op.glow.mask)}`);
+        const ref = resolveNamedMask(op.glow.mask, currentMasks, manifest,
+                                     width, height, lastPaintMask);
         weights = prepareMask(ref, width, height, op.glow.grow ?? 0,
                               op.glow.feather ?? 0,
                               op.glow.infill ?? 1,
@@ -240,6 +328,16 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       shotsEffect(field, op.shots.count ?? 6, op.shots.size ?? 5,
                   op.shots.colour ?? [6, 4, 3],
                   op.shots.rim ?? [220, 210, 190], op.shots.seed ?? 0);
+    } else if ("impact" in op) {
+      impactEffect(field, op.impact.count ?? 3, op.impact.size ?? 8,
+                   op.impact.colour ?? [10, 8, 7],
+                   op.impact.rim ?? [205, 195, 175],
+                   op.impact.dirt ?? [42, 34, 28],
+                   op.impact.scorch ?? 0.55, op.impact.core ?? 0.85,
+                   op.impact.splat ?? 0.5, op.impact.pits ?? 0.35,
+                   op.impact.cracks ?? 0.3, op.impact.chipped ?? 0.55,
+                   op.impact.spread ?? 2.2, op.impact.angle ?? 0,
+                   op.impact.wrap ?? true, op.impact.seed ?? 0);
     } else if ("scratches" in op) {
       scratchesEffect(field, op.scratches.count ?? 12,
                       op.scratches.length ?? 16,
@@ -274,6 +372,13 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
     } else if ("alpha" in op) {
       alphaRects = op.alpha.rects ?? [];
       alphaIndex = op.alpha.index ?? 255;
+      alphaMaskInvert = !!op.alpha.mask_invert;
+      if (op.alpha.mask) {
+        alphaMask = resolveNamedMask(op.alpha.mask, currentMasks, manifest,
+                                     width, height, lastPaintMask);
+      } else {
+        alphaMask = null;
+      }
     }
   }
 
@@ -294,6 +399,14 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
     paletteShiftIndices(indices, spec, frame, width, height);
   }
   if (alphaRects) paintAlpha(indices, alphaRects, alphaIndex ?? 255, width);
+  if (alphaMask) {
+    const key = alphaIndex ?? 255;
+    for (let i = 0; i < indices.length; i++) {
+      let on = alphaMask[i] > 0.5;
+      if (alphaMaskInvert) on = !on;
+      if (on) indices[i] = key;
+    }
+  }
   if (hasFxAlpha) {
     const key = alphaIndex ?? 255;
     for (let i = 0; i < indices.length; i++) {

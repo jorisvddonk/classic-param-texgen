@@ -17,6 +17,8 @@ const AUTO_KEYS = [
   "vignette", "glow", "emboss", "edges", "dither", "opacity", "passes",
   "levels", "threshold", "octaves", "roughness", "warp", "terms", "freq_x",
   "freq_y", "phase", "offset_x", "offset_y", "seed", "cells", "start",
+  "jitter", "seam", "joint", "crack", "accent", "facet",
+  "dirt", "scorch", "core", "splat", "pits", "cracks", "chipped", "spread", "wrap",
   "length", "step", "mode", "transparent", "ranges", "luma", "tolerance",
   "as", "sample", "mask", "mask_invert", "grow", "feather",
   "infill", "outfill", "falloff",
@@ -43,7 +45,7 @@ const AUTO_FILLS = [
   "metal", "rust", "sand", "marble", "water", "damage", "paletteBands",
   "colorPulse", "mosaicShift", "hatchFlow", "dotWave", "paletteNoise",
   "panels", "vent", "pipes", "grate", "hexPlate", "concrete", "steel",
-  "brushedMetal",
+  "brushedMetal", "pulseWave", "cobbles", "masonry", "rockFace",
 ];
 
 const AUTO_CONTENT = [
@@ -65,7 +67,7 @@ const AUTO_OPS = [
   "paint", "bevel", "lines", "grain", "alpha", "blur", "soften", "sharpen", "tint",
   "duotone", "contrast", "emboss", "edges", "dither", "vignette", "glow",
   "warp", "relief", "striate", "source", "reference", "cracks", "veins", "erode", "oxide", "speckle", "facet",
-  "shots", "scratches", "stains", "tile", "paletteShift", "rivets",
+  "shots", "impact", "scratches", "stains", "tile", "paletteShift", "rivets",
   "greeble", "explosion", "spark",
 ];
 
@@ -79,6 +81,7 @@ const AUTO_VALUES: Record<string, string[]> = {
   style: AUTO_STYLES,
   side: ["in", "out"],
   mode: ["cycle", "pingpong"],
+  scan: ["linear", "quadrant"],
   sample: ["live", "first"],
   ease: ["linear", "sine", "quad", "cubic", "step"],
   direction: ["up", "down", "left", "right"],
@@ -90,8 +93,10 @@ const KEY_POOLS: Record<string, string[]> = {
   shape: ["kind", "rect", "corner", "radius", "points", "rects", "inset",
           "sides", "teeth", "depth", "thickness", "spacing", "waves",
           "amplitude", "angle", "power", "direction"],
-  fill: ["kind", "colour", "colour2", "stops", "brushed", "scale", "speed",
-         "cells", "angle", "contrast", "seed"],
+  fill: ["kind", "colour", "colour2", "colour3", "colours", "stops",
+         "brushed", "scale", "speed", "cells", "angle", "contrast",
+         "roughness", "octaves", "warp", "seed", "waves", "peak", "scan",
+         "levels", "jitter", "seam", "joint", "crack", "accent", "facet"],
   content: ["kind", "ink", "ink2", "lines", "speed", "scale", "rows", "decay",
             "darken"],
   border: ["width", "style", "colour", "highlight", "shadow", "clip"],
@@ -101,12 +106,16 @@ const KEY_POOLS: Record<string, string[]> = {
   transparent: ["colours", "ranges", "luma", "tolerance", "as", "sample"],
   glow: ["radius", "amount", "colour", "mask", "infill", "outfill",
          "grow", "feather", "threshold", "falloff"],
+  blur: ["radius", "passes", "mask", "infill", "outfill", "grow", "feather"],
+  alpha: ["index", "rects", "mask", "mask_invert"],
+  impact: ["count", "size", "colour", "rim", "dirt", "scorch", "core",
+           "splat", "pits", "cracks", "chipped", "spread", "angle", "wrap", "seed"],
   explosion: ["kind", "colours", "radius", "seed", "particles", "debris",
               "cooling", "scale", "thickness", "fade", "curve"],
   spark: ["colours", "rays", "radius", "core", "style", "seed"],
   texture: ["frames", "seed", "width", "height", "alpha_index", "guides", "ops",
             "frame_ops", "frame_patches"],
-  manifest: ["version", "name", "canvas", "palette", "textures"],
+  manifest: ["version", "name", "canvas", "palette", "masks", "textures"],
 };
 
 function poolForContext(context: string): string[] {

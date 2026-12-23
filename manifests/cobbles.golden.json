@@ -1,0 +1,48 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/cobbles.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 4,
+  "frames": 4
+ },
+ "textures": {
+  "grey_cobble": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "a27abe043e9992d9f6f8e9befb6e1c603268e023ffdb02f0a7cb4ad507eec727"
+   ],
+   "sha256": "a27abe043e9992d9f6f8e9befb6e1c603268e023ffdb02f0a7cb4ad507eec727"
+  },
+  "scoria_cobble": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "590fb948744fc0674dd351d8ce6498c6f930f9540e3c4aad8a99cc4fa4facfb5"
+   ],
+   "sha256": "590fb948744fc0674dd351d8ce6498c6f930f9540e3c4aad8a99cc4fa4facfb5"
+  },
+  "moss_cobble": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "30ac35c8ff946c8201ab3634bfaf0c1e6b9b4bd3fcb39d4b3c5f3c4bb5af183d"
+   ],
+   "sha256": "30ac35c8ff946c8201ab3634bfaf0c1e6b9b4bd3fcb39d4b3c5f3c4bb5af183d"
+  },
+  "fallback_cobble": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "7f8d94edffb6b05b9d6ac30ce994ba5afc28732a0a060b03d385020ea1895fac"
+   ],
+   "sha256": "7f8d94edffb6b05b9d6ac30ce994ba5afc28732a0a060b03d385020ea1895fac"
+  }
+ }
+}

@@ -1,22 +1,27 @@
 <script>
   import { onMount, onDestroy } from "svelte";
   import OpEditor from "./OpEditor.svelte";
+  import ValueField from "./ValueField.svelte";
   import NumberField from "./NumberField.svelte";
   import TextureCanvas from "./TextureCanvas.svelte";
+  import MaskCanvas from "./MaskCanvas.svelte";
   import Thumb from "./Thumb.svelte";
   import TweenEditor from "./TweenEditor.svelte";
   import { css, nearest } from "./fields.js";
   import { parseManifest, tableFromBytes, renderAll, renderTexture,
-         sha256 } from "./engine/index";
-  import { maskToRects, rectsToMask, stamp as stampMask, line as lineMask } from "./mask";
+         sha256, shapeMask, encodeMaskBits } from "./engine/index";
+  import { stamp as stampMask, line as lineMask } from "./mask";
   import { setValue as editSet, insertValue as editInsert,
            deleteValue as editDelete, moveValue as editMove,
            insertKey as editInsertKey, deleteKey as editDeleteKey,
            renameKey as editRename, parse as parseJSON5 } from "./json5edit";
 
   let manifestText = "";
-  let originalText = "";      // what was loaded; reload restores this
+  let originalText = "";      // last loaded/saved text; revert restores this
   let dirty = false;
+  let saving = false;
+  let savedTextureJson = new Map(); // baseline per-texture signatures
+  let modifiedTextures = new Set(); // texture names with unsaved changes
   let manifest = null;        // engine Manifest (plain data)
   let table = null;           // ColourTable
   let rendered = {};          // name -> engine Rendered
@@ -25,6 +30,10 @@
   let renderMs = 0;
 
   let selected = null;
+  let selectedMask = null;     // top-level reusable mask selected in sidebar
+  let galleryTab = "textures"; // textures | masks
+  let maskSort = "usage";      // name | usage | usageAsc
+  let maskUsageCounts = new Map();
   let frame = 0;
   let zoom = 8;
   let playing = false;
@@ -42,25 +51,31 @@
   let golden = null;
   let verifyResult = null;
   let verifying = false;
-  let past = [];             // text snapshots, newest last
-  let future = [];
+  let past = [];             // undo entries {text, label, at}, newest last
+  let future = [];           // redo entries, next redo at the end
   let canUndo = false;
   let canRedo = false;
+  let lastEditKey = null;    // coalesce rapid edits to the same field
+  let lastEditAt = 0;
+  let editSharedOps = false; // edit shared ops instead of auto-patching frame
   let toast = null;          // {message, undo}
   let toastTimer = null;
   let newOpKind = "paint";
   let multi = [];             // selected op indices
   let overlayMode = "show";   // show | border | hide (persisted)
+  let sidebarWidth = 220;     // gallery width in px (persisted)
+  let resizingSidebar = false;
   let clipboardOps = [];
   let hovered = null;
 
   // mask painting
   let paintMode = false;
+  let viewMask = null;         // null = texture view, string = mask black/white
   let brush = 3;
-  let eraser = false;
   let paintBits = null;
   let paintCanvas = null;
   let painting = false;
+  let strokeErase = false;    // right-button/alt stroke is an erase stroke
   let pickColour = false;     // click a pixel to build a mask from its colour
   let lastPaint = null;
   let query = "";
@@ -73,6 +88,7 @@
 
   let drag = null;
   let previewRect = null;
+  let previewPoints = null;   // live polygon points while dragging a vertex
 
   const api = async (path, options) => {
     const res = await fetch(path, options);
@@ -95,13 +111,38 @@
              goldenURL: "data/golden.json" };
   }
 
+  function textureFromHash() {
+    const raw = location.hash.replace(/^#/, "");
+    if (!raw) return "";
+    try { return decodeURIComponent(raw); } catch { return raw; }
+  }
+
+  function syncTextureHash(name) {
+    if (!name) return;
+    const next = "#" + encodeURIComponent(name);
+    if (location.hash !== next) {
+      history.replaceState(null, "", next);
+    }
+  }
+
   onMount(async () => {
+    const initialHash = textureFromHash();
     const saved = localStorage.getItem("texgen.overlay");
     if (saved === "show" || saved === "border" || saved === "hide") {
       overlayMode = saved;
     }
+    const savedWidth = Number(localStorage.getItem("texgen.sidebarWidth"));
+    if (Number.isFinite(savedWidth) && savedWidth >= 140 && savedWidth <= 640) {
+      sidebarWidth = savedWidth;
+    }
     try {
       await loadAll(false);
+      if (initialHash.startsWith("mask:")) {
+        const maskName = initialHash.slice(5);
+        if (manifest?.masks?.[maskName]) selectMask(maskName);
+      } else if (initialHash && manifest?.textures?.[initialHash]) {
+        select(initialHash);
+      }
       const meta = staticMode ? { goldenURL: "data/golden.json" } : { goldenURL: "/api/golden" };
       golden = await fetch(meta.goldenURL).then(r => (r.ok ? r.json() : null))
         .catch(() => null);
@@ -137,6 +178,7 @@
     future = [];
     canUndo = false;
     canRedo = false;
+    lastEditKey = null;
     if (meta.hash) {
       hash = meta.hash;
     } else {
@@ -145,11 +187,36 @@
     const bits = (meta.value?.palette?.bits) ?? 6;
     table = tableFromBytes(new Uint8Array(paletteBytes), bits);
     build(manifestText);
+    savedTextureJson = textureSignatures(manifest);
+    modifiedTextures = new Set();
     if (!keepSelection || !rendered[selected]) {
       selected = textures[0]?.name ?? null;
     }
     frame = Math.min(frame, (frameCount() - 1));
     selectedOp = 0;
+  }
+
+  function textureSignatures(parsed) {
+    const map = new Map();
+    for (const [name, tex] of Object.entries(parsed?.textures ?? {})) {
+      map.set(name, JSON.stringify(tex));
+    }
+    return map;
+  }
+
+  function updateModifiedTextures(parsed, changedNames) {
+    const next = new Set(modifiedTextures);
+    for (const name of changedNames) {
+      const tex = parsed.textures?.[name];
+      if (!tex) {
+        next.delete(name);
+        continue;
+      }
+      const base = savedTextureJson.get(name);
+      if (base !== undefined && JSON.stringify(tex) === base) next.delete(name);
+      else next.add(name);
+    }
+    modifiedTextures = next;
   }
 
   function textureList(parsed, renderedMap) {
@@ -172,12 +239,144 @@
     return renderTexture({ ...tex, name }, table, parsed);
   }
 
+  function textureReferences(texture) {
+    const refs = new Set();
+    const scanOps = (ops) => {
+      if (!Array.isArray(ops)) return;
+      for (const op of ops) {
+        if (op && typeof op === "object" && typeof op.reference === "string")
+          refs.add(op.reference);
+      }
+    };
+    scanOps(texture?.ops);
+    for (const ops of Object.values(texture?.frame_ops ?? {})) scanOps(ops);
+    for (const patch of Object.values(texture?.frame_patches ?? {}))
+      scanOps(Object.values(patch ?? {}));
+    return refs;
+  }
+
+  function dependentsMap(parsed) {
+    const map = new Map();
+    for (const [name, texture] of Object.entries(parsed.textures ?? {})) {
+      for (const ref of textureReferences(texture)) {
+        if (!map.has(ref)) map.set(ref, []);
+        map.get(ref).push(name);
+      }
+    }
+    return map;
+  }
+
   function renderEditorAll(parsed) {
     const out = renderAll(parsed, table);
     for (const [name, tex] of Object.entries(parsed.textures ?? {})) {
       if (!out[name]) out[name] = renderTexture({ ...tex, name }, table, parsed);
     }
     return out;
+  }
+
+  // Re-render only the textures whose definition changed, plus any texture
+  // that (transitively) references them. Everything else reuses its previous
+  // Rendered object, so gallery thumbnails stay untouched.
+  function renderEditorIncremental(parsed, previousManifest, previousRendered) {
+    const nextTextures = parsed.textures ?? {};
+    const oldTextures = previousManifest?.textures ?? {};
+    const dirty = new Set();
+    if (!previousManifest) {
+      for (const name of Object.keys(nextTextures)) dirty.add(name);
+    } else {
+      for (const [name, tex] of Object.entries(nextTextures)) {
+        const old = oldTextures[name];
+        if (!old || JSON.stringify(old) !== JSON.stringify(tex)) dirty.add(name);
+      }
+      for (const name of Object.keys(oldTextures)) {
+        if (!nextTextures[name]) dirty.add(name);
+      }
+    }
+    if (previousManifest) {
+      const oldMasks = previousManifest.masks ?? {};
+      const newMasks = parsed.masks ?? {};
+      if (JSON.stringify(oldMasks) !== JSON.stringify(newMasks)) {
+        const affected = new Set();
+        for (const [name, def] of Object.entries(newMasks)) {
+          if (JSON.stringify(def) !== JSON.stringify(oldMasks[name])) {
+            affected.add(name);
+          }
+        }
+        for (const name of Object.keys(oldMasks)) {
+          if (!newMasks[name]) affected.add(name);
+        }
+        // include masks that reference a changed mask
+        let grew = true;
+        while (grew) {
+          grew = false;
+          for (const [name, def] of Object.entries({ ...oldMasks, ...newMasks })) {
+            if (def?.ref && affected.has(def.ref) && !affected.has(name)) {
+              affected.add(name);
+              grew = true;
+            }
+          }
+        }
+        if (affected.size) {
+          const textureMaskRefs = (tex) => {
+            const refs = new Set();
+            const scanShape = (shape) => {
+              if (shape?.kind === "mask" && typeof shape.ref === "string") {
+                refs.add(shape.ref);
+              }
+            };
+            const scanOps = (ops) => {
+              for (const op of ops ?? []) {
+                if (!op || typeof op !== "object") continue;
+                if (op.paint) {
+                  scanShape(op.paint.shape);
+                  scanShape(op.paint.clip);
+                  if (op.paint.mask) refs.add(op.paint.mask);
+                }
+                if (op.blur?.mask) refs.add(op.blur.mask);
+                if (op.glow?.mask) refs.add(op.glow.mask);
+                if (op.alpha?.mask) refs.add(op.alpha.mask);
+              }
+            };
+            scanOps(tex.ops);
+            for (const ops of Object.values(tex.frame_ops ?? {})) scanOps(ops);
+            for (const patch of Object.values(tex.frame_patches ?? {}))
+              scanOps(Object.values(patch ?? {}));
+            return refs;
+          };
+          for (const [name, tex] of Object.entries(nextTextures)) {
+            for (const ref of textureMaskRefs(tex)) {
+              if (affected.has(ref)) { dirty.add(name); break; }
+            }
+          }
+        }
+      }
+      const oldDeps = dependentsMap(previousManifest);
+      const newDeps = dependentsMap(parsed);
+      const queue = [...dirty];
+      while (queue.length) {
+        const name = queue.pop();
+        for (const map of [oldDeps, newDeps]) {
+          for (const dependent of map.get(name) ?? []) {
+            if (!dirty.has(dependent)) {
+              dirty.add(dependent);
+              queue.push(dependent);
+            }
+          }
+        }
+      }
+    }
+    const out = {};
+    for (const name of Object.keys(nextTextures)) {
+      if (!dirty.has(name) && previousRendered?.[name]) {
+        out[name] = previousRendered[name];
+      }
+    }
+    for (const name of dirty) {
+      const tex = nextTextures[name];
+      if (!tex) continue;
+      out[name] = renderTexture({ ...tex, name }, table, parsed);
+    }
+    return { rendered: out, changed: dirty };
   }
 
   function build(text) {
@@ -214,14 +413,9 @@
       }
     };
     walk(copy);
-    past.push(manifestText);
-    future = [];
-    canUndo = true;
-    canRedo = false;
-    manifestText = JSON.stringify(copy, null, 2);
-    dirty = true;
-    build(manifestText);
-    showToast("seeds randomized");
+    snapshot("randomize seeds");
+    adoptLocal(JSON.stringify(copy, null, 2));
+    showToast("seeds randomized", true);
   }
 
   function frameCount() {
@@ -252,10 +446,13 @@
         ? multi.filter(i => i !== index)
         : [...multi, index].sort((a, b) => a - b);
       selectedOp = index;
-      return;
+    } else {
+      selectedOp = index;
+      multi = [index];
     }
-    selectedOp = index;
-    multi = [index];
+    if (editSharedOps && !frameLocal && isSelectedOpLocal) {
+      applyOpToShared();
+    }
   }
 
   function selectedIndices() {
@@ -278,15 +475,14 @@
       return;
     }
     error = "";
-    snapshot();
+    const entry = snapshot("rename texture");
     try {
       const text = editRename(manifestText, ["textures", selected], name);
       selected = name;
       adoptLocal(text);
       showToast(`renamed to ${name}`);
     } catch (e) {
-      past.pop();
-      canUndo = past.length > 0;
+      rollbackSnapshot(entry);
       error = String(e);
     }
   }
@@ -296,7 +492,7 @@
     // visible
     const op = {
       paint: {
-        shape: { kind: "mask", rects: [] },
+        shape: { kind: "mask", bits: "" },
         fill: { kind: "flat", colour: [8, 9, 10] },
       },
     };
@@ -315,17 +511,26 @@
   }
 
   function ensurePaintBits() {
+    if (selectedMask) {
+      if (!paintBits) {
+        const raw = shapeMask(paintWidth, paintHeight,
+                              { kind: "mask", ref: selectedMask }, manifest);
+        paintBits = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) paintBits[i] = raw[i] ? 1 : 0;
+      }
+      return paintBits;
+    }
     const shape = maskShape();
     if (!shape) return null;
     if (!paintBits) {
-      paintBits = rectsToMask(shape.rects ?? [], meta.width, meta.height);
+      paintBits = shapeMask(paintWidth, paintHeight, { ...shape, inset: 0 }, manifest);
     }
     return paintBits;
   }
 
   function drawPaintLayer() {
     if (!paintCanvas || !paintBits) return;
-    const w = meta.width, h = meta.height;
+    const w = paintWidth, h = paintHeight;
     paintCanvas.width = w;
     paintCanvas.height = h;
     const ctx = paintCanvas.getContext("2d");
@@ -341,18 +546,18 @@
   }
 
   function paintPoint(event) {
-    const shape = maskShape();
-    if (!shape) return;
+    if (!selectedMask && !maskShape()) return;
     const bits = ensurePaintBits();
+    if (!bits) return;
     const box = document.querySelector(".canvas").getBoundingClientRect();
-    const x = (event.clientX - box.left) / box.width * meta.width;
-    const y = (event.clientY - box.top) / box.height * meta.height;
-    const erasing = eraser || event.button === 2 || event.altKey;
+    const x = (event.clientX - box.left) / box.width * paintWidth;
+    const y = (event.clientY - box.top) / box.height * paintHeight;
+    const erasing = strokeErase || event.altKey;
     if (lastPaint && painting) {
-      lineMask(bits, meta.width, meta.height, lastPaint[0], lastPaint[1], x, y,
+      lineMask(bits, paintWidth, paintHeight, lastPaint[0], lastPaint[1], x, y,
            Math.max(0.5, brush / 2), erasing ? 0 : 1);
     } else {
-      stampMask(bits, meta.width, meta.height, x, y, Math.max(0.5, brush / 2),
+      stampMask(bits, paintWidth, paintHeight, x, y, Math.max(0.5, brush / 2),
                 erasing ? 0 : 1);
     }
     lastPaint = [x, y];
@@ -360,9 +565,12 @@
   }
 
   function beginPaint(event) {
-    if (!paintMode || !maskShape()) return;
+    if (!paintMode || (!selectedMask && !maskShape())) return;
+    if (event.button !== undefined && event.button !== 0 && event.button !== 2)
+      return;
     event.preventDefault();
     event.stopPropagation();
+    strokeErase = event.button === 2 || event.altKey;
     painting = true;
     lastPaint = null;
     paintPoint(event);
@@ -370,16 +578,53 @@
     window.addEventListener("pointerup", endPaint);
   }
 
+  function commitMaskBits(encoded) {
+    if (!selectedMask) return;
+    const path = ["masks", selectedMask];
+    const def = manifest?.masks?.[selectedMask] ?? {};
+    const deletes = [];
+    for (const key of ["rects", "ellipses", "circles", "ref"]) {
+      if (Object.prototype.hasOwnProperty.call(def, key)) {
+        deletes.push([...path, key]);
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(def, "bits")) {
+      commit({ updates: [[[...path, "bits"], encoded]], deleteKeys: deletes });
+    } else {
+      commit({ insertKeys: [[path, "bits", encoded]], deleteKeys: deletes });
+    }
+  }
+
   function endPaint() {
     window.removeEventListener("pointermove", paintPoint);
     window.removeEventListener("pointerup", endPaint);
     if (!painting) return;
     painting = false;
+    strokeErase = false;
     lastPaint = null;
     const bits = paintBits;
-    if (!bits || !shapePath) return;
-    setValue([...shapePath, "rects"],
-             maskToRects(bits, meta.width, meta.height));
+    if (!bits) return;
+    const encoded = encodeMaskBits(bits, paintWidth, paintHeight);
+    if (selectedMask) {
+      commitMaskBits(encoded);
+      paintBits = null;
+      ensurePaintBits();
+      drawPaintLayer();
+      return;
+    }
+    const shape = maskShape();
+    if (!shapePath || !shape) return;
+    const deletes = [];
+    for (const key of ["rects", "ellipses", "circles", "ref", "width", "height"]) {
+      if (Object.prototype.hasOwnProperty.call(shape, key)) {
+        deletes.push([...shapePath, key]);
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(shape, "bits")) {
+      commit({ updates: [[[...shapePath, "bits"], encoded]], deleteKeys: deletes });
+    } else {
+      commit({ insertKeys: [[shapePath, "bits", encoded]], deleteKeys: deletes });
+    }
   }
 
   function togglePickColour() {
@@ -412,10 +657,9 @@
         count++;
       }
     }
-    const rects = maskToRects(bits, w, h);
     const op = {
       paint: {
-        shape: { kind: "mask", rects },
+        shape: { kind: "mask", bits: encodeMaskBits(bits, w, h) },
         fill: { kind: "flat", colour: table.toRgb(index) },
       },
     };
@@ -429,18 +673,178 @@
     showToast(`mask from palette ${index} · ${count} px`, true);
   }
 
+  function collectMaskNames(parsed, name, seen = new Set()) {
+    const names = [];
+    if (!parsed || !name || seen.has(name)) return names;
+    seen.add(name);
+    const texture = parsed.textures?.[name];
+    if (!texture) return names;
+    const scanOps = (ops) => {
+      for (const op of ops ?? []) {
+        if (!op || typeof op !== "object") continue;
+        if (typeof op.reference === "string") {
+          names.push(...collectMaskNames(parsed, op.reference, seen));
+        }
+        if (op.paint && typeof op.name === "string" && op.name) {
+          names.push(op.name);
+        }
+        const producer = op.paint?.transparent;
+        if (producer && typeof producer.as === "string" && producer.as) {
+          names.push(producer.as);
+        }
+      }
+    };
+    scanOps(texture.ops);
+    for (const ops of Object.values(texture.frame_ops ?? {})) scanOps(ops);
+    for (const patch of Object.values(texture.frame_patches ?? {}))
+      scanOps(Object.values(patch ?? {}));
+    return names;
+  }
+
+  function collectTextureMaskRefs(parsed, name, seen = new Set(),
+                                  out = new Set()) {
+    if (!parsed || !name || seen.has(name)) return out;
+    seen.add(name);
+    const texture = parsed.textures?.[name];
+    if (!texture) return out;
+    const scanShape = (shape) => {
+      if (!shape || typeof shape !== "object") return;
+      if (shape.kind === "mask" && typeof shape.ref === "string" && shape.ref) {
+        addMaskRef(shape.ref);
+      }
+    };
+    const addMaskRef = (ref) => {
+      if (out.has(ref)) return;
+      out.add(ref);
+      const def = parsed.masks?.[ref];
+      if (def && typeof def.ref === "string" && def.ref) addMaskRef(def.ref);
+    };
+    const scanOps = (ops) => {
+      for (const op of ops ?? []) {
+        if (!op || typeof op !== "object") continue;
+        if (typeof op.reference === "string") {
+          collectTextureMaskRefs(parsed, op.reference, seen, out);
+        }
+        if (op.paint) {
+          scanShape(op.paint.shape);
+          scanShape(op.paint.clip);
+          if (typeof op.paint.mask === "string" && op.paint.mask) {
+            out.add(op.paint.mask);
+          }
+        }
+        if (typeof op.blur?.mask === "string" && op.blur.mask) {
+          out.add(op.blur.mask);
+        }
+        if (typeof op.glow?.mask === "string" && op.glow.mask) {
+          out.add(op.glow.mask);
+        }
+        if (typeof op.alpha?.mask === "string" && op.alpha.mask) {
+          out.add(op.alpha.mask);
+        }
+      }
+    };
+    scanOps(texture.ops);
+    for (const ops of Object.values(texture.frame_ops ?? {})) scanOps(ops);
+    for (const patch of Object.values(texture.frame_patches ?? {}))
+      scanOps(Object.values(patch ?? {}));
+    return out;
+  }
+
+  function saveMaskAsNamed() {
+    const shape = maskShape();
+    if (!shape || !meta) return;
+    const suggested = `${selected ?? "mask"}_mask`;
+    const raw = prompt("Save this mask as a reusable named mask:", suggested);
+    if (raw === null) return;
+    const name = raw.trim();
+    if (!name) return;
+    if (manifest.masks?.[name]) {
+      error = `mask ${name} already exists`;
+      return;
+    }
+    error = "";
+    const bits = shapeMask(meta.width, meta.height, { ...shape, inset: 0 }, manifest);
+    const def = { width: meta.width, height: meta.height,
+                  bits: encodeMaskBits(bits, meta.width, meta.height) };
+    if (shape.inset) def.inset = shape.inset;
+    const inserts = manifest.masks
+      ? [[["masks"], name, def]]
+      : [[[], "masks", {}], [["masks"], name, def]];
+    commit({ insertKeys: inserts });
+    if (!error) showToast(`saved reusable mask ${name}`, true);
+  }
+
   function setOverlayMode(mode) {
     overlayMode = mode;
     localStorage.setItem("texgen.overlay", mode);
   }
 
+  function beginSidebarResize(event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    event.preventDefault();
+    resizingSidebar = true;
+    const startX = event.clientX;
+    const startWidth = sidebarWidth;
+    let width = startWidth;
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+    const move = (e) => {
+      width = Math.max(140, Math.min(640, Math.round(startWidth + e.clientX - startX)));
+      sidebarWidth = width;
+    };
+    const end = () => {
+      resizingSidebar = false;
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", end);
+      localStorage.setItem("texgen.sidebarWidth", String(width));
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", end);
+  }
+
+  function resetSidebarWidth() {
+    sidebarWidth = 220;
+    localStorage.setItem("texgen.sidebarWidth", "220");
+  }
+
+  async function copySelectedJson() {
+    if (!selectedJson) return;
+    try {
+      await navigator.clipboard.writeText(selectedJson);
+      showToast("copied texture JSON");
+    } catch {
+      showToast("could not copy to clipboard");
+    }
+  }
+
   function togglePaint() {
     paintMode = !paintMode;
     paintBits = null;
-    if (paintMode) showToast("painting mask — drag to paint, alt/right to erase");
+    if (paintMode) {
+      viewMask = null;
+      showToast("painting mask — left-drag paints, right-drag erases");
+    }
+  }
+
+  function setViewMask(name) {
+    viewMask = name || null;
+    if (viewMask) {
+      paintMode = false;
+      pickColour = false;
+      paintBits = null;
+    }
   }
 
   function clearMask() {
+    if (selectedMask) {
+      commitMaskBits("");
+      paintBits = null;
+      ensurePaintBits();
+      drawPaintLayer();
+      return;
+    }
     const shape = maskShape();
     if (!shape || !shapePath) return;
     paintBits = new Uint8Array(meta.width * meta.height);
@@ -625,7 +1029,8 @@
    * and the edit is redirected there.
    */
   function patchPath(path, create = true) {
-    if (frameLocal || selectedOp === null || !textureValue) return null;
+    if (frameLocal || (editSharedOps && !isSelectedOpLocal)
+        || selectedOp === null || !textureValue) return null;
     const base = [...rootPath, "ops", selectedOp];
     if (path.length < base.length) return null;
     for (let i = 0; i < base.length; i++) {
@@ -680,6 +1085,35 @@
     const ops = JSON.parse(JSON.stringify(activeOps));
     commit({ insertKeys: frameOpsInserts(ops), deleteKeys: patchDeletePaths() });
     showToast(`frame ${frame} is local now — edits only affect this frame`, true);
+  }
+
+  function applyOpToShared() {
+    if (frameLocal || selectedOp === null || !textureValue) return;
+    const frameKey = String(frame);
+    const opKey = String(selectedOp);
+    const patches = textureValue.frame_patches;
+    const framePatches = patches?.[frameKey];
+    if (!framePatches || !(opKey in framePatches)) return;
+    const op = JSON.parse(JSON.stringify(activeOps[selectedOp]));
+    const deleteKeys = [];
+    if (Object.keys(framePatches).length === 1) {
+      deleteKeys.push(Object.keys(patches).length === 1
+        ? [...rootPath, "frame_patches"]
+        : [...rootPath, "frame_patches", frameKey]);
+    } else {
+      deleteKeys.push([...rootPath, "frame_patches", frameKey, opKey]);
+    }
+    commit({
+      updates: [[[...rootPath, "ops", selectedOp], op]],
+      deleteKeys,
+      label: `share op ${selectedOp} with all frames`,
+    });
+    showToast(`op ${selectedOp} now shared across frames`, true);
+  }
+
+  function setEditSharedOps(on) {
+    editSharedOps = on;
+    if (on && isSelectedOpLocal) applyOpToShared();
   }
 
   function revertOpLocal() {
@@ -760,22 +1194,107 @@
       rendered = { ...rendered, [name]: renderOneFiltered(name) };
     }
     selected = name;
+    selectedMask = null;
     frame = 0;
     selectedOp = 0;
     stop();
   }
 
-  function snapshot() {
-    past.push(manifestText);
-    if (past.length > 100) past.shift();
+  function selectMask(name) {
+    if (!manifest?.masks?.[name]) return;
+    selectedMask = name;
+    viewMask = null;
+    paintMode = false;
+    pickColour = false;
+    paintBits = null;
+    frame = 0;
+    stop();
+    tab = "inspect";
+    galleryTab = "masks";
+  }
+
+  function describePayload(payload) {
+    const texOf = (path) =>
+      Array.isArray(path) && path[0] === "textures" ? path[1] : null;
+    const withTex = (path, text) => {
+      const tex = texOf(path);
+      return tex ? `${tex}: ${text}` : text;
+    };
+    if (payload.updates?.length) {
+      if (payload.updates.length === 1) {
+        const [path] = payload.updates[0];
+        return withTex(path, `edit ${path.slice(-2).join(".")}`);
+      }
+      return `edit ${payload.updates.length} values`;
+    }
+    if (payload.insertKeys?.length) {
+      if (payload.insertKeys.length === 1) {
+        const [path, key] = payload.insertKeys[0];
+        if (path.length === 1 && path[0] === "textures")
+          return `add texture ${key}`;
+        return withTex(path, `add ${key}`);
+      }
+      return `add ${payload.insertKeys.length} fields`;
+    }
+    if (payload.inserts?.length) {
+      const [path] = payload.inserts[0];
+      const n = payload.inserts.length;
+      return withTex(path, n === 1 ? "add op" : `add ${n} ops`);
+    }
+    if (payload.deletes?.length) {
+      const [path] = payload.deletes[0];
+      const n = payload.deletes.length;
+      return withTex(path, n === 1 ? "delete op" : `delete ${n} ops`);
+    }
+    if (payload.moves?.length) {
+      const [path] = payload.moves[0];
+      return withTex(path, "reorder ops");
+    }
+    if (payload.deleteKeys?.length) {
+      if (payload.deleteKeys.length === 1) {
+        const [path] = payload.deleteKeys;
+        if (path[0] === "textures" && path.length === 2)
+          return `delete texture ${path[1]}`;
+        return withTex(path, `remove ${path[path.length - 1]}`);
+      }
+      return `remove ${payload.deleteKeys.length} fields`;
+    }
+    return "edit";
+  }
+
+  // Push the current text onto the undo buffer. Rapid edits to the same field
+  // (e.g. dragging a colour picker) coalesce into one undo step.
+  function snapshot(label = "edit", coalesceKey = null) {
+    const now = Date.now();
+    if (coalesceKey && coalesceKey === lastEditKey
+        && now - lastEditAt < 900 && past.length) {
+      lastEditAt = now;
+      future = [];
+      canRedo = false;
+      return null;
+    }
+    const entry = { text: manifestText, label, at: now };
+    past = [...past, entry];
+    if (past.length > 100) past = past.slice(past.length - 100);
     future = [];
-    canUndo = past.length > 0;
+    canUndo = true;
     canRedo = false;
+    lastEditKey = coalesceKey;
+    lastEditAt = now;
+    return entry;
+  }
+
+  function rollbackSnapshot(entry) {
+    if (!entry || past[past.length - 1] !== entry) return;
+    past = past.slice(0, -1);
+    canUndo = past.length > 0;
+    lastEditKey = null;
   }
 
   function commit(payload) {
     error = "";
-    snapshot();
+    const label = payload.label ?? describePayload(payload);
+    const entry = snapshot(label, payload.coalesceKey ?? null);
     try {
       let text = manifestText;
       // insert keys first: a patch commit creates the object and then updates
@@ -802,8 +1321,7 @@
       adoptLocal(text, payload.insertKeys?.length ? null : selected);
       status = "";
     } catch (e) {
-      past.pop();
-      canUndo = past.length > 0;
+      rollbackSnapshot(entry);
       error = String(e);
     }
   }
@@ -811,12 +1329,16 @@
   function adoptLocal(text, only = null) {
     const parsed = parseManifest(text);
     if (!parsed || !parsed.textures) throw new Error("manifest has no textures");
+    const previousManifest = manifest;
+    const previousRendered = rendered;
     manifestText = text;
     manifest = parsed;
     const started = performance.now();
-    // references and virtual definitions mean any edit can affect other
-    // previews, so re-render the manifest for the editor
-    rendered = renderEditorAll(manifest);
+    // only re-render edited textures and anything that references them
+    const incremental = renderEditorIncremental(
+      manifest, previousManifest, previousRendered);
+    rendered = incremental.rendered;
+    updateModifiedTextures(manifest, incremental.changed);
     textures = textureList(manifest, rendered);
     dirty = text !== originalText;
     paintBits = null;          // the mask may have changed under the brush
@@ -839,22 +1361,26 @@
 
   function undo() {
     if (!past.length) return;
-    const previous = past.pop();
-    future.push(manifestText);
+    const entry = past[past.length - 1];
+    past = past.slice(0, -1);
+    future = [...future, { text: manifestText, label: entry.label, at: Date.now() }];
     canUndo = past.length > 0;
     canRedo = true;
-    adoptLocal(previous);
-    showToast("undo");
+    lastEditKey = null;
+    adoptLocal(entry.text);
+    showToast(`undo: ${entry.label}`, past.length > 0);
   }
 
   function redo() {
     if (!future.length) return;
-    const next = future.pop();
-    past.push(manifestText);
+    const entry = future[future.length - 1];
+    future = future.slice(0, -1);
+    past = [...past, { text: manifestText, label: entry.label, at: Date.now() }];
     canUndo = true;
     canRedo = future.length > 0;
-    adoptLocal(next);
-    showToast("redo");
+    lastEditKey = null;
+    adoptLocal(entry.text);
+    showToast(`redo: ${entry.label}`, false);
   }
 
   function download() {
@@ -868,15 +1394,71 @@
     showToast("manifest downloaded");
   }
 
+  async function saveManifest() {
+    if (staticMode) {
+      download();
+      return;
+    }
+    if (saving) return;
+    saving = true;
+    error = "";
+    // Save only the selected texture when it has local changes; if there are
+    // no per-texture changes (e.g. a top-level mask edit) save the whole text.
+    const saveTexture = !selectedMask
+      && !!(selected && modifiedTextures.has(selected));
+    try {
+      const response = await fetch("/api/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: manifestText,
+          texture: saveTexture ? selected : undefined,
+          base_hash: hash,
+        }),
+      });
+      if (!response.ok) {
+        let message = await response.text();
+        try {
+          const parsed = JSON.parse(message);
+          if (parsed.detail) message = typeof parsed.detail === "string"
+            ? parsed.detail : JSON.stringify(parsed.detail);
+        } catch {}
+        throw new Error(message.slice(0, 500));
+      }
+      const data = await response.json();
+      if (data.hash) hash = data.hash;
+      if (typeof data.text === "string") originalText = data.text;
+      if (saveTexture) {
+        if (manifest?.textures?.[selected]) {
+          savedTextureJson.set(selected,
+            JSON.stringify(manifest.textures[selected]));
+        }
+        const nextModified = new Set(modifiedTextures);
+        nextModified.delete(selected);
+        modifiedTextures = nextModified;
+        dirty = manifestText !== originalText || nextModified.size > 0;
+      } else {
+        savedTextureJson = textureSignatures(manifest);
+        modifiedTextures = new Set();
+        dirty = manifestText !== originalText;
+      }
+      const name = (data.path ?? "manifest").split("/").pop();
+      showToast(saveTexture
+        ? `saved texture ${selected} to ${name}`
+        : `saved ${name} to disk`);
+    } catch (e) {
+      error = String(e.message ?? e);
+    } finally {
+      saving = false;
+    }
+  }
+
   function revert() {
     if (!dirty) return;
-    if (!confirm("Discard all unsaved changes and go back to the loaded manifest?")) return;
-    past = [];
-    future = [];
-    canUndo = false;
-    canRedo = false;
+    if (!confirm("Discard all unsaved changes and go back to the last saved manifest?")) return;
+    snapshot("revert all changes");
     adoptLocal(originalText);
-    showToast("reverted to loaded manifest");
+    showToast("reverted to last saved manifest", true);
   }
 
   function onKey(event) {
@@ -1091,9 +1673,11 @@
   function setValue(path, value) {
     const patch = patchPath(path);
     if (patch) {
-      commit({ updates: [[patch.path, value]], insertKeys: patch.inserts });
+      commit({ updates: [[patch.path, value]], insertKeys: patch.inserts,
+               coalesceKey: JSON.stringify(patch.path) });
     } else {
-      commit({ updates: [[path, value]] });
+      commit({ updates: [[path, value]],
+               coalesceKey: JSON.stringify(path) });
     }
   }
 
@@ -1125,9 +1709,136 @@
   function deleteOp(path, index) { commit({ deletes: [[path, index]] }); }
 
   $: textureValue = manifest && selected ? manifest.textures[selected] : null;
+  $: selectedModified = !!selected && modifiedTextures.has(selected);
+  $: namedMaskNames = Object.keys(manifest?.masks ?? {});
+  $: maskSummaries = (() => {
+    if (!manifest) return [];
+    const cw = manifest.canvas?.width ?? 64;
+    const ch = manifest.canvas?.height ?? 64;
+    return Object.entries(manifest.masks ?? {}).map(([name, def]) => {
+      const width = def.width || cw;
+      const height = def.height || ch;
+      const bits = shapeMask(width, height, { kind: "mask", ref: name },
+                             manifest);
+      const bitmap = new Uint8Array(bits.length);
+      for (let i = 0; i < bits.length; i++) bitmap[i] = bits[i] ? 255 : 0;
+      return { name, width, height, bitmap, def };
+    });
+  })();
+  $: selectedMaskInfo = selectedMask
+    ? (maskSummaries.find(m => m.name === selectedMask) ?? null) : null;
+  $: if (selectedMask && !manifest?.masks?.[selectedMask]) selectedMask = null;
+  $: if (manifest && (galleryTab === "masks" || selectedMask)) {
+    const counts = new Map();
+    const masks = manifest.masks ?? {};
+    for (const name of Object.keys(masks)) counts.set(name, 0);
+    const closureCache = new Map();
+    const closure = (name) => {
+      if (closureCache.has(name)) return closureCache.get(name);
+      const set = new Set([name]);
+      closureCache.set(name, set);
+      const def = masks[name];
+      if (def?.ref && masks[def.ref]) {
+        for (const dep of closure(def.ref)) set.add(dep);
+      }
+      return set;
+    };
+    for (const tname of Object.keys(manifest.textures ?? {})) {
+      const refs = collectTextureMaskRefs(manifest, tname);
+      const used = new Set();
+      for (const ref of refs) {
+        if (!masks[ref]) continue;
+        for (const m of closure(ref)) used.add(m);
+      }
+      for (const m of used) counts.set(m, (counts.get(m) ?? 0) + 1);
+    }
+    maskUsageCounts = counts;
+  }
+  $: maskEditorRefNames = namedMaskNames.filter(n => n !== selectedMask);
+  $: maskUseTargets = (() => {
+    if (!selectedMask || !manifest) return new Set();
+    const affected = new Set([selectedMask]);
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const [name, def] of Object.entries(manifest.masks ?? {})) {
+        if (def?.ref && affected.has(def.ref) && !affected.has(name)) {
+          affected.add(name);
+          grew = true;
+        }
+      }
+    }
+    return affected;
+  })();
+  $: texturesUsingSelectedMask = (() => {
+    if (!selectedMask || !manifest) return [];
+    const out = [];
+    for (const name of Object.keys(manifest.textures ?? {})) {
+      const refs = collectTextureMaskRefs(manifest, name);
+      for (const ref of refs) {
+        if (maskUseTargets.has(ref)) { out.push(name); break; }
+      }
+    }
+    return out;
+  })();
+  $: if (!selectedMask && tab === "uses") tab = "inspect";
+  $: usableMaskNames = (() => {
+    const names = ["@previous", ...namedMaskNames];
+    if (manifest && selected) {
+      for (const name of collectMaskNames(manifest, selected)) {
+        if (!names.includes(name)) names.push(name);
+      }
+    }
+    return names;
+  })();
+  $: selectedJson = textureValue ? JSON.stringify(textureValue, null, 2) : "";
+  $: if (selectedMask && manifest) syncTextureHash(`mask:${selectedMask}`);
+  $: if (!selectedMask && selected && manifest) syncTextureHash(selected);
   $: selectedRendered = selected ? rendered[selected] : null;
   $: frameTotal = selectedRendered?.frames.length ?? 1;
   $: meta = textures.find(t => t.name === selected) ?? null;
+  $: renderedMasks = selectedRendered?.masks ?? {};
+  $: allTopMasks = Object.keys(manifest?.masks ?? {});
+  $: usedMaskViewNames = [...new Set([
+    ...Object.keys(renderedMasks),
+    ...(manifest && selected
+      ? [...collectTextureMaskRefs(manifest, selected)] : []),
+  ])];
+  $: otherMaskViewNames = allTopMasks.filter(n => !usedMaskViewNames.includes(n));
+  $: maskViewNames = [...usedMaskViewNames, ...otherMaskViewNames];
+  $: if (viewMask && !maskViewNames.includes(viewMask)) viewMask = null;
+  $: visibleMasks = maskSummaries
+    .map(mask => ({ ...mask, uses: maskUsageCounts.get(mask.name) ?? 0 }))
+    .filter(mask => !query
+      || mask.name.toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => {
+      if (maskSort === "usage" && b.uses !== a.uses) return b.uses - a.uses;
+      if (maskSort === "usageAsc" && b.uses !== a.uses) return a.uses - b.uses;
+      return a.name.localeCompare(b.name);
+    });
+  $: paintWidth = selectedMask ? (selectedMaskInfo?.width ?? 64)
+    : (meta?.width ?? 64);
+  $: paintHeight = selectedMask ? (selectedMaskInfo?.height ?? 64)
+    : (meta?.height ?? 64);
+  $: stageWidth = selectedMask ? (selectedMaskInfo?.width ?? 64)
+    : (meta?.width ?? 64);
+  $: stageHeight = selectedMask ? (selectedMaskInfo?.height ?? 64)
+    : (meta?.height ?? 64);
+  $: viewMaskBitmap = (() => {
+    if (!viewMask || !meta) return null;
+    const bitmaps = renderedMasks[viewMask];
+    if (bitmaps?.length) {
+      return bitmaps[Math.min(frame, bitmaps.length - 1)];
+    }
+    if (manifest?.masks?.[viewMask]) {
+      const bits = shapeMask(meta.width, meta.height,
+                             { kind: "mask", ref: viewMask }, manifest);
+      const out = new Uint8Array(bits.length);
+      for (let i = 0; i < bits.length; i++) out[i] = bits[i] ? 255 : 0;
+      return out;
+    }
+    return null;
+  })();
   $: rootPath = ["textures", selected];
   $: frameOps = textureValue?.frame_ops ?? null;
   $: localFrames = new Set(Object.keys(frameOps ?? {}).map(Number));
@@ -1164,12 +1875,22 @@
   $: shapePath = activeBody?.shape
     ? [...opsPath, selectedOp, activeKind, "shape"] : null;
   $: shapeRect = activeBody?.shape?.rect ?? null;
-  $: activeBox = activeBody?.shape ? shapeBox(activeBody.shape) : null;
+  $: activeShape = activeBody?.shape ?? null;
+  $: polygonPoints = activeShape?.kind === "polygon"
+    ? (previewPoints ?? activeShape.points ?? []) : null;
+  $: activeBox = activeShape
+    ? shapeBox(activeShape.kind === "polygon" && polygonPoints?.length
+        ? { points: polygonPoints } : activeShape)
+    : null;
   $: isMask = activeBody?.shape?.kind === "mask";
   $: paintKey = `${selected}:${frame}:${selectedOp}`;
-  $: if (paintKey) paintBits = null;     // a different op means a different mask
-  $: if (!isMask) { paintMode = false; }
-  $: if (isMask && paintMode) { paintBits = null; ensurePaintBits(); }
+  $: if (paintKey) { paintBits = null; previewPoints = null; } // different op/mask
+  $: if (selectedMask) { paintBits = null; }
+  $: if (!isMask && !selectedMask) { paintMode = false; }
+  $: if ((isMask || selectedMask) && paintMode) {
+    paintBits = null;
+    ensurePaintBits();
+  }
   $: if (paintCanvas && paintBits) drawPaintLayer();
   $: refreshHiddenKey = `${selected}:${frame}:${activeOps.length}`;
   $: if (refreshHiddenKey) refreshHidden();
@@ -1254,13 +1975,34 @@
     if (next !== zoom) zoom = next;
   }
 
+  function canvasPoint(event) {
+    const box = document.querySelector(".canvas").getBoundingClientRect();
+    const width = meta?.width ?? 64;
+    const height = meta?.height ?? 64;
+    return [
+      Math.max(0, Math.min(width, (event.clientX - box.left) / box.width * width)),
+      Math.max(0, Math.min(height, (event.clientY - box.top) / box.height * height)),
+    ];
+  }
+
+  function startPointDrag(event, index) {
+    if (!shapePath || !polygonPoints) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const [px, py] = polygonPoints[index];
+    const [x, y] = canvasPoint(event);
+    drag = { mode: "point", index, points: polygonPoints.map(p => [...p]),
+             offset: [px - x, py - y] };
+    previewPoints = polygonPoints.map(p => [...p]);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", endDrag);
+  }
+
   function startDrag(event, mode, handle) {
     if (!shapeRect && !activeBox) return;
     event.preventDefault();
     event.stopPropagation();
-    const box = document.querySelector(".canvas").getBoundingClientRect();
-    const startX = (event.clientX - box.left) / box.width * 64;
-    const startY = (event.clientY - box.top) / box.height * 64;
+    const [startX, startY] = canvasPoint(event);
     const base = shapeRect ?? activeBox;
     drag = { mode: shapeRect ? mode : (mode === "resize" ? "scale" : "translate"),
              handle, start: [startX, startY], rect: [...base] };
@@ -1271,9 +2013,18 @@
 
   function onMove(event) {
     if (!drag) return;
-    const box = document.querySelector(".canvas").getBoundingClientRect();
-    const x = Math.max(0, Math.min(64, (event.clientX - box.left) / box.width * 64));
-    const y = Math.max(0, Math.min(64, (event.clientY - box.top) / box.height * 64));
+    const width = meta?.width ?? 64;
+    const height = meta?.height ?? 64;
+    const [x, y] = canvasPoint(event);
+    if (drag.mode === "point") {
+      const px = Math.max(0, Math.min(width,
+        Math.round(x + drag.offset[0])));
+      const py = Math.max(0, Math.min(height,
+        Math.round(y + drag.offset[1])));
+      previewPoints = drag.points.map((point, i) =>
+        i === drag.index ? [px, py] : point);
+      return;
+    }
     const dx = Math.round(x - drag.start[0]);
     const dy = Math.round(y - drag.start[1]);
     let [x0, y0, x1, y1] = drag.rect;
@@ -1281,20 +2032,20 @@
       x0 += dx; x1 += dx; y0 += dy; y1 += dy;
       if (x0 < 0) { x1 -= x0; x0 = 0; }
       if (y0 < 0) { y1 -= y0; y0 = 0; }
-      if (x1 > 64) { x0 -= x1 - 64; x1 = 64; }
-      if (y1 > 64) { y0 -= y1 - 64; y1 = 64; }
+      if (x1 > width) { x0 -= x1 - width; x1 = width; }
+      if (y1 > height) { y0 -= y1 - height; y1 = height; }
     } else if (drag.mode === "scale") {
       const [bx0, by0, bx1, by1] = drag.rect;
       x0 = bx0; y0 = by0; x1 = bx1; y1 = by1;
       if (drag.handle.includes("w")) x0 = Math.max(0, Math.min(bx1 - 2, bx0 + dx));
-      if (drag.handle.includes("e")) x1 = Math.min(64, Math.max(bx0 + 2, bx1 + dx));
+      if (drag.handle.includes("e")) x1 = Math.min(width, Math.max(bx0 + 2, bx1 + dx));
       if (drag.handle.includes("n")) y0 = Math.max(0, Math.min(by1 - 2, by0 + dy));
-      if (drag.handle.includes("s")) y1 = Math.min(64, Math.max(by0 + 2, by1 + dy));
+      if (drag.handle.includes("s")) y1 = Math.min(height, Math.max(by0 + 2, by1 + dy));
     } else {
       if (drag.handle.includes("w")) x0 = Math.max(0, Math.min(x1 - 1, x0 + dx));
-      if (drag.handle.includes("e")) x1 = Math.min(64, Math.max(x0 + 1, x1 + dx));
+      if (drag.handle.includes("e")) x1 = Math.min(width, Math.max(x0 + 1, x1 + dx));
       if (drag.handle.includes("n")) y0 = Math.max(0, Math.min(y1 - 1, y0 + dy));
-      if (drag.handle.includes("s")) y1 = Math.min(64, Math.max(y0 + 1, y1 + dy));
+      if (drag.handle.includes("s")) y1 = Math.min(height, Math.max(y0 + 1, y1 + dy));
     }
     previewRect = [x0, y0, x1, y1];
   }
@@ -1303,10 +2054,20 @@
     window.removeEventListener("pointermove", onMove);
     window.removeEventListener("pointerup", endDrag);
     const rect = previewRect;
+    const points = previewPoints;
     const before = drag?.rect;
     const mode = drag?.mode;
+    const pointDrag = mode === "point" ? drag : null;
     drag = null;
     previewRect = null;
+    previewPoints = null;
+    if (pointDrag) {
+      if (!shapePath || !points) return;
+      const moved = points.some((p, i) => p[0] !== pointDrag.points[i][0]
+        || p[1] !== pointDrag.points[i][1]);
+      if (moved) setValue([...shapePath, "points"], points);
+      return;
+    }
     if (!rect || !before || !shapePath) return;
     if (rect.every((v, i) => v === before[i])) return;
     if (shapeRect) {
@@ -1401,7 +2162,7 @@
   <title>texgen — {manifest?.name ?? ""}</title>
 </svelte:head>
 
-<div class="app">
+<div class="app" style={`--sidebar:${sidebarWidth}px`}>
   <aside class="gallery">
     <header>
       <div class="title">texgen</div>
@@ -1412,28 +2173,75 @@
       <div class="hash">{hash} · {renderMs.toFixed(0)} ms</div>
     </header>
     <div class="search">
-      <input type="text" bind:value={query} placeholder="filter textures…"
+      <input type="text" bind:value={query} placeholder="filter textures / masks…"
              spellcheck="false" />
     </div>
+    <div class="gallerytabs">
+      <button class:active={galleryTab === "textures"}
+              onclick={() => (galleryTab = "textures")}>
+        textures <span>{textures.length}</span>
+      </button>
+      <button class:active={galleryTab === "masks"}
+              onclick={() => (galleryTab = "masks")}>
+        masks <span>{maskSummaries.length}</span>
+      </button>
+    </div>
+    {#if galleryTab === "masks"}
+      <div class="sortrow">
+        <label>sort
+          <select bind:value={maskSort}>
+            <option value="name">name</option>
+            <option value="usage">most used</option>
+            <option value="usageAsc">least used</option>
+          </select>
+        </label>
+      </div>
+    {/if}
     <div class="list">
-      {#each visibleTextures as texture}
-        <button class:active={texture.name === selected}
-                onclick={() => select(texture.name)}
-                onpointerenter={() => (hovered = texture.name)}
-                onpointerleave={() => (hovered = null)}>
-          {#if rendered[texture.name]}
-            <Thumb rendered={rendered[texture.name]} {table} cssSize={40}
-                   play={hovered === texture.name} />
-          {/if}
-          <span>{texture.name}</span>
-          <em class:virtual={texture.virtual}
-              title={texture.virtual
-                ? "definition-only: previewed here, not rendered in output"
-                : null}>{texture.virtual ? "virtual" : `${texture.frames}f`}</em>
-        </button>
-      {/each}
+      {#if galleryTab === "textures"}
+        {#each visibleTextures as texture (texture.name)}
+          <button class:active={!selectedMask && texture.name === selected}
+                  class:modified={modifiedTextures.has(texture.name)}
+                  onclick={() => select(texture.name)}
+                  onpointerenter={() => (hovered = texture.name)}
+                  onpointerleave={() => (hovered = null)}>
+            {#if rendered[texture.name]}
+              <Thumb rendered={rendered[texture.name]} {table} cssSize={40}
+                     play={hovered === texture.name} />
+            {/if}
+            <span class:modified={modifiedTextures.has(texture.name)}
+                  title={modifiedTextures.has(texture.name)
+                    ? "modified — local unsaved changes" : null}>{texture.name}</span>
+            <em class:virtual={texture.virtual}
+                title={texture.virtual
+                  ? "definition-only: previewed here, not rendered in output"
+                  : null}>{texture.virtual ? "virtual" : `${texture.frames}f`}</em>
+          </button>
+        {/each}
+      {:else}
+        {#each visibleMasks as mask (mask.name)}
+          <button class:active={selectedMask === mask.name}
+                  title={`${mask.name} · used by ${mask.uses} texture${mask.uses === 1 ? "" : "s"}`}
+                  onclick={() => selectMask(mask.name)}>
+            <MaskCanvas bitmap={mask.bitmap} width={mask.width}
+                        height={mask.height} zoom={1} cssSize={40} />
+            <span>{mask.name}</span>
+            <em class="uses">{mask.uses} {mask.uses === 1 ? "use" : "uses"}</em>
+          </button>
+        {/each}
+        {#if !visibleMasks.length}
+          <p class="muted emptylist">no named masks</p>
+        {/if}
+      {/if}
     </div>
   </aside>
+
+  <div class="resizer" class:dragging={resizingSidebar}
+       role="separator" aria-orientation="vertical"
+       aria-label="resize texture sidebar"
+       title="drag to resize sidebar · double-click to reset"
+       onpointerdown={beginSidebarResize}
+       ondblclick={resetSidebarWidth}></div>
 
   <main>
     <div class="toolbar">
@@ -1446,21 +2254,41 @@
               title="zoom in">+</button>
       <button class="icon" onclick={() => onWheel({ deltaY: 1 })}
               title="zoom out">−</button>
-      <span class="muted">{meta?.width}×{meta?.height}</span>
-      {#if meta?.alphaIndex != null}
+      <span class="muted">{stageWidth}×{stageHeight}</span>
+      {#if !selectedMask && meta?.alphaIndex != null}
         <span class="badge">alpha {meta.alphaIndex}</span>
       {/if}
-      {#if isMask}
+      {#if maskViewNames.length && !selectedMask}
+        <label class="maskview">view
+          <select value={viewMask ?? ""}
+                  onchange={(e) => setViewMask(e.currentTarget.value)}>
+            <option value="">texture</option>
+            {#if usedMaskViewNames.length}
+              <optgroup label="used by this texture">
+                {#each usedMaskViewNames as name}
+                  <option value={name}>{name}</option>
+                {/each}
+              </optgroup>
+            {/if}
+            {#if otherMaskViewNames.length}
+              <optgroup label="other manifest masks">
+                {#each otherMaskViewNames as name}
+                  <option value={name}>{name}</option>
+                {/each}
+              </optgroup>
+            {/if}
+          </select>
+        </label>
+      {/if}
+      {#if isMask && !selectedMask}
         <button class="icon" class:active={paintMode}
-                onclick={() => { paintMode = !paintMode; paintBits = null; }}
+                onclick={() => { viewMask = null; paintMode = !paintMode; paintBits = null; }}
                 title="paint the mask">paint</button>
         {#if paintMode}
           <label class="brush">brush
             <input type="range" min="1" max="12" bind:value={brush} />
             <span class="muted">{brush}</span>
           </label>
-          <button class="icon" class:active={eraser}
-                  onclick={() => (eraser = !eraser)}>erase</button>
           <button class="icon" onclick={clearMask}>clear</button>
         {/if}
       {/if}
@@ -1474,9 +2302,13 @@
                 onclick={() => setOverlayMode("hide")}>hide</button>
       </span>
       <button class="icon" onclick={undo} disabled={!canUndo}
-              title="undo (⌘Z) — {past.length} step(s)">↶</button>
+              title={canUndo
+                ? `undo ${past[past.length - 1].label} (⌘Z) — ${past.length} step(s)`
+                : "undo (⌘Z)"}>↶ undo</button>
       <button class="icon" onclick={redo} disabled={!canRedo}
-              title="redo (⇧⌘Z) — {future.length} step(s)">↷</button>
+              title={canRedo
+                ? `redo ${future[future.length - 1].label} (⇧⌘Z) — ${future.length} step(s)`
+                : "redo (⇧⌘Z)"}>redo ↷</button>
       {#if hasSeeds(manifest)}
         <button class="icon" onclick={randomizeSeeds}
                 title="randomize every seed">🎲 randomize</button>
@@ -1487,7 +2319,25 @@
       {#if staticMode}<span class="badge">static</span>{/if}
       {#if dirty}
         <span class="badge warn">unsaved changes</span>
-        <button class="icon" onclick={download} title="download manifest.json5">save…</button>
+        <button class="icon" onclick={saveManifest}
+                disabled={saving || (!staticMode && !selectedMask
+                  && modifiedTextures.size > 0 && !selectedModified)}
+                title={staticMode
+                  ? "download manifest.json5"
+                  : selectedMask
+                    ? "save the manifest file (including mask edits) on disk"
+                    : selectedModified
+                      ? `save texture ${selected} to the manifest file on disk`
+                      : modifiedTextures.size > 0
+                        ? "select a modified texture to save it"
+                        : "save the manifest file on disk"}>
+          {saving ? "saving…" : staticMode ? "download"
+            : selectedMask ? "save all" : selectedModified ? "save texture" : "save"}
+        </button>
+        {#if !staticMode}
+          <button class="icon" onclick={download}
+                  title="download a copy of manifest.json5">download</button>
+        {/if}
         <button class="icon" onclick={revert} title="discard changes">revert</button>
       {:else}
         <span class="badge">loaded</span>
@@ -1507,53 +2357,107 @@
     {/if}
 
     <div class="stage" onwheel={(e) => { e.preventDefault(); onWheel(e); }}>
-      {#if selected && rendered[selected]}
-        <div class="canvas" class:painting={paintMode && isMask}
-             style={`width:${meta.width * zoom}px;height:${meta.height * zoom}px`}>
-          <TextureCanvas rendered={rendered[selected]} {table} {frame} {zoom} />
-          {#if paintMode && isMask}
+      {#if selectedMask && selectedMaskInfo}
+        <div class="canvas viewingmask"
+             style={`width:${selectedMaskInfo.width * zoom}px;height:${selectedMaskInfo.height * zoom}px`}>
+          <MaskCanvas bitmap={selectedMaskInfo.bitmap}
+                      width={selectedMaskInfo.width}
+                      height={selectedMaskInfo.height} {zoom} />
+          {#if paintMode}
             <canvas bind:this={paintCanvas} class="paintlayer"
-                    style={`width:${meta.width * zoom}px;height:${meta.height * zoom}px`}
+                    style={`width:${selectedMaskInfo.width * zoom}px;height:${selectedMaskInfo.height * zoom}px`}
                     onpointerdown={beginPaint}
                     oncontextmenu={(e) => e.preventDefault()}></canvas>
           {/if}
-          {#if activeBox || shapeRect}
-            {@const rect = previewRect ?? shapeRect ?? activeBox}
-            <svg class={`overlay mode-${overlayMode}`} viewBox="0 0 64 64"
-                 preserveAspectRatio="none">
-              <rect class="shape" class:static={!shapeRect}
-                    x={rect[0]} y={rect[1]}
-                    width={rect[2] - rect[0]} height={rect[3] - rect[1]}
-                    onpointerdown={(e) => startDrag(e, "move")} />
-              {#each ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as handle}
-                {@const hx = handle.includes("w") ? rect[0] : handle.includes("e") ? rect[2] : (rect[0] + rect[2]) / 2}
-                {@const hy = handle.includes("n") ? rect[1] : handle.includes("s") ? rect[3] : (rect[1] + rect[3]) / 2}
-                <rect class="handle" x={hx - 1.2} y={hy - 1.2} width="2.4" height="2.4"
-                      onpointerdown={(e) => startDrag(e, "resize", handle)} />
-              {/each}
-            </svg>
-          {/if}
-          {#if pickColour}
-            <div class="picklayer"
-                 title="click a pixel to make a mask from its colour"
-                 onpointerdown={pickPixel}></div>
+        </div>
+        {#if paintMode}
+          <div class="painthint">left-drag paints · right-drag erases · brush {brush}</div>
+        {:else}
+          <div class="painthint">mask: {selectedMask} · black / white</div>
+        {/if}
+        <div class="hud">
+          mask: {selectedMask} · {selectedMaskInfo.width}×{selectedMaskInfo.height}
+        </div>
+      {:else if selected && rendered[selected]}
+        <div class="canvas" class:painting={paintMode && isMask}
+             class:viewingmask={!!viewMask}
+             style={`width:${meta.width * zoom}px;height:${meta.height * zoom}px`}>
+          {#if viewMask && viewMaskBitmap}
+            <MaskCanvas bitmap={viewMaskBitmap} width={meta.width}
+                        height={meta.height} {zoom} />
+          {:else}
+            <TextureCanvas rendered={rendered[selected]} {table} {frame} {zoom} />
+            {#if paintMode && isMask}
+              <canvas bind:this={paintCanvas} class="paintlayer"
+                      style={`width:${meta.width * zoom}px;height:${meta.height * zoom}px`}
+                      onpointerdown={beginPaint}
+                      oncontextmenu={(e) => e.preventDefault()}></canvas>
+            {/if}
+            {#if activeBox || shapeRect}
+              {@const rect = previewRect ?? shapeRect ?? activeBox}
+              <svg class={`overlay mode-${overlayMode}`}
+                   viewBox={`0 0 ${meta.width} ${meta.height}`}
+                   preserveAspectRatio="none">
+                <rect class="shape" class:static={!shapeRect}
+                      x={rect[0]} y={rect[1]}
+                      width={rect[2] - rect[0]} height={rect[3] - rect[1]}
+                      onpointerdown={(e) => startDrag(e, "move")} />
+                {#if polygonPoints?.length}
+                  <polygon class="polyoutline"
+                           points={polygonPoints.map(p => `${p[0]},${p[1]}`).join(" ")} />
+                {/if}
+                {#each ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as handle}
+                  {@const hx = handle.includes("w") ? rect[0] : handle.includes("e") ? rect[2] : (rect[0] + rect[2]) / 2}
+                  {@const hy = handle.includes("n") ? rect[1] : handle.includes("s") ? rect[3] : (rect[1] + rect[3]) / 2}
+                  <rect class="handle" x={hx - 1.2} y={hy - 1.2} width="2.4" height="2.4"
+                        onpointerdown={(e) => startDrag(e, "resize", handle)} />
+                {/each}
+                {#if polygonPoints?.length}
+                  {#each polygonPoints as point, index}
+                    <circle class="vertex"
+                            class:active={drag?.mode === "point" && drag.index === index}
+                            cx={point[0]} cy={point[1]} r="1.25"
+                            onpointerdown={(e) => startPointDrag(e, index)}>
+                      <title>point {index}: {point[0]}, {point[1]} — drag to reshape</title>
+                    </circle>
+                  {/each}
+                {/if}
+              </svg>
+            {/if}
+            {#if pickColour}
+              <div class="picklayer"
+                   title="click a pixel to make a mask from its colour"
+                   onpointerdown={pickPixel}></div>
+            {/if}
           {/if}
         </div>
-        {#if pickColour}
+        {#if viewMask}
+          <div class="painthint">mask view: {viewMask} · black / white</div>
+        {:else if pickColour}
           <div class="painthint">click a pixel · esc cancels</div>
         {:else if paintMode && isMask}
-          <div class="painthint">painting · brush {brush} · alt/right-drag erases</div>
+          <div class="painthint">left-drag paints · right-drag erases · brush {brush}</div>
         {/if}
-        {#if selectedOp !== null}
+        {#if selectedOp !== null && !viewMask}
           <button class="clearsel" onclick={clearSelection}
                   title="deselect the current op">clear selection</button>
         {/if}
         <div class="hud">
-          {#if shapeRect || activeBox}
+          {#if viewMask}
+            mask: {viewMask} · {meta.width}×{meta.height}
+            ({frame + 1}/{frameTotal})
+          {:else if drag?.mode === "point" && previewPoints?.[drag.index]}
+            {@const point = previewPoints[drag.index]}
+            point {drag.index}: {point[0]}, {point[1]}
+          {:else if shapeRect || activeBox}
             {@const rect = previewRect ?? shapeRect ?? activeBox}
             {rect[0]},{rect[1]} → {rect[2]},{rect[3]}
             ({rect[2] - rect[0]}×{rect[3] - rect[1]})
-            {#if !shapeRect}<span class="muted">· drag to move</span>{/if}
+            {#if polygonPoints?.length}
+              <span class="muted">· drag points to reshape</span>
+            {:else if !shapeRect}
+              <span class="muted">· drag to move</span>
+            {/if}
           {:else}
             no shape on this op
           {/if}
@@ -1561,27 +2465,29 @@
       {/if}
     </div>
 
-    <div class="frames">
-      <button onclick={togglePlay} disabled={frameTotal < 2}>{playing ? "pause" : "play"}</button>
-      <input type="range" min="0" max={Math.max(0, frameTotal - 1)} bind:value={frame} />
-      <span class="muted">{frame + 1}/{frameTotal}</span>
-    </div>
+    {#if !selectedMask}
+      <div class="frames">
+        <button onclick={togglePlay} disabled={frameTotal < 2}>{playing ? "pause" : "play"}</button>
+        <input type="range" min="0" max={Math.max(0, frameTotal - 1)} bind:value={frame} />
+        <span class="muted">{frame + 1}/{frameTotal}</span>
+      </div>
 
-    <div class="names">
-      {#each Array(frameTotal) as _, index}
-        {@const patched = !localFrames.has(index)
-          && !!framePatches?.[String(index)]}
-        <button class:active={index === frame}
-                class:local={localFrames.has(index)}
-                class:patched={patched}
-                title={localFrames.has(index)
-                  ? `frame ${index} has its own ops`
-                  : patched
-                    ? `frame ${index} has ${Object.keys(framePatches[String(index)]).length} local op(s)`
-                    : `frame ${index} shares the texture ops`}
-                onclick={() => { stop(); frame = index; }}>{index}</button>
-      {/each}
-    </div>
+      <div class="names">
+        {#each Array(frameTotal) as _, index}
+          {@const patched = !localFrames.has(index)
+            && !!framePatches?.[String(index)]}
+          <button class:active={index === frame}
+                  class:local={localFrames.has(index)}
+                  class:patched={patched}
+                  title={localFrames.has(index)
+                    ? `frame ${index} has its own ops`
+                    : patched
+                      ? `frame ${index} has ${Object.keys(framePatches[String(index)]).length} local op(s)`
+                      : `frame ${index} shares the texture ops`}
+                  onclick={() => { stop(); frame = index; }}>{index}</button>
+        {/each}
+      </div>
+    {/if}
   </main>
 
   <aside class="inspector">
@@ -1589,9 +2495,49 @@
       <button class:active={tab === "inspect"} onclick={() => (tab = "inspect")}>inspect</button>
       <button class:active={tab === "verify"} onclick={() => (tab = "verify")}>verify</button>
       <button class:active={tab === "advanced"} onclick={() => (tab = "advanced")}>advanced</button>
+      {#if selectedMask}
+        <button class:active={tab === "uses"} onclick={() => (tab = "uses")}>
+          used by ({texturesUsingSelectedMask.length})
+        </button>
+      {/if}
     </div>
 
-    {#if tab === "verify"}
+    {#if tab === "uses" && selectedMask}
+      <section class="maskuses">
+        <p class="muted">
+          Textures referencing <b>{selectedMask}</b> (directly, through a
+          composite mask, or via a reference op). Thumbnails update live when
+          the mask changes.
+        </p>
+        {#if !texturesUsingSelectedMask.length}
+          <p class="muted">No textures use this mask yet.</p>
+        {:else}
+          <div class="usagegrid">
+            {#each texturesUsingSelectedMask as name (name)}
+              {@const info = textures.find(t => t.name === name)}
+              <button class="usagecard"
+                      title={`open texture ${name}`}
+                      onclick={() => {
+                        select(name);
+                        galleryTab = "textures";
+                        tab = "inspect";
+                      }}
+                      onpointerenter={() => (hovered = name)}
+                      onpointerleave={() => (hovered = null)}>
+                {#if rendered[name]}
+                  <Thumb rendered={rendered[name]} {table} cssSize={104}
+                         play={hovered === name} />
+                {/if}
+                <span class="usagename">{name}</span>
+                <em class:virtual={info?.virtual}>
+                  {info?.virtual ? "virtual" : `${info?.frames ?? 1}f`}
+                </em>
+              </button>
+            {/each}
+          </div>
+        {/if}
+      </section>
+    {:else if tab === "verify"}
       <section class="verify">
         <p class="muted">
           Renders every texture in the browser and compares SHA-256 per frame
@@ -1617,6 +2563,17 @@
       </section>
     {:else if tab === "advanced"}
       <section class="advanced">
+        <h2>selected texture JSON</h2>
+        {#if selected && textureValue}
+          <div class="rawhead">
+            <span class="muted">{selected}</span>
+            <button onclick={copySelectedJson} disabled={!selectedJson}>copy</button>
+          </div>
+          <pre class="rawjson">{selectedJson}</pre>
+        {:else}
+          <p class="muted">no texture selected</p>
+        {/if}
+
         <h2>import texture</h2>
         <p class="muted">
           Paste a texture entry, a docs playground entry
@@ -1645,6 +2602,43 @@
             delete {selected}
           </button>
         </div>
+      </section>
+    {:else if selectedMask && selectedMaskInfo}
+      <h2>
+        {selectedMask}
+        <span class="muted maskkind">reusable mask</span>
+      </h2>
+      <p class="muted hintline">
+        {selectedMaskInfo.width}×{selectedMaskInfo.height} ·
+        edits update every texture using this mask
+      </p>
+      <section class="masktools">
+        <div class="maskhead">mask tools</div>
+        <div class="maskrow">
+          <button class:on={paintMode} onclick={togglePaint}>
+            {paintMode ? "stop painting" : "paint mask"}
+          </button>
+          <button onclick={clearMask}>clear</button>
+        </div>
+        <label class="brushrow">brush
+          <input type="range" min="1" max="12" bind:value={brush} />
+          <span class="muted">{brush}</span>
+        </label>
+        <p class="muted hintline">
+          left-drag draws · right-drag (or alt-drag) erases · saves into
+          <code>masks.{selectedMask}.bits</code>
+        </p>
+      </section>
+      <section class="maskfields">
+        {#each Object.entries(manifest.masks[selectedMask] ?? {}) as [key, value]}
+          <ValueField label={key} path={["masks", selectedMask]}
+                      {setValue} {setMany}
+                      palette={{ colours: table.colours, bits: table.bits }}
+                      maskNames={usableMaskNames}
+                      namedMaskNames={maskEditorRefNames}
+                      value={value}
+                      childPath={["masks", selectedMask, key]} />
+        {/each}
       </section>
     {:else if textureValue}
       <h2>
@@ -1714,10 +2708,28 @@
             {frameLocal ? "revert to shared" : "make frame local"}
           </button>
           <button onclick={revertOpLocal} disabled={!isSelectedOpLocal}
-                  title="make the selected op shared again on this frame">
+                  title="discard this frame's copy and share the base op again">
             revert op
           </button>
+          <button onclick={applyOpToShared} disabled={!isSelectedOpLocal}
+                  title="write the selected op's current values into the shared ops, so every frame gets this edit">
+            apply to shared
+          </button>
         </div>
+        <label class="sharedtoggle" class:on={editSharedOps && !frameLocal}
+               title={frameLocal
+                 ? "revert to shared first to edit the shared ops"
+                 : "parameter edits change the shared op instead of copying it to this frame"}>
+          <input type="checkbox" checked={editSharedOps}
+                 disabled={frameLocal}
+                 onchange={(e) => setEditSharedOps(e.currentTarget.checked)} />
+          edit shared op
+          <span class="muted">
+            {frameLocal ? "revert to shared first"
+              : editSharedOps ? "edits apply to every shared frame"
+              : "edits copy just this op locally"}
+          </span>
+        </label>
         <p class="muted hintline">
           {frameLocal
             ? "edits here only affect this frame"
@@ -1826,16 +2838,17 @@
               <button class:on={paintMode} onclick={togglePaint}>
                 {paintMode ? "stop painting" : "paint mask"}
               </button>
-              <button class:on={eraser} onclick={() => (eraser = !eraser)}>erase</button>
               <button onclick={clearMask}>clear</button>
+              <button onclick={saveMaskAsNamed}
+                      title="save this mask to top-level masks for reuse">save as reusable</button>
             </div>
             <label class="brushrow">brush
               <input type="range" min="1" max="12" bind:value={brush} />
               <span class="muted">{brush}</span>
             </label>
             <p class="muted hintline">
-              drag on the canvas to paint · alt or right-drag erases · one undo
-              per stroke
+              left-drag draws · right-drag (or alt-drag) erases · one undo per
+              stroke
             </p>
           </section>
         {/if}
@@ -1845,6 +2858,8 @@
                     path={[...opsPath, selectedOp]}
                     {setValue} {setMany} setName={setOpName}
                     textureNames={Object.keys(manifest?.textures ?? {})}
+                    maskNames={usableMaskNames}
+                    namedMaskNames={namedMaskNames}
                     palette={{ colours: table.colours, bits: table.bits }} />
         {/if}
       </section>
@@ -1858,15 +2873,21 @@
   :global(:root) { color-scheme: dark; }
   :global(body) { margin: 0; }
   .app {
+    --sidebar: 220px;
     display: grid;
-    grid-template-columns: 220px minmax(0, 1fr) 380px;
+    grid-template-columns: var(--sidebar) 7px minmax(0, 1fr) 380px;
     height: 100vh;
     font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
     background: #0d1014;
     color: #d8dde4;
   }
   aside { overflow: auto; }
-  .gallery { border-right: 1px solid #1e242c; }
+  .gallery { border-right: 0; }
+  .resizer {
+    cursor: col-resize; touch-action: none; background: #10151a;
+    border-left: 1px solid #1e242c; border-right: 1px solid #1e242c;
+  }
+  .resizer:hover, .resizer.dragging { background: #4a90d9; }
   .gallery header { padding: 10px 12px; border-bottom: 1px solid #1e242c; }
   .title { color: #9fd0ff; font-weight: 600; }
   .path { color: #b9c4d0; font-size: 11px; }
@@ -1875,6 +2896,28 @@
   .search input { width: 100%; background: #121821; color: #e6ebf2;
                   border: 1px solid #2b3542; border-radius: 4px;
                   padding: 2px 6px; font: inherit; }
+  .gallerytabs { display: flex; gap: 4px; padding: 6px 10px;
+                 border-bottom: 1px solid #161b21; }
+  .gallerytabs button { flex: 1; background: #121821; color: #9aa4b2;
+                        border: 1px solid #232c36; border-radius: 4px;
+                        padding: 1px 6px; font: 11px/1.7 inherit; cursor: pointer; }
+  .gallerytabs button.active { border-color: #4a90d9; color: #e6ebf2;
+                               background: #16202b; }
+  .gallerytabs button span { color: #6f7a87; }
+  .sortrow { display: flex; align-items: center; justify-content: flex-end;
+             padding: 4px 10px; border-bottom: 1px solid #161b21; }
+  .sortrow label { display: flex; align-items: center; gap: 5px;
+                   font-size: 11px; color: #7f8894; }
+  .sortrow select { background: #121821; color: #e6ebf2;
+                    border: 1px solid #2b3542; border-radius: 4px;
+                    font: inherit; padding: 1px 4px; }
+  .list button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis;
+                        white-space: nowrap; }
+  .list em.uses { color: #9fd0ff; }
+  .emptylist { padding: 8px 10px; }
+  .maskkind { font-size: 10px; font-weight: normal; margin-left: 4px; }
+  .maskfields { display: flex; flex-direction: column; gap: 4px;
+                margin-top: 8px; }
   .list { display: flex; flex-direction: column; }
   .list button {
     display: grid; grid-template-columns: 40px 1fr auto; align-items: center;
@@ -1884,6 +2927,7 @@
   }
   .list button:hover { background: #121821; }
   .list button.active { background: #16202b; box-shadow: inset 3px 0 #4a90d9; }
+  .list span.modified { color: #f0c274; font-style: italic; }
   .list :global(canvas) { background: #000; }
   .list em { color: #6f7a87; font-style: normal; font-size: 11px; }
   .list em.virtual { color: #ffca7a; }
@@ -1892,6 +2936,11 @@
   .toolbar { display: flex; align-items: center; gap: 10px; color: #9aa4b2;
              flex-wrap: wrap; row-gap: 6px; min-width: 0; }
   .toolbar .spacer { flex: 1; }
+  .maskview { display: flex; align-items: center; gap: 5px; font-size: 11px;
+              color: #7f8894; }
+  .maskview select { background: #121821; color: #e6ebf2;
+                    border: 1px solid #2b3542; border-radius: 4px;
+                    font: inherit; padding: 1px 4px; max-width: 160px; }
   .badge { background: #1b2631; border-radius: 3px; padding: 0 6px; color: #9fd0ff; }
   .badge.client { background: #17301d; color: #8fe0a0; }
   .badge.warn { background: #3a2a12; color: #f0c274; }
@@ -1901,6 +2950,7 @@
   /* narrow screens: panes stack, the gallery becomes a horizontal strip */
   @media (max-width: 1000px) {
     .app { grid-template-columns: 1fr; height: auto; min-height: 100vh; }
+    .resizer { display: none; }
     .gallery { border-right: 0; border-bottom: 1px solid #1e242c; }
     .gallery header { display: flex; gap: 10px; align-items: baseline;
                       flex-wrap: wrap; }
@@ -1967,7 +3017,12 @@
                font-size: 11px; color: #b9c4d0; }
   .tweenpanel { border: 1px solid #232c36; border-radius: 6px;
                 padding: 8px 10px; margin: 10px 0; }
-  .framerow { display: flex; gap: 6px; }
+  .framerow { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sharedtoggle { display: flex; align-items: center; gap: 6px; font-size: 11px;
+                  color: #b9c4d0; cursor: pointer; }
+  .sharedtoggle.on { color: #bfe08a; }
+  .sharedtoggle input { width: auto; accent-color: #6f9a4a; }
+  .sharedtoggle .muted { margin-left: auto; font-size: 10px; }
   .frametools button { background: #1b222a; color: #cfe0f0; border: 1px solid #2b3542;
                        border-radius: 4px; padding: 2px 8px; font: inherit;
                        cursor: pointer; }
@@ -2005,6 +3060,14 @@
   .overlay.mode-hide { display: none; }
   .overlay .handle { fill: #e6f0fb; stroke: #1b222a; stroke-width: 0.35;
                      cursor: nwse-resize; }
+  .overlay .polyoutline { fill: rgba(74, 144, 217, .06); stroke: #7cc4ff;
+                          stroke-width: 0.5; stroke-dasharray: 1.4 1;
+                          pointer-events: none; }
+  .overlay .vertex { fill: #ffca7a; stroke: #1b222a; stroke-width: 0.4;
+                     cursor: grab; }
+  .overlay .vertex:hover, .overlay .vertex.active { fill: #fff; stroke: #4a90d9;
+                                                    stroke-width: 0.6;
+                                                    cursor: grabbing; }
   .hud { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
          background: #0b0f13cc; color: #b9c4d0; font-size: 11px;
          padding: 2px 8px; border-radius: 4px; }
@@ -2031,6 +3094,20 @@
   }
   .tabs button.active { border-color: #4a90d9; color: #e6ebf2; }
   .verify { display: flex; flex-direction: column; gap: 10px; }
+  .maskuses { display: flex; flex-direction: column; gap: 8px; }
+  .usagegrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+               gap: 8px; }
+  .usagecard { display: flex; flex-direction: column; align-items: center;
+               gap: 4px; padding: 8px 6px; background: #121821;
+               border: 1px solid #232c36; border-radius: 6px;
+               color: #d8dde4; font: inherit; cursor: pointer;
+               text-align: center; min-width: 0; }
+  .usagecard:hover { border-color: #4a90d9; background: #16202b; }
+  .usagecard :global(canvas) { background: #000; }
+  .usagename { font-size: 11px; max-width: 100%; overflow: hidden;
+               text-overflow: ellipsis; white-space: nowrap; }
+  .usagecard em { font-style: normal; font-size: 10px; color: #6f7a87; }
+  .usagecard em.virtual { color: #ffca7a; }
   .verdict { font-weight: 600; }
   .problems { margin: 0; padding-left: 16px; color: #ffb4b4; font-size: 11px; }
 
@@ -2040,6 +3117,14 @@
     font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
     background: #121821; color: #e6ebf2; border: 1px solid #2b3542;
     border-radius: 4px; padding: 6px;
+  }
+  .rawhead { display: flex; align-items: center; justify-content: space-between;
+             gap: 8px; }
+  .rawjson {
+    margin: 0; padding: 8px; max-height: 320px; overflow: auto;
+    background: #121821; border: 1px solid #2b3542; border-radius: 4px;
+    color: #cfe0f0; font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: pre; tab-size: 2;
   }
   .advanced input.importname {
     background: #121821; color: #e6ebf2; border: 1px solid #2b3542;

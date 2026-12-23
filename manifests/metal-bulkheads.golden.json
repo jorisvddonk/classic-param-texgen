@@ -1,0 +1,102 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/metal-bulkheads.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 10,
+  "frames": 10
+ },
+ "textures": {
+  "bulkhead_01": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "752769b5d2aafe89b04055ae3cd26dd6f669bba14f325c6945bedd852557e81f"
+   ],
+   "sha256": "752769b5d2aafe89b04055ae3cd26dd6f669bba14f325c6945bedd852557e81f"
+  },
+  "bulkhead_02": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "58f4ce2fc844f9d5b24071dbbdb84f7aeae24b9da0f428813469ac8e00f62869"
+   ],
+   "sha256": "58f4ce2fc844f9d5b24071dbbdb84f7aeae24b9da0f428813469ac8e00f62869"
+  },
+  "bulkhead_03": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "cf04fca737aca9c74aa9ee5e31adada6f361e9bd376f58fb73868f19586f29ef"
+   ],
+   "sha256": "cf04fca737aca9c74aa9ee5e31adada6f361e9bd376f58fb73868f19586f29ef"
+  },
+  "bulkhead_04": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "eea4a64d6cab6a369abe068814bf08d58cba8117d877cd3bf53de1be666c0384"
+   ],
+   "sha256": "eea4a64d6cab6a369abe068814bf08d58cba8117d877cd3bf53de1be666c0384"
+  },
+  "bulkhead_05": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "660c4ca6d0389ebeddd2fb14b11dfdb2c4eb810ee862780db951491630b3e311"
+   ],
+   "sha256": "660c4ca6d0389ebeddd2fb14b11dfdb2c4eb810ee862780db951491630b3e311"
+  },
+  "bulkhead_06": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "12e6da47d186169ba449358576c122925c63b2863167a6cf29883356e61dd8d3"
+   ],
+   "sha256": "12e6da47d186169ba449358576c122925c63b2863167a6cf29883356e61dd8d3"
+  },
+  "bulkhead_07": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "68d3957464aa8f05e6e48d08009c32ee5f31c027b250f36be4d2fe89d49772c3"
+   ],
+   "sha256": "68d3957464aa8f05e6e48d08009c32ee5f31c027b250f36be4d2fe89d49772c3"
+  },
+  "bulkhead_08": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "c425a60adef85d71964308e91580bee54c6209044b103f17521261939c4f737f"
+   ],
+   "sha256": "c425a60adef85d71964308e91580bee54c6209044b103f17521261939c4f737f"
+  },
+  "bulkhead_09": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "a0448f875e2c35964c5629ab9a01c0a37fbbef2e69289ccecc0da3777b663401"
+   ],
+   "sha256": "a0448f875e2c35964c5629ab9a01c0a37fbbef2e69289ccecc0da3777b663401"
+  },
+  "bulkhead_10": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "9bb6e44a00902ec6136f6eaf12012649f0069e33732be39e79e556841a5d0e63"
+   ],
+   "sha256": "9bb6e44a00902ec6136f6eaf12012649f0069e33732be39e79e556841a5d0e63"
+  }
+ }
+}

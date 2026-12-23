@@ -57,12 +57,17 @@ npm run validate:fx        # explosion fireball/ring + spark effects
 npm run validate:naturalfills # 10 natural material fills
 npm run validate:naturalops   # 8 natural finishing ops
 npm run validate:damageops    # shots/scratches/stains/tile
+npm run validate:impact       # layered impact wall-damage effect samples
 npm run validate:plasmaterms  # plasma sine term/frequency variants
 npm run validate:paletteanim  # palette shift + primitive animations
 npm run validate:tweens       # generic numeric tween paths
 npm run validate:mech         # mech plating, vents, concrete and steel
 npm run validate:rock           # rock rock/metal textures on the generated palette
-npm run validate:jungle           # metal jungle rock on the generated metal default palette
+npm run validate:jungle           # legacy metal jungle rock on the generated metal default palette
+npm run validate:rockjungle     # ten classic metal rock ideas on the generated metal groupa palette
+npm run validate:metalpanels      # ten classic metal bright-panel ideas
+npm run validate:metalbulkheads   # ten classic metal tech-bulkhead ideas
+npm run validate:metalconcrete   # ten classic metal concrete-slab ideas
 ```
 
 A pass prints:

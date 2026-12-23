@@ -7,15 +7,15 @@ from dataclasses import dataclass, field as dataclass_field
 from pathlib import Path
 
 from . import borders, content, effects, fills, masks as mask_ops, shapes, trims, tweens
-from .field import Field, seed_of
+from .field import Field, dilate, seed_of
 from .model import (AlphaOp, BevelOp, BlurOp, ContrastOp, DitherOp,
                     DuotoneOp, EdgesOp, EmbossOp, GlowOp, GrainOp, LinesOp,
-                    Manifest, PaintOp, SharpenOp, Texture, TintOp, VignetteOp,
-                    WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp,
-                    ReferenceOp, CracksOp, VeinsOp, ErodeOp, OxideOp,
-                    SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
-                    TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp,
-                    ExplosionOp, SparkOp)
+                    Manifest, PaintOp, SharpenOp, Shape, Texture, TintOp,
+                    VignetteOp, WarpOp, ReliefOp, StriateOp, SoftenOp,
+                    SourceOp, ReferenceOp, CracksOp, VeinsOp, ErodeOp,
+                    OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp, ScratchesOp,
+                    StainsOp, TileOp, PaletteShiftOp, PaletteRampOp,
+                    RivetsOp, GreebleOp, ExplosionOp, SparkOp)
 from .palette import ColourTable
 
 
@@ -107,6 +107,55 @@ def _expand_references(ops, texture: Texture, manifest: Manifest | None,
     return out
 
 
+def _paint_footprint(mask: bytearray, paint, width: int,
+                     height: int) -> bytearray:
+    """Every pixel a paint op can touch: shape plus border and outward trims."""
+    touched = mask
+    border = paint.border
+    if border is not None:
+        border_width = max(0, border.width)
+        if border_width > 0 and border.style != "none":
+            outer = dilate(mask, width, height, border_width)
+            if border.clip is not None:
+                cx0, cy0, cx1, cy1 = border.clip
+                for y in range(height):
+                    base = y * width
+                    for x in range(width):
+                        if outer[base + x] and not (
+                                cx0 <= x < cx1 and cy0 <= y < cy1):
+                            outer[base + x] = 0
+            touched = bytearray(
+                1 if touched[i] or outer[i] else 0 for i in range(len(touched)))
+    max_out = max((max(0, int(trim.size)) for trim in paint.trim
+                   if trim.side == "out"), default=0)
+    if max_out > 0:
+        outer = dilate(mask, width, height, max_out)
+        touched = bytearray(
+            1 if touched[i] or outer[i] else 0 for i in range(len(touched)))
+    return touched
+
+
+def _resolve_named_mask(name: str, current_masks: dict[str, list[float]],
+                        manifest: Manifest | None, width: int,
+                        height: int,
+                        previous_mask: bytearray | None = None) -> list[float]:
+    if name == "@previous":
+        if previous_mask is None:
+            raise ValueError(
+                "no previous paint shape for mask '@previous'")
+        return [float(value) for value in previous_mask]
+    ref = current_masks.get(name)
+    if ref is not None:
+        return ref
+    if manifest is not None and name in manifest.masks:
+        bits = shapes.mask_of(
+            width, height, Shape(kind="mask", ref=name), manifest)
+        ref = [float(value) for value in bits]
+        current_masks[name] = ref
+        return ref
+    raise ValueError(f"unknown mask {name!r}")
+
+
 def render_texture(texture: Texture, table: ColourTable,
                    manifest: Manifest | None = None) -> Rendered:
     width = texture.width or 64
@@ -123,7 +172,9 @@ def render_texture(texture: Texture, table: ColourTable,
             tweens.apply(tex, frame)
         field = Field(width, height)
         current_masks: dict[str, list[float]] = {}
+        last_paint_mask: bytearray | None = None
         alpha_spec = None
+        alpha_mask: list[float] | None = None
         palette_specs = []
         ramp_specs = []
         ops = _expand_references(_effective_ops(tex, frame), tex, manifest,
@@ -131,18 +182,18 @@ def render_texture(texture: Texture, table: ColourTable,
         for op_index, op in enumerate(ops):
             if isinstance(op, PaintOp):
                 paint = op.paint
-                mask = shapes.mask_of(width, height, paint.shape)
+                mask = shapes.mask_of(width, height, paint.shape, manifest)
                 box = None
                 if paint.clip is not None:
-                    clip = shapes.mask_of(width, height, paint.clip)
+                    clip = shapes.mask_of(width, height, paint.clip, manifest)
                     mask = bytearray(a if b else 0 for a, b in zip(mask, clip))
                     # a clip is also the box content is laid out in, so text
                     # centres on the declared rectangle, not on the mask bbox
                     box = shapes.bbox(clip, width, height)
                 if paint.mask is not None:
-                    ref = current_masks.get(paint.mask)
-                    if ref is None:
-                        raise ValueError(f"unknown mask {paint.mask!r}")
+                    ref = _resolve_named_mask(
+                        paint.mask, current_masks, manifest, width, height,
+                        last_paint_mask)
                     for index, value in enumerate(mask):
                         if not value:
                             continue
@@ -151,6 +202,11 @@ def render_texture(texture: Texture, table: ColourTable,
                             on = not on
                         if not on:
                             mask[index] = 0
+                footprint = _paint_footprint(mask, paint, width, height)
+                last_paint_mask = footprint
+                if op.name:
+                    current_masks[op.name] = [
+                        float(value) for value in footprint]
                 if box is None:
                     box = shapes.bbox(mask, width, height)
                 if box[2] <= box[0]:
@@ -203,7 +259,15 @@ def render_texture(texture: Texture, table: ColourTable,
             elif isinstance(op, GrainOp):
                 effects.grain(field, op.grain, seed)
             elif isinstance(op, BlurOp):
-                effects.blur(field, op.blur)
+                weights = None
+                if op.blur.mask is not None:
+                    ref = _resolve_named_mask(
+                        op.blur.mask, current_masks, manifest, width, height,
+                        last_paint_mask)
+                    weights = mask_ops.prepare(
+                        ref, width, height, op.blur.grow, op.blur.feather,
+                        op.blur.infill, op.blur.outfill)
+                effects.blur(field, op.blur, weights)
             elif isinstance(op, SharpenOp):
                 effects.sharpen(field, op.sharpen)
             elif isinstance(op, TintOp):
@@ -223,9 +287,9 @@ def render_texture(texture: Texture, table: ColourTable,
             elif isinstance(op, GlowOp):
                 weights = None
                 if op.glow.mask is not None:
-                    ref = current_masks.get(op.glow.mask)
-                    if ref is None:
-                        raise ValueError(f"unknown mask {op.glow.mask!r}")
+                    ref = _resolve_named_mask(
+                        op.glow.mask, current_masks, manifest, width, height,
+                        last_paint_mask)
                     weights = mask_ops.prepare(
                         ref, width, height, op.glow.grow, op.glow.feather,
                         op.glow.infill, op.glow.outfill)
@@ -275,6 +339,8 @@ def render_texture(texture: Texture, table: ColourTable,
                 effects.facet(field, op.facet)
             elif isinstance(op, ShotsOp):
                 effects.shots(field, op.shots)
+            elif isinstance(op, ImpactOp):
+                effects.impact(field, op.impact)
             elif isinstance(op, ScratchesOp):
                 effects.scratches(field, op.scratches)
             elif isinstance(op, StainsOp):
@@ -296,6 +362,12 @@ def render_texture(texture: Texture, table: ColourTable,
                 ramp_specs.append(op.paletteRamp)
             elif isinstance(op, AlphaOp):
                 alpha_spec = op.alpha
+                if op.alpha.mask is not None:
+                    alpha_mask = _resolve_named_mask(
+                        op.alpha.mask, current_masks, manifest, width, height,
+                        last_paint_mask)
+                else:
+                    alpha_mask = None
         has_fx_alpha = any(field.alpha)
         exclude = texture.alpha_index
         alpha_key = texture.alpha_index
@@ -311,7 +383,7 @@ def render_texture(texture: Texture, table: ColourTable,
         for spec in palette_specs:
             effects.palette_shift(indices, spec, frame, width, height)
         if alpha_spec is not None:
-            effects.alpha(indices, alpha_spec, width)
+            effects.alpha(indices, alpha_spec, width, alpha_mask)
         if has_fx_alpha:
             key = 255 if alpha_key is None else alpha_key
             for index, flag in enumerate(field.alpha):

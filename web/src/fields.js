@@ -38,7 +38,8 @@ export const FILLS = [
   "lava", "magma", "ice", "crystal", "metal", "rust", "sand", "marble",
   "water", "damage", "paletteBands", "colorPulse", "mosaicShift", "hatchFlow",
   "dotWave", "paletteNoise", "panels", "vent", "pipes", "grate", "hexPlate",
-  "concrete", "steel", "brushedMetal",
+  "concrete", "steel", "brushedMetal", "pulseWave", "cobbles", "masonry",
+  "rockFace",
 ];
 export const CONTENT = [
   "none", "text", "glyphs", "wave", "bars", "chart", "keys", "fire",

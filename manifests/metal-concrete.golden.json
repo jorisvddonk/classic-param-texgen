@@ -1,0 +1,102 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/metal-concrete.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 10,
+  "frames": 10
+ },
+ "textures": {
+  "concrete_01": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "e95a2d881d5b2b7070f702c6b2c68d23f808937141753cb7af2b728cb414f58e"
+   ],
+   "sha256": "e95a2d881d5b2b7070f702c6b2c68d23f808937141753cb7af2b728cb414f58e"
+  },
+  "concrete_02": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "88d0045dbb84755213c691b066289ad4f13decc4b12793ef7c51da670e25a075"
+   ],
+   "sha256": "88d0045dbb84755213c691b066289ad4f13decc4b12793ef7c51da670e25a075"
+  },
+  "concrete_03": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "aef3816d459cf38eb57508e728f199dff9ce4b467107af4847bf26cbdc4e0e30"
+   ],
+   "sha256": "aef3816d459cf38eb57508e728f199dff9ce4b467107af4847bf26cbdc4e0e30"
+  },
+  "concrete_04": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "e3edf6b9f5ee723b4972eb7145ef42a3f76b5d8b710581b727a6b0b3937e69e1"
+   ],
+   "sha256": "e3edf6b9f5ee723b4972eb7145ef42a3f76b5d8b710581b727a6b0b3937e69e1"
+  },
+  "concrete_05": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "ef8a4b704db7621af8932d8cd5db3cb19ea9b44694b1b6e5b6c2be2dd4c50d41"
+   ],
+   "sha256": "ef8a4b704db7621af8932d8cd5db3cb19ea9b44694b1b6e5b6c2be2dd4c50d41"
+  },
+  "concrete_06": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "594fda18c0102f159752f9d95e63c9daf25c5fcf3add486abd104b59b09d6af0"
+   ],
+   "sha256": "594fda18c0102f159752f9d95e63c9daf25c5fcf3add486abd104b59b09d6af0"
+  },
+  "concrete_07": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "0f71c19216532f06cb0d85cd11bad8481bae5216acfe6bda0dc652713d43bff3"
+   ],
+   "sha256": "0f71c19216532f06cb0d85cd11bad8481bae5216acfe6bda0dc652713d43bff3"
+  },
+  "concrete_08": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "56bbc4b2978ce1f8a94608850e09e8a1ee1c111bd4eba52e2528d9ad2cb20a63"
+   ],
+   "sha256": "56bbc4b2978ce1f8a94608850e09e8a1ee1c111bd4eba52e2528d9ad2cb20a63"
+  },
+  "concrete_09": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "d5bb78b0ba8388285132f682cc2de3bd65ded31e850856b5a94d32823af98866"
+   ],
+   "sha256": "d5bb78b0ba8388285132f682cc2de3bd65ded31e850856b5a94d32823af98866"
+  },
+  "concrete_10": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "c9e08b3a9ac8fb66c9dc04dad3f1b5ecf986aa9d1b475624c01e1f34aa595074"
+   ],
+   "sha256": "c9e08b3a9ac8fb66c9dc04dad3f1b5ecf986aa9d1b475624c01e1f34aa595074"
+  }
+ }
+}

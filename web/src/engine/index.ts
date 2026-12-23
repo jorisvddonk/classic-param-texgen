@@ -7,11 +7,19 @@ import { renderManifest, renderTexture } from "./render";
 import type { Manifest, Rendered } from "./types";
 
 export * from "./types";
-export { ColourTable, seedOf, pyRound } from "./core";
+export { ColourTable, seedOf, pyRound, shapeMask, decodeMaskBits,
+         encodeMaskBits } from "./core";
 export { renderTexture, renderManifest } from "./render";
 
 export function parseManifest(text: string): Manifest {
-  const data = JSON5.parse(text);
+  let data: any;
+  try {
+    // generated manifests are strict JSON: native parsing is an order of
+    // magnitude faster on multi-megabyte files
+    data = JSON.parse(text);
+  } catch {
+    data = JSON5.parse(text);
+  }
   return normalise(data);
 }
 

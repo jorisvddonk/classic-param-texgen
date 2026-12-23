@@ -25,6 +25,11 @@ by the CLI.
 | `radius` | int ≥ 0 | `0` | round |
 | `points` | `[x, y][]` (≥3) | `[]` | polygon |
 | `rects` | `[x0,y0,x1,y1][]` | `[]` | mask |
+| `ellipses` | `[x0,y0,x1,y1][]` | `[]` | mask (bounding boxes) |
+| `circles` | `[cx,cy,r][]` | `[]` | mask |
+| `bits` | base64 string | none | mask (1 bit/pixel, LSB first) |
+| `ref` | string | none | mask (named mask from top-level `masks`) |
+| `width`, `height` | int | texture size | mask `bits` dimensions |
 | `inset` | int ≥ 0 | `0` | all (shrinks after rasterising) |
 
 `x1`/`y1` are exclusive, matching the renderer's loops. Coordinates are texture
@@ -39,8 +44,10 @@ pixels and may exceed the canvas; drawing is clipped.
 - `round` — rectangle with rounded corners of `radius`.
 - `polygon` — even-odd fill of the point list. Points may be concave; order
   matters.
-- `mask` — the union of the `rects`. Intended for pixel-exact data exported from
-  another tool, not for hand authoring.
+- `mask` — the union of `rects`, `ellipses`, `circles`, `bits` and/or a
+  referenced named mask (`ref`). Use `ellipses`/`circles` for round shapes,
+  `bits` for pixel-exact data, and `ref` to reuse a top-level
+  [`masks`](manifest.md#reusable-masks) definition. `rects` remains supported.
 
 ### Extended family
 

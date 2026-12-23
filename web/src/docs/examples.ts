@@ -1,4 +1,4 @@
-// The "2100 ideas" vault browser rendered on the examples chapter.
+// The "2130 ideas" vault browser rendered on the examples chapter.
 
 import { parseManifest } from "../engine/index";
 import {
@@ -20,14 +20,21 @@ export function mountExamples(root: HTMLElement) {
   themeSelect.append(make("option", "", "all themes"));
   const d1Group = document.createElement("optgroup");
   d1Group.label = "Rock";
+  const d2Group = document.createElement("optgroup");
+  d2Group.label = "Metal";
   const otherGroup = document.createElement("optgroup");
   otherGroup.label = "Other themes";
   const lqGroup = document.createElement("optgroup");
   lqGroup.label = "LQ";
+  const jungleGroup = document.createElement("optgroup");
+  jungleGroup.label = "Jungle Rock";
   for (const theme of ALL_THEMES) {
     const option = make<HTMLOptionElement>("option", "", theme.name);
     option.value = theme.name;
-    (theme.name.startsWith("rock ") ? d1Group : otherGroup).append(option);
+    (theme.name.startsWith("rock ") ? d1Group
+      : theme.name.startsWith("metal ") ? d2Group
+      : theme.name === "Jungle Rock" ? jungleGroup
+      : otherGroup).append(option);
   }
   // Example themes come from manifest-based builders, not ALL_THEMES
   for (const name of [...new Set(IDEAS.filter(i => i.theme.startsWith("Example ")).map(i => i.theme))]) {
@@ -35,7 +42,7 @@ export function mountExamples(root: HTMLElement) {
     option.value = name;
     lqGroup.append(option);
   }
-  themeSelect.append(d1Group, lqGroup, otherGroup);
+  themeSelect.append(d1Group, d2Group, lqGroup, jungleGroup, otherGroup);
   header.append(count, search, themeSelect);
 
   const grid = make("div", "tg-ideas");

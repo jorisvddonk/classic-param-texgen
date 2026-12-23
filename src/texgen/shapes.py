@@ -6,8 +6,11 @@ consume that mask, so clipping has exactly one definition.
 
 from __future__ import annotations
 
+import base64
+import math
+
 from .field import dilate, erode
-from .model import Point, Rect, Shape
+from .model import Manifest, MaskDef, Point, Rect, Shape
 
 
 def rect_mask(width: int, height: int, rect: Rect, corner: int = 0,
@@ -58,7 +61,125 @@ def poly_mask(width: int, height: int, points: list[Point]) -> bytearray:
     return mask
 
 
-def mask_of(width: int, height: int, shape: Shape) -> bytearray:
+def decode_bits(text: str, width: int, height: int) -> bytearray:
+    """Decode a base64 bit-packed mask (1 bit per pixel, LSB first)."""
+    count = max(0, width * height)
+    needed = (count + 7) // 8
+    padded = text + "=" * ((4 - len(text) % 4) % 4)
+    try:
+        raw = base64.b64decode(padded, validate=True)
+    except Exception as error:
+        raise ValueError("invalid base64 mask bits") from error
+    if len(raw) > needed:
+        raise ValueError(
+            f"mask bits: expected at most {needed} bytes for "
+            f"{width}x{height}, got {len(raw)}")
+    mask = bytearray(count)
+    for index in range(count):
+        if index >> 3 < len(raw) and raw[index >> 3] & (1 << (index & 7)):
+            mask[index] = 1
+    return mask
+
+
+def encode_bits(mask: bytearray | bytes, width: int, height: int) -> str:
+    """Encode a byte mask as base64 bits, trimming trailing zero bytes."""
+    count = max(0, width * height)
+    raw = bytearray((count + 7) // 8)
+    for index in range(count):
+        if mask[index]:
+            raw[index >> 3] |= 1 << (index & 7)
+    while raw and raw[-1] == 0:
+        raw.pop()
+    return base64.b64encode(bytes(raw)).decode("ascii")
+
+
+def _overlay(dest: bytearray, dest_width: int, dest_height: int,
+             src: bytearray, src_width: int, src_height: int) -> None:
+    limit_x = min(dest_width, src_width)
+    limit_y = min(dest_height, src_height)
+    for y in range(limit_y):
+        dest_base = y * dest_width
+        src_base = y * src_width
+        for x in range(limit_x):
+            if src[src_base + x]:
+                dest[dest_base + x] = 1
+
+
+def _ellipse_into(mask: bytearray, width: int, height: int, rect: Rect) -> None:
+    x0, y0, x1, y1 = rect
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    rx, ry = max(0.5, (x1 - x0) / 2.0), max(0.5, (y1 - y0) / 2.0)
+    for y in range(max(0, y0), min(height, y1)):
+        dy = (y + 0.5 - cy) / ry
+        base = y * width
+        for x in range(max(0, x0), min(width, x1)):
+            dx = (x + 0.5 - cx) / rx
+            if dx * dx + dy * dy <= 1.0:
+                mask[base + x] = 1
+
+
+def _circle_into(mask: bytearray, width: int, height: int,
+                 circle: tuple[float, float, float]) -> None:
+    cx, cy, radius = circle
+    if radius <= 0:
+        return
+    r2 = radius * radius
+    x0 = max(0, int(math.floor(cx - radius)))
+    x1 = min(width, int(math.ceil(cx + radius)))
+    y0 = max(0, int(math.floor(cy - radius)))
+    y1 = min(height, int(math.ceil(cy + radius)))
+    for y in range(y0, y1):
+        dy = (y + 0.5) - cy
+        base = y * width
+        for x in range(x0, x1):
+            dx = (x + 0.5) - cx
+            if dx * dx + dy * dy <= r2:
+                mask[base + x] = 1
+
+
+def _fill_mask_geometry(mask: bytearray, width: int, height: int,
+                        geom: Shape | MaskDef, manifest: Manifest | None,
+                        stack: tuple[str, ...]) -> None:
+    for x0, y0, x1, y1 in geom.rects:
+        for y in range(max(0, y0), min(height, y1)):
+            base = y * width
+            for x in range(max(0, x0), min(width, x1)):
+                mask[base + x] = 1
+    for rect in geom.ellipses:
+        _ellipse_into(mask, width, height, rect)
+    for circle in geom.circles:
+        _circle_into(mask, width, height, circle)
+    if geom.bits is not None:
+        bw = geom.width or width
+        bh = geom.height or height
+        src = decode_bits(geom.bits, bw, bh)
+        _overlay(mask, width, height, src, bw, bh)
+    if geom.ref:
+        if manifest is None:
+            raise ValueError("mask reference needs a manifest context")
+        src, sw, sh = _named_mask_mask(geom.ref, manifest, stack)
+        _overlay(mask, width, height, src, sw, sh)
+
+
+def _named_mask_mask(name: str, manifest: Manifest,
+                     stack: tuple[str, ...]) -> tuple[bytearray, int, int]:
+    if name in stack:
+        chain = " -> ".join((*stack, name))
+        raise ValueError(f"mask reference cycle: {chain}")
+    definition = manifest.masks.get(name)
+    if definition is None:
+        raise ValueError(f"unknown mask {name!r}")
+    mw = definition.width or manifest.canvas.width
+    mh = definition.height or manifest.canvas.height
+    mask = bytearray(mw * mh)
+    _fill_mask_geometry(mask, mw, mh, definition, manifest, (*stack, name))
+    if definition.inset > 0:
+        mask = erode(mask, mw, mh, definition.inset)
+    return mask, mw, mh
+
+
+def mask_of(width: int, height: int, shape: Shape,
+            manifest: Manifest | None = None) -> bytearray:
     extended = _extended_mask(width, height, shape)
     if extended is not None:
         mask = extended
@@ -69,11 +190,7 @@ def mask_of(width: int, height: int, shape: Shape) -> bytearray:
         mask = bytearray(b"\x01") * (width * height)
     elif shape.kind == "mask":
         mask = bytearray(width * height)
-        for x0, y0, x1, y1 in shape.rects:
-            for y in range(max(0, y0), min(height, y1)):
-                base = y * width
-                for x in range(max(0, x0), min(width, x1)):
-                    mask[base + x] = 1
+        _fill_mask_geometry(mask, width, height, shape, manifest, ())
     elif shape.kind == "polygon":
         mask = poly_mask(width, height, shape.points)
     else:
@@ -115,17 +232,8 @@ _UNIT = 6.283185307179586
 
 
 def _ellipse_mask(width: int, height: int, rect: Rect) -> bytearray:
-    x0, y0, x1, y1 = rect
-    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
-    rx, ry = max(0.5, (x1 - x0) / 2.0), max(0.5, (y1 - y0) / 2.0)
     mask = bytearray(width * height)
-    for y in range(max(0, y0), min(height, y1)):
-        dy = (y + 0.5 - cy) / ry
-        base = y * width
-        for x in range(max(0, x0), min(width, x1)):
-            dx = (x + 0.5 - cx) / rx
-            if dx * dx + dy * dy <= 1.0:
-                mask[base + x] = 1
+    _ellipse_into(mask, width, height, rect)
     return mask
 
 

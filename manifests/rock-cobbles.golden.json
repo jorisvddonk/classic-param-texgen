@@ -1,0 +1,102 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/rock-cobbles.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 10,
+  "frames": 10
+ },
+ "textures": {
+  "cobble_01": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "da192e58f3834bc551baacec4ddf375cdeb667032852681b1aef1548a79d0f75"
+   ],
+   "sha256": "da192e58f3834bc551baacec4ddf375cdeb667032852681b1aef1548a79d0f75"
+  },
+  "cobble_02": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "7a618893f4bce86465e70365e6e69f1efde464307b40d9336d3a7652060ab20d"
+   ],
+   "sha256": "7a618893f4bce86465e70365e6e69f1efde464307b40d9336d3a7652060ab20d"
+  },
+  "cobble_03": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "8ca66fbb4b93c613304f6854ee799a06dfd4b68c7178283f3ac1a254f090dcdd"
+   ],
+   "sha256": "8ca66fbb4b93c613304f6854ee799a06dfd4b68c7178283f3ac1a254f090dcdd"
+  },
+  "cobble_04": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "245adc58e9827f2c021da6dd77183ca77e706a86fa099b466bb0dbb159241da2"
+   ],
+   "sha256": "245adc58e9827f2c021da6dd77183ca77e706a86fa099b466bb0dbb159241da2"
+  },
+  "cobble_05": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "28184ad34b304d15a14d6746a75b9e2e6a68928d72f8be7b1435ae0dc2611a10"
+   ],
+   "sha256": "28184ad34b304d15a14d6746a75b9e2e6a68928d72f8be7b1435ae0dc2611a10"
+  },
+  "cobble_06": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "2f7e1ec5242d7e14971a36b583ed982470a1cb858a0cc64a37cbd5eea7ac9391"
+   ],
+   "sha256": "2f7e1ec5242d7e14971a36b583ed982470a1cb858a0cc64a37cbd5eea7ac9391"
+  },
+  "cobble_07": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "9a4bc5dab8595631d2bb68e99457815d7531efa3ffb3386fa181ab1a211dc82f"
+   ],
+   "sha256": "9a4bc5dab8595631d2bb68e99457815d7531efa3ffb3386fa181ab1a211dc82f"
+  },
+  "cobble_08": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "c3838c00916206743c390ac464565b5b9c50a58b87386da2815151fab49c4fa1"
+   ],
+   "sha256": "c3838c00916206743c390ac464565b5b9c50a58b87386da2815151fab49c4fa1"
+  },
+  "cobble_09": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "1643ab134f97512cdd1597fced4be1a57790a137306329bb9ee048acf6fb105e"
+   ],
+   "sha256": "1643ab134f97512cdd1597fced4be1a57790a137306329bb9ee048acf6fb105e"
+  },
+  "cobble_10": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "7d2dc612866cbeef5eefed9bd52c2b018bce5bae42a9cc0bc0758fc92ef67d01"
+   ],
+   "sha256": "7d2dc612866cbeef5eefed9bd52c2b018bce5bae42a9cc0bc0758fc92ef67d01"
+  }
+ }
+}

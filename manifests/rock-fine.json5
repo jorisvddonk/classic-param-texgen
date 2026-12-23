@@ -1,0 +1,1142 @@
+// The ten Fine Rock ideas, individually modelled on the classic rock flat-rock
+// textures fine_01/002/004/022/042/074/113/162/215/239.
+{
+  "version": 1,
+  "name": "rock-fine",
+  "canvas": {
+    "width": 64,
+    "height": 64
+  },
+  "palette": {
+    "file": "grey-palette.256",
+    "bits": 6
+  },
+  "textures": {
+    "fine_01": {
+      "frames": 1,
+      "seed": "Fine Rock-Grey Flat Rock Wall-1720",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 101,
+              "colours": [
+                [
+                  77,
+                  81,
+                  85
+                ],
+                {
+                  "colour": [
+                    93,
+                    85,
+                    89
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    97,
+                    101,
+                    93
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    101,
+                    105,
+                    109
+                  ],
+                  "weight": 15
+                },
+                {
+                  "colour": [
+                    117,
+                    109,
+                    113
+                  ],
+                  "weight": 25
+                },
+                {
+                  "colour": [
+                    121,
+                    125,
+                    117
+                  ],
+                  "weight": 29
+                },
+                {
+                  "colour": [
+                    125,
+                    130,
+                    134
+                  ],
+                  "weight": 26
+                },
+                {
+                  "colour": [
+                    142,
+                    134,
+                    138
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    146,
+                    150,
+                    154
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    162,
+                    154,
+                    158
+                  ],
+                  "weight": 4
+                },
+                [
+                  166,
+                  170,
+                  162
+                ],
+                [
+                  170,
+                  174,
+                  178
+                ]
+              ],
+              "cells": 7,
+              "octaves": 3,
+              "roughness": 0.55,
+              "contrast": 1.8,
+              "stretch": 1.9,
+              "angle": 90,
+              "dither": 0.015
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.015,
+            "seed": 1001
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "fine_02": {
+      "frames": 1,
+      "seed": "Fine Rock-Blue Flat Rock Wall-1721",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 101,
+              "colours": [
+                [
+                  4,
+                  0,
+                  138
+                ],
+                {
+                  "colour": [
+                    12,
+                    0,
+                    158
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    8,
+                    4,
+                    178
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    8,
+                    0,
+                    210
+                  ],
+                  "weight": 29
+                },
+                {
+                  "colour": [
+                    16,
+                    0,
+                    231
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    12,
+                    4,
+                    251
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    40,
+                    32,
+                    255
+                  ],
+                  "weight": 4
+                },
+                [
+                  93,
+                  77,
+                  255
+                ]
+              ],
+              "cells": 7,
+              "octaves": 3,
+              "roughness": 0.55,
+              "contrast": 1.65,
+              "stretch": 1.9,
+              "angle": 90,
+              "dither": 0.015
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.015,
+            "seed": 1001
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "fine_03": {
+      "frames": 1,
+      "seed": "Fine Rock-Charcoal Fleck Flat Rock-1722",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 3762056464,
+              "colours": [
+                {
+                  "colour": [
+                    36,
+                    28,
+                    32
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    57,
+                    69,
+                    61
+                  ],
+                  "weight": 10
+                },
+                [
+                  69,
+                  73,
+                  77
+                ],
+                {
+                  "colour": [
+                    49,
+                    53,
+                    45
+                  ],
+                  "weight": 20
+                },
+                [
+                  93,
+                  85,
+                  89
+                ]
+              ],
+              "cells": 5,
+              "octaves": 3,
+              "roughness": 0.55,
+              "contrast": 1.5,
+              "dither": 0.16
+            }
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.024,
+            "scale": 2,
+            "light": [
+              57,
+              53,
+              20
+            ],
+            "dark": [
+              57,
+              69,
+              61
+            ],
+            "seed": 1004
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.008,
+            "scale": 2,
+            "light": [
+              65,
+              20,
+              4
+            ],
+            "dark": [
+              36,
+              28,
+              32
+            ],
+            "seed": 1005
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.022,
+            "seed": 1006
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "fine_04": {
+      "frames": 1,
+      "seed": "Fine Rock-Blue Patch Flat Rock-1723",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 996780711,
+              "colours": [
+                {
+                  "colour": [
+                    40,
+                    45,
+                    40
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    57,
+                    69,
+                    61
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    69,
+                    73,
+                    77
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    93,
+                    93,
+                    154
+                  ],
+                  "weight": 7
+                },
+                [
+                  113,
+                  113,
+                  194
+                ]
+              ],
+              "cells": 8,
+              "octaves": 3,
+              "roughness": 0.45,
+              "contrast": 2.4,
+              "dither": 0.008
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.015,
+            "seed": 1022
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "fine_05": {
+      "frames": 1,
+      "seed": "Fine Rock-Bright Band Flat Rock-1724",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "profile",
+              "stops": [
+                [
+                  0,
+                  [
+                    117,
+                    109,
+                    113
+                  ]
+                ],
+                [
+                  0.12,
+                  [
+                    125,
+                    130,
+                    134
+                  ]
+                ],
+                [
+                  0.19,
+                  [
+                    142,
+                    146,
+                    138
+                  ]
+                ],
+                [
+                  0.26,
+                  [
+                    162,
+                    154,
+                    158
+                  ]
+                ],
+                [
+                  0.32,
+                  [
+                    166,
+                    170,
+                    162
+                  ]
+                ],
+                [
+                  0.38,
+                  [
+                    186,
+                    178,
+                    182
+                  ]
+                ],
+                [
+                  0.44,
+                  [
+                    190,
+                    194,
+                    186
+                  ]
+                ],
+                [
+                  0.5,
+                  [
+                    194,
+                    198,
+                    202
+                  ]
+                ],
+                [
+                  0.56,
+                  [
+                    190,
+                    194,
+                    186
+                  ]
+                ],
+                [
+                  0.62,
+                  [
+                    186,
+                    178,
+                    182
+                  ]
+                ],
+                [
+                  0.68,
+                  [
+                    166,
+                    170,
+                    162
+                  ]
+                ],
+                [
+                  0.74,
+                  [
+                    162,
+                    154,
+                    158
+                  ]
+                ],
+                [
+                  0.81,
+                  [
+                    142,
+                    146,
+                    138
+                  ]
+                ],
+                [
+                  0.88,
+                  [
+                    125,
+                    130,
+                    134
+                  ]
+                ],
+                [
+                  1,
+                  [
+                    117,
+                    109,
+                    113
+                  ]
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.006,
+            "seed": 1042
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "fine_06": {
+      "frames": 1,
+      "seed": "Fine Rock-Rust Mottle Flat Rock-1725",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rockFace",
+              "seed": 1074,
+              "cells": 7,
+              "scale": 1,
+              "seam": 0,
+              "warp": 0.5,
+              "contrast": 1.35,
+              "roughness": 0.55,
+              "jitter": 0.85,
+              "crack": 0,
+              "facet": 0.25,
+              "colours": [
+                [
+                  36,
+                  40,
+                  36
+                ],
+                {
+                  "colour": [
+                    24,
+                    28,
+                    20
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    36,
+                    28,
+                    32
+                  ],
+                  "weight": 2
+                },
+                [
+                  49,
+                  53,
+                  45
+                ],
+                [
+                  45,
+                  36,
+                  40
+                ],
+                {
+                  "colour": [
+                    36,
+                    32,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    57,
+                    53,
+                    20
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    65,
+                    20,
+                    4
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    93,
+                    73,
+                    32
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    138,
+                    77,
+                    45
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    138,
+                    65,
+                    4
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    178,
+                    121,
+                    20
+                  ],
+                  "weight": 2
+                }
+              ],
+              "colour3": [
+                36,
+                28,
+                32
+              ]
+            }
+          }
+        },
+        {
+          "erode": {
+            "amount": 0.14,
+            "scale": 3,
+            "seed": 174
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.025,
+            "scale": 2,
+            "light": [
+              178,
+              121,
+              20
+            ],
+            "dark": [
+              36,
+              28,
+              32
+            ],
+            "seed": 175
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.04,
+            "seed": 176
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "fine_07": {
+      "frames": 1,
+      "seed": "Fine Rock-Wavy Slate Flat Rock-1726",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "marble",
+              "seed": 1719772101,
+              "colour": [
+                97,
+                101,
+                93
+              ],
+              "colour2": [
+                121,
+                125,
+                117
+              ],
+              "colour3": [
+                69,
+                73,
+                77
+              ],
+              "cells": 4,
+              "octaves": 3,
+              "roughness": 0.6,
+              "warp": 1.2
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02,
+            "seed": 1113
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "fine_08": {
+      "frames": 1,
+      "seed": "Fine Rock-Pale Maze Flat Rock-1727",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "cobbles",
+              "seed": 1162,
+              "cells": 8,
+              "seam": 0.1,
+              "jitter": 0.9,
+              "warp": 3,
+              "contrast": 0.08,
+              "colours": [
+                {
+                  "colour": [
+                    146,
+                    150,
+                    154
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    162,
+                    154,
+                    158
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    166,
+                    170,
+                    162
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    142,
+                    146,
+                    138
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    125,
+                    130,
+                    134
+                  ],
+                  "weight": 2
+                },
+                [
+                  142,
+                  134,
+                  138
+                ],
+                [
+                  170,
+                  174,
+                  178
+                ]
+              ],
+              "colour3": [
+                101,
+                105,
+                109
+              ]
+            }
+          }
+        },
+        {
+          "soften": {
+            "amount": 0.15,
+            "passes": 1
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.015,
+            "seed": 1163
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "fine_09": {
+      "frames": 1,
+      "seed": "Fine Rock-Moss Speckle Flat Rock-1728",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 2376382633,
+              "colours": [
+                [
+                  49,
+                  53,
+                  36
+                ],
+                {
+                  "colour": [
+                    49,
+                    40,
+                    36
+                  ],
+                  "weight": 2
+                },
+                [
+                  28,
+                  32,
+                  24
+                ],
+                [
+                  8,
+                  40,
+                  8
+                ],
+                {
+                  "colour": [
+                    24,
+                    61,
+                    8
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    16,
+                    40,
+                    8
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    20,
+                    57,
+                    24
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    40,
+                    73,
+                    28
+                  ],
+                  "weight": 8
+                },
+                {
+                  "colour": [
+                    32,
+                    89,
+                    12
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    45,
+                    105,
+                    32
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    45,
+                    109,
+                    36
+                  ],
+                  "weight": 3
+                },
+                [
+                  57,
+                  53,
+                  20
+                ]
+              ],
+              "cells": 5,
+              "octaves": 3,
+              "roughness": 0.55,
+              "contrast": 1.9,
+              "dither": 0.08
+            }
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.018,
+            "scale": 2,
+            "light": [
+              45,
+              109,
+              36
+            ],
+            "dark": [
+              16,
+              40,
+              8
+            ],
+            "seed": 1217
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.03,
+            "seed": 1218
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "fine_10": {
+      "frames": 1,
+      "seed": "Fine Rock-Dark Scoria Flat Rock-1729",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rockFace",
+              "seed": 1239,
+              "cells": 8,
+              "scale": 1,
+              "seam": 0.09,
+              "warp": 0.9,
+              "contrast": 2.2,
+              "roughness": 0.55,
+              "jitter": 0.9,
+              "crack": 0,
+              "facet": 0.9,
+              "colours": [
+                {
+                  "colour": [
+                    16,
+                    4,
+                    0
+                  ],
+                  "weight": 2
+                },
+                [
+                  40,
+                  4,
+                  8
+                ],
+                [
+                  20,
+                  24,
+                  12
+                ],
+                [
+                  20,
+                  24,
+                  4
+                ],
+                {
+                  "colour": [
+                    49,
+                    20,
+                    12
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    36,
+                    32,
+                    0
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    57,
+                    53,
+                    20
+                  ],
+                  "weight": 7
+                },
+                [
+                  40,
+                  40,
+                  20
+                ],
+                [
+                  24,
+                  8,
+                  0
+                ],
+                {
+                  "colour": [
+                    93,
+                    73,
+                    32
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    77,
+                    40,
+                    45
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    57,
+                    28,
+                    32
+                  ],
+                  "weight": 2
+                }
+              ],
+              "colour3": [
+                16,
+                4,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "erode": {
+            "amount": 0.1,
+            "scale": 3,
+            "seed": 1240
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.015,
+            "scale": 2,
+            "light": [
+              93,
+              73,
+              32
+            ],
+            "dark": [
+              16,
+              4,
+              0
+            ],
+            "seed": 1241
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.03,
+            "seed": 1242
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  }
+}

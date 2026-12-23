@@ -14,6 +14,8 @@
   export let setMany = null;
   export let palette;
   export let textureNames = [];
+  export let maskNames = [];
+  export let namedMaskNames = [];
   export let sibling = null;
 
   $: shown = pretty(label);
@@ -60,6 +62,24 @@
     setValue(childPath, label === "rows" ? 2 : 0);
   }
 
+  function chooseShapeMaskRef(shape, path, name) {
+    const next = { ...shape };
+    delete next.ref;
+    if (name) {
+      delete next.rects;
+      delete next.ellipses;
+      delete next.circles;
+      delete next.bits;
+      delete next.width;
+      delete next.height;
+      next.ref = name;
+    } else if (next.bits === undefined && !next.rects?.length
+               && !next.ellipses?.length && !next.circles?.length) {
+      next.bits = "";
+    }
+    setValue(path, next);
+  }
+
   $: colour = Array.isArray(value) && value.length === 3
     && value.every(v => typeof v === "number");
 
@@ -74,6 +94,11 @@
       return STYLES;
     }
     if (path[path.length - 1] === "reference") return textureNames;
+    if (path[path.length - 1] === "mask" && maskNames.length)
+      return maskNames.includes(value) ? maskNames : [value, ...maskNames];
+    if (path[path.length - 1] === "ref" && namedMaskNames.length)
+      return namedMaskNames.includes(value)
+        ? namedMaskNames : [value, ...namedMaskNames];
     if (path[path.length - 1] === "direction") return DIRECTIONS;
     if (path[path.length - 1] === "mode") return ["cycle", "pingpong"];
     if (text.includes(".content.kind") || /\.kind$/.test(text) && text.includes("content"))
@@ -287,11 +312,25 @@
     </button>
     {#if expanded}
       <div class="body">
+        {#if label === "shape" && value.kind === "mask"}
+          <div class="maskref">
+            <label title="reuse a mask from the top-level masks section">mask ref</label>
+            <select value={value.ref ?? ""}
+                    onchange={(e) => chooseShapeMaskRef(value, childPath, e.currentTarget.value)}>
+              <option value="">(local geometry)</option>
+              {#each namedMaskNames as name}<option value={name}>{name}</option>{/each}
+              {#if value.ref && !namedMaskNames.includes(value.ref)}
+                <option value={value.ref}>{value.ref}</option>
+              {/if}
+            </select>
+          </div>
+        {/if}
         {#each Object.entries(value).filter(([key]) =>
             !(label === "shape" && ((value.kind === "round" && key === "corner")
-              || (value.kind === "chamfer" && key === "radius")))) as [key, child]}
+              || (value.kind === "chamfer" && key === "radius")
+              || (value.kind === "mask" && key === "ref")))) as [key, child]}
           <ValueField label={key} {path} {setValue} {setMany} {palette}
-                      {textureNames} sibling={value}
+                      {textureNames} {maskNames} {namedMaskNames} sibling={value}
                       value={child} childPath={[...childPath, key]} />
         {/each}
       </div>
@@ -324,6 +363,9 @@
   .swatch { width: 12px; height: 12px; border-radius: 2px;
             display: inline-block; border: 1px solid #0a0d11; }
   .muted { color: #7f8894; font-size: 11px; }
+  .maskref { display: grid; grid-template-columns: 88px 1fr; gap: 8px;
+             align-items: center; margin-bottom: 4px; }
+  .maskref label { color: #7f8894; font-size: 11px; }
   .group { border-top: 1px solid #1b222a; padding-top: 4px; margin-top: 4px; }
   .head { display: flex; gap: 6px; align-items: center; background: none;
           border: 0; color: #b9c4d0; font: inherit; cursor: pointer;

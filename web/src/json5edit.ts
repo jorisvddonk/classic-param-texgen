@@ -210,6 +210,316 @@ export function parse(source: string): Parsed {
   return { value, spans: parser.spans, keySpans: parser.keySpans };
 }
 
+// ------------------------------------------------------------ fast lookups
+//
+// Edit operations only need the span of one path (or the direct children of
+// one container). Scanning without building a value tree or a span map for
+// every node keeps edits fast on multi-megabyte manifests.
+
+type Span = [number, number];
+
+interface Found {
+  valueSpan: Span;
+  keySpan: Span | null;
+  kind: "object" | "array" | "other";
+  children: Span[];
+}
+
+class SpanScanner {
+  text: string;
+  i = 0;
+
+  constructor(text: string) {
+    this.text = text;
+  }
+
+  error(message: string): never {
+    const line = this.text.slice(0, this.i).split("\n").length;
+    const column = this.i - this.text.lastIndexOf("\n", this.i - 1);
+    throw new JSON5Error(`${message} at line ${line}, column ${column}`);
+  }
+
+  skip(): void {
+    const text = this.text;
+    const length = text.length;
+    while (this.i < length) {
+      const c = text.charCodeAt(this.i);
+      if (c === 32 || c === 9 || c === 10 || c === 13 || c === 12
+          || c === 11 || c === 160 || c === 65279) {
+        this.i++;
+        continue;
+      }
+      if (c === 47 && this.i + 1 < length) {
+        const next = text.charCodeAt(this.i + 1);
+        if (next === 47) {
+          const end = text.indexOf("\n", this.i + 2);
+          this.i = end < 0 ? length : end + 1;
+          continue;
+        }
+        if (next === 42) {
+          const end = text.indexOf("*/", this.i + 2);
+          if (end < 0) this.error("unterminated block comment");
+          this.i = end + 2;
+          continue;
+        }
+      }
+      break;
+    }
+  }
+
+  skipString(): void {
+    const text = this.text;
+    const quote = text.charCodeAt(this.i++);
+    const length = text.length;
+    while (this.i < length) {
+      const c = text.charCodeAt(this.i++);
+      if (c === quote) return;
+      if (c === 92) {
+        if (this.i < length) this.i++;
+      }
+    }
+    this.error("unterminated string");
+  }
+
+  readString(): string {
+    const quote = this.text[this.i++];
+    let out = "";
+    const text = this.text;
+    const length = text.length;
+    while (this.i < length) {
+      const char = text[this.i++];
+      if (char === quote) return out;
+      if (char === "\\") {
+        const escape = text[this.i++];
+        const mapping: Record<string, string> = {
+          n: "\n", t: "\t", r: "\r", b: "\b", f: "\f", v: "\v", "0": "\0",
+        };
+        out += mapping[escape] ?? escape;
+        continue;
+      }
+      out += char;
+    }
+    this.error("unterminated string");
+  }
+
+  skipScalar(): void {
+    const text = this.text;
+    const length = text.length;
+    const start = this.i;
+    let i = start;
+    while (i < length) {
+      const c = text.charCodeAt(i);
+      if (c === 32 || c === 9 || c === 10 || c === 13 || c === 12
+          || c === 11 || c === 160 || c === 65279
+          || c === 44 || c === 93 || c === 125 || c === 47) break;
+      i++;
+    }
+    if (i === start) this.error("expected a value");
+    this.i = i;
+  }
+
+  skipObject(): void {
+    const text = this.text;
+    this.i++;
+    for (;;) {
+      this.skip();
+      if (text[this.i] === "}") { this.i++; return; }
+      const c = text[this.i];
+      if (c === '"' || c === "'") {
+        this.skipString();
+      } else {
+        const start = this.i;
+        const code = text.charCodeAt(start);
+        if (!((code >= 65 && code <= 90) || (code >= 97 && code <= 122)
+              || code === 95 || code === 36)) this.error("expected a key");
+        let end = start + 1;
+        while (end < text.length) {
+          const k = text.charCodeAt(end);
+          if (!((k >= 65 && k <= 90) || (k >= 97 && k <= 122)
+                || (k >= 48 && k <= 57) || k === 95 || k === 36)) break;
+          end++;
+        }
+        this.i = end;
+      }
+      this.skip();
+      if (text[this.i] !== ":") this.error("expected ':'");
+      this.i++;
+      this.skipValue();
+      this.skip();
+      const char = text[this.i];
+      if (char === ",") { this.i++; continue; }
+      if (char === "}") { this.i++; return; }
+      this.error("expected ',' or '}'");
+    }
+  }
+
+  skipArray(): void {
+    const text = this.text;
+    this.i++;
+    for (;;) {
+      this.skip();
+      if (text[this.i] === "]") { this.i++; return; }
+      this.skipValue();
+      this.skip();
+      const char = text[this.i];
+      if (char === ",") { this.i++; continue; }
+      if (char === "]") { this.i++; return; }
+      this.error("expected ',' or ']'");
+    }
+  }
+
+  skipValue(): void {
+    this.skip();
+    const char = this.text[this.i];
+    if (char === "{") this.skipObject();
+    else if (char === "[") this.skipArray();
+    else if (char === '"' || char === "'") this.skipString();
+    else this.skipScalar();
+  }
+
+  readKey(): { value: string; start: number; end: number } {
+    this.skip();
+    const text = this.text;
+    const start = this.i;
+    const char = text[start];
+    if (char === '"' || char === "'") {
+      const value = this.readString();
+      return { value, start, end: this.i };
+    }
+    const first = text.charCodeAt(start);
+    if (!((first >= 65 && first <= 90) || (first >= 97 && first <= 122)
+          || first === 95 || first === 36)) this.error("expected a key");
+    let end = start + 1;
+    while (end < text.length) {
+      const code = text.charCodeAt(end);
+      if (!((code >= 65 && code <= 90) || (code >= 97 && code <= 122)
+            || (code >= 48 && code <= 57) || code === 95 || code === 36)) break;
+      end++;
+    }
+    this.i = end;
+    return { value: text.slice(start, end), start, end };
+  }
+
+  /** Consume a value and return its span and direct children spans. */
+  readValueWithChildren(): Found {
+    this.skip();
+    const text = this.text;
+    const start = this.i;
+    const char = text[start];
+    if (char !== "{" && char !== "[") {
+      this.skipValue();
+      return { valueSpan: [start, this.i], keySpan: null, kind: "other",
+               children: [] };
+    }
+    const kind = char === "{" ? "object" : "array";
+    this.i++;
+    const children: Span[] = [];
+    for (;;) {
+      this.skip();
+      if (this.i >= text.length) this.error("unexpected end");
+      const closing = kind === "object" ? "}" : "]";
+      if (text[this.i] === closing) { this.i++; break; }
+      if (kind === "object") {
+        this.readKey();
+        this.skip();
+        if (text[this.i] !== ":") this.error("expected ':'");
+        this.i++;
+        this.skip();
+      }
+      const childStart = this.i;
+      this.skipValue();
+      children.push([childStart, this.i]);
+      this.skip();
+      const next = text[this.i];
+      if (next === ",") { this.i++; continue; }
+      if (next === closing) { this.i++; break; }
+      this.error(kind === "object" ? "expected ',' or '}'" : "expected ',' or ']'");
+    }
+    return { valueSpan: [start, this.i], keySpan: null, kind, children };
+  }
+
+  /** Find a path in the source; optionally also collect its direct children. */
+  find(path: Path, collectChildren: boolean): Found | null {
+    const text = this.text;
+    let depth = 0;
+    let keySpan: Span | null = null;
+    for (;;) {
+      this.skip();
+      if (depth >= path.length) {
+        if (collectChildren) {
+          const found = this.readValueWithChildren();
+          found.keySpan = keySpan;
+          return found;
+        }
+        const start = this.i;
+        this.skipValue();
+        return { valueSpan: [start, this.i], keySpan, kind: "other",
+                 children: [] };
+      }
+      const char = text[this.i];
+      if (char === "{") {
+        const segment = path[depth];
+        if (typeof segment !== "string") return null;
+        this.i++;
+        let matched = false;
+        for (;;) {
+          this.skip();
+          if (text[this.i] === "}") return null;
+          const key = this.readKey();
+          this.skip();
+          if (text[this.i] !== ":") this.error("expected ':'");
+          this.i++;
+          this.skip();
+          if (key.value === segment) {
+            keySpan = [key.start, key.end];
+            depth++;
+            matched = true;
+            break;
+          }
+          this.skipValue();
+          this.skip();
+          const next = text[this.i];
+          if (next === ",") { this.i++; continue; }
+          if (next === "}") return null;
+          this.error("expected ',' or '}'");
+        }
+        if (matched) continue;
+      } else if (char === "[") {
+        const segment = path[depth];
+        if (typeof segment !== "number") return null;
+        this.i++;
+        let index = 0;
+        let matched = false;
+        for (;;) {
+          this.skip();
+          if (text[this.i] === "]") return null;
+          if (index === segment) {
+            keySpan = null;
+            depth++;
+            matched = true;
+            break;
+          }
+          this.skipValue();
+          this.skip();
+          const next = text[this.i];
+          if (next === ",") { this.i++; index++; continue; }
+          if (next === "]") return null;
+          this.error("expected ',' or ']'");
+        }
+        if (matched) continue;
+      } else {
+        return null;
+      }
+    }
+  }
+}
+
+function findPath(source: string, path: Path, collectChildren = false): Found | null {
+  const scanner = new SpanScanner(source);
+  scanner.skip();
+  return scanner.find(path, collectChildren);
+}
+
 // ------------------------------------------------------------------ writing
 
 function indentOf(source: string, position: number): string {
@@ -255,21 +565,20 @@ function formatValue(value: any, indent: string): string {
 }
 
 export function setValue(source: string, path: Path, value: any): string {
-  const parsed = parse(source);
-  const span = parsed.spans.get(pathKey(path));
-  if (!span) throw new JSON5Error(`no value at ${JSON.stringify(path)}`);
-  const [start, end] = span;
+  const found = findPath(source, path);
+  if (!found) throw new JSON5Error(`no value at ${JSON.stringify(path)}`);
+  const [start, end] = found.valueSpan;
   return source.slice(0, start) + formatValue(value, indentOf(source, start))
     + source.slice(end);
 }
 
 export function setValues(source: string, updates: [Path, any][]): string {
-  const parsed = parse(source);
   const splices: [number, number, string][] = [];
   for (const [path, value] of updates) {
-    const span = parsed.spans.get(pathKey(path));
-    if (!span) throw new JSON5Error(`no value at ${JSON.stringify(path)}`);
-    splices.push([span[0], span[1], formatValue(value, indentOf(source, span[0]))]);
+    const found = findPath(source, path);
+    if (!found) throw new JSON5Error(`no value at ${JSON.stringify(path)}`);
+    const [start, end] = found.valueSpan;
+    splices.push([start, end, formatValue(value, indentOf(source, start))]);
   }
   splices.sort((a, b) => b[0] - a[0]);
   for (const [start, end, text] of splices) {
@@ -279,10 +588,11 @@ export function setValues(source: string, updates: [Path, any][]): string {
 }
 
 export function deleteKey(source: string, path: Path): string {
-  const parsed = parse(source);
-  const keySpan = parsed.keySpans.get(pathKey(path));
-  const valueSpan = parsed.spans.get(pathKey(path));
-  if (!keySpan || !valueSpan) throw new JSON5Error(`no key at ${JSON.stringify(path)}`);
+  const found = findPath(source, path);
+  if (!found || !found.keySpan)
+    throw new JSON5Error(`no key at ${JSON.stringify(path)}`);
+  const keySpan = found.keySpan;
+  const valueSpan = found.valueSpan;
   const start = keySpan[0];
   const valueEnd = valueSpan[1];
   const tail = source.slice(valueEnd);
@@ -295,66 +605,34 @@ export function deleteKey(source: string, path: Path): string {
 }
 
 export function renameKey(source: string, path: Path, newKey: string): string {
-  const parsed = parse(source);
-  const span = parsed.keySpans.get(pathKey(path));
-  if (!span) throw new JSON5Error(`no key at ${JSON.stringify(path)}`);
-  const [start, end] = span;
+  const found = findPath(source, path);
+  if (!found || !found.keySpan)
+    throw new JSON5Error(`no key at ${JSON.stringify(path)}`);
+  const [start, end] = found.keySpan;
   return source.slice(0, start) + JSON.stringify(newKey) + source.slice(end);
 }
 
 export function insertKey(source: string, path: Path, key: string, value: any): string {
-  const parsed = parse(source);
-  const span = parsed.spans.get(pathKey(path));
-  if (!span) throw new JSON5Error(`no object at ${JSON.stringify(path)}`);
-  const depth = path.length;
-  const children: { offset: number; end: number }[] = [];
-  for (const [raw, child] of parsed.spans) {
-    const candidate: Path = JSON.parse(raw);
-    if (candidate.length !== depth + 1) continue;
-    let match = true;
-    for (let i = 0; i < depth; i++) if (candidate[i] !== path[i]) { match = false; break; }
-    if (!match || typeof candidate[depth] !== "string") continue;
-    children.push({ offset: child[0], end: child[1] });
-  }
-  children.sort((a, b) => a.offset - b.offset);
+  const found = findPath(source, path, true);
+  if (!found) throw new JSON5Error(`no object at ${JSON.stringify(path)}`);
+  const span = found.valueSpan;
+  const children = found.kind === "object" ? found.children : [];
   const indent = indentOf(source, span[0]) + "  ";
   const text = `${JSON.stringify(key)}: ${formatValue(value, indent)}`;
   if (!children.length) {
     return source.slice(0, span[0] + 1) + `\n${indent}${text}\n`
       + indentOf(source, span[0]) + source.slice(span[1] - 1);
   }
-  const last = children[children.length - 1].end;
+  const last = children[children.length - 1][1];
   return source.slice(0, last) + `,\n${indent}${text}` + source.slice(last);
 }
 
-function arraySpan(parsed: Parsed, path: Path): [number, number] {
-  const span = parsed.spans.get(pathKey(path));
-  if (!span) throw new JSON5Error(`no array at ${JSON.stringify(path)}`);
-  return span;
-}
-
-function children(parsed: Parsed, path: Path): [number, number][] {
-  const depth = path.length;
-  const prefix = path;
-  const items: { index: number; span: [number, number] }[] = [];
-  for (const [key, span] of parsed.spans) {
-    const candidate: Path = JSON.parse(key);
-    if (candidate.length !== depth + 1) continue;
-    let match = true;
-    for (let i = 0; i < depth; i++) if (candidate[i] !== prefix[i]) { match = false; break; }
-    if (!match) continue;
-    const index = candidate[depth];
-    if (typeof index !== "number") continue;
-    items.push({ index, span });
-  }
-  items.sort((a, b) => a.index - b.index);
-  return items.map(i => i.span);
-}
-
 function insertSnippet(source: string, path: Path, index: number, snippet: string): string {
-  const parsed = parse(source);
-  const [start, end] = arraySpan(parsed, path);
-  const items = children(parsed, path);
+  const found = findPath(source, path, true);
+  if (!found || found.kind !== "array")
+    throw new JSON5Error(`no array at ${JSON.stringify(path)}`);
+  const [start, end] = found.valueSpan;
+  const items = found.children;
   const indent = indentOf(source, start) + "  ";
   if (!items.length) {
     return source.slice(0, start + 1) + `\n${indent}${snippet},\n`
@@ -369,18 +647,29 @@ function insertSnippet(source: string, path: Path, index: number, snippet: strin
 }
 
 export function insertValue(source: string, path: Path, index: number, value: any): string {
-  const parsed = parse(source);
-  const target = lookup(parsed.value, path);
-  if (!Array.isArray(target)) throw new JSON5Error(`${JSON.stringify(path)} is not an array`);
-  const [start] = arraySpan(parsed, path);
+  const found = findPath(source, path, true);
+  if (!found || found.kind !== "array")
+    throw new JSON5Error(`${JSON.stringify(path)} is not an array`);
+  const [start, end] = found.valueSpan;
+  const items = found.children;
   const indent = indentOf(source, start) + "  ";
-  return insertSnippet(source, path, index, formatValue(value, indent));
+  const snippet = formatValue(value, indent);
+  if (!items.length) {
+    return source.slice(0, start + 1) + `\n${indent}${snippet},\n`
+      + indentOf(source, start) + source.slice(end - 1);
+  }
+  if (index >= items.length) {
+    const at = items[items.length - 1][1];
+    return source.slice(0, at) + `,\n${indent}${snippet}` + source.slice(at);
+  }
+  const at = items[Math.max(0, index)][0];
+  return source.slice(0, at) + `${snippet},\n${indent}` + source.slice(at);
 }
 
 export function deleteValue(source: string, path: Path, index: number): string {
-  const parsed = parse(source);
-  const items = children(parsed, path);
-  if (!Array.isArray(lookup(parsed.value, path)) || index >= items.length) {
+  const found = findPath(source, path, true);
+  const items = found?.kind === "array" ? found.children : [];
+  if (!found || found.kind !== "array" || index >= items.length) {
     throw new JSON5Error(`no item ${index} at ${JSON.stringify(path)}`);
   }
   const [start, end] = items[index];
@@ -397,9 +686,9 @@ export function deleteValue(source: string, path: Path, index: number): string {
 
 export function moveValue(source: string, path: Path, from: number, to: number): string {
   if (from === to) return source;
-  const parsed = parse(source);
-  const items = children(parsed, path);
-  if (from < 0 || from >= items.length) {
+  const found = findPath(source, path, true);
+  const items = found?.kind === "array" ? found.children : [];
+  if (!found || from < 0 || from >= items.length) {
     throw new JSON5Error(`no item ${from} at ${JSON.stringify(path)}`);
   }
   const [start, end] = items[from];

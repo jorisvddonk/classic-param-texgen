@@ -18,7 +18,7 @@ generators. The canonical plain-text version is <a href="/llms.txt">
    index transparent.
 4. The same manifest renders byte-for-byte in Python and TypeScript. If you
    change it, validate against the golden hashes.
-5. Prefer copying an existing manifest from `manifests/` or the 2100 examples
+5. Prefer copying an existing manifest from `manifests/` or the 2130 examples
    and changing fields, rather than inventing a new schema from scratch.
 
 Canonical files:
@@ -32,7 +32,7 @@ Canonical files:
 | manifest models | `src/texgen/model.py` |
 | TypeScript types | `web/src/engine/types.ts` |
 | reference | [Manifest](reference/manifest.md), [Ops](reference/ops.md) |
-| worked examples | `manifests/*.json5`, [2100 ideas](examples.md) |
+| worked examples | `manifests/*.json5`, [2130 ideas](examples.md) |
 | validation | [Validate parity](how-to/validate.md) |
 
 ## Minimal manifest
@@ -92,7 +92,7 @@ Every op is a single-key object. Common keys:
 | `grain` | deterministic per-pixel noise |
 | `alpha` | force a palette index transparent in rectangles |
 | `blur`, `sharpen`, `tint`, `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `glow` | whole-canvas filters |
-| `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, `shots`, `scratches`, `stains`, `rivets`, `greeble`, `tile` | material/relief effects |
+| `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, `shots`, `impact`, `scratches`, `stains`, `rivets`, `greeble`, `tile` | material/relief effects |
 | `paletteRamp`, `paletteShift` | quantise luminance onto palette ranges / animate indices |
 | `reference` | splice another texture's effective ops here for compositional reuse; mark the source `virtual: true` if it is definition-only |
 
@@ -121,8 +121,9 @@ Shapes: `whole`, `rect`, `chamfer`, `round`, `ellipse`, `ring`, `polygon`,
 Fills: `flat`, `plasma`, `checker`, `stripes`, `streaks`, `confetti`, `hazard`, `lattice`, `dots`, `grid`, `rings`,
 `radial`, `swirl`, `noise`, `scanlines`, `carbon`, `hex`, `bricks`,
 `gradient`, `diamonds`, `waves`, `voronoi`, `circuit`, `halftone`, `camo`,
-`hologram`, `rock`, `lava`, `magma`, `ice`, `crystal`, `metal`, `rust`,
-`sand`, `marble`, `water`, `damage`, `paletteBands`, `colorPulse`,
+`hologram`, `rock`, `cobbles`, `rockFace`, `masonry`, `lava`, `magma`, `ice`,
+`crystal`, `metal`, `rust`, `sand`, `marble`, `water`, `damage`,
+`paletteBands`, `colorPulse`, `pulseWave`,
 `mosaicShift`, `hatchFlow`, `dotWave`, `paletteNoise`, `panels`, `vent`,
 `pipes`, `grate`, `hexPlate`, `concrete`, `steel`, `brushed`, `profile`.
 
@@ -170,7 +171,7 @@ A paint op can key out colours while compositing:
 | GET | `/api/manifest` | source text, parsed value, hash |
 | GET | `/api/schema` | JSON Schema |
 | GET | `/api/textures` | names, sizes, frames, alpha index, virtual flag |
-| POST | `/api/edit` | apply edits and save |
+| POST | `/api/save` | validate and atomically write manifest text (`{text, base_hash?}`) |
 | GET | `/api/render/{name}/{frame}.png` | PNG preview |
 | GET | `/api/render/{name}/{frame}.idx` | raw palette indices |
 | GET | `/api/render/{name}/{frame}.json` | base64 PNG + indices + metadata |

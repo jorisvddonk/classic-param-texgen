@@ -1,0 +1,382 @@
+// Wall-damage impact samples: shot bursts, scorch smears, spalling and blast craters.
+{
+  "version": 1,
+  "name": "impact",
+  "canvas": {
+    "width": 64,
+    "height": 64
+  },
+  "palette": {
+    "file": "misc-palette.256",
+    "bits": 6
+  },
+  "textures": {
+    "impact_shot": {
+      "frames": 1,
+      "seed": "impact-shot",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "concrete",
+              "colour": [
+                162,
+                158,
+                144
+              ],
+              "colour2": [
+                198,
+                194,
+                186
+              ],
+              "colour3": [
+                79,
+                77,
+                69
+              ],
+              "cells": 8
+            }
+          }
+        },
+        {
+          "impact": {
+            "count": 1,
+            "size": 6,
+            "colour": [
+              26,
+              12,
+              10
+            ],
+            "rim": [
+              232,
+              222,
+              206
+            ],
+            "dirt": [
+              84,
+              40,
+              32
+            ],
+            "scorch": 0.22,
+            "core": 0.9,
+            "splat": 0.95,
+            "pits": 0.35,
+            "cracks": 0.5,
+            "chipped": 0.15,
+            "spread": 1.8,
+            "seed": 11
+          }
+        }
+      ]
+    },
+    "impact_smoke": {
+      "frames": 1,
+      "seed": "impact-smoke",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                150,
+                154,
+                158
+              ],
+              "colour2": [
+                202,
+                206,
+                210
+              ],
+              "colour3": [
+                77,
+                81,
+                85
+              ],
+              "cells": 7
+            }
+          }
+        },
+        {
+          "impact": {
+            "count": 1,
+            "size": 6,
+            "colour": [
+              10,
+              8,
+              7
+            ],
+            "rim": [
+              214,
+              208,
+              196
+            ],
+            "dirt": [
+              58,
+              48,
+              42
+            ],
+            "scorch": 0.62,
+            "core": 0.85,
+            "splat": 0.75,
+            "pits": 0.5,
+            "cracks": 0.35,
+            "chipped": 0.35,
+            "spread": 2.2,
+            "seed": 12
+          }
+        }
+      ]
+    },
+    "impact_scorch": {
+      "frames": 1,
+      "seed": "impact-scorch",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                150,
+                154,
+                158
+              ],
+              "colour2": [
+                202,
+                206,
+                210
+              ],
+              "colour3": [
+                77,
+                81,
+                85
+              ],
+              "cells": 7
+            }
+          }
+        },
+        {
+          "impact": {
+            "count": 3,
+            "size": 10,
+            "colour": [
+              12,
+              10,
+              8
+            ],
+            "rim": [
+              150,
+              148,
+              140
+            ],
+            "dirt": [
+              38,
+              32,
+              27
+            ],
+            "scorch": 0.95,
+            "core": 0.28,
+            "splat": 0.1,
+            "pits": 0.35,
+            "cracks": 0.08,
+            "chipped": 0.1,
+            "spread": 2.5,
+            "angle": 15,
+            "seed": 14
+          }
+        }
+      ]
+    },
+    "impact_spall": {
+      "frames": 1,
+      "seed": "impact-spall",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "concrete",
+              "colour": [
+                162,
+                158,
+                144
+              ],
+              "colour2": [
+                198,
+                194,
+                186
+              ],
+              "colour3": [
+                79,
+                77,
+                69
+              ],
+              "cells": 8
+            }
+          }
+        },
+        {
+          "impact": {
+            "count": 3,
+            "size": 9,
+            "colour": [
+              24,
+              22,
+              19
+            ],
+            "rim": [
+              228,
+              222,
+              210
+            ],
+            "dirt": [
+              104,
+              96,
+              84
+            ],
+            "scorch": 0.35,
+            "core": 0.55,
+            "splat": 0.12,
+            "pits": 0.95,
+            "cracks": 0.55,
+            "chipped": 0.95,
+            "spread": 2.4,
+            "seed": 16
+          }
+        }
+      ]
+    },
+    "impact_blast": {
+      "frames": 1,
+      "seed": "impact-blast",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "concrete",
+              "colour": [
+                162,
+                158,
+                144
+              ],
+              "colour2": [
+                198,
+                194,
+                186
+              ],
+              "colour3": [
+                79,
+                77,
+                69
+              ],
+              "cells": 8
+            }
+          }
+        },
+        {
+          "impact": {
+            "count": 1,
+            "size": 15,
+            "colour": [
+              16,
+              14,
+              12
+            ],
+            "rim": [
+              218,
+              212,
+              198
+            ],
+            "dirt": [
+              58,
+              52,
+              44
+            ],
+            "scorch": 0.85,
+            "core": 0.98,
+            "splat": 0.6,
+            "pits": 0.65,
+            "cracks": 0.75,
+            "chipped": 0.85,
+            "spread": 2.0,
+            "seed": 18
+          }
+        }
+      ]
+    },
+    "impact_mixed": {
+      "frames": 1,
+      "seed": "impact-mixed",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "steel",
+              "colour": [
+                96,
+                100,
+                104
+              ],
+              "colour2": [
+                152,
+                158,
+                164
+              ],
+              "colour3": [
+                48,
+                52,
+                56
+              ],
+              "cells": 6
+            }
+          }
+        },
+        {
+          "impact": {
+            "count": 2,
+            "size": 9,
+            "colour": [
+              9,
+              7,
+              6
+            ],
+            "rim": [
+              206,
+              202,
+              190
+            ],
+            "dirt": [
+              41,
+              34,
+              29
+            ],
+            "scorch": 0.7,
+            "core": 0.8,
+            "splat": 0.55,
+            "pits": 0.5,
+            "cracks": 0.42,
+            "chipped": 0.6,
+            "spread": 2.2,
+            "seed": 21
+          }
+        }
+      ]
+    }
+  }
+}

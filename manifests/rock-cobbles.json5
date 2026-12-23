@@ -1,0 +1,1183 @@
+// The ten Cobble Rock ideas, individually modelled on the classic rock rock
+// textures cobble_01/064/070/080/083/097/100/117/149/262.
+// Sister fixture: manifests/rock-fine.json5 (Fine Rock, classic fine_01..fine_10).
+{
+  "version": 1,
+  "name": "rock-cobbles",
+  "canvas": {
+    "width": 64,
+    "height": 64
+  },
+  "palette": {
+    "file": "grey-palette.256",
+    "bits": 6
+  },
+  "textures": {
+    "cobble_01": {
+      "frames": 1,
+      "seed": "Cobble Rock-Grey Cobble Wall-1730",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "cobbles",
+              "seed": 1301,
+              "cells": 11,
+              "seam": 0.16,
+              "jitter": 0.85,
+              "warp": 0.42,
+              "contrast": 1.6,
+              "colours": [
+                {
+                  "colour": [
+                    101,
+                    105,
+                    109
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    117,
+                    109,
+                    113
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    121,
+                    125,
+                    117
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    93,
+                    85,
+                    89
+                  ],
+                  "weight": 2
+                },
+                [
+                  142,
+                  134,
+                  138
+                ]
+              ],
+              "colour3": [
+                53,
+                57,
+                61
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.03,
+            "seed": 1730
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "cobble_02": {
+      "frames": 1,
+      "seed": "Cobble Rock-Pale Mined Rock Wall-1731",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rockFace",
+              "seed": 641,
+              "cells": 14,
+              "scale": 1,
+              "seam": 0.085,
+              "warp": 0.65,
+              "contrast": 0.95,
+              "roughness": 0.55,
+              "jitter": 0.85,
+              "crack": 0.006,
+              "facet": 0.25,
+              "colours": [
+                {
+                  "colour": [
+                    117,
+                    109,
+                    113
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    101,
+                    105,
+                    109
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    162,
+                    154,
+                    158
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    146,
+                    150,
+                    154
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    142,
+                    134,
+                    138
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    142,
+                    146,
+                    138
+                  ],
+                  "weight": 2
+                },
+                [
+                  121,
+                  125,
+                  117
+                ],
+                [
+                  97,
+                  101,
+                  93
+                ],
+                [
+                  77,
+                  81,
+                  85
+                ]
+              ],
+              "colour3": [
+                32,
+                32,
+                40
+              ]
+            }
+          }
+        },
+        {
+          "erode": {
+            "amount": 0.12,
+            "scale": 3,
+            "seed": 1731
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.006,
+            "scale": 2,
+            "light": [
+              235,
+              65,
+              15
+            ],
+            "dark": [
+              77,
+              81,
+              85
+            ],
+            "seed": 1732
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.05,
+            "seed": 1733
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "cobble_03": {
+      "frames": 1,
+      "seed": "Cobble Rock-Worn Soft Cobble Wall-1732",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "cobbles",
+              "seed": 701,
+              "cells": 15,
+              "seam": 0.11,
+              "jitter": 0.8,
+              "warp": 0.85,
+              "contrast": 0.72,
+              "colours": [
+                {
+                  "colour": [
+                    117,
+                    109,
+                    113
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    101,
+                    105,
+                    109
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    121,
+                    125,
+                    117
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    109,
+                    121,
+                    117
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    142,
+                    134,
+                    138
+                  ],
+                  "weight": 2
+                },
+                [
+                  97,
+                  101,
+                  93
+                ],
+                {
+                  "colour": [
+                    142,
+                    146,
+                    138
+                  ],
+                  "weight": 2
+                }
+              ],
+              "colour3": [
+                109,
+                121,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "soften": {
+            "amount": 0.5,
+            "passes": 1
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.012,
+            "seed": 1732
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "cobble_04": {
+      "frames": 1,
+      "seed": "Cobble Rock-Crimson Cobble Wall-1733",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "cobbles",
+              "seed": 1301,
+              "cells": 11,
+              "seam": 0.16,
+              "jitter": 0.85,
+              "warp": 0.42,
+              "contrast": 1.28,
+              "colours": [
+                {
+                  "colour": [
+                    61,
+                    4,
+                    4
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    85,
+                    0,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    101,
+                    8,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    113,
+                    4,
+                    4
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    138,
+                    4,
+                    0
+                  ],
+                  "weight": 2
+                }
+              ],
+              "colour3": [
+                20,
+                4,
+                8
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.03,
+            "seed": 1733
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "cobble_05": {
+      "frames": 1,
+      "seed": "Cobble Rock-Scoria Marble Wall-1734",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rockFace",
+              "seed": 8300,
+              "cells": 10,
+              "scale": 1,
+              "seam": 0.085,
+              "warp": 0.65,
+              "contrast": 1,
+              "roughness": 0.55,
+              "jitter": 0.85,
+              "crack": 0,
+              "facet": 0.25,
+              "colours": [
+                {
+                  "colour": [
+                    101,
+                    8,
+                    0
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    113,
+                    4,
+                    4
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    138,
+                    4,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    85,
+                    0,
+                    0
+                  ],
+                  "weight": 2
+                },
+                [
+                  109,
+                  45,
+                  0
+                ],
+                [
+                  150,
+                  12,
+                  0
+                ]
+              ],
+              "colours2": [
+                {
+                  "colour": [
+                    69,
+                    73,
+                    77
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    69,
+                    61,
+                    65
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    93,
+                    85,
+                    89
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    57,
+                    69,
+                    61
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    53,
+                    45,
+                    57
+                  ],
+                  "weight": 2
+                }
+              ],
+              "split": 0.515,
+              "accent": [
+                93,
+                73,
+                32
+              ],
+              "colour3": [
+                40,
+                4,
+                8
+              ]
+            }
+          }
+        },
+        {
+          "oxide": {
+            "amount": 0.12,
+            "colour": [
+              57,
+              53,
+              20
+            ],
+            "scale": 7,
+            "seed": 1734
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.02,
+            "scale": 2,
+            "light": [
+              93,
+              73,
+              32
+            ],
+            "dark": [
+              40,
+              4,
+              8
+            ],
+            "seed": 1735
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.04,
+            "seed": 1736
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "cobble_06": {
+      "frames": 1,
+      "seed": "Cobble Rock-Brown Brick Wall-1735",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "masonry",
+              "seed": 971,
+              "cells": 16,
+              "scale": 1,
+              "roughness": 0.08,
+              "joint": 1,
+              "colours": [
+                {
+                  "colour": [
+                    36,
+                    32,
+                    0
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    57,
+                    53,
+                    20
+                  ],
+                  "weight": 2
+                },
+                [
+                  40,
+                  4,
+                  8
+                ]
+              ],
+              "colours2": [
+                {
+                  "colour": [
+                    65,
+                    20,
+                    4
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    109,
+                    45,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    85,
+                    16,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    40,
+                    4,
+                    8
+                  ],
+                  "weight": 2
+                }
+              ],
+              "split": 0.56,
+              "colour3": [
+                69,
+                73,
+                77
+              ]
+            }
+          }
+        },
+        {
+          "oxide": {
+            "amount": 0.4,
+            "colour": [
+              109,
+              45,
+              0
+            ],
+            "scale": 5,
+            "seed": 1735
+          }
+        },
+        {
+          "oxide": {
+            "amount": 0.25,
+            "colour": [
+              65,
+              20,
+              4
+            ],
+            "scale": 4,
+            "seed": 1736
+          }
+        },
+        {
+          "stains": {
+            "count": 6,
+            "size": 10,
+            "colour": [
+              65,
+              20,
+              4
+            ],
+            "amount": 0.5,
+            "seed": 1737
+          }
+        },
+        {
+          "stains": {
+            "count": 4,
+            "size": 9,
+            "colour": [
+              109,
+              45,
+              0
+            ],
+            "amount": 0.35,
+            "seed": 1738
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.14,
+            "scale": 2,
+            "light": [
+              93,
+              73,
+              32
+            ],
+            "dark": [
+              36,
+              32,
+              0
+            ],
+            "seed": 1739
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.08,
+            "scale": 2,
+            "light": [
+              109,
+              45,
+              0
+            ],
+            "dark": [
+              65,
+              20,
+              4
+            ],
+            "seed": 1740
+          }
+        },
+        {
+          "erode": {
+            "amount": 0.25,
+            "scale": 3,
+            "seed": 1741
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.06,
+            "seed": 1742
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.18,
+            "angle": 45
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "cobble_07": {
+      "frames": 1,
+      "seed": "Cobble Rock-Slate Flagstone Floor-1736",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "masonry",
+              "seed": 1001,
+              "cells": 17,
+              "scale": 1,
+              "roughness": 0.9,
+              "joint": 2,
+              "colours": [
+                {
+                  "colour": [
+                    12,
+                    12,
+                    16
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    20,
+                    12,
+                    16
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    24,
+                    28,
+                    20
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    53,
+                    57,
+                    61
+                  ],
+                  "weight": 2
+                },
+                [
+                  77,
+                  81,
+                  85
+                ],
+                [
+                  101,
+                  105,
+                  109
+                ]
+              ],
+              "colour3": [
+                125,
+                130,
+                134
+              ]
+            }
+          }
+        },
+        {
+          "oxide": {
+            "amount": 0.18,
+            "colour": [
+              109,
+              45,
+              0
+            ],
+            "scale": 6,
+            "seed": 1736
+          }
+        },
+        {
+          "stains": {
+            "count": 5,
+            "size": 10,
+            "colour": [
+              8,
+              10,
+              20
+            ],
+            "amount": 0.4,
+            "seed": 1737
+          }
+        },
+        {
+          "stains": {
+            "count": 4,
+            "size": 9,
+            "colour": [
+              16,
+              16,
+              44
+            ],
+            "amount": 0.35,
+            "seed": 1738
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.16,
+            "scale": 2,
+            "light": [
+              93,
+              73,
+              32
+            ],
+            "dark": [
+              53,
+              57,
+              61
+            ],
+            "seed": 1739
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.12,
+            "scale": 2,
+            "light": [
+              109,
+              45,
+              0
+            ],
+            "dark": [
+              53,
+              45,
+              57
+            ],
+            "seed": 1740
+          }
+        },
+        {
+          "erode": {
+            "amount": 0.22,
+            "scale": 3,
+            "seed": 1741
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.06,
+            "seed": 1742
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.18,
+            "angle": 45
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "cobble_08": {
+      "frames": 1,
+      "seed": "Cobble Rock-Angular Cobble Floor-1737",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "cobbles",
+              "seed": 1171,
+              "cells": 11,
+              "seam": 0.14,
+              "jitter": 0.9,
+              "warp": 0.05,
+              "contrast": 1.15,
+              "colours": [
+                {
+                  "colour": [
+                    125,
+                    130,
+                    134
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    121,
+                    125,
+                    117
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    142,
+                    134,
+                    138
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    117,
+                    109,
+                    113
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    142,
+                    146,
+                    138
+                  ],
+                  "weight": 2
+                }
+              ],
+              "colour3": [
+                32,
+                32,
+                40
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.045,
+            "seed": 1737
+          }
+        },
+        {
+          "relief": {
+            "strength": 0.12,
+            "angle": 45
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "cobble_09": {
+      "frames": 1,
+      "seed": "Cobble Rock-Maroon Cobble Floor-1738",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "cobbles",
+              "seed": 1491,
+              "cells": 10,
+              "seam": 0.16,
+              "jitter": 0.9,
+              "warp": 0.55,
+              "contrast": 0.75,
+              "colours": [
+                {
+                  "colour": [
+                    109,
+                    73,
+                    77
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    89,
+                    65,
+                    69
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    85,
+                    65,
+                    57
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    81,
+                    77,
+                    61
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    73,
+                    61,
+                    57
+                  ],
+                  "weight": 3
+                },
+                [
+                  77,
+                  40,
+                  45
+                ],
+                [
+                  57,
+                  28,
+                  32
+                ]
+              ],
+              "colour3": [
+                28,
+                20,
+                12
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.04,
+            "seed": 1738
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "cobble_10": {
+      "frames": 1,
+      "seed": "Cobble Rock-Moss Cobble Floor-1739",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "cobbles",
+              "seed": 2621,
+              "cells": 10,
+              "seam": 0.14,
+              "jitter": 0.85,
+              "warp": 0.55,
+              "contrast": 0.45,
+              "colours": [
+                {
+                  "colour": [
+                    45,
+                    109,
+                    36
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    69,
+                    125,
+                    49
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    53,
+                    121,
+                    49
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    32,
+                    89,
+                    12
+                  ],
+                  "weight": 2
+                },
+                [
+                  73,
+                  142,
+                  57
+                ],
+                [
+                  24,
+                  61,
+                  8
+                ]
+              ],
+              "colour3": [
+                0,
+                32,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.03,
+            "seed": 1739
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  }
+}

@@ -13,20 +13,30 @@ produces the same pixels on both engines.
 
 | field | type | default | notes |
 | --- | --- | --- | --- |
-| `kind` | 58 kinds, see below | `flat` | `none` paints nothing |
+| `kind` | 62 kinds, see below | `flat` | `none` paints nothing |
 | `colour` | `[r,g,b]` | `[0,0,0]` | 0..255 RGB; the base / first colour |
 | `colour2` | `[r,g,b]` | `[0,0,0]` | second colour of the mix or pattern |
 | `colour3` | `[r,g,b]` | `[0,0,0]` | third colour: veins, hot spots, mortar, voids |
 | `stops` | `[[pos, [r,g,b]], …]` | `[]` | `profile` only; `pos` is 0..1 of canvas height |
 | `brushed` | float ≥ 0 | `0` | per-pixel jitter (fraction of 255); also adds shading to `flat` |
 | `seed` | int | `0` | overrides the texture seed; `0` uses the texture seed |
-| `scale` | float | `1.0` | frequency / intensity for `plasma`, `radial`, `gradient` |
+| `scale` | float | `1.0` | frequency / intensity for `plasma`, `radial`, `gradient`; grid/chunk multiplier for `cobbles`, `masonry`, `rockFace` |
 | `speed` | float | `1.0` | animation speed in frames for animated fills |
-| `cells` | int | `8` | pattern cell size, band width or facet scale |
-| `angle` | degrees | `0` | `stripes`, `gradient`, `carbon` direction |
+| `cells` | int | `8` | pattern cell size, band width, stone grid spacing or facet scale |
+| `angle` | degrees | `0` | `stripes`, `gradient`, `carbon`, `pulseWave` direction |
+| `waves` | float | `1.0` | `pulseWave` wave cycles across the canvas span |
+| `peak` | float | `0.85` | `pulseWave` hot crest strength |
+| `scan` | `linear` \| `quadrant` | `linear` | `pulseWave` directional scan or quadrant strobe |
+| `levels` | float[] | `[]` | `pulseWave` per-frame brightness multipliers (empty = 1.0) |
+| `jitter` | float 0..1 | `0.9` | `cobbles` / `rockFace` site-position jitter across the grid |
+| `seam` | float | `0.18` | `cobbles` seam width fraction; `rockFace` fracture width seed factor |
+| `joint` | int | `1` | `masonry` mortar joint thickness in pixels |
+| `crack` | float | `0.0` | `rockFace` hairline-fracture threshold (`0` disables) |
+| `accent` | `[r,g,b]` | `[0,0,0]` | `rockFace` accent rim colour around `colours2` patches |
+| `facet` | float 0..1 | `0.0` | `rockFace` per-chunk planar facet shading strength |
 | `duty` | float 0..1 | `0.5` | `hazard` bright-band fraction of each period |
-| `colours` | `[[r,g,b]` or `{colour, weight}`, …] | `[]` | `confetti` weighted palette; a `{colour, weight}` entry counts as `weight` copies |
-| `colours2` | same as `colours` | `[]` | `confetti` second weighted palette for the region selected by `split` |
+| `colours` | `[[r,g,b]` or `{colour, weight}`, …] | `[]` | `confetti` weighted palette or `cobbles` / `masonry` / `rockFace` stone palette; a `{colour, weight}` entry counts as `weight` copies |
+| `colours2` | same as `colours` | `[]` | `confetti` second weighted palette for the region selected by `split`; `cobbles` / `masonry` / `rockFace` secondary patch palette |
 | `lump` | float 0..1 | `0` | `confetti` fraction of pixels that take a coarse lump colour instead |
 | `lump_cells` | int | `8` | `confetti` coarse lump cell size |
 | `lump2` | float 0..1 | `0` | `confetti` fraction of pixels that take a second, finer lump colour |
@@ -44,16 +54,16 @@ produces the same pixels on both engines.
 | `coverage` | bool | `false` | `blobs` leaves non-disc pixels unpainted (sentinel keyed by `transparent`) |
 | `sequence` | `hash` \| `r2` | `hash` | `confetti` pick order: hashed noise or a balanced R2 low-discrepancy sequence (seed phase, 8px block jitter) |
 | `supersample` | int | `1` | `confetti` render at NxN subpixels and box-downsample (single quantisation) |
-| `contrast` | float | `1.6` | threshold push for `noise`, `rock`, `camo`, `magma` |
+| `contrast` | float | `1.6` | threshold push for `noise`, `rock`, `camo`, `magma`; shading/mottle strength for `cobbles`, `rockFace` |
 | `octaves` | int | `3` | fBm octave count for natural fills |
-| `roughness` | float | `0.5` | fBm octave falloff |
-| `warp` | float | `0.35` | domain-warp strength for `lava`, `magma`, `rock` |
+| `roughness` | float | `0.5` | fBm octave falloff; `masonry` layout irregularity; `rockFace` surface roughness |
+| `warp` | float | `0.35` | domain-warp strength for `lava`, `magma`, `rock`; cell-edge wobble for `cobbles`, `rockFace` |
 | `terms` | int bitmask | `15` | `plasma` sine terms: 1 x, 2 y, 4 diagonal, 8 radial |
 | `freq_x`, `freq_y` | float | `1.0`, `1.3` | `plasma` frequencies |
 | `phase` | float | `0.0` | `plasma` / `colorPulse` phase offset |
 | `offset_x`, `offset_y` | int | `0` | pattern coordinate offset; tweenable |
 | `palette`, `palette2` | `{start, length}` | — | per-op palette-leading: map this fill's luminance onto a palette ramp (or two, chosen by `split`) |
-| `split` | 0..1 | `0.5` | noise threshold for switching between `palette` and `palette2` |
+| `split` | 0..1 | `0.5` | noise threshold for switching between `palette` and `palette2`, or between the primary and secondary palettes of `cobbles`, `masonry` and `rockFace` |
 
 `patchdict` tiles a dictionary of `patch_size` x `patch_size` RGB tiles across the
 canvas, choosing each tile by `patch_weights`; it is how a measured patch vocabulary
@@ -75,7 +85,7 @@ colour is drawn from `colours`.
 natural fills, alternating bands for the pattern fills, and ink/void/edge for
 the mech fills.
 
-## All 55 fills, live
+## All 62 fills, live
 
 <div class="texgen-gallery" data-gallery="fills"></div>
 
@@ -197,6 +207,9 @@ coordinates, and `lava`, `magma` and `water` animate with `speed`.
 | kind | draws | key fields |
 | --- | --- | --- |
 | `rock` | mottled stone with dark veins and grit | `cells`, `contrast`, `octaves`, `roughness` |
+| `cobbles` | packed rounded cobblestones with dark mortar seams and top-left directional shading | `colours` (or `colour`/`colour2`), `colours2`, `colour3`, `cells`, `scale`, `jitter`, `seam`, `contrast`, `warp`, `roughness`, `split`, offsets |
+| `rockFace` | mined/cracked rock face: mottled stone, crevices, fractures, optional per-chunk facets and secondary marble/vein patches | `colours`/`colours2`, `colour3`, `accent`, `cells`, `scale`, `seam`, `warp`, `contrast`, `roughness`, `jitter`, `crack`, `facet`, `split` |
+| `masonry` | brick courses or irregular flagstones with mortar joints, per-block tones and optional secondary mineral staining | `colours`/`colours2`, `colour3`, `cells`, `scale`, `roughness`, `joint`, `split`, offsets |
 | `lava` | warped molten flow with hot cracks | `cells`, `warp`, `speed` |
 | `magma` | dark crust broken by glowing fissures | `cells`, `contrast`, `speed` |
 | `ice` | faceted Voronoi ice with bright/dark edges | `cells`, `seed` |
@@ -212,6 +225,51 @@ coordinates, and `lava`, `magma` and `water` animate with `speed`.
 ```json5
 { kind: "lava", colour: [24, 4, 2], colour2: [210, 60, 10],
   colour3: [255, 210, 90], cells: 6, warp: 0.5, speed: 0.9 }
+```
+
+`cobbles` stamps rounded, irregular stones on a jittered Voronoi grid: `cells`
+(optionally multiplied by `scale`) is the grid spacing, `jitter` moves the stone
+centres, `seam` sets the mortar width, `warp` bends the stone edges, `contrast`
+controls shading, and `colour3` is the dark mortar/seam colour. The stone
+palette is drawn per stone from the weighted `colours` list (falling back to
+`colour` and `colour2`); when `colours2` is set, a coarse fBm region chosen by
+`split` replaces it with that secondary stone palette. `roughness`, offsets and
+`seed` vary the layout. See `manifests/cobbles.json5` and the ten procedural
+recipes in `manifests/rock-cobbles.json5`.
+
+```json5
+{ kind: "cobbles",
+  colours: [[105, 105, 105], [121, 121, 121], [137, 137, 137], [89, 89, 89]],
+  colour3: [32, 32, 34], cells: 9, contrast: 1.8, warp: 0.5 }
+```
+
+`rockFace` is the rough mined-rock counterpart: a noisy, warped Voronoi network
+provides sparsely gated crevices and optional hairline fractures (`crack`),
+while multi-octave fBm mottles the stone palette and finite differences of a
+height field shade the rock from the top-left. `facet` blends per-chunk planar
+shading for chiselled blocks (`0` is organic, `1` is strongly faceted).
+`colours2`, `split` and `accent` add large marble/mineral inclusions with an
+accent rim. Use it when a surface should read as fractured bedrock or a cut
+rock face rather than individual cobbles.
+
+```json5
+{ kind: "rockFace", cells: 14, seam: 0.085, warp: 0.65, contrast: 0.95,
+  facet: 0.25, crack: 0.006,
+  colours: [[117, 109, 113], [162, 154, 158], [93, 85, 89]],
+  colour3: [32, 32, 40] }
+```
+
+`masonry` lays out rectangular blocks in courses: at low `roughness` it is a
+regular running-bond brick grid, and higher `roughness` varies course heights,
+block widths and row offsets into irregular flagstones/ashlar. `cells` is the
+nominal block size, `joint` the mortar thickness, `colour3` the mortar colour,
+and `colours` (or `colour`/`colour2`) the per-block stone palette. `colours2`
+with `split` overlays mottled secondary-colour staining across block faces
+without touching the mortar.
+
+```json5
+{ kind: "masonry", cells: 16, roughness: 0.08, joint: 1,
+  colours: [[36, 32, 0], [57, 53, 20]], colour3: [69, 73, 77] }
 ```
 
 `brushedMetal` targets the look of a classic 64×64 brushed-metal tile like
@@ -236,6 +294,7 @@ the [palette shift op](ops.md#palette-shift) and look best with several frames.
 | --- | --- | --- |
 | `paletteBands` | diagonal three-colour bands that scroll | `cells`, `speed` |
 | `colorPulse` | whole surface pulses `colour` ↔ `colour2` | `speed`, `phase` |
+| `pulseWave` | travelling directional reactor-indicator crest: dark `colour` trace with a moving `colour2` hot pulse; `scan: "quadrant"` does the 4-way pulse03 strobe | `angle`, `waves`, `speed`, `peak`, `scan`, `levels`, `phase` |
 | `mosaicShift` | three-colour mosaic of noise-chosen cells, scrolling diagonally | `cells`, `speed` |
 | `hatchFlow` | diagonal three-colour hatch that flows | `cells`, `speed` |
 | `dotWave` | dot grid whose radius waves with position and time | `cells`, `speed` |
@@ -244,6 +303,25 @@ the [palette shift op](ops.md#palette-shift) and look best with several frames.
 ```json5
 { kind: "paletteBands", colour: [18, 10, 30], colour2: [90, 40, 140],
   colour3: [200, 120, 255], cells: 5, speed: 0.6 }
+```
+
+`pulseWave` is the animated control-panel trace from the classic reactor
+direction indicators (`pulse01`–`pulse04`; see `manifests/pulsewave.json5` for all
+four variants): paint it on the trace shape mask and
+the crest travels along `angle` (`0` = right, `180` = left, `270` = up);
+`scan: "quadrant"` runs the four-quadrant strobe. `colour` is the dark trace
+tint, `colour2` the white-hot crest, `peak` its peak strength, `waves` the
+number of crests across the canvas, `levels` optional per-frame brightness
+multipliers, and `speed` the cycles across the animation.
+
+```json5
+{ paint: {
+    shape: { kind: "mask", ref: "trace" },
+    fill: { kind: "pulseWave", colour: [169, 22, 22],
+            colour2: [255, 255, 255], angle: 180, waves: 1,
+            speed: 1, peak: 0.85,
+            levels: [0.887, 0.859, 0.884, 0.944, 0.971, 1, 0.994, 0.936] },
+  } }
 ```
 
 ## Mech / deck fills

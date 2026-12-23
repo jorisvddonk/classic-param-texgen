@@ -1,0 +1,66 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/impact.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 6,
+  "frames": 6
+ },
+ "textures": {
+  "impact_shot": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "06e9d097331eb1e4cde65f868893eeaad5a1c4eface4f25783e6f878fb562e86"
+   ],
+   "sha256": "06e9d097331eb1e4cde65f868893eeaad5a1c4eface4f25783e6f878fb562e86"
+  },
+  "impact_smoke": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "002cbf3f505326660104774abe3868b72278fa0ddd6f7569ba0ddabcbb0e2f79"
+   ],
+   "sha256": "002cbf3f505326660104774abe3868b72278fa0ddd6f7569ba0ddabcbb0e2f79"
+  },
+  "impact_scorch": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "ae851bc28e8b06b0bf89b39bef3c9748942a4bee5017b5039bfceb2eaef3a010"
+   ],
+   "sha256": "ae851bc28e8b06b0bf89b39bef3c9748942a4bee5017b5039bfceb2eaef3a010"
+  },
+  "impact_spall": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "44a7995a97bc565f660f04a3b38163a005072de331646031c86766c6a493178a"
+   ],
+   "sha256": "44a7995a97bc565f660f04a3b38163a005072de331646031c86766c6a493178a"
+  },
+  "impact_blast": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "6f7aa0ebf34faba2c821ad0c77958cb0819e145d23177510eb86658d6318a56c"
+   ],
+   "sha256": "6f7aa0ebf34faba2c821ad0c77958cb0819e145d23177510eb86658d6318a56c"
+  },
+  "impact_mixed": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "7da534f0d2cf65d957c1282730c6933854e9771845a94564748cdb04ce52cc2e"
+   ],
+   "sha256": "7da534f0d2cf65d957c1282730c6933854e9771845a94564748cdb04ce52cc2e"
+  }
+ }
+}

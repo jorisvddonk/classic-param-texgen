@@ -5,7 +5,7 @@
 // Python integers are arbitrary precision. Both are reproduced explicitly so
 // the port is byte-identical, not just visually close.
 
-import type { Border, Fill, Rect, Shape, Transparent, Trim } from "./types";
+import type { Border, Fill, Manifest, MaskDef, RGB, Rect, Shape, Transparent, Trim, WeightedColour } from "./types";
 
 export type Tri = [number, number, number];
 import { LQ_SOURCES } from "./demoSources";
@@ -569,11 +569,11 @@ export function erode(mask: Uint8Array, width: number, height: number, steps: nu
 
 const TAU = 6.283185307179586;
 
-function ellipseMask(width: number, height: number, rect: Rect): Uint8Array {
+function ellipseInto(mask: Uint8Array, width: number, height: number,
+                     rect: Rect): void {
   const [x0, y0, x1, y1] = rect;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   const rx = Math.max(0.5, (x1 - x0) / 2), ry = Math.max(0.5, (y1 - y0) / 2);
-  const mask = new Uint8Array(width * height);
   for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
     const dy = (y + 0.5 - cy) / ry;
     const base = y * width;
@@ -582,6 +582,11 @@ function ellipseMask(width: number, height: number, rect: Rect): Uint8Array {
       if (dx * dx + dy * dy <= 1) mask[base + x] = 1;
     }
   }
+}
+
+function ellipseMask(width: number, height: number, rect: Rect): Uint8Array {
+  const mask = new Uint8Array(width * height);
+  ellipseInto(mask, width, height, rect);
   return mask;
 }
 
@@ -930,7 +935,129 @@ function extendedShapeMask(width: number, height: number, shape: Shape): Uint8Ar
   }
 }
 
-export function shapeMask(width: number, height: number, shape: Shape): Uint8Array {
+function base64ToBytes(text: string): Uint8Array {
+  const padded = text + "=".repeat((4 - (text.length % 4)) % 4);
+  let binary: string;
+  try {
+    binary = atob(padded);
+  } catch {
+    throw new Error("invalid base64 mask bits");
+  }
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+export function decodeMaskBits(bits: string, width: number, height: number): Uint8Array {
+  const count = Math.max(0, width * height);
+  const needed = Math.floor((count + 7) / 8);
+  const raw = base64ToBytes(bits);
+  if (raw.length > needed) {
+    throw new Error(
+      `mask bits: expected at most ${needed} bytes for ${width}x${height}, got ${raw.length}`);
+  }
+  const mask = new Uint8Array(count);
+  for (let index = 0; index < count; index++) {
+    const byte = index >> 3;
+    if (byte < raw.length && (raw[byte] & (1 << (index & 7)))) mask[index] = 1;
+  }
+  return mask;
+}
+
+export function encodeMaskBits(mask: Uint8Array, width: number, height: number): string {
+  const count = Math.max(0, width * height);
+  const raw = new Uint8Array(Math.floor((count + 7) / 8));
+  for (let index = 0; index < count; index++) {
+    if (mask[index]) raw[index >> 3] |= 1 << (index & 7);
+  }
+  let length = raw.length;
+  while (length > 0 && raw[length - 1] === 0) length--;
+  return bytesToBase64(raw.subarray(0, length));
+}
+
+function overlayMask(dest: Uint8Array, destWidth: number, destHeight: number,
+                     src: Uint8Array, srcWidth: number, srcHeight: number): void {
+  const limitX = Math.min(destWidth, srcWidth);
+  const limitY = Math.min(destHeight, srcHeight);
+  for (let y = 0; y < limitY; y++) {
+    const destBase = y * destWidth;
+    const srcBase = y * srcWidth;
+    for (let x = 0; x < limitX; x++) {
+      if (src[srcBase + x]) dest[destBase + x] = 1;
+    }
+  }
+}
+
+function circleInto(mask: Uint8Array, width: number, height: number,
+                    circle: [number, number, number]): void {
+  const [cx, cy, radius] = circle;
+  if (!(radius > 0)) return;
+  const r2 = radius * radius;
+  const x0 = Math.max(0, Math.floor(cx - radius));
+  const x1 = Math.min(width, Math.ceil(cx + radius));
+  const y0 = Math.max(0, Math.floor(cy - radius));
+  const y1 = Math.min(height, Math.ceil(cy + radius));
+  for (let y = y0; y < y1; y++) {
+    const dy = (y + 0.5) - cy;
+    const base = y * width;
+    for (let x = x0; x < x1; x++) {
+      const dx = (x + 0.5) - cx;
+      if (dx * dx + dy * dy <= r2) mask[base + x] = 1;
+    }
+  }
+}
+
+function fillMaskGeometry(mask: Uint8Array, width: number, height: number,
+                          geom: Shape | MaskDef, manifest: Manifest | null,
+                          stack: string[]): void {
+  for (const [x0, y0, x1, y1] of geom.rects ?? []) {
+    for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
+      const base = y * width;
+      for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) mask[base + x] = 1;
+    }
+  }
+  for (const rect of geom.ellipses ?? []) ellipseInto(mask, width, height, rect);
+  for (const circle of geom.circles ?? []) circleInto(mask, width, height, circle);
+  if (geom.bits !== null && geom.bits !== undefined) {
+    const bw = geom.width || width;
+    const bh = geom.height || height;
+    const src = decodeMaskBits(geom.bits, bw, bh);
+    overlayMask(mask, width, height, src, bw, bh);
+  }
+  if (geom.ref) {
+    if (!manifest) throw new Error("mask reference needs a manifest context");
+    const src = namedMaskMask(geom.ref, manifest, stack);
+    overlayMask(mask, width, height, src.mask, src.width, src.height);
+  }
+}
+
+function namedMaskMask(name: string, manifest: Manifest,
+                       stack: string[]): { mask: Uint8Array; width: number; height: number } {
+  if (stack.includes(name)) {
+    throw new Error(`mask reference cycle: ${[...stack, name].join(" -> ")}`);
+  }
+  const definition = manifest.masks?.[name];
+  if (!definition) throw new Error(`unknown mask ${JSON.stringify(name)}`);
+  const mw = definition.width || manifest.canvas.width;
+  const mh = definition.height || manifest.canvas.height;
+  let mask = new Uint8Array(mw * mh);
+  fillMaskGeometry(mask, mw, mh, definition, manifest, [...stack, name]);
+  const inset = definition.inset ?? 0;
+  if (inset > 0) mask = erode(mask, mw, mh, inset);
+  return { mask, width: mw, height: mh };
+}
+
+export function shapeMask(width: number, height: number, shape: Shape,
+                         manifest: Manifest | null = null): Uint8Array {
   let mask: Uint8Array;
   const extended = extendedShapeMask(width, height, shape);
   if (extended !== null) {
@@ -943,12 +1070,7 @@ export function shapeMask(width: number, height: number, shape: Shape): Uint8Arr
     mask = new Uint8Array(width * height).fill(1);
   } else if (shape.kind === "mask") {
     mask = new Uint8Array(width * height);
-    for (const [x0, y0, x1, y1] of shape.rects ?? []) {
-      for (let y = Math.max(0, y0); y < Math.min(height, y1); y++) {
-        const base = y * width;
-        for (let x = Math.max(0, x0); x < Math.min(width, x1); x++) mask[base + x] = 1;
-      }
-    }
+    fillMaskGeometry(mask, width, height, shape, manifest, []);
   } else if (shape.kind === "polygon") {
     mask = polyMask(width, height, shape.points ?? []);
   } else {
@@ -1086,6 +1208,12 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
   const colour3 = fill.colour3 ?? [0, 0, 0];
   const brushed = fill.brushed ?? 0;
   const progress = frames > 1 ? frame / (frames - 1) : 0.5;
+  const pulseSpan = Math.max(1, Math.max(field.width, field.height));
+  const pulseAngle = ((fill.angle ?? 0) * Math.PI) / 180;
+  const pulseSx = Math.cos(pulseAngle), pulseSy = Math.sin(pulseAngle);
+  const pulsePhase = (fill.speed ?? 1) * frame / Math.max(1, frames);
+  const pulseLevel = fill.levels?.length
+    ? fill.levels[frame % fill.levels.length] : 1;
 
   for (let y = Math.max(0, y0); y < Math.min(field.height, y1); y++) {
     const base = y * field.width;
@@ -1185,6 +1313,24 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         const pulse = 0.5 + 0.5 * Math.sin(progress * (fill.speed ?? 1) * TAU
           + (fill.phase ?? 0));
         rgb = mix(colour, colour2, pulse);
+      } else if (kind === "pulseWave") {
+        const waves = Math.max(0.01, fill.waves ?? 1);
+        let projection: number;
+        if (fill.scan === "quadrant") {
+          const dx = x + 0.5 < field.width / 2 ? 1 : -1;
+          const dy = y + 0.5 < field.height / 2 ? -1 : 1;
+          projection = ((x + 0.5) * dx + (y + 0.5) * dy) / pulseSpan;
+        } else {
+          projection = ((x + 0.5) * pulseSx + (y + 0.5) * pulseSy) / pulseSpan;
+        }
+        const wave = 0.5 + 0.5 * Math.sin(
+          TAU * (projection * waves - pulsePhase) + (fill.phase ?? 0));
+        const shade = 0.3 + 0.7 * wave;
+        const wave2 = wave * wave;
+        const hot = wave2 * wave2 * (fill.peak ?? 0.85);
+        rgb = [shade * colour[0] * pulseLevel + hot * colour2[0],
+               shade * colour[1] * pulseLevel + hot * colour2[1],
+               shade * colour[2] * pulseLevel + hot * colour2[2]];
       } else if (kind === "mosaicShift") {
         const cell = Math.max(2, fill.cells ?? 8);
         const sx = x + (fill.offset_x ?? 0)
@@ -1236,6 +1382,298 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
           fill.roughness ?? 0.5) - 0.5);
         if (crack < 0.035) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], 0.85);
         if (n > 0.82) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], 0.35);
+      } else if (kind === "cobbles") {
+        const cell = Math.max(3, Math.max(2, fill.cells ?? 8)
+          * Math.max(0.25, fill.scale ?? 1));
+        const entries: Tri[] = [];
+        const entries2: Tri[] = [];
+        const expandEntries = (list: (RGB | WeightedColour)[] | undefined,
+                               out: Tri[]) => {
+          for (const entry of list ?? []) {
+            if (Array.isArray(entry)) out.push(entry);
+            else {
+              const weight = Math.max(1, Math.round(entry.weight ?? 1));
+              for (let k = 0; k < weight; k++) out.push(entry.colour);
+            }
+          }
+        };
+        expandEntries(fill.colours, entries);
+        if (!entries.length) entries.push([...colour], [...colour2]);
+        expandEntries(fill.colours2, entries2);
+        const px = x + (fill.offset_x ?? 0) - x0;
+        const py = y + (fill.offset_y ?? 0) - y0;
+        const rough = fill.roughness ?? 0.5;
+        const jitter = Math.max(0, Math.min(1, fill.jitter ?? 0.9));
+        const wscale = Math.max(2, cell * 1.8);
+        const wx = fbm(seed + 301, px, py, wscale, 2, rough) - 0.5;
+        const wy = fbm(seed + 303, px, py, wscale, 2, rough) - 0.5;
+        const fx = px + wx * cell * (fill.warp ?? 0.35);
+        const fy = py + wy * cell * (fill.warp ?? 0.35);
+        const gx = Math.floor(fx / cell), gy = Math.floor(fy / cell);
+        let best = 1e9, second = 1e9;
+        let bx = 0, by = 0, bcx = 0, bcy = 0;
+        for (let oy = -1; oy <= 1; oy++) {
+          for (let ox = -1; ox <= 1; ox++) {
+            const cx = gx + ox, cy = gy + oy;
+            const jx = hash01(seed + 101, cx, cy);
+            const jy = hash01(seed + 103, cx, cy);
+            const spx = (cx + 0.5 + (jx - 0.5) * jitter) * cell;
+            const spy = (cy + 0.5 + (jy - 0.5) * jitter) * cell;
+            const dx = fx - spx, dy = fy - spy;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < best) {
+              second = best;
+              best = d2;
+              bx = spx;
+              by = spy;
+              bcx = cx;
+              bcy = cy;
+            } else if (d2 < second) {
+              second = d2;
+            }
+          }
+        }
+        const edge = Math.sqrt(second) - Math.sqrt(best);
+        const sn = fbm(seed + 307, px, py, Math.max(2, cell * 0.9), 2, rough);
+        const seam = Math.max(1, cell * Math.max(0, fill.seam ?? 0.18))
+          * (0.78 + 0.44 * sn);
+        if (edge <= seam) {
+          const v = 0.85 + 0.3 * hash01(seed + 311, px, py);
+          rgb = [colour3[0] * v, colour3[1] * v, colour3[2] * v];
+        } else {
+          let active = entries;
+          if (entries2.length) {
+            const region = fbm(seed + 71, bx, by,
+                               Math.max(2, cell * 3.2), 2, 0.5);
+            if (region > (fill.split ?? 0.5)) active = entries2;
+          }
+          const h = hash01(seed + 313, bcx, bcy);
+          const stone = active[Math.floor(h * active.length) % active.length];
+          const h2 = hash01(seed + 317, bcx, bcy);
+          const tone = 0.85 + 0.34 * h2;
+          let light = ((bx - fx) + (by - fy)) * 0.7071067811865476;
+          light = Math.max(-1.2, Math.min(1.2,
+            light / Math.max(1, cell * 0.85)));
+          const rim = Math.min(1, Math.max(0,
+            (edge - seam) / Math.max(0.8, cell * 0.3)));
+          let shade = (1 + (fill.contrast ?? 1.6) * 0.35 * light)
+            * (0.72 + 0.28 * rim);
+          shade += (hash01(seed + 331, px, py) - 0.5) * 0.1;
+          rgb = [stone[0] * tone * shade, stone[1] * tone * shade,
+                 stone[2] * tone * shade];
+        }
+      } else if (kind === "masonry") {
+        const cell = Math.max(4, Math.trunc(Math.max(2, fill.cells ?? 8)
+          * Math.max(0.25, fill.scale ?? 1)));
+        const rough = Math.max(0, Math.min(1, fill.roughness ?? 0.5));
+        const joint = Math.max(1, Math.min(fill.joint ?? 1,
+          Math.max(1, Math.floor(cell / 2))));
+        const entries: Tri[] = [];
+        const entries2: Tri[] = [];
+        const expandEntries = (list: (RGB | WeightedColour)[] | undefined,
+                               out: Tri[]) => {
+          for (const entry of list ?? []) {
+            if (Array.isArray(entry)) out.push(entry);
+            else {
+              const weight = Math.max(1, Math.round(entry.weight ?? 1));
+              for (let k = 0; k < weight; k++) out.push(entry.colour);
+            }
+          }
+        };
+        expandEntries(fill.colours, entries);
+        if (!entries.length) entries.push([...colour], [...colour2]);
+        expandEntries(fill.colours2, entries2);
+        const px = x + (fill.offset_x ?? 0) - x0;
+        const py = y + (fill.offset_y ?? 0) - y0;
+        let row = 0, ystart = 0;
+        for (;;) {
+          let rh: number;
+          if (rough <= 0.001) rh = cell;
+          else {
+            const h = hash01(seed + 501, row, 0);
+            rh = Math.max(4, pyRound(cell * (1 + (h - 0.5) * rough * 0.7)));
+          }
+          if (py < ystart + rh) break;
+          ystart += rh;
+          row++;
+        }
+        const ly = py - ystart;
+        const roff = rough <= 0.001
+          ? (row % 2 ? Math.floor(cell / 2) : 0)
+          : Math.trunc(hash01(seed + 503, row, 1)
+            * cell * (0.4 + rough * 0.8));
+        const xa = px + roff;
+        let col = 0, xstart = 0;
+        for (;;) {
+          let bw: number;
+          if (rough <= 0.001) bw = cell;
+          else {
+            const h = hash01(seed + 509, row * 131 + col, 7);
+            bw = Math.max(4, pyRound(cell * (1 + (h - 0.5) * rough * 1.1)));
+          }
+          if (xa < xstart + bw) break;
+          xstart += bw;
+          col++;
+        }
+        const lx = xa - xstart;
+        if (ly < joint || lx < joint) {
+          const v = 0.9 + 0.2 * hash01(seed + 531, px, py);
+          rgb = [colour3[0] * v, colour3[1] * v, colour3[2] * v];
+        } else {
+          const bid = row * 131 + col;
+          const h = hash01(seed + 521, bid, 3);
+          const stone = entries[Math.floor(h * entries.length) % entries.length];
+          const tone = 0.86 + 0.28 * hash01(seed + 523, bid, 5);
+          rgb = [stone[0] * tone, stone[1] * tone, stone[2] * tone];
+          if (entries2.length) {
+            const region = fbm(seed + 541, px, py,
+                               Math.max(2, cell * 0.65), 2, 0.5);
+            if (region > (fill.split ?? 0.5)) {
+              const h2 = hash01(seed + 547, bid, 9);
+              const alt = entries2[Math.floor(h2 * entries2.length) % entries2.length];
+              const f = Math.min(1, (region - (fill.split ?? 0.5))
+                / Math.max(0.01, 1 - (fill.split ?? 0.5))) * 0.85;
+              rgb = [rgb[0] + (alt[0] - rgb[0]) * f,
+                     rgb[1] + (alt[1] - rgb[1]) * f,
+                     rgb[2] + (alt[2] - rgb[2]) * f];
+            }
+          }
+        }
+      } else if (kind === "rockFace") {
+        const cell = Math.max(4, Math.max(2, fill.cells ?? 8)
+          * Math.max(0.25, fill.scale ?? 1));
+        const rough = Math.max(0, Math.min(1, fill.roughness ?? 0.5));
+        const jitter = Math.max(0, Math.min(1, fill.jitter ?? 0.9));
+        const contrast = fill.contrast ?? 1.6;
+        const entries: Tri[] = [];
+        const entries2: Tri[] = [];
+        const expandEntries = (list: (RGB | WeightedColour)[] | undefined,
+                               out: Tri[]) => {
+          for (const entry of list ?? []) {
+            if (Array.isArray(entry)) out.push(entry);
+            else {
+              const weight = Math.max(1, Math.round(entry.weight ?? 1));
+              for (let k = 0; k < weight; k++) out.push(entry.colour);
+            }
+          }
+        };
+        expandEntries(fill.colours, entries);
+        if (!entries.length) entries.push([...colour], [...colour2]);
+        entries.sort((a, b) => luma(a) - luma(b));
+        expandEntries(fill.colours2, entries2);
+        entries2.sort((a, b) => luma(a) - luma(b));
+        const px = x + (fill.offset_x ?? 0) - x0;
+        const py = y + (fill.offset_y ?? 0) - y0;
+        const ws = Math.max(2, cell * 1.6);
+        let wx = fbm(seed + 401, px, py, ws, 3, rough) - 0.5;
+        let wy = fbm(seed + 403, px, py, ws, 3, rough) - 0.5;
+        wx += (fbm(seed + 405, px, py, Math.max(2, cell * 0.45), 2, 0.5) - 0.5) * 0.35;
+        wy += (fbm(seed + 406, px, py, Math.max(2, cell * 0.45), 2, 0.5) - 0.5) * 0.35;
+        const fx = px + wx * cell * (fill.warp ?? 0.35);
+        const fy = py + wy * cell * (fill.warp ?? 0.35);
+        const gx = Math.floor(fx / cell), gy = Math.floor(fy / cell);
+        let best = 1e9, second = 1e9;
+        let bx = 0, by = 0, bcx = 0, bcy = 0;
+        for (let oy = -1; oy <= 1; oy++) {
+          for (let ox = -1; ox <= 1; ox++) {
+            const cx = gx + ox, cy = gy + oy;
+            const jx = hash01(seed + 101, cx, cy);
+            const jy = hash01(seed + 103, cx, cy);
+            const spx = (cx + 0.5 + (jx - 0.5) * jitter) * cell;
+            const spy = (cy + 0.5 + (jy - 0.5) * jitter) * cell;
+            const dx = fx - spx, dy = fy - spy;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < best) {
+              second = best;
+              best = d2;
+              bx = spx;
+              by = spy;
+              bcx = cx;
+              bcy = cy;
+            } else if (d2 < second) {
+              second = d2;
+            }
+          }
+        }
+        const edge = Math.sqrt(second) - Math.sqrt(best);
+        const sn = fbm(seed + 407, px, py, Math.max(2, cell * 0.8), 3, rough);
+        const seam = cell * Math.max(0, fill.seam ?? 0.18)
+          * Math.max(0, sn * 2.4 - 0.72);
+        const crackW = Math.max(0, fill.crack ?? 0);
+        let crack = 1;
+        if (crackW > 0) {
+          crack = Math.abs(fbm(seed + 411, px, py,
+                               Math.max(2, cell * 1.1), 3, rough) - 0.5);
+        }
+        const inCrack = (seam > 0.55 && edge <= seam)
+          || (crackW > 0 && crack < crackW);
+        if (inCrack) {
+          const v = 0.68 + 0.38 * hash01(seed + 311, px, py);
+          rgb = [colour3[0] * v, colour3[1] * v, colour3[2] * v];
+        } else {
+          let active = entries;
+          let accentF = 0;
+          if (entries2.length) {
+            let region = fbm(seed + 71, px, py,
+                             Math.max(2, cell * 3), 2, 0.5);
+            region += (fbm(seed + 73, px, py,
+                           Math.max(2, cell * 0.7), 2, 0.5) - 0.5) * 0.3;
+            const sp = fill.split ?? 0.5;
+            if (region > sp) active = entries2;
+            const band = 0.06;
+            const accent = fill.accent ?? [0, 0, 0];
+            if (Math.max(accent[0], accent[1], accent[2]) > 0
+                && Math.abs(region - sp) < band) {
+              accentF = (1 - Math.abs(region - sp) / band) * 0.75;
+            }
+          }
+          const ms = Math.max(2, cell * 0.95);
+          const n = fbm(seed + 421, px, py, ms, 3, rough);
+          const n2 = fbm(seed + 423, px, py,
+                         Math.max(2, cell * 0.35), 2, 0.5);
+          let nn = 0.7 * n + 0.3 * n2;
+          nn = Math.max(0, Math.min(1, 0.5 + (nn - 0.5) * contrast));
+          let stone: Tri = active[Math.floor(nn * active.length) % active.length];
+          if (accentF > 0) {
+            const accent = fill.accent ?? [0, 0, 0];
+            stone = [stone[0] + (accent[0] - stone[0]) * accentF,
+                     stone[1] + (accent[1] - stone[1]) * accentF,
+                     stone[2] + (accent[2] - stone[2]) * accentF];
+          }
+          const hs = Math.max(2, cell * 0.75);
+          const hl = fbm(seed + 431, px - 1, py, hs, 4, rough);
+          const hr = fbm(seed + 431, px + 1, py, hs, 4, rough);
+          const hu = fbm(seed + 431, px, py - 1, hs, 4, rough);
+          const hd = fbm(seed + 431, px, py + 1, hs, 4, rough);
+          const hs2 = Math.max(2, cell * 0.3);
+          const h2l = fbm(seed + 437, px - 1, py, hs2, 2, 0.5);
+          const h2r = fbm(seed + 437, px + 1, py, hs2, 2, 0.5);
+          const h2u = fbm(seed + 437, px, py - 1, hs2, 2, 0.5);
+          const h2d = fbm(seed + 437, px, py + 1, hs2, 2, 0.5);
+          const slope = (((hl - hr) + (hu - hd)) * 4.5
+            + ((h2l - h2r) + (h2u - h2d)) * 2.0);
+          const light = Math.max(-1.2, Math.min(1.2, slope));
+          let shade = 1 + contrast * 0.34 * light;
+          const facet = Math.max(0, Math.min(1, fill.facet ?? 0));
+          if (facet > 0) {
+            let cl = ((bx - fx) + (by - fy)) * 0.7071067811865476;
+            cl = Math.max(-1.2, Math.min(1.2, cl / Math.max(1, cell * 0.85)));
+            const ft = 0.84 + 0.32 * hash01(seed + 451, bcx, bcy);
+            const fshade = ft * (1 + contrast * 0.22 * cl);
+            shade = shade * (1 - facet) + fshade * facet;
+          }
+          if (seam > 0.2) {
+            const soft = Math.min(1, Math.max(0,
+              (edge - seam) / Math.max(0.8, cell * 0.22)));
+            shade *= 0.78 + 0.22 * soft;
+          }
+          if (crackW > 0) {
+            const soft = Math.min(1, Math.max(0,
+              (crack - crackW) / Math.max(0.01, crackW * 1.6)));
+            shade *= 0.82 + 0.18 * soft;
+          }
+          rgb = [stone[0] * shade, stone[1] * shade, stone[2] * shade];
+        }
       } else if (kind === "lava") {
         const phase = progress * (fill.speed ?? 1) * TAU;
         const warp = fbm(seed + 5, x, y, Math.max(1, fill.cells ?? 8) * 2,
@@ -2073,30 +2511,63 @@ export function paintTrim(field: Field, mask: Uint8Array, trims: Trim[],
 
 // ----------------------------------------------------------------- effects ----
 
-function boxBlur(field: Field, radius: number, passes: number): void {
+function boxBlur(field: Field, radius: number, passes: number,
+                  mask: Float32Array | null = null): void {
   const r = Math.max(0, radius);
   if (r === 0) return;
   const w = field.width, h = field.height;
+  let weights: Float32Array | null = mask ? new Float32Array(mask) : null;
   for (let pass = 0; pass < Math.max(1, passes); pass++) {
     const src = new Int32Array(field.rgb);
+    const srcWeights = weights ? new Float32Array(weights) : null;
+    if (srcWeights) {
+      for (let i = 0; i < srcWeights.length; i++) {
+        srcWeights[i] = Math.max(0, Math.min(1, srcWeights[i]));
+      }
+    }
+    const nextWeights = srcWeights ? new Float32Array(srcWeights.length) : null;
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-        let r0 = 0, g0 = 0, b0 = 0, count = 0;
+        let r0 = 0, g0 = 0, b0 = 0, weightSum = 0, count = 0;
         for (let oy = -r; oy <= r; oy++) {
           const yy = Math.min(h - 1, Math.max(0, y + oy));
           for (let ox = -r; ox <= r; ox++) {
             const xx = Math.min(w - 1, Math.max(0, x + ox));
-            const at = (yy * w + xx) * 3;
+            const index = yy * w + xx;
+            const at = index * 3;
             r0 += src[at]; g0 += src[at + 1]; b0 += src[at + 2];
+            if (srcWeights) weightSum += srcWeights[index];
             count++;
           }
         }
         const at = (y * w + x) * 3;
-        field.rgb[at] = Math.floor(r0 / count);
-        field.rgb[at + 1] = Math.floor(g0 / count);
-        field.rgb[at + 2] = Math.floor(b0 / count);
+        const br = Math.floor(r0 / count);
+        const bg = Math.floor(g0 / count);
+        const bb = Math.floor(b0 / count);
+        if (!srcWeights) {
+          field.rgb[at] = br;
+          field.rgb[at + 1] = bg;
+          field.rgb[at + 2] = bb;
+          continue;
+        }
+        const weight = weightSum / count;
+        nextWeights![y * w + x] = weight;
+        if (weight <= 0) {
+          field.rgb[at] = src[at];
+          field.rgb[at + 1] = src[at + 1];
+          field.rgb[at + 2] = src[at + 2];
+        } else if (weight >= 1) {
+          field.rgb[at] = br;
+          field.rgb[at + 1] = bg;
+          field.rgb[at + 2] = bb;
+        } else {
+          field.rgb[at] = clamp(src[at] + (br - src[at]) * weight);
+          field.rgb[at + 1] = clamp(src[at + 1] + (bg - src[at + 1]) * weight);
+          field.rgb[at + 2] = clamp(src[at + 2] + (bb - src[at + 2]) * weight);
+        }
       }
     }
+    weights = nextWeights;
   }
 }
 
@@ -2503,6 +2974,169 @@ export function shotsEffect(field: Field, count = 6, size = 5,
   }
 }
 
+export function impactEffect(field: Field, count = 3, size = 8,
+                              colour: Tri = [10, 8, 7],
+                              rim: Tri = [205, 195, 175],
+                              dirt: Tri = [42, 34, 28],
+                              scorch = 0.55, core = 0.85, splat = 0.5,
+                              pits = 0.35, cracks = 0.3, chipped = 0.55,
+                              spread = 2.2, angle = 0, wrap = true,
+                              seed = 0): void {
+  const w = field.width, h = field.height;
+  const smoothstep = (edge0: number, edge1: number, x: number): number => {
+    let t = (x - edge0) / Math.max(1e-9, edge1 - edge0);
+    t = Math.max(0, Math.min(1, t));
+    return t * t * (3 - 2 * t);
+  };
+  const wrapDelta = (v: number, n: number): number => {
+    if (!wrap) return v;
+    if (v > n * 0.5) v -= n;
+    else if (v < -n * 0.5) v += n;
+    return v;
+  };
+  for (let i = 0; i < Math.max(0, count); i++) {
+    const cx = Math.trunc(rnd(seed, i * 29 + 1) * w);
+    const cy = Math.trunc(rnd(seed, i * 29 + 2) * h);
+    const radius = Math.max(2, size * (0.65 + 0.65 * rnd(seed, i * 29 + 3)));
+    const ang = (angle * Math.PI) / 180 + (rnd(seed, i * 29 + 4) - 0.5) * 0.5;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const elong = 1 + 0.55 * rnd(seed, i * 29 + 5);
+    const reach = Math.trunc(Math.ceil(radius * Math.max(1.5, spread) * 1.35)) + 2;
+
+    const nrays = Math.max(0, Math.trunc(Math.floor(0.5 + splat * 6)));
+    const rays: [number, number, number, number][] = [];
+    for (let k = 0; k < nrays; k++) {
+      const ra = rnd(seed + i * 97, k * 7 + 1) * Math.PI * 2;
+      const ln = radius * (1 + rnd(seed + i * 97, k * 7 + 2) * spread * 0.55);
+      const wd = 0.8 + rnd(seed + i * 97, k * 7 + 3) * 1.7;
+      rays.push([Math.cos(ra), Math.sin(ra), ln, wd]);
+    }
+    const ncracks = Math.max(0, Math.trunc(Math.floor(0.5 + cracks * 4)));
+    const crackRays: [number, number, number, number][] = [];
+    for (let k = 0; k < ncracks; k++) {
+      const ra = rnd(seed + i * 101, k * 7 + 1) * Math.PI * 2;
+      const ln = radius * (1 + rnd(seed + i * 101, k * 7 + 2));
+      const wd = 0.45 + rnd(seed + i * 101, k * 7 + 3) * 0.45;
+      crackRays.push([Math.cos(ra), Math.sin(ra), ln, wd]);
+    }
+    const npits = Math.max(0, Math.trunc(Math.floor(0.5 + pits * 9)));
+    const pitList: [number, number, number, number][] = [];
+    for (let k = 0; k < npits; k++) {
+      const pa = rnd(seed + i * 103, k * 7 + 1) * Math.PI * 2;
+      const pd = radius * (0.3 + Math.sqrt(rnd(seed + i * 103, k * 7 + 2)) * spread * 0.65);
+      const pr = 0.5 + rnd(seed + i * 103, k * 7 + 3) * 0.9;
+      const pdark = 0.45 + rnd(seed + i * 103, k * 7 + 4) * 0.45;
+      pitList.push([cx + Math.cos(pa) * pd, cy + Math.sin(pa) * pd, pr, pdark]);
+    }
+    const ndrops = Math.max(0, Math.trunc(Math.floor(0.5 + splat * 9)));
+    const dropList: [number, number, number][] = [];
+    for (let k = 0; k < ndrops; k++) {
+      const da = rnd(seed + i * 107, k * 7 + 1) * Math.PI * 2;
+      const dd = radius * (0.9 + Math.sqrt(rnd(seed + i * 107, k * 7 + 2)) * spread * 0.9);
+      const dr = 0.4 + rnd(seed + i * 107, k * 7 + 3) * 0.95;
+      dropList.push([cx + Math.cos(da) * dd, cy + Math.sin(da) * dd, dr]);
+    }
+    const coreSeed = seed + i * 151;
+    const haloSeed = seed + i * 157;
+    for (let oy = -reach; oy <= reach; oy++) {
+      const yy = cy + oy;
+      let py: number;
+      if (wrap) py = ((yy % h) + h) % h;
+      else if (yy < 0 || yy >= h) continue;
+      else py = yy;
+      const dy0 = oy;
+      for (let ox = -reach; ox <= reach; ox++) {
+        const xx = cx + ox;
+        let px: number;
+        if (wrap) px = ((xx % w) + w) % w;
+        else if (xx < 0 || xx >= w) continue;
+        else px = xx;
+        const dx0 = ox;
+        const rotu = (dx0 * ca + dy0 * sa) / elong;
+        const rotv = -dx0 * sa + dy0 * ca;
+        const r = Math.sqrt(rotu * rotu + rotv * rotv) / radius;
+        if (r > Math.max(1.5, spread) * 1.3) continue;
+        const nHalo = fbm(haloSeed, rotu, rotv, Math.max(2, radius * 0.85), 3, 0.55);
+        const nCore = fbm(coreSeed, rotu, rotv, Math.max(1.6, radius * 0.48), 3, 0.55);
+        const nDet = fbm(coreSeed + 19, dx0, dy0, Math.max(1.6, radius * 0.3), 2, 0.5);
+        const idx = (py * w + px) * 3;
+        let pr0 = field.rgb[idx], pg0 = field.rgb[idx + 1], pb0 = field.rgb[idx + 2];
+        const mixTo = (target: Tri, f: number): void => {
+          f = Math.max(0, Math.min(1, f));
+          pr0 += (target[0] - pr0) * f;
+          pg0 += (target[1] - pg0) * f;
+          pb0 += (target[2] - pb0) * f;
+        };
+        if (scorch > 0) {
+          const hd = r / Math.max(0.5, spread) + (nHalo - 0.5) * 0.55;
+          if (hd < 1) {
+            const fh = Math.pow(1 - hd, 1.55) * scorch * (0.5 + 0.7 * nDet);
+            mixTo(dirt, Math.min(0.74, fh));
+          }
+        }
+        if (splat > 0) {
+          for (const [rx, ry, ln, wd] of rays) {
+            const along = dx0 * rx + dy0 * ry;
+            if (0.45 * radius <= along && along <= ln) {
+              const wob = (nDet - 0.5) * 1.2 * Math.min(1, along / radius);
+              const perp = Math.abs(-dx0 * ry + dy0 * rx + wob);
+              const half = wd * (0.25 + 0.75 * (1 - along / ln)) * (0.65 + 0.6 * nDet);
+              if (perp < half) {
+                mixTo(colour, Math.min(0.72, splat * (0.25 + 0.45 * (1 - along / ln))));
+              }
+            }
+          }
+          for (const [dcx, dcy, dr] of dropList) {
+            const ddx = wrapDelta(xx - dcx, w);
+            const ddy = wrapDelta(yy - dcy, h);
+            const dd = Math.sqrt(ddx * ddx + ddy * ddy);
+            if (dd < dr) mixTo(colour, 0.12 + 0.6 * (1 - dd / dr));
+          }
+        }
+        if (pits > 0) {
+          for (const [pcx, pcy, pr, pdark] of pitList) {
+            const ddx = wrapDelta(xx - pcx, w);
+            const ddy = wrapDelta(yy - pcy, h);
+            const dd = Math.sqrt(ddx * ddx + ddy * ddy);
+            if (dd < pr) {
+              mixTo(nDet > 0.45 ? colour : dirt,
+                    Math.min(0.68, (1 - dd / pr) * pdark * (0.55 + 0.5 * nDet)));
+            }
+          }
+        }
+        const coreD = r + (nCore - 0.5) * 0.75;
+        if (core > 0 && coreD < 0.66) {
+          const fc = (1 - smoothstep(0.15, 0.66, coreD)) * core;
+          mixTo(colour, Math.min(0.93, fc * (0.82 + 0.3 * nCore)));
+        }
+        if (chipped > 0) {
+          const ring = Math.abs(coreD - 0.63);
+          if (ring < 0.28) {
+            const fr = (1 - smoothstep(0, 0.28, ring)) * chipped * smoothstep(0.22, 0.62, nDet);
+            if (fr > 0.01) mixTo(rim, Math.min(0.78, fr * 0.92));
+          }
+        }
+        if (cracks > 0) {
+          for (const [rx, ry, ln, wd] of crackRays) {
+            const along = dx0 * rx + dy0 * ry;
+            if (0.42 * radius < along && along < ln) {
+              const wobble = (nHalo - 0.5) * 2.5 * Math.min(1, along / radius);
+              const perp = Math.abs(-dx0 * ry + dy0 * rx + wobble);
+              const half = wd * (1 - 0.78 * along / ln);
+              if (perp < half) {
+                mixTo(colour, Math.min(0.48, 0.5 * (1 - 0.65 * along / ln)));
+              }
+            }
+          }
+        }
+        field.rgb[idx] = clamp(pr0);
+        field.rgb[idx + 1] = clamp(pg0);
+        field.rgb[idx + 2] = clamp(pb0);
+      }
+    }
+  }
+}
+
 export function scratchesEffect(field: Field, count = 12, length = 16,
                                  colour: Tri = [220, 220, 210], seed = 0): void {
   const w = field.width, h = field.height;
@@ -2771,8 +3405,9 @@ export function greebleEffect(field: Field, count = 18, size = 5,
   }
 }
 
-export function blurEffect(field: Field, radius = 1, passes = 1): void {
-  boxBlur(field, radius, passes);
+export function blurEffect(field: Field, radius = 1, passes = 1,
+                            mask: Float32Array | null = null): void {
+  boxBlur(field, radius, passes, mask);
 }
 
 export function bevel(field: Field, strength = 0.06, limit = 10, gap = 110): void {

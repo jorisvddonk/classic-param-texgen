@@ -63,7 +63,43 @@ allowed. The pydantic models in `src/texgen/model.py` are authoritative, and
 | `name` | string | `"untitled"` | shown in the editor |
 | `canvas` | object | `64×64` | default texture size |
 | `palette` | object | required | see [Palette](palette.md) |
+| `masks` | object | `{}` | reusable named ("virtual") masks, see below |
 | `textures` | object | `{}` | key is the texture name |
+
+## Reusable masks
+
+`masks` defines masks once and shares them across textures. Each entry uses
+the same geometry as a `mask` shape: `rects`, `ellipses` (bounding rects),
+`circles` (`[cx, cy, radius]`), `bits` (base64 bit-packed pixels), optional
+`width`/`height` (default canvas size), optional `ref` to compose another named
+mask, and `inset`.
+
+```json5
+{ masks: {
+    dot: { ellipses: [[4, 4, 28, 28]] },
+    badge: { ref: "dot", circles: [[26, 6, 5]], inset: 1 },
+  },
+  textures: {
+    panel: { ops: [
+      // as the paint shape
+      { paint: { shape: { kind: "mask", ref: "badge" },
+                 fill: { kind: "flat", colour: [180, 60, 60] } } },
+      // or as a named mask for clip/glow consumers
+      { paint: { shape: { kind: "whole" }, mask: "badge",
+                 fill: { kind: "flat", colour: [20, 40, 60] } } },
+    ] },
+  } }
+```
+
+A mask shape may combine primitives (union) or reference a named mask with
+`ref`; any local geometry is unioned on top. `bits` stores one pixel per bit,
+row-major, least-significant bit first within each byte, standard base64;
+trailing zero bytes may be omitted. Inline `bits` use the target texture size
+unless `width`/`height` are set. Old `rects`-only masks remain fully supported.
+
+Named masks can also be used directly by `paint.mask` and `glow.mask`; a
+mask produced by a `transparent` key with the same name in the same texture
+takes precedence.
 
 ## Texture
 

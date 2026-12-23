@@ -24,7 +24,7 @@ generated from numbers.
 | `chamfer` | `rect`, `corner` | octagonal bezels and terminals |
 | `round` | `rect`, `radius` | capsules, lamps, buttons |
 | `polygon` | `points` (≥3) | measured or arbitrary silhouettes |
-| `mask` | `rects` | pixel-exact areas exported from elsewhere |
+| `mask` | `rects` / `ellipses` / `circles` / `bits` / `ref` | pixel-exact or pre-painted areas, or a reusable named mask |
 
 There are **36 kinds** in total: the table shows the core six, and the other 30
 (`ellipse`, `ring`, `regular`, `star`, `gear`, `cross`, `capsule`, `arch`,

@@ -11,7 +11,7 @@ Endpoints
     GET  /api/manifest                 {path, text, value, hash}
     GET  /api/schema                   manifest JSON Schema
     GET  /api/textures                 name, size, frames, alpha index
-    POST /api/edit                     apply edits / inserts / deletes, save
+    POST /api/save                     validate and write the manifest file
     GET  /api/render/{name}/{frame}.png
     GET  /api/render/{name}/{frame}.idx     raw indices + X- headers
     GET  /api/render/{name}/{frame}.json    {png: b64, indices: b64, meta}
@@ -23,13 +23,16 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import os
+import tempfile
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from .manifest import ManifestError, load
+from . import json5edit
+from .manifest import ManifestError, load, loads
 from .model import Manifest
 from .palette import PaletteError, load_palette
 from .preview import frames_to_png
@@ -52,6 +55,7 @@ class Project:
         self.table = None
         self.rendered: dict[str, Rendered] = {}
         self.previews: dict[str, Rendered] = {}
+        self.rendered_dirty = False
         self.mtime = 0.0
         self.hash = ""
         self.reload()
@@ -62,27 +66,68 @@ class Project:
     def file_mtime(self) -> float:
         return self.path.stat().st_mtime_ns
 
-    def reload(self) -> None:
+    def _palette_path(self) -> None:
+        spec = self.manifest.palette
+        self.palette_path = self.path.parent / "missing.256"
+        if spec.file:
+            candidate = Path(spec.file)
+            if not candidate.is_absolute():
+                candidate = self.path.parent / candidate
+            self.palette_path = candidate
+
+    def reload(self, render_now: bool = True) -> None:
         self.text = self.path.read_text()
         self.mtime = self.file_mtime()
         try:
             self.manifest = load(self.path)
             self.table = load_palette(self.manifest.palette, self.path.parent)
-            spec = self.manifest.palette
-            if spec.file:
-                candidate = Path(spec.file)
-                if not candidate.is_absolute():
-                    candidate = self.path.parent / candidate
-                self.palette_path = candidate
+            self._palette_path()
         except (ManifestError, PaletteError) as error:
             raise RuntimeError(str(error)) from error
-        self.rendered = render(self.manifest, self.table)
         self.previews = {}
         self.hash = self._hash(self.text)
+        if render_now:
+            self.rendered = render(self.manifest, self.table)
+            self.rendered_dirty = False
+        else:
+            self.rendered = {}
+            self.rendered_dirty = True
+
+    def save_text(self, text: str) -> None:
+        """Validate and atomically write new manifest text, keeping formatting."""
+        try:
+            manifest = loads(text, str(self.path))
+            table = load_palette(manifest.palette, self.path.parent)
+        except (ManifestError, PaletteError) as error:
+            raise ValueError(str(error)) from error
+        handle, temp_name = tempfile.mkstemp(
+            dir=self.path.parent, prefix=f".{self.path.name}.", suffix=".tmp")
+        try:
+            with os.fdopen(handle, "w") as stream:
+                stream.write(text)
+            os.replace(temp_name, self.path)
+        except Exception:
+            try:
+                os.unlink(temp_name)
+            except OSError:
+                pass
+            raise
+        self.text = text
+        self.mtime = self.file_mtime()
+        self.manifest = manifest
+        self.table = table
+        self._palette_path()
+        self.rendered = {}
+        self.previews = {}
+        self.rendered_dirty = True
+        self.hash = self._hash(text)
 
     ATOMIC_LIMIT = 100
 
     def frame(self, name: str, frame: int) -> tuple[Rendered, bytes]:
+        if self.rendered_dirty:
+            self.rendered = render(self.manifest, self.table)
+            self.rendered_dirty = False
         texture = self.rendered.get(name)
         if texture is None and self.manifest is not None:
             spec = self.manifest.textures.get(name)
@@ -122,6 +167,66 @@ def create_app(path: str | Path) -> FastAPI:
             "value": project.manifest.model_dump(exclude_none=True,
                                                  by_alias=True),
         }
+
+    @app.post("/api/save")
+    async def save_manifest(request: Request):
+        try:
+            body = await request.json()
+        except Exception:
+            raise HTTPException(400, "expected a JSON body")
+        text = body.get("text") if isinstance(body, dict) else None
+        if not isinstance(text, str):
+            raise HTTPException(400, "text is required")
+        texture = body.get("texture")
+        if texture is not None and not isinstance(texture, str):
+            raise HTTPException(400, "texture must be a string")
+        base_hash = body.get("base_hash")
+        if isinstance(base_hash, str):
+            if project.path.exists() and project.file_mtime() != project.mtime:
+                try:
+                    project.reload(render_now=False)
+                except RuntimeError as error:
+                    raise HTTPException(422, str(error)) from error
+            if base_hash != project.hash:
+                raise HTTPException(
+                    409, "manifest changed on disk since it was loaded")
+        target_text = text
+        if texture:
+            # Merge just this texture's span from the browser text into the
+            # current file text, keeping every other line on disk untouched.
+            try:
+                local = json5edit.parse(text)
+                disk = json5edit.parse(project.text)
+            except json5edit.JSON5Error as error:
+                raise HTTPException(422, str(error)) from error
+            local_span = local.spans.get(("textures", texture))
+            if local_span is None:
+                raise HTTPException(
+                    422, f"no texture {texture!r} in submitted manifest")
+            disk_span = disk.spans.get(("textures", texture))
+            if disk_span is not None:
+                target_text = (project.text[:disk_span[0]]
+                               + text[local_span[0]:local_span[1]]
+                               + project.text[disk_span[1]:])
+            else:
+                value = local.value["textures"][texture]
+                target_text = json5edit.insert_key(
+                    project.text, ("textures",), texture, value)
+        try:
+            project.save_text(target_text)
+        except ValueError as error:
+            raise HTTPException(422, str(error)) from error
+        except OSError as error:
+            raise HTTPException(500, str(error)) from error
+        result = {
+            "ok": True,
+            "path": str(project.path),
+            "hash": project.hash,
+            "text": project.text,
+        }
+        if texture:
+            result["texture"] = texture
+        return result
 
     @app.get("/api/palette.bin")
     def palette_bin():

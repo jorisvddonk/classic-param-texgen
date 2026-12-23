@@ -5,14 +5,17 @@ whole canvas. Order is significant: later ops cover earlier ones. Any op can
 carry an optional `name`, which can be used in [tweens](tweens.md) instead of
 its list index: `{ name: "hatch", paint: { … } }` → `ops.hatch.fill.cells`.
 
-## Effects, live
+## How the op examples work
 
-<div class="texgen-gallery" data-gallery="ops"></div>
-
-Hover a tile to see which op changed it. The gallery shows the original effects
-plus all ten filters on the same base plate.
+Every op has its own section below with a live example tile tailored to
+that op. Each tile starts from a simple, suitable base surface and applies
+only the documented op on top, so its effect is easy to see. Hover a tile
+to read its key knobs, or click a tile to load it into the nearest live
+playground.
 
 ## `paint`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="paint"></div>
 
 ```json5
 { paint: {
@@ -76,6 +79,23 @@ A transparency key can publish its keyed pixels as a named mask:
 | `as` | name used by later ops |
 | `sample` | `"live"` recomputes each frame; `"first"` freezes its first rendered frame |
 
+A paint op can also publish its touched-pixel mask simply by giving the op a
+`name` (the same optional name used by tween paths): any later `paint.mask`,
+`blur.mask` or `glow.mask` can reference it. That mask is the union of the
+shape, the border's dilated ring, and any outward trims — every pixel the
+paint op can paint. The special name `@previous` always means that mask for
+the immediately preceding paint op, so
+`{ blur: { radius: 1, mask: "@previous" } }` blurs only that layer:
+
+```json5
+{ textures: { sign: { ops: [
+  { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [10, 10, 12] } } },
+  { name: "label", paint: { shape: { kind: "mask", rects: [[4, 4, 12, 8]] },
+                            fill: { kind: "flat", colour: [220, 220, 220] } } },
+  { blur: { radius: 1, mask: "label" } },   // or mask: "@previous"
+] } } }
+```
+
 Once named, the mask can clip a later paint op:
 
 ```json5
@@ -106,6 +126,15 @@ Masks are available to ops after the producer. A `live` mask follows an
 animated key; a `first` mask stays fixed across the animation. Each named mask
 also gets a tab in the editor preview: selecting it splits the view into the
 texture and that mask.
+
+Top-level [`masks`](manifest.md#reusable-masks) definitions are also available
+by name anywhere in the manifest, even before any producer, and can be used
+either as `paint.mask` / `glow.mask` / `blur.mask` or as a paint shape
+(`shape: { kind: "mask", ref: "name" }`). `blur.mask` blurs only around the
+masked region: the mask weight spreads with the blur kernel and blends the
+blurred and original pixels (using the same `grow`, `feather`, `infill` and
+`outfill` controls as glow), so a paint layer's edges soften into their
+neighbours instead of the whole canvas blurring.
 
 ### Live example: infill glow through stable holes
 
@@ -179,6 +208,8 @@ own dark crust, so the crystal shows through the holes instead of being covered.
 
 ## `bevel`
 
+<div class="texgen-gallery" data-gallery="ops" data-op="bevel"></div>
+
 ```json5
 { bevel: { strength: 0.06, clamp: 10, gap: 110 } }
 ```
@@ -196,6 +227,8 @@ example), and `clamp` limits the adjustment per pixel.
 
 ## `lines`
 
+<div class="texgen-gallery" data-gallery="ops" data-op="lines"></div>
+
 ```json5
 { lines: { width: 1, shade: -22, shade_dark: -14 } }
 ```
@@ -205,6 +238,8 @@ pixels, `shade_dark` on dark ones; `width` is reserved.
 
 ## `grain`
 
+<div class="texgen-gallery" data-gallery="ops" data-op="grain"></div>
+
 ```json5
 { grain: { amount: 0.01, clean_above: 232 } }
 ```
@@ -213,52 +248,307 @@ Adds deterministic per-pixel noise. Pixels brighter than `clean_above` are left
 untouched so white surrounds stay clean. `amount` is a fraction of full scale
 (`0.01` ≈ ±1.3 levels).
 
-## Filter ops
+## `alpha`
 
-Ten whole-canvas filters, applied in list order:
+<div class="texgen-gallery" data-gallery="ops" data-op="alpha"></div>
 
-| op | example | effect |
+```json5
+{ alpha: { index: 255, rects: [[0, 0, 3, 64], [61, 0, 64, 64]] } }
+```
+
+After quantisation, forces every pixel in `rects` to `index`. The same index is
+excluded during quantisation, so no opaque pixel can accidentally become
+transparent. Set `texture.alpha_index` too; the editor and exporters use it.
+
+Alpha can also come from a named mask — a named paint op's footprint, a
+`transparent.as` mask, a top-level `masks` definition, or `"@previous"`:
+
+```json5
+{ alpha: { index: 255, mask: "holes" } }
+{ alpha: { index: 255, mask: "holes", mask_invert: true } }
+```
+
+Pixels where the mask weight is above `0.5` become transparent (or the outside
+when `mask_invert: true`); `rects` and `mask` are combined as a union.
+
+## `blur`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="blur"></div>
+
+Box-blurs the canvas, softening edges and high-frequency noise. `passes`
+applies the kernel more than once. The optional named-mask controls use the
+same `infill` / `outfill` / `grow` / `feather` weights as
+[`glow`](#glow), so you can blur only one layer instead of the whole plate.
+
+```json5
+{ blur: { radius: 2, passes: 1 } }
+```
+
+| field | default | effect |
 | --- | --- | --- |
-| `blur` | `{ blur: { radius: 2, passes: 1 } }` | box blur |
-| `soften` | `{ soften: { amount: 0.4, passes: 1 } }` | blend each pixel with its 4-neighbours |
-| `sharpen` | `{ sharpen: { amount: 0.8 } }` | unsharp edges |
-| `tint` | `{ tint: { colour: [220,120,40], amount: .45 } }` | colour wash |
-| `duotone` | `{ duotone: { colour: [8,12,40], colour2: [240,220,120] } }` | luma → two colours |
-| `contrast` | `{ contrast: { amount: 0.6 } }` | push away from mid-grey |
-| `emboss` | `{ emboss: { strength: 1.2 } }` | diagonal relief |
-| `edges` | `{ edges: { threshold: 22, colour: [220,240,255] } }` | edge detect |
-| `dither` | `{ dither: { levels: 3 } }` | ordered Bayer quantise |
-| `vignette` | `{ vignette: { amount: 0.7, colour: [0,0,0] } }` | darken corners |
-| `glow` | `{ glow: { radius: 2, amount: .8, colour: [120,180,255] } }` | bright bloom |
+| `radius` | 1 | box-blur radius in pixels |
+| `passes` | 1 | number of blur passes |
+| `mask` | `null` | optional named mask to focus the blur |
+| `infill` | 1 | weight inside the mask |
+| `outfill` | 0 | weight outside the mask |
+| `grow` | 0 | expand the mask before blurring |
+| `feather` | 0 | soften the mask falloff |
 
-All are deterministic and available to both engines; the **Ops** gallery above
-shows them on the same base plate.
+## `soften`
 
-## Natural finishing ops
+<div class="texgen-gallery" data-gallery="ops" data-op="soften"></div>
 
-Eight more ops for material work:
+Blends each pixel with its four orthogonal neighbours. It is a subtle
+softening pass, useful for taking the hard edge off dither or noise without
+the wide averaging of a box blur.
 
-| op | example | effect |
+```json5
+{ soften: { amount: 0.5, passes: 1 } }
+```
+
+| field | default | effect |
 | --- | --- | --- |
-| `warp` | `{ warp: { amount: 4, scale: 10 } }` | domain distortion |
-| `relief` | `{ relief: { strength: 1.2, angle: 45 } }` | directional height light |
-| `striate` | `{ striate: { amount: 8, period: 6, angle: 0 } }` | additive directional streaks over the existing surface |
-| `source` | `{ source: { file: "example-source/x.idx", width: 64, height: 64 } }` | exact palette-index bitmap from a bundled source |
-| `cracks` | `{ cracks: { amount: .8, colour: [8,4,2], cells: 8 } }` | Voronoi fracture network |
-| `veins` | `{ veins: { amount: .8, colour: [240,220,140], cells: 8 } }` | bright cell edges |
-| `erode` | `{ erode: { amount: .35, scale: 7 } }` | noise erosion |
-| `oxide` | `{ oxide: { amount: .5, colour: [150,70,30], scale: 8 } }` | rust/corrosion patches |
-| `speckle` | `{ speckle: { amount: .12, light: [220,220,210], dark: [8,8,8] } }` | pits and flecks |
-| `facet` | `{ facet: { cells: 9, strength: .6 } }` | faceted crystal shading |
-| `shots` | `{ shots: { count: 6, size: 5, colour: [6,4,3], rim: [220,210,190] } }` | bullet holes with bright rims and cracks |
-| `scratches` | `{ scratches: { count: 12, length: 16, colour: [220,220,210] } }` | random surface scratches |
-| `stains` | `{ stains: { count: 4, size: 12, colour: [80,10,12], amount: .6 } }` | organic spills/blood/acid decals |
-| `rivets` | `{ rivets: { spacing: 12, size: 2 } }` | rows of rivet heads |
-| `greeble` | `{ greeble: { count: 18, size: 5 } }` | small mechanical blocks/details |
-| `tile` | `{ tile: { blend: 8 } }` | wrap-blend onto the quietest cut for a seamless tile |
-| `paletteRamp` | `{ paletteRamp: { start: 48, length: 32 } }` | map luminance onto a real palette segment |
+| `amount` | 0.5 | 0..1 blend toward the neighbour average |
+| `passes` | 1 | number of softening passes |
+
+## `sharpen`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="sharpen"></div>
+
+Unsharp-masks each pixel against the average of its eight neighbours.
+Good for crisping up plasma, crystal or noisy edges before quantisation.
+
+```json5
+{ sharpen: { amount: 0.6 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `amount` | 0.6 | edge boost multiplier |
+
+## `tint`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="tint"></div>
+
+Washes every pixel toward a single colour by `amount`. Useful for ambient
+lighting, dust, rust atmosphere and palette unification.
+
+```json5
+{ tint: { colour: [220, 120, 40], amount: 0.45 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `colour` | `[40,80,140]` | target wash colour |
+| `amount` | 0.35 | 0..1 mix toward `colour` |
+
+## `duotone`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="duotone"></div>
+
+Maps luminance onto a two-colour gradient: dark pixels become `colour` and
+bright pixels become `colour2`. Ideal for false-colour readouts, terminals
+and stylised metal or stone.
+
+```json5
+{ duotone: { colour: [8, 12, 40], colour2: [240, 220, 120] } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `colour` | `[10,20,50]` | colour at black |
+| `colour2` | `[220,200,120]` | colour at white |
+
+## `contrast`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="contrast"></div>
+
+Pushes colours away from mid-grey by `1 + amount`. Positive values increase
+contrast; negative values flatten it.
+
+```json5
+{ contrast: { amount: 0.5 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `amount` | 0.3 | contrast factor added to 1 |
+
+## `emboss`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="emboss"></div>
+
+Adds a diagonal embossed relief: each pixel is offset by the luminance
+difference between its upper/left and lower/right neighbours. Great for
+making flat fills and patterns look stamped.
+
+```json5
+{ emboss: { strength: 0.8 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `strength` | 0.8 | relief multiplier |
+
+## `edges`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="edges"></div>
+
+Replaces pixels where the luminance difference from the left plus from above
+reaches `threshold` with a flat outline colour. Useful for blueprints,
+circuit masks and detecting shape boundaries.
+
+```json5
+{ edges: { threshold: 22, colour: [220, 240, 255] } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `threshold` | 28 | minimum summed edge difference |
+| `colour` | `[220,240,255]` | edge pixel colour |
+
+## `dither`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="dither"></div>
+
+Quantises the canvas into `levels` brightness steps using a 4×4 ordered
+Bayer matrix. It creates classic patterned gradients and retro shading.
+
+```json5
+{ dither: { levels: 4 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `levels` | 4 | number of quantisation levels |
+
+## `vignette`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="vignette"></div>
+
+Darkens the corners by blending toward `colour` with a radial quadratic
+falloff. It frames a panel or screen naturally without adding a border.
+
+```json5
+{ vignette: { amount: 0.7, colour: [0, 0, 0] } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `amount` | 0.55 | 0..1 corner darkening strength |
+| `colour` | `[0,0,0]` | corner colour |
+
+## `glow`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="glow"></div>
+
+Blooms bright pixels into their surroundings with a box-kernel glow. Pixels
+below `threshold` contribute nothing; `falloff` spreads the brightness
+range. Optional named-mask controls focus the bloom on one layer, with
+`infill` / `outfill` / `grow` / `feather` shaping.
+
+```json5
+{ glow: { radius: 3, amount: 0.8, colour: [120, 180, 255] } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `radius` | 2 | bloom radius in pixels |
+| `amount` | 0.5 | glow blend strength |
+| `colour` | `[120,180,255]` | bloom tint |
+| `mask` | `null` | optional named mask |
+| `infill` | 1 | weight inside the mask |
+| `outfill` | 0 | weight outside the mask |
+| `grow` | 0 | expand the mask before blooming |
+| `feather` | 0 | soften the mask falloff |
+| `threshold` | 110 | minimum source luma that glows |
+| `falloff` | 145 | luma range above threshold for full strength |
+
+## `warp`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="warp"></div>
+
+Distorts the canvas by displacing each pixel with two layered value-noise
+fields. `amount` is the maximum pixel shift and `scale` controls how broad
+the bends are. Keeps edges intact instead of replacing the texture.
+
+```json5
+{ warp: { amount: 4, scale: 10, seed: 0 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `amount` | 4 | maximum displacement in pixels |
+| `scale` | 10 | noise scale (larger = smoother bends) |
+| `seed` | 0 | noise seed |
+
+## `relief`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="relief"></div>
+
+Lights the existing luminance as a height field from `angle`, adding or
+subtracting brightness from the local gradient. This is what makes flat
+checker and patterned fills read as raised or inset surfaces.
+
+```json5
+{ relief: { strength: 1.0, angle: 45 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `strength` | 1.0 | gradient light multiplier |
+| `angle` | 45 | lighting direction in degrees |
+
+## `striate`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="striate"></div>
+
+Adds directional light/dark bands (a sine brightness wave) *on top of* the
+existing surface; it never replaces the fill, so concrete keeps its grain and
+metal keeps its dirt. Bands repeat every `period` pixels across the direction
+set by `angle`. `amount` is the brightness delta, `contrast` shapes the wave
+(above 1 narrows the bright peaks into thin streaks; below 1 gives broad soft
+waves), and `scale` adds fbm wobble that bends the bands (0 keeps them straight).
+Think raking light across stone strata, corrugated panels or brushed metal.
+
+```json5
+{ striate: { amount: 24, period: 10, angle: 45, scale: 0.5, contrast: 2.6, seed: 0 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `amount` | 10 | brightness delta of the light/dark bands |
+| `period` | 8 | spacing between bands in pixels |
+| `angle` | 0 | band direction in degrees |
+| `scale` | 0.4 | wobble that bends the bands (0 = straight) |
+| `contrast` | 1.0 | band shape: >1 thin bright streaks, <1 broad soft waves |
+| `seed` | 0 | wobble seed |
+
+## `source`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="source"></div>
+
+Draws an exact palette-index bitmap from a bundled source `.idx` file into
+the canvas. The indices go through the manifest palette like painted pixels,
+so use a matching palette (for example `example-palette.256`) for a faithful copy.
+`offset_x` / `offset_y` place it and `wrap: true` tiles it.
+
+```json5
+{ source: { file: "example-source/lq_metal/reference_slat.idx", width: 64, height: 64 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `file` | required | bundled `example-source/...idx` path |
+| `width` | required | source width in pixels |
+| `height` | required | source height in pixels |
+| `offset_x` | 0 | horizontal destination offset |
+| `offset_y` | 0 | vertical destination offset |
+| `wrap` | false | wrap destination coordinates across edges |
 
 ## `reference`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="reference"></div>
 
 Splice another texture's definitions into this texture at this point:
 
@@ -288,36 +578,311 @@ emitting it in the rendered output. Virtual textures still participate in
 references, nested references and animation, and are skipped by `render()`
 and the browser's `renderManifest()`.
 
-## Palette shift
+## `cracks`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="cracks"></div>
+
+Draws a Voronoi fracture network: pixels close to a cell boundary are
+blended toward `colour`. `cells` controls the fracture scale and `amount`
+the crack width/sensitivity.
 
 ```json5
-{ paletteShift: { start: 0, length: 256, step: 1, speed: 1,
-                  direction: 1, mode: "cycle" } }
+{ cracks: { amount: 0.8, colour: [8, 6, 4], cells: 8, seed: 0 } }
 ```
 
-Applied **after quantisation**, cycling palette indices in `[start, start+length)`
-by `frame × speed × step × direction`. `mode: "pingpong"` reverses the shift at the end; `mode: "reflect"` bounces each index at the ramp ends instead of wrapping, which avoids bright/dark speckles in animated ramps.
-Optional `rects` restrict the shift to regions. This is true palette cycling:
-arrange a palette segment as a colour loop and the texture animates without
-repainting any pixels.
+| field | default | effect |
+| --- | --- | --- |
+| `amount` | 0.8 | crack width/sensitivity |
+| `colour` | `[4,4,4]` | crack colour |
+| `cells` | 8 | Voronoi cell density |
+| `seed` | 0 | layout seed |
 
-## Palette ramp
+## `veins`
 
-`paletteRamp` replaces each pixel with a colour sampled from a contiguous
-palette segment `[start, start + length)`, chosen by that pixel's luminance.
-With `normalize` (the default) the field's darkest pixel maps to one end of the
-ramp and the brightest to the other, so a whole texture uses the ramp rather
-than a handful of flat colours. `reverse` flips the direction.
+<div class="texgen-gallery" data-gallery="ops" data-op="veins"></div>
+
+Highlights Voronoi cell edges as bright mineral or energy seams. The same
+cell layout as `cracks`, but tuned for glowing veins against dark rock.
 
 ```json5
-{ paletteRamp: { start: 48, length: 32 } }  // the rock grey ramp
+{ veins: { amount: 0.8, colour: [240, 220, 140], cells: 8, seed: 0 } }
 ```
 
-This is how the rock batch gets 16–32 real palette tones per surface without
-ordered dithering; pair it with `paletteShift` over the same range for animated
-lava.
+| field | default | effect |
+| --- | --- | --- |
+| `amount` | 0.8 | vein width/sensitivity |
+| `colour` | `[240,220,140]` | vein colour |
+| `cells` | 8 | Voronoi cell density |
+| `seed` | 0 | layout seed |
 
-## Tiling
+## `erode`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="erode"></div>
+
+Weathers a surface with layered noise erosion, breaking up flat colour into
+worn blotches. `scale` controls the patch size and `amount` the wear depth.
+
+```json5
+{ erode: { amount: 0.35, scale: 7, seed: 0 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `amount` | 0.35 | erosion depth |
+| `scale` | 7 | erosion patch scale |
+| `seed` | 0 | noise seed |
+
+## `oxide`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="oxide"></div>
+
+Adds rust/corrosion patches on metal, blending toward `colour` where noise
+and surface structure permit. Works well over steel or brushed metal plates.
+
+```json5
+{ oxide: { amount: 0.5, colour: [150, 70, 30], scale: 8, seed: 0 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `amount` | 0.5 | corrosion coverage/strength |
+| `colour` | `[150,70,30]` | rust colour |
+| `scale` | 8 | corrosion patch scale |
+| `seed` | 0 | noise seed |
+
+## `speckle`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="speckle"></div>
+
+Sprinkles deterministic pits and flecks across the surface. Each affected
+pixel gets either `light` or `dark`, making pitted concrete, foil or worn
+stone. `scale` changes the clump size.
+
+```json5
+{ speckle: { amount: 0.12, scale: 3, light: [220, 220, 210], dark: [8, 8, 8], seed: 0 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `amount` | 0.12 | fraction of affected pixels |
+| `scale` | 3 | speckle clump scale |
+| `light` | `[220,220,210]` | light fleck colour |
+| `dark` | `[8,8,8]` | dark pit colour |
+| `seed` | 0 | layout seed |
+
+## `facet`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="facet"></div>
+
+Shades the canvas as a low-poly crystal by giving each Voronoi cell a
+deterministic facet shade. Works best on already-gradiented or plasma
+surfaces; use `cells` for facet size and `strength` for contrast.
+
+```json5
+{ facet: { cells: 9, strength: 0.6, seed: 0 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `cells` | 9 | facet count/density |
+| `strength` | 0.6 | facet shading strength |
+| `seed` | 0 | layout seed |
+
+## `shots`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="shots"></div>
+
+Stamps simple round impact spots: a dark circular crater, a bright rim and
+radial spokes. It is lightweight and grid-friendly; for layered wall damage
+with scorch, chipped rims, splatter and cracks use [`impact`](#impact).
+
+```json5
+{ shots: { count: 6, size: 5, colour: [6, 4, 3], rim: [220, 210, 190], seed: 0 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `count` | 6 | number of spots |
+| `size` | 5 | crater radius in pixels |
+| `colour` | `[6,4,3]` | crater centre colour |
+| `rim` | `[220,210,190]` | bright rim colour |
+| `seed` | 0 | deterministic layout seed |
+
+## `impact`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="impact"></div>
+
+`impact` stamps coherent damage clusters onto an existing surface instead of
+single round spots. Each stamp is built from an irregular dark crater core, a
+broken bright chipped rim, a soft scorch/grime halo, radial splatter streaks
+with satellite droplets, dispersed pitting and fine radial cracks. It is
+deterministic from `seed`, and `wrap: true` (default) lets stamps cross tile
+edges cleanly.
+
+<div class="texgen-playground" data-samples="damage" data-texture="shot-burst">
+<script type="text/plain" class="texgen-source">
+{
+  canvas: { width: 64, height: 64 },
+  palette: { file: "misc-palette.256", bits: 6 },
+  textures: {
+    "shot-burst": {
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "concrete", colour: [150, 146, 132],
+                           colour2: [198, 194, 186], colour3: [70, 66, 58], cells: 7 } } },
+        { impact: { count: 1, size: 9, colour: [14, 9, 8], rim: [226, 218, 204],
+                    dirt: [70, 36, 30], scorch: 0.22, core: 0.85, splat: 0.95,
+                    pits: 0.35, cracks: 0.5, chipped: 0.15, spread: 2.0, seed: 3 } },
+      ],
+    },
+    "scorch-smear": {
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "steel", colour: [120, 128, 136],
+                           colour2: [190, 198, 206], colour3: [44, 50, 56], cells: 7 } } },
+        { impact: { count: 3, size: 10, colour: [12, 10, 8], rim: [150, 148, 140],
+                    dirt: [38, 32, 27], scorch: 0.95, core: 0.28, splat: 0.1,
+                    pits: 0.35, cracks: 0.08, chipped: 0.1, spread: 2.5,
+                    angle: 15, seed: 63 } },
+      ],
+    },
+    "spalled-wall": {
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "concrete", colour: [156, 152, 138],
+                           colour2: [198, 194, 186], colour3: [79, 77, 69], cells: 8 } } },
+        { impact: { count: 3, size: 9, colour: [24, 22, 19], rim: [228, 222, 210],
+                    dirt: [104, 96, 84], scorch: 0.35, core: 0.55, splat: 0.12,
+                    pits: 0.95, cracks: 0.55, chipped: 0.95, spread: 2.4, seed: 25 } },
+      ],
+    },
+    "blast-crater": {
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "concrete", colour: [162, 158, 144],
+                           colour2: [198, 194, 186], colour3: [79, 77, 69], cells: 7 } } },
+        { impact: { count: 1, size: 15, colour: [16, 14, 12], rim: [218, 212, 198],
+                    dirt: [58, 52, 44], scorch: 0.85, core: 0.98, splat: 0.6,
+                    pits: 0.65, cracks: 0.75, chipped: 0.85, spread: 2.0, seed: 0 } },
+      ],
+    },
+  },
+}
+</script>
+</div>
+
+```json5
+{ impact: {
+    count: 2, size: 9, seed: 14,
+    colour: [12, 10, 8],      // dark crater / splatter
+    rim: [220, 214, 200],     // exposed chipped rim
+    dirt: [42, 34, 28],       // scorch/grime halo
+    scorch: 0.70, core: 0.85, splat: 0.55, pits: 0.40,
+    cracks: 0.35, chipped: 0.60, spread: 2.2,
+    angle: 0, wrap: true,
+  } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `count` | `3` | number of impact clusters |
+| `size` | `8` | base crater radius in pixels |
+| `colour` | `[10,8,7]` | crater core, splatter streaks and droplets |
+| `rim` | `[205,195,175]` | chipped/exposed rim colour |
+| `dirt` | `[42,34,28]` | soft scorch/grime wash colour |
+| `scorch` | `0.55` | 0..1 soot/grime halo strength (raised to 0.95 for smoke smears) |
+| `core` | `0.85` | 0..1 irregular dark core strength (lower for pure smears) |
+| `splat` | `0.5` | 0..1 radial splatter streaks + satellite droplets |
+| `pits` | `0.35` | 0..1 dispersed pitting/speckle |
+| `cracks` | `0.3` | 0..1 fine radial cracks |
+| `chipped` | `0.55` | 0..1 broken bright rim around the crater |
+| `spread` | `2.2` | outer scorch halo radius as a multiple of `size` |
+| `angle` | `0` | degrees; biases the elliptical warp/direction |
+| `wrap` | `true` | wrap stamps across tile edges for seamless tiling |
+| `seed` | `0` | deterministic stamp layout |
+
+## `scratches`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="scratches"></div>
+
+Draws random straight surface scratches in a single colour. Great for worn
+metal, glass and bulkhead panels; `count` and `length` control the density
+and reach.
+
+```json5
+{ scratches: { count: 12, length: 16, colour: [220, 220, 210], seed: 0 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `count` | 12 | number of scratches |
+| `length` | 16 | maximum scratch length in pixels |
+| `colour` | `[220,220,210]` | scratch colour |
+| `seed` | 0 | deterministic layout seed |
+
+## `stains`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="stains"></div>
+
+Paints organic irregular spills, blood or acid decals. Each stain is a soft
+blotch with satellite droplets; use `amount` to control opacity and `size`
+the spill radius.
+
+```json5
+{ stains: { count: 4, size: 12, colour: [80, 10, 12], amount: 0.6, seed: 0 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `count` | 4 | number of stain blobs |
+| `size` | 12 | base stain radius in pixels |
+| `colour` | `[80,10,12]` | stain colour |
+| `amount` | 0.6 | 0..1 stain opacity |
+| `seed` | 0 | deterministic layout seed |
+
+## `rivets`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="rivets"></div>
+
+Stamps a regular grid of rivet heads with a bright cap and drop shadow —
+ideal for riveted steel plates, mech panels and bulkheads. `spacing` sets
+the grid pitch and `size` the rivet radius.
+
+```json5
+{ rivets: { spacing: 12, size: 2, colour: [150, 150, 145], shadow: [20, 20, 22], seed: 0 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `spacing` | 12 | grid spacing in pixels |
+| `size` | 2 | rivet radius in pixels |
+| `colour` | `[150,150,145]` | rivet cap colour |
+| `shadow` | `[20,20,22]` | drop-shadow colour |
+| `seed` | 0 | jitter seed |
+
+## `greeble`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="greeble"></div>
+
+Adds small mechanical blocks and raised details for kit-bashed tech panels
+and machinery. `count` controls how many blocks, `size` their base size, and
+`colour` / `highlight` shade the faces.
+
+```json5
+{ greeble: { count: 18, size: 5, colour: [90, 90, 88], highlight: [190, 190, 180], seed: 0 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `count` | 18 | number of blocks |
+| `size` | 5 | block size in pixels |
+| `colour` | `[90,90,88]` | block body colour |
+| `highlight` | `[190,190,180]` | top highlight colour |
+| `seed` | 0 | deterministic layout seed |
+
+## `tile`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="tile"></div>
 
 `tile` makes a texture wrap. It first checks whether the texture already
 wraps: the colour jump across the left/right and top/bottom seams is compared
@@ -350,12 +915,48 @@ controls the feather width.
 | `amount` | striate | `10` | luminance delta of the streaks |
 | `colour` | cracks, veins, oxide | op-specific |
 | `light`, `dark` | speckle | light/dark flecks |
-| `seed` | warp, cracks, veins, erode, oxide, speckle, facet, shots, scratches, stains | `0` |
-| `count`, `size`, `length` | shots, scratches, stains | op-specific |
-| `rim` | shots | crater rim colour |
+| `seed` | warp, cracks, veins, erode, oxide, speckle, facet, shots, impact, scratches, stains | `0` |
+| `count`, `size`, `length` | shots, impact, scratches, stains | op-specific |
+| `rim` | shots, impact | crater rim colour |
+| `dirt`, `scorch`, `core`, `splat`, `pits`, `cracks`, `chipped`, `spread`, `wrap` | impact | wall-damage layers and tile wrapping |
 | `blend` | tile | `8` |
 
+## `paletteShift`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="paletteShift"></div>
+
+```json5
+{ paletteShift: { start: 0, length: 256, step: 1, speed: 1,
+                  direction: 1, mode: "cycle" } }
+```
+
+Applied **after quantisation**, cycling palette indices in `[start, start+length)`
+by `frame × speed × step × direction`. `mode: "pingpong"` reverses the shift at the end; `mode: "reflect"` bounces each index at the ramp ends instead of wrapping, which avoids bright/dark speckles in animated ramps.
+Optional `rects` restrict the shift to regions. This is true palette cycling:
+arrange a palette segment as a colour loop and the texture animates without
+repainting any pixels.
+
+## `paletteRamp`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="paletteRamp"></div>
+
+`paletteRamp` replaces each pixel with a colour sampled from a contiguous
+palette segment `[start, start + length)`, chosen by that pixel's luminance.
+With `normalize` (the default) the field's darkest pixel maps to one end of the
+ramp and the brightest to the other, so a whole texture uses the ramp rather
+than a handful of flat colours. `reverse` flips the direction.
+
+```json5
+{ paletteRamp: { start: 48, length: 32 } }  // the rock grey ramp
+```
+
+This is how the rock batch gets 16–32 real palette tones per surface without
+ordered dithering; pair it with `paletteShift` over the same range for animated
+lava.
+
 ## `explosion`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="explosion"></div>
 
 Generate an original animated explosion sprite: a fireball that expands, cools
 and breaks into drifting chunks/dust (`kind: "fireball"`, the default), or an
@@ -397,6 +998,8 @@ deterministic and both engines render identical bytes.
 
 ## `spark`
 
+<div class="texgen-gallery" data-gallery="ops" data-op="spark"></div>
+
 Generate an animated starburst sparkle or muzzle flash: an irregular hot core
 with tapered rays. Like `explosion`, it writes its own transparent-pixel mask
 and uses the texture's `alpha_index`.
@@ -425,16 +1028,6 @@ and uses the texture's `alpha_index`.
 | `core` | `0.072` | hot-core radius as a fraction of `min(width, height)` |
 | `style` | `"pulse"` | `"pulse"` (sparkle swell) or `"flash"` (muzzle fade) |
 | `seed` | `0` | added to the texture seed |
-
-## `alpha`
-
-```json5
-{ alpha: { index: 255, rects: [[0, 0, 3, 64], [61, 0, 64, 64]] } }
-```
-
-After quantisation, forces every pixel in `rects` to `index`. The same index is
-excluded during quantisation, so no opaque pixel can accidentally become
-transparent. Set `texture.alpha_index` too; the editor and exporters use it.
 
 ## Ordering recipes
 

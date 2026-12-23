@@ -25,6 +25,8 @@ const d1Palette = await readFile(join(root, "manifests", "grey-palette.256"));
 const d1PaletteB64 = d1Palette.toString("base64");
 const d2Palette = await readFile(join(root, "manifests", "slate-palette.256"));
 const d2PaletteB64 = d2Palette.toString("base64");
+const d2MiscPaletteRaw = await readFile(join(root, "manifests", "misc-palette.256"));
+const d2MiscPaletteB64 = d2MiscPaletteRaw.subarray(0, 768).toString("base64");
 const lqPalette = await readFile(join(root, "manifests", "example-palette.256"));
 const lqPaletteB64 = lqPalette.toString("base64");
 
@@ -39,6 +41,7 @@ await build({
     __PALETTE_B64__: JSON.stringify(paletteB64),
     __GREY_PALETTE_B64__: JSON.stringify(d1PaletteB64),
     __SLATE_PALETTE_B64__: JSON.stringify(d2PaletteB64),
+    __MISC_PALETTE_B64__: JSON.stringify(d2MiscPaletteB64),
     __LQ_PALETTE_B64__: JSON.stringify(lqPaletteB64),
   },
   outfile: join(root, "docs", "src", "playground.js"),

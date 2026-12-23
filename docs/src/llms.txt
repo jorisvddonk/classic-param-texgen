@@ -11,7 +11,7 @@ at /book/ (for example http://127.0.0.1:8770/book/).
 
 - AI/LLM guide: /book/ai.html
 - Full docs: /book/
-- Examples gallery (2100 manifests): /book/examples.html
+- Examples gallery (2130 manifests): /book/examples.html
 - JSON Schema: /api/schema
 - Source models: src/texgen/model.py
 - TypeScript types: web/src/engine/types.ts
@@ -77,7 +77,7 @@ Validation: `tools/render_hashes.py manifest.json5 manifest.golden.json`, then
 - bevel, lines, grain, alpha
 - blur, sharpen, tint, duotone, contrast, emboss, edges, dither, vignette, glow
 - warp, relief, cracks, veins, erode, oxide, speckle, facet, shots, scratches,
-  stains, rivets, greeble, tile
+  shots, impact, scratches, stains, rivets, greeble, tile
 - paletteRamp, paletteShift
 - reference: splice another texture's effective ops into this texture
   (source textures marked `virtual: true` are definition-only and not rendered)
@@ -105,10 +105,11 @@ nonagon, decagon.
 
 Fills include flat, plasma, checker, stripes, streaks, confetti, hazard, lattice, dots, grid, rings, radial,
 swirl, noise, scanlines, carbon, hex, bricks, gradient, diamonds, waves,
-voronoi, circuit, halftone, camo, hologram, rock, lava, magma, ice, crystal,
-metal, rust, sand, marble, water, damage, paletteBands, colorPulse,
+voronoi, circuit, halftone, camo, hologram, rock, cobbles, rockFace, masonry,
+lava, magma, ice, crystal, metal, rust, sand, marble, water, damage,
+paletteBands, colorPulse,
 mosaicShift, hatchFlow, dotWave, paletteNoise, panels, vent, pipes, grate,
-hexPlate, concrete, steel, brushed, profile.
+hexPlate, concrete, steel, brushed, profile, pulseWave.
 
 ## Transparency and masks
 

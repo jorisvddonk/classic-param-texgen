@@ -10,11 +10,23 @@
 
   let canvas;
   let offscreen;
+  let lastRendered = null;
+  let lastTable = null;
+  let lastFrame = -1;
+  let lastZoom = null;
 
   function draw() {
     if (!canvas || !rendered || !table) return;
     const w = rendered.width, h = rendered.height;
     const f = Math.min(frame, rendered.frames.length - 1);
+    // unchanged props (same cached Rendered) skip the pixel conversion/draw
+    if (rendered === lastRendered && table === lastTable && f === lastFrame
+        && zoom === lastZoom && canvas.width === w * zoom
+        && canvas.height === h * zoom) return;
+    lastRendered = rendered;
+    lastTable = table;
+    lastFrame = f;
+    lastZoom = zoom;
     if (!offscreen) {
       offscreen = document.createElement("canvas");
     }

@@ -1,0 +1,136 @@
+// Reusable named masks, mask primitives, and compact base64 bit masks.
+{
+  version: 1,
+  name: "maskbits",
+  canvas: { width: 32, height: 32 },
+  palette: { file: "example-palette.256", bits: 6 },
+  masks: {
+    circle_mask: {
+      width: 32,
+      height: 32,
+      ellipses: [[4, 4, 20, 20]],
+      circles: [[26, 26, 4]],
+    },
+    bit_mask: {
+      width: 32,
+      height: 32,
+      bits: "AQhAAAACEICAAAQgIAABCAhAAAICEIAAAAQgAAABCEBAAAIQEIAABAQgAAEBCEAAAAIQgIAABCAgAAEICEAAAgIQgAAABCAAAAEIQEAAAhAQgAAEBCAAAQEIQAAAAhCAgAAEICAAAQgIQAACAhCAAAAEIAAAAQhAQAACEBCAAAQ=",
+    },
+    combined: {
+      ref: "circle_mask",
+      rects: [[0, 0, 4, 32]],
+      inset: 1,
+    },
+  },
+  textures: {
+    primitives: {
+      frames: 1,
+      seed: "primitives",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [4, 6, 8] } } },
+        { paint: { shape: { kind: "mask", ellipses: [[2, 2, 30, 14]] },
+                   fill: { kind: "flat", colour: [40, 60, 80] } } },
+        { paint: { shape: { kind: "mask", circles: [[16, 20, 7]] },
+                   fill: { kind: "flat", colour: [120, 70, 40] } } },
+        { paint: { shape: { kind: "mask", bits: "BgALAA0ANgBYAGgAsAHAAkADgA0AFgAaAGwAsADQAGA=",
+                           width: 16, height: 16 },
+                   fill: { kind: "flat", colour: [200, 200, 120] } } },
+      ],
+    },
+    virtual_refs: {
+      frames: 1,
+      seed: "virtual-refs",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [4, 6, 8] } } },
+        { paint: { shape: { kind: "mask", ref: "circle_mask" },
+                   fill: { kind: "flat", colour: [180, 60, 60] } } },
+        { paint: { shape: { kind: "mask", ref: "combined" },
+                   fill: { kind: "flat", colour: [60, 180, 180] } } },
+      ],
+    },
+    blurred: {
+      frames: 1,
+      seed: "blurred",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "checker", colour: [240, 200, 40],
+                           colour2: [10, 10, 20], cells: 4 } } },
+        { blur: { radius: 2, passes: 1, mask: "circle_mask",
+                  feather: 1, infill: 1, outfill: 0 } },
+        { blur: { radius: 1, passes: 1, mask: "bit_mask",
+                  infill: 1, outfill: 0.3, grow: 1 } },
+        { name: "label", paint: { shape: { kind: "mask", rects: [[2, 2, 30, 6]] },
+                                 fill: { kind: "flat", colour: [230, 230, 230] } } },
+        { blur: { radius: 1, passes: 1, mask: "label" } },
+        { name: "next", paint: { shape: { kind: "mask", rects: [[4, 24, 28, 30]] },
+                                 fill: { kind: "flat", colour: [40, 120, 220] } } },
+        { blur: { radius: 2, passes: 1, mask: "@previous" } },
+      ],
+    },
+    alpha_masked: {
+      frames: 1,
+      seed: "alpha-masked",
+      alpha_index: 255,
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "checker", colour: [240, 200, 40],
+                           colour2: [10, 10, 20], cells: 4 } } },
+        { name: "hole", paint: { shape: { kind: "mask",
+                                          rects: [[8, 8, 24, 24]] },
+                                 fill: { kind: "flat",
+                                         colour: [230, 230, 230] } } },
+        { alpha: { index: 255, mask: "hole", mask_invert: true } },
+      ],
+    },
+    "pulse_linear": {
+      "frames": 8,
+      "seed": "pulse-linear",
+      "ops": [
+        { "paint": { "shape": { "kind": "whole" },
+                     "fill": { "kind": "flat", "colour": [5, 5, 5] } } },
+        { "paint": {
+            "shape": { "kind": "mask",
+                       "rects": [[4, 8, 28, 10], [28, 8, 30, 24],
+                                 [30, 8, 60, 10], [4, 22, 28, 24]] },
+            "fill": { "kind": "pulseWave", "colour": [169, 22, 22],
+                      "colour2": [255, 255, 255], "angle": 0,
+                      "waves": 1, "speed": 1, "peak": 0.85,
+                      "levels": [0.887, 0.859, 0.884, 0.944,
+                                 0.971, 1.0, 0.994, 0.936] } } },
+      ]
+    },
+    "pulse_quad": {
+      "frames": 8,
+      "seed": "pulse-quad",
+      "ops": [
+        { "paint": { "shape": { "kind": "whole" },
+                     "fill": { "kind": "flat", "colour": [5, 5, 5] } } },
+        { "paint": {
+            "shape": { "kind": "mask",
+                       "rects": [[14, 4, 50, 6], [28, 4, 36, 60],
+                                 [14, 58, 50, 60]] },
+            "fill": { "kind": "pulseWave", "colour": [169, 33, 33],
+                      "colour2": [255, 255, 255], "scan": "quadrant",
+                      "waves": 1, "speed": 1, "peak": 0.85 } } },
+      ]
+    },
+    named_consumers: {
+      frames: 1,
+      seed: "named-consumers",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [8, 8, 12] } } },
+        { paint: { shape: { kind: "whole" }, mask: "circle_mask",
+                   mask_invert: true,
+                   fill: { kind: "flat", colour: [120, 40, 160] } } },
+        { paint: { shape: { kind: "mask", ref: "bit_mask" },
+                   fill: { kind: "flat", colour: [220, 180, 40] } } },
+        { glow: { radius: 2, amount: 0.8, colour: [80, 220, 255],
+                  mask: "bit_mask", grow: 1, feather: 1,
+                  infill: 0, outfill: 1, threshold: 60, falloff: 120 } },
+      ],
+    },
+  },
+}

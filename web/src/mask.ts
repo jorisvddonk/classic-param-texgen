@@ -55,13 +55,22 @@ export function stamp(
   cx: number, cy: number, radius: number, value: 0 | 1,
 ): void {
   const r = Math.max(0.5, radius);
-  const x0 = Math.max(0, Math.floor(cx - r));
-  const x1 = Math.min(width, Math.ceil(cx + r) + 1);
-  const y0 = Math.max(0, Math.floor(cy - r));
-  const y1 = Math.min(height, Math.ceil(cy + r) + 1);
-  for (let y = y0; y < y1; y++) {
-    for (let x = x0; x < x1; x++) {
-      if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) bits[y * width + x] = value;
+  // Always touch the pixel containing the pointer so a single tap works
+  // regardless of where inside the pixel it lands.
+  const px = Math.min(width - 1, Math.max(0, Math.floor(cx)));
+  const py = Math.min(height - 1, Math.max(0, Math.floor(cy)));
+  bits[py * width + px] = value;
+  // Disc test against integer pixel centres (pixel (x,y) covers
+  // [x, x+1) x [y, y+1), centre (x+0.5, y+0.5)).
+  const x0 = Math.max(0, Math.floor(cx - r - 1));
+  const x1 = Math.min(width - 1, Math.ceil(cx + r + 1));
+  const y0 = Math.max(0, Math.floor(cy - r - 1));
+  const y1 = Math.min(height - 1, Math.ceil(cy + r + 1));
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const dx = x + 0.5 - cx;
+      const dy = y + 0.5 - cy;
+      if (dx * dx + dy * dy <= r * r) bits[y * width + x] = value;
     }
   }
 }

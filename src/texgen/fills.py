@@ -428,6 +428,12 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
     colour2 = fill.colour2
     colour3 = fill.colour3
     t = frame / (frames - 1) if frames > 1 else 0.5
+    pulse_span = max(1.0, float(max(field.width, field.height)))
+    pulse_angle = math.radians(fill.angle)
+    pulse_sx, pulse_sy = math.cos(pulse_angle), math.sin(pulse_angle)
+    pulse_phase = fill.speed * frame / max(1, frames)
+    pulse_level = (fill.levels[frame % len(fill.levels)]
+                   if fill.levels else 1.0)
 
     if fill.kind == "flat" and not fill.brushed:
         for y in range(y0, y1):
@@ -561,6 +567,23 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
             elif fill.kind == "colorPulse":
                 pulse = 0.5 + 0.5 * math.sin(t * fill.speed * 6.283185307179586 + fill.phase)
                 colour = mix(fill.colour, colour2, pulse)
+            elif fill.kind == "pulseWave":
+                waves = max(0.01, fill.waves)
+                if fill.scan == "quadrant":
+                    dx = 1.0 if x + 0.5 < field.width / 2.0 else -1.0
+                    dy = -1.0 if y + 0.5 < field.height / 2.0 else 1.0
+                    projection = ((x + 0.5) * dx + (y + 0.5) * dy) / pulse_span
+                else:
+                    projection = ((x + 0.5) * pulse_sx
+                                  + (y + 0.5) * pulse_sy) / pulse_span
+                wave = 0.5 + 0.5 * math.sin(
+                    6.283185307179586 * (projection * waves - pulse_phase)
+                    + fill.phase)
+                shade = 0.3 + 0.7 * wave
+                wave2 = wave * wave
+                hot = wave2 * wave2 * fill.peak
+                colour = [shade * fill.colour[c] * pulse_level
+                          + hot * colour2[c] for c in range(3)]
             elif fill.kind == "mosaicShift":
                 cell = max(2, fill.cells)
                 sx = x + fill.offset_x + int(t * fill.speed * cell * 2)
@@ -608,6 +631,251 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                     colour = mix(colour, fill.colour3, 0.85)
                 if n > 0.82:
                     colour = mix(colour, fill.colour3, 0.35)
+            elif fill.kind == "cobbles":
+                cell = max(3.0, max(2, fill.cells) * max(0.25, fill.scale))
+                entries = expand_colours(fill.colours)
+                if not entries:
+                    entries = [tuple(fill.colour), tuple(fill.colour2)]
+                entries2 = expand_colours(fill.colours2)
+                px = x + fill.offset_x - x0
+                py = y + fill.offset_y - y0
+                rough = fill.roughness
+                jitter = max(0.0, min(1.0, fill.jitter))
+                wscale = max(2.0, cell * 1.8)
+                wx = _fbm(seed + 301, px, py, wscale, 2, rough) - 0.5
+                wy = _fbm(seed + 303, px, py, wscale, 2, rough) - 0.5
+                fx = px + wx * cell * fill.warp
+                fy = py + wy * cell * fill.warp
+                gx, gy = math.floor(fx / cell), math.floor(fy / cell)
+                best, second = 1e9, 1e9
+                bx = by = 0.0
+                bcx = bcy = 0
+                for oy in (-1, 0, 1):
+                    for ox in (-1, 0, 1):
+                        cx, cy = gx + ox, gy + oy
+                        jx = _hash01(seed + 101, cx, cy)
+                        jy = _hash01(seed + 103, cx, cy)
+                        spx = (cx + 0.5 + (jx - 0.5) * jitter) * cell
+                        spy = (cy + 0.5 + (jy - 0.5) * jitter) * cell
+                        dx, dy = fx - spx, fy - spy
+                        d2 = dx * dx + dy * dy
+                        if d2 < best:
+                            second = best
+                            best = d2
+                            bx, by = spx, spy
+                            bcx, bcy = cx, cy
+                        elif d2 < second:
+                            second = d2
+                edge = math.sqrt(second) - math.sqrt(best)
+                sn = _fbm(seed + 307, px, py, max(2.0, cell * 0.9), 2, rough)
+                seam = max(1.0, cell * max(0.0, fill.seam)) * (0.78 + 0.44 * sn)
+                if edge <= seam:
+                    v = 0.85 + 0.3 * _hash01(seed + 311, px, py)
+                    colour = (fill.colour3[0] * v, fill.colour3[1] * v,
+                              fill.colour3[2] * v)
+                else:
+                    active = entries
+                    if entries2:
+                        region = _fbm(seed + 71, bx, by,
+                                      max(2.0, cell * 3.2), 2, 0.5)
+                        if region > fill.split:
+                            active = entries2
+                    h = _hash01(seed + 313, bcx, bcy)
+                    stone = active[int(h * len(active)) % len(active)]
+                    h2 = _hash01(seed + 317, bcx, bcy)
+                    tone = 0.85 + 0.34 * h2
+                    light = ((bx - fx) + (by - fy)) * 0.7071067811865476
+                    light = max(-1.2, min(1.2, light / max(1.0, cell * 0.85)))
+                    rim = min(1.0, max(0.0,
+                                      (edge - seam) / max(0.8, cell * 0.30)))
+                    shade = ((1.0 + fill.contrast * 0.35 * light)
+                             * (0.72 + 0.28 * rim))
+                    shade += (_hash01(seed + 331, px, py) - 0.5) * 0.10
+                    colour = (stone[0] * tone * shade, stone[1] * tone * shade,
+                              stone[2] * tone * shade)
+            elif fill.kind == "masonry":
+                cell = max(4, int(fill.cells * max(0.25, fill.scale)))
+                rough = max(0.0, min(1.0, fill.roughness))
+                joint = max(1, min(fill.joint, max(1, cell // 2)))
+                entries = expand_colours(fill.colours)
+                if not entries:
+                    entries = [tuple(fill.colour), tuple(fill.colour2)]
+                entries2 = expand_colours(fill.colours2)
+                px = x + fill.offset_x - x0
+                py = y + fill.offset_y - y0
+                row = 0
+                ystart = 0
+                while True:
+                    if rough <= 0.001:
+                        rh = cell
+                    else:
+                        h = _hash01(seed + 501, row, 0)
+                        rh = max(4, int(round(
+                            cell * (1.0 + (h - 0.5) * rough * 0.7))))
+                    if py < ystart + rh:
+                        break
+                    ystart += rh
+                    row += 1
+                ly = py - ystart
+                if rough <= 0.001:
+                    roff = (cell // 2) if row % 2 else 0
+                else:
+                    roff = int(_hash01(seed + 503, row, 1)
+                               * cell * (0.4 + rough * 0.8))
+                xa = px + roff
+                col = 0
+                xstart = 0
+                while True:
+                    if rough <= 0.001:
+                        bw = cell
+                    else:
+                        h = _hash01(seed + 509, row * 131 + col, 7)
+                        bw = max(4, int(round(
+                            cell * (1.0 + (h - 0.5) * rough * 1.1))))
+                    if xa < xstart + bw:
+                        break
+                    xstart += bw
+                    col += 1
+                lx = xa - xstart
+                if ly < joint or lx < joint:
+                    v = 0.9 + 0.2 * _hash01(seed + 531, px, py)
+                    colour = (fill.colour3[0] * v, fill.colour3[1] * v,
+                              fill.colour3[2] * v)
+                else:
+                    bid = row * 131 + col
+                    h = _hash01(seed + 521, bid, 3)
+                    stone = entries[int(h * len(entries)) % len(entries)]
+                    tone = 0.86 + 0.28 * _hash01(seed + 523, bid, 5)
+                    colour = (stone[0] * tone, stone[1] * tone, stone[2] * tone)
+                    if entries2:
+                        region = _fbm(seed + 541, px, py,
+                                      max(2.0, cell * 0.65), 2, 0.5)
+                        if region > fill.split:
+                            h2 = _hash01(seed + 547, bid, 9)
+                            alt = entries2[int(h2 * len(entries2)) % len(entries2)]
+                            f = min(1.0, (region - fill.split)
+                                    / max(0.01, 1.0 - fill.split)) * 0.85
+                            colour = (colour[0] + (alt[0] - colour[0]) * f,
+                                      colour[1] + (alt[1] - colour[1]) * f,
+                                      colour[2] + (alt[2] - colour[2]) * f)
+            elif fill.kind == "rockFace":
+                cell = max(4.0, max(2, fill.cells)
+                           * max(0.25, fill.scale))
+                rough = max(0.0, min(1.0, fill.roughness))
+                jitter = max(0.0, min(1.0, fill.jitter))
+                contrast = fill.contrast
+                entries = expand_colours(fill.colours)
+                if not entries:
+                    entries = [tuple(fill.colour), tuple(fill.colour2)]
+                entries = sorted(entries, key=luma)
+                entries2 = sorted(expand_colours(fill.colours2), key=luma)
+                c3 = fill.colour3
+                px = x + fill.offset_x - x0
+                py = y + fill.offset_y - y0
+                ws = max(2.0, cell * 1.6)
+                wx = _fbm(seed + 401, px, py, ws, 3, rough) - 0.5
+                wy = _fbm(seed + 403, px, py, ws, 3, rough) - 0.5
+                wx += (_fbm(seed + 405, px, py,
+                            max(2.0, cell * 0.45), 2, 0.5) - 0.5) * 0.35
+                wy += (_fbm(seed + 406, px, py,
+                            max(2.0, cell * 0.45), 2, 0.5) - 0.5) * 0.35
+                fx = px + wx * cell * fill.warp
+                fy = py + wy * cell * fill.warp
+                gx, gy = math.floor(fx / cell), math.floor(fy / cell)
+                best, second = 1e9, 1e9
+                bx = by = 0.0
+                bcx = bcy = 0
+                for oy in (-1, 0, 1):
+                    for ox in (-1, 0, 1):
+                        cx, cy = gx + ox, gy + oy
+                        jx = _hash01(seed + 101, cx, cy)
+                        jy = _hash01(seed + 103, cx, cy)
+                        spx = (cx + 0.5 + (jx - 0.5) * jitter) * cell
+                        spy = (cy + 0.5 + (jy - 0.5) * jitter) * cell
+                        dx, dy = fx - spx, fy - spy
+                        d2 = dx * dx + dy * dy
+                        if d2 < best:
+                            second, best = best, d2
+                            bx, by = spx, spy
+                            bcx, bcy = cx, cy
+                        elif d2 < second:
+                            second = d2
+                edge = math.sqrt(second) - math.sqrt(best)
+                sn = _fbm(seed + 407, px, py, max(2.0, cell * 0.8),
+                          3, rough)
+                seam = cell * max(0.0, fill.seam) * max(0.0, sn * 2.4 - 0.72)
+                crack_w = max(0.0, fill.crack)
+                crack = 1.0
+                if crack_w > 0:
+                    crack = abs(_fbm(seed + 411, px, py,
+                                     max(2.0, cell * 1.1), 3, rough) - 0.5)
+                in_crack = ((seam > 0.55 and edge <= seam)
+                            or (crack_w > 0 and crack < crack_w))
+                if in_crack:
+                    v = 0.68 + 0.38 * _hash01(seed + 311, px, py)
+                    colour = (c3[0] * v, c3[1] * v, c3[2] * v)
+                else:
+                    active = entries
+                    accent_f = 0.0
+                    if entries2:
+                        region = _fbm(seed + 71, px, py,
+                                      max(2.0, cell * 3.0), 2, 0.5)
+                        region += (_fbm(seed + 73, px, py,
+                                        max(2.0, cell * 0.7), 2, 0.5)
+                                   - 0.5) * 0.30
+                        sp = fill.split
+                        if region > sp:
+                            active = entries2
+                        band = 0.06
+                        accent = fill.accent
+                        if max(accent) > 0 and abs(region - sp) < band:
+                            accent_f = (1.0 - abs(region - sp) / band) * 0.75
+                    ms = max(2.0, cell * 0.95)
+                    n = _fbm(seed + 421, px, py, ms, 3, rough)
+                    n2 = _fbm(seed + 423, px, py,
+                              max(2.0, cell * 0.35), 2, 0.5)
+                    nn = 0.7 * n + 0.3 * n2
+                    nn = max(0.0, min(1.0,
+                                      0.5 + (nn - 0.5) * contrast))
+                    stone = active[int(nn * len(active)) % len(active)]
+                    if accent_f > 0:
+                        accent = fill.accent
+                        stone = (stone[0] + (accent[0] - stone[0]) * accent_f,
+                                 stone[1] + (accent[1] - stone[1]) * accent_f,
+                                 stone[2] + (accent[2] - stone[2]) * accent_f)
+                    hs = max(2.0, cell * 0.75)
+                    hl = _fbm(seed + 431, px - 1, py, hs, 4, rough)
+                    hr = _fbm(seed + 431, px + 1, py, hs, 4, rough)
+                    hu = _fbm(seed + 431, px, py - 1, hs, 4, rough)
+                    hd = _fbm(seed + 431, px, py + 1, hs, 4, rough)
+                    hs2 = max(2.0, cell * 0.3)
+                    h2l = _fbm(seed + 437, px - 1, py, hs2, 2, 0.5)
+                    h2r = _fbm(seed + 437, px + 1, py, hs2, 2, 0.5)
+                    h2u = _fbm(seed + 437, px, py - 1, hs2, 2, 0.5)
+                    h2d = _fbm(seed + 437, px, py + 1, hs2, 2, 0.5)
+                    slope = (((hl - hr) + (hu - hd)) * 4.5
+                             + ((h2l - h2r) + (h2u - h2d)) * 2.0)
+                    light = max(-1.2, min(1.2, slope))
+                    shade = 1.0 + contrast * 0.34 * light
+                    facet = max(0.0, min(1.0, fill.facet))
+                    if facet > 0:
+                        cl = ((bx - fx) + (by - fy)) * 0.7071067811865476
+                        cl = max(-1.2, min(1.2, cl / max(1.0, cell * 0.85)))
+                        ft = 0.84 + 0.32 * _hash01(seed + 451, bcx, bcy)
+                        fshade = ft * (1.0 + contrast * 0.22 * cl)
+                        shade = shade * (1.0 - facet) + fshade * facet
+                    if seam > 0.2:
+                        soft = min(1.0, max(0.0,
+                                            (edge - seam)
+                                            / max(0.8, cell * 0.22)))
+                        shade *= 0.78 + 0.22 * soft
+                    if crack_w > 0:
+                        soft = min(1.0, max(0.0,
+                                            (crack - crack_w)
+                                            / max(0.01, crack_w * 1.6)))
+                        shade *= 0.82 + 0.18 * soft
+                    colour = (stone[0] * shade, stone[1] * shade,
+                              stone[2] * shade)
             elif fill.kind == "lava":
                 phase = t * fill.speed * 6.283185307179586
                 warp = _fbm(seed + 5, x, y, max(1.0, fill.cells) * 2.0,

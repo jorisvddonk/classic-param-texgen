@@ -100,6 +100,93 @@ def test_manifest_is_not_modified_by_reading(client):
     assert path.read_text() == before
 
 
+def test_save_writes_manifest_preserving_text(client):
+    api, path = client
+    body = api.get("/api/manifest").json()
+    text = body["text"].replace("colour: [63, 63, 63]",
+                                "colour: [0, 0, 0]")
+    response = api.post("/api/save", json={"text": text,
+                                           "base_hash": body["hash"]})
+    assert response.status_code == 200
+    saved = response.json()
+    assert saved["ok"] is True
+    assert saved["hash"] != body["hash"]
+    assert path.read_text() == text
+    assert "// keep this comment" in path.read_text()
+    assert api.get("/api/manifest").json()["hash"] == saved["hash"]
+    # the render API stays accurate after a lazy save
+    idx = api.get("/api/render/box/0.idx")
+    assert idx.status_code == 200
+    assert len(idx.content) == 64
+
+
+TWO_TEXTURE_MANIFEST = """// keep this comment
+{
+  version: 1,
+  canvas: { width: 8, height: 8 },
+  palette: { colours: %s, bits: 6 },
+  textures: {
+    box: {
+      frames: 1,
+      seed: "box",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [63, 63, 63] } } },
+      ],
+    },
+    lamp: {
+      frames: 1,
+      seed: "lamp",
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "flat", colour: [32, 32, 32] } } },
+      ],
+    },
+  },
+}
+""" % COLOURS
+
+
+def test_save_texture_only_updates_that_texture(tmp_path):
+    path = tmp_path / "two.json5"
+    path.write_text(TWO_TEXTURE_MANIFEST)
+    api = TestClient(create_app(path))
+    body = api.get("/api/manifest").json()
+    local = body["text"].replace("colour: [63, 63, 63]",
+                                 "colour: [0, 0, 0]", 1)
+    local = local.replace("colour: [32, 32, 32]",
+                          "colour: [0, 0, 0]", 1)
+    response = api.post("/api/save", json={
+        "text": local, "texture": "box", "base_hash": body["hash"]})
+    assert response.status_code == 200
+    saved = response.json()
+    assert saved["texture"] == "box"
+    on_disk = path.read_text()
+    assert "colour: [0, 0, 0]" in on_disk
+    assert "colour: [32, 32, 32]" in on_disk
+    assert "// keep this comment" in on_disk
+    assert saved["text"] == on_disk
+    # saving the other texture too makes disk match the local text
+    second = api.post("/api/save", json={
+        "text": local, "texture": "lamp", "base_hash": saved["hash"]})
+    assert second.status_code == 200
+    assert path.read_text() == local
+    assert api.get("/api/textures").json()["hash"] == second.json()["hash"]
+
+
+def test_save_rejects_invalid_text_and_stale_hash(client):
+    api, path = client
+    before = path.read_text()
+    body = api.get("/api/manifest").json()
+    invalid = api.post("/api/save", json={"text": "{ broken",
+                                          "base_hash": body["hash"]})
+    assert invalid.status_code == 422
+    stale = api.post("/api/save", json={"text": body["text"],
+                                        "base_hash": "not-the-hash"})
+    assert stale.status_code == 409
+    assert path.read_text() == before
+
+
 VIRTUAL_MANIFEST = """{
   version: 1,
   canvas: { width: 8, height: 8 },

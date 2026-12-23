@@ -28,7 +28,8 @@ export type FillKind =
   | "rust" | "sand" | "marble" | "water" | "damage"
   | "paletteBands" | "colorPulse" | "mosaicShift" | "hatchFlow" | "dotWave"
   | "paletteNoise" | "panels" | "vent" | "pipes" | "grate" | "hexPlate"
-  | "concrete" | "steel" | "brushedMetal";
+  | "concrete" | "steel" | "brushedMetal" | "pulseWave" | "cobbles"
+  | "masonry" | "rockFace";
 export type BorderStyle =
   | "raised" | "inset" | "none" | "bevel" | "groove" | "ridge" | "outline"
   | "double" | "dashed" | "dotted" | "glow" | "gradient" | "notch";
@@ -60,6 +61,12 @@ export interface Shape {
   radius?: number;
   points?: Point[];
   rects?: Rect[];
+  ellipses?: Rect[];
+  circles?: [number, number, number][];
+  bits?: string | null;
+  ref?: string | null;
+  width?: number | null;
+  height?: number | null;
   inset?: number;
   sides?: number;
   teeth?: number;
@@ -100,6 +107,26 @@ export interface Fill {
   palette2?: { start?: number; length?: number; normalize?: boolean; reverse?: boolean };
   split?: number;
   duty?: number;
+  /** pulseWave: source wave cycles across the canvas span */
+  waves?: number;
+  /** pulseWave: hot crest strength */
+  peak?: number;
+  /** pulseWave: linear angle wave or quadrant strobe */
+  scan?: "linear" | "quadrant";
+  /** pulseWave: per-frame brightness multipliers (empty = 1) */
+  levels?: number[];
+  /** cobbles: site jitter as a fraction of the stone grid */
+  jitter?: number;
+  /** cobbles: seam width as a fraction of the stone grid */
+  seam?: number;
+  /** masonry: mortar joint thickness in pixels */
+  joint?: number;
+  /** rockFace: hairline fracture threshold (0 = off) */
+  crack?: number;
+  /** rockFace: accent rim colour around secondary palette patches */
+  accent?: RGB;
+  /** rockFace: per-chunk planar facet shading strength (0..1) */
+  facet?: number;
   colours?: (RGB | WeightedColour)[];
   /** confetti: second weighted palette for the region selected by split */
   colours2?: (RGB | WeightedColour)[];
@@ -262,8 +289,10 @@ export type Op = (
   | { bevel: { strength?: number; clamp?: number; gap?: number } }
   | { lines: { width?: number; shade?: number; shade_dark?: number } }
   | { grain: { amount?: number; clean_above?: number } }
-  | { alpha: { index?: number; rects?: Rect[] } }
-  | { blur: { radius?: number; passes?: number } }
+  | { alpha: { index?: number; rects?: Rect[]; mask?: string | null;
+               mask_invert?: boolean } }
+  | { blur: { radius?: number; passes?: number; mask?: string | null;
+              infill?: number; outfill?: number; grow?: number; feather?: number } }
   | { sharpen: { amount?: number } }
   | { tint: { colour?: RGB; amount?: number } }
   | { duotone: { colour?: RGB; colour2?: RGB } }
@@ -288,6 +317,11 @@ export type Op = (
   | { speckle: { amount?: number; scale?: number; light?: RGB; dark?: RGB; seed?: number } }
   | { facet: { cells?: number; strength?: number; seed?: number } }
   | { shots: { count?: number; size?: number; colour?: RGB; rim?: RGB; seed?: number } }
+  | { impact: { count?: number; size?: number; colour?: RGB; rim?: RGB;
+                dirt?: RGB; scorch?: number; core?: number; splat?: number;
+                pits?: number; cracks?: number; chipped?: number;
+                spread?: number; angle?: number; wrap?: boolean;
+                seed?: number } }
   | { scratches: { count?: number; length?: number; colour?: RGB; seed?: number } }
   | { stains: { count?: number; size?: number; colour?: RGB; amount?: number; seed?: number } }
   | { tile: { blend?: number } }
@@ -336,11 +370,23 @@ export interface Texture {
   animate?: Tween[];
 }
 
+export interface MaskDef {
+  width?: number | null;
+  height?: number | null;
+  rects?: Rect[];
+  ellipses?: Rect[];
+  circles?: [number, number, number][];
+  bits?: string | null;
+  ref?: string | null;
+  inset?: number;
+}
+
 export interface Manifest {
   version: number;
   name: string;
   canvas: { width: number; height: number };
   palette: { file?: string; bits?: number; colours?: RGB[] };
+  masks?: Record<string, MaskDef>;
   textures: Record<string, Texture>;
 }
 

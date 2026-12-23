@@ -1,0 +1,1652 @@
+// The ten Strata Rock ideas, individually modelled on the classic rock layered/
+// stratified rock textures strata_01/060/065/134/139/155/156/207/223/265.
+// Sister fixtures: manifests/rock-fine.json5 and manifests/rock-cobbles.json5.
+{
+  "version": 1,
+  "name": "rock-strata",
+  "canvas": {
+    "width": 64,
+    "height": 64
+  },
+  "palette": {
+    "file": "grey-palette.256",
+    "bits": 6
+  },
+  "textures": {
+    "strata_01": {
+      "frames": 1,
+      "seed": "Strata Rock-Dark Bedded Gradient Wall-1750",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "profile",
+              "stops": [
+                [
+                  0,
+                  [
+                    69,
+                    73,
+                    77
+                  ]
+                ],
+                [
+                  0.06,
+                  [
+                    77,
+                    81,
+                    85
+                  ]
+                ],
+                [
+                  0.12,
+                  [
+                    93,
+                    85,
+                    89
+                  ]
+                ],
+                [
+                  0.17,
+                  [
+                    97,
+                    101,
+                    93
+                  ]
+                ],
+                [
+                  0.22,
+                  [
+                    101,
+                    105,
+                    109
+                  ]
+                ],
+                [
+                  0.28,
+                  [
+                    117,
+                    109,
+                    113
+                  ]
+                ],
+                [
+                  0.33,
+                  [
+                    121,
+                    125,
+                    117
+                  ]
+                ],
+                [
+                  0.38,
+                  [
+                    125,
+                    130,
+                    134
+                  ]
+                ],
+                [
+                  0.43,
+                  [
+                    142,
+                    134,
+                    138
+                  ]
+                ],
+                [
+                  0.46,
+                  [
+                    142,
+                    146,
+                    138
+                  ]
+                ],
+                [
+                  0.5,
+                  [
+                    162,
+                    154,
+                    158
+                  ]
+                ],
+                [
+                  0.54,
+                  [
+                    146,
+                    150,
+                    154
+                  ]
+                ],
+                [
+                  0.59,
+                  [
+                    142,
+                    146,
+                    138
+                  ]
+                ],
+                [
+                  0.64,
+                  [
+                    142,
+                    134,
+                    138
+                  ]
+                ],
+                [
+                  0.69,
+                  [
+                    125,
+                    130,
+                    134
+                  ]
+                ],
+                [
+                  0.75,
+                  [
+                    121,
+                    125,
+                    117
+                  ]
+                ],
+                [
+                  0.8,
+                  [
+                    117,
+                    109,
+                    113
+                  ]
+                ],
+                [
+                  0.86,
+                  [
+                    101,
+                    105,
+                    109
+                  ]
+                ],
+                [
+                  0.91,
+                  [
+                    97,
+                    101,
+                    93
+                  ]
+                ],
+                [
+                  0.95,
+                  [
+                    77,
+                    81,
+                    85
+                  ]
+                ],
+                [
+                  1,
+                  [
+                    69,
+                    73,
+                    77
+                  ]
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.07,
+            "seed": 1043
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "strata_02": {
+      "frames": 1,
+      "seed": "Strata Rock-Fluted Grey Shale Wall-1751",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 1060,
+              "angle": 0,
+              "stretch": 2,
+              "cells": 4,
+              "octaves": 2,
+              "roughness": 0.6,
+              "contrast": 1.3,
+              "dither": 0.22,
+              "colours": [
+                [
+                  36,
+                  28,
+                  32
+                ],
+                {
+                  "colour": [
+                    45,
+                    36,
+                    40
+                  ],
+                  "weight": 2
+                },
+                [
+                  36,
+                  40,
+                  36
+                ],
+                {
+                  "colour": [
+                    49,
+                    53,
+                    45
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    53,
+                    45,
+                    57
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    97,
+                    101,
+                    93
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    53,
+                    57,
+                    61
+                  ],
+                  "weight": 9
+                },
+                {
+                  "colour": [
+                    93,
+                    85,
+                    89
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    77,
+                    81,
+                    85
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    57,
+                    69,
+                    61
+                  ],
+                  "weight": 20
+                },
+                {
+                  "colour": [
+                    69,
+                    73,
+                    77
+                  ],
+                  "weight": 26
+                }
+              ]
+            }
+          }
+        },
+        {
+          "striate": {
+            "amount": 2.5,
+            "period": 2,
+            "angle": 0,
+            "scale": 0.8,
+            "contrast": 1,
+            "seed": 1061
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.015,
+            "seed": 1062
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "strata_03": {
+      "frames": 1,
+      "seed": "Strata Rock-Cracked Slab Strata Floor-1752",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 1065,
+              "angle": 22,
+              "stretch": 1.5,
+              "cells": 3,
+              "octaves": 3,
+              "roughness": 0.55,
+              "contrast": 2.1,
+              "dither": 0.05,
+              "colours": [
+                {
+                  "colour": [
+                    69,
+                    73,
+                    77
+                  ],
+                  "weight": 2
+                },
+                [
+                  57,
+                  69,
+                  61
+                ],
+                [
+                  125,
+                  130,
+                  134
+                ],
+                {
+                  "colour": [
+                    121,
+                    125,
+                    117
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    117,
+                    109,
+                    113
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    101,
+                    105,
+                    109
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    97,
+                    101,
+                    93
+                  ],
+                  "weight": 13
+                },
+                {
+                  "colour": [
+                    93,
+                    85,
+                    89
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    77,
+                    81,
+                    85
+                  ],
+                  "weight": 11
+                },
+                [
+                  109,
+                  121,
+                  117
+                ],
+                [
+                  97,
+                  113,
+                  89
+                ],
+                [
+                  142,
+                  134,
+                  138
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "striate": {
+            "amount": 5,
+            "period": 22,
+            "angle": 25,
+            "scale": 1.3,
+            "contrast": 1.2,
+            "seed": 1066
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.004,
+            "scale": 2,
+            "light": [
+              178,
+              121,
+              20
+            ],
+            "dark": [
+              113,
+              105,
+              53
+            ],
+            "seed": 1067
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.015,
+            "seed": 1068
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "strata_04": {
+      "frames": 1,
+      "seed": "Strata Rock-Rust Slate Patch Strata Wall-1753",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rockFace",
+              "seed": 1134,
+              "cells": 8,
+              "scale": 1,
+              "seam": 0,
+              "warp": 0.8,
+              "contrast": 1.15,
+              "roughness": 0.55,
+              "jitter": 0.9,
+              "crack": 0,
+              "facet": 0,
+              "colours": [
+                {
+                  "colour": [
+                    138,
+                    65,
+                    4
+                  ],
+                  "weight": 11
+                },
+                {
+                  "colour": [
+                    166,
+                    89,
+                    12
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    178,
+                    121,
+                    20
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    117,
+                    40,
+                    0
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    109,
+                    45,
+                    0
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    85,
+                    16,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    61,
+                    4,
+                    4
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    57,
+                    53,
+                    20
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    93,
+                    73,
+                    32
+                  ],
+                  "weight": 2
+                },
+                [
+                  186,
+                  109,
+                  85
+                ]
+              ],
+              "colours2": [
+                {
+                  "colour": [
+                    69,
+                    73,
+                    77
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    53,
+                    57,
+                    61
+                  ],
+                  "weight": 2
+                },
+                [
+                  53,
+                  45,
+                  57
+                ],
+                {
+                  "colour": [
+                    57,
+                    69,
+                    61
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    93,
+                    85,
+                    89
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    93,
+                    73,
+                    32
+                  ],
+                  "weight": 2
+                }
+              ],
+              "split": 0.49,
+              "accent": [
+                57,
+                53,
+                20
+              ],
+              "colour3": [
+                57,
+                53,
+                20
+              ]
+            }
+          }
+        },
+        {
+          "erode": {
+            "amount": 0.05,
+            "scale": 3,
+            "seed": 1135
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.035,
+            "scale": 2,
+            "light": [
+              166,
+              89,
+              12
+            ],
+            "dark": [
+              61,
+              4,
+              4
+            ],
+            "seed": 1136
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.02,
+            "scale": 2,
+            "light": [
+              93,
+              73,
+              32
+            ],
+            "dark": [
+              53,
+              36,
+              28
+            ],
+            "seed": 1137
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02,
+            "seed": 1138
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "strata_05": {
+      "frames": 1,
+      "seed": "Strata Rock-Dark Olive Wisp Strata Floor-1754",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 1139,
+              "angle": 0,
+              "stretch": 2.4,
+              "cells": 3,
+              "octaves": 2,
+              "roughness": 0.6,
+              "contrast": 1.4,
+              "dither": 0.2,
+              "colours": [
+                [
+                  49,
+                  20,
+                  12
+                ],
+                [
+                  40,
+                  40,
+                  20
+                ],
+                [
+                  53,
+                  36,
+                  28
+                ],
+                [
+                  36,
+                  32,
+                  0
+                ],
+                {
+                  "colour": [
+                    57,
+                    28,
+                    32
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    57,
+                    53,
+                    20
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    81,
+                    77,
+                    61
+                  ],
+                  "weight": 4
+                },
+                [
+                  113,
+                  105,
+                  53
+                ],
+                {
+                  "colour": [
+                    77,
+                    40,
+                    45
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    89,
+                    65,
+                    69
+                  ],
+                  "weight": 11
+                },
+                {
+                  "colour": [
+                    85,
+                    65,
+                    57
+                  ],
+                  "weight": 13
+                },
+                {
+                  "colour": [
+                    93,
+                    73,
+                    32
+                  ],
+                  "weight": 26
+                }
+              ]
+            }
+          }
+        },
+        {
+          "striate": {
+            "amount": 3,
+            "period": 2,
+            "angle": 0,
+            "scale": 0.9,
+            "contrast": 1,
+            "seed": 1140
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.018,
+            "seed": 1141
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "strata_06": {
+      "frames": 1,
+      "seed": "Strata Rock-Olive Fissured Strata Wall-1755",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 1155,
+              "angle": 5,
+              "stretch": 2.6,
+              "cells": 5,
+              "octaves": 3,
+              "roughness": 0.65,
+              "contrast": 2,
+              "dither": 0.12,
+              "colours": [
+                [
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  16,
+                  4,
+                  0
+                ],
+                {
+                  "colour": [
+                    36,
+                    32,
+                    0
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    57,
+                    53,
+                    20
+                  ],
+                  "weight": 7
+                },
+                {
+                  "colour": [
+                    20,
+                    24,
+                    4
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    40,
+                    4,
+                    8
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    81,
+                    77,
+                    0
+                  ],
+                  "weight": 5
+                },
+                {
+                  "colour": [
+                    93,
+                    73,
+                    32
+                  ],
+                  "weight": 13
+                },
+                {
+                  "colour": [
+                    113,
+                    105,
+                    53
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    134,
+                    125,
+                    89
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    170,
+                    150,
+                    121
+                  ],
+                  "weight": 4
+                },
+                [
+                  89,
+                  65,
+                  69
+                ],
+                [
+                  65,
+                  20,
+                  4
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "erode": {
+            "amount": 0.1,
+            "scale": 3,
+            "seed": 1156
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.012,
+            "scale": 2,
+            "light": [
+              170,
+              150,
+              121
+            ],
+            "dark": [
+              65,
+              20,
+              4
+            ],
+            "seed": 1157
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.025,
+            "seed": 1158
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "strata_07": {
+      "frames": 1,
+      "seed": "Strata Rock-Pale Fibrous Strata Wall-1756",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 1156,
+              "angle": 0,
+              "stretch": 3.2,
+              "cells": 5,
+              "octaves": 3,
+              "roughness": 0.65,
+              "contrast": 1.7,
+              "dither": 0.12,
+              "colours": [
+                {
+                  "colour": [
+                    36,
+                    32,
+                    0
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    57,
+                    53,
+                    20
+                  ],
+                  "weight": 13
+                },
+                {
+                  "colour": [
+                    93,
+                    73,
+                    32
+                  ],
+                  "weight": 48
+                },
+                {
+                  "colour": [
+                    113,
+                    105,
+                    53
+                  ],
+                  "weight": 118
+                },
+                {
+                  "colour": [
+                    134,
+                    125,
+                    89
+                  ],
+                  "weight": 136
+                },
+                {
+                  "colour": [
+                    170,
+                    150,
+                    121
+                  ],
+                  "weight": 57
+                },
+                {
+                  "colour": [
+                    186,
+                    109,
+                    85
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    81,
+                    77,
+                    0
+                  ],
+                  "weight": 6
+                },
+                {
+                  "colour": [
+                    117,
+                    40,
+                    0
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    65,
+                    20,
+                    4
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    138,
+                    77,
+                    45
+                  ],
+                  "weight": 2
+                },
+                [
+                  89,
+                  65,
+                  69
+                ],
+                {
+                  "colour": [
+                    150,
+                    130,
+                    121
+                  ],
+                  "weight": 2
+                },
+                [
+                  117,
+                  89,
+                  81
+                ],
+                [
+                  178,
+                  121,
+                  20
+                ],
+                [
+                  219,
+                  174,
+                  57
+                ],
+                [
+                  194,
+                  146,
+                  45
+                ],
+                [
+                  40,
+                  4,
+                  8
+                ],
+                [
+                  20,
+                  4,
+                  8
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "warp": {
+            "amount": 3,
+            "scale": 4,
+            "seed": 1157
+          }
+        },
+        {
+          "striate": {
+            "amount": 5,
+            "period": 5,
+            "angle": 0,
+            "scale": 0.8,
+            "contrast": 1.35,
+            "seed": 1158
+          }
+        },
+        {
+          "erode": {
+            "amount": 0.1,
+            "scale": 3,
+            "seed": 1159
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.012,
+            "scale": 2,
+            "light": [
+              186,
+              109,
+              85
+            ],
+            "dark": [
+              117,
+              40,
+              0
+            ],
+            "seed": 1160
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.02,
+            "seed": 1161
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "strata_08": {
+      "frames": 1,
+      "seed": "Strata Rock-Moss-Veined Blue Slate Floor-1757",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "rockFace",
+              "seed": 1207,
+              "cells": 5,
+              "scale": 1,
+              "seam": 0,
+              "warp": 0.9,
+              "contrast": 0.35,
+              "roughness": 0.55,
+              "jitter": 0.9,
+              "crack": 0,
+              "facet": 0,
+              "colours": [
+                [
+                  24,
+                  36,
+                  49
+                ],
+                {
+                  "colour": [
+                    36,
+                    57,
+                    57
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    69,
+                    77,
+                    69
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    61,
+                    69,
+                    73
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    89,
+                    101,
+                    101
+                  ],
+                  "weight": 15
+                },
+                {
+                  "colour": [
+                    85,
+                    85,
+                    81
+                  ],
+                  "weight": 3
+                },
+                [
+                  77,
+                  65,
+                  130
+                ],
+                [
+                  93,
+                  93,
+                  154
+                ]
+              ],
+              "colours2": [
+                {
+                  "colour": [
+                    109,
+                    121,
+                    117
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    142,
+                    134,
+                    138
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    142,
+                    146,
+                    138
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    125,
+                    130,
+                    134
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    162,
+                    154,
+                    158
+                  ],
+                  "weight": 2
+                },
+                {
+                  "colour": [
+                    170,
+                    174,
+                    178
+                  ],
+                  "weight": 2
+                },
+                [
+                  194,
+                  198,
+                  202
+                ],
+                {
+                  "colour": [
+                    138,
+                    194,
+                    117
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    105,
+                    174,
+                    97
+                  ],
+                  "weight": 4
+                },
+                {
+                  "colour": [
+                    53,
+                    121,
+                    49
+                  ],
+                  "weight": 2
+                },
+                [
+                  45,
+                  105,
+                  32
+                ]
+              ],
+              "split": 0.54,
+              "accent": [
+                138,
+                194,
+                117
+              ],
+              "colour3": [
+                36,
+                57,
+                57
+              ]
+            }
+          }
+        },
+        {
+          "erode": {
+            "amount": 0.05,
+            "scale": 3,
+            "seed": 1208
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.02,
+            "scale": 2,
+            "light": [
+              138,
+              194,
+              117
+            ],
+            "dark": [
+              36,
+              57,
+              57
+            ],
+            "seed": 1209
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.025,
+            "seed": 1210
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "strata_09": {
+      "frames": 1,
+      "seed": "Strata Rock-Dark Seam Slate Wall-1758",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 1223,
+              "angle": 55,
+              "stretch": 1.4,
+              "cells": 6,
+              "octaves": 2,
+              "roughness": 0.55,
+              "contrast": 1.4,
+              "dither": 0.02,
+              "colours": [
+                {
+                  "colour": [
+                    53,
+                    36,
+                    28
+                  ],
+                  "weight": 50
+                },
+                {
+                  "colour": [
+                    40,
+                    45,
+                    40
+                  ],
+                  "weight": 20
+                },
+                {
+                  "colour": [
+                    49,
+                    53,
+                    36
+                  ],
+                  "weight": 196
+                },
+                {
+                  "colour": [
+                    53,
+                    49,
+                    61
+                  ],
+                  "weight": 27
+                },
+                {
+                  "colour": [
+                    53,
+                    57,
+                    61
+                  ],
+                  "weight": 576
+                },
+                {
+                  "colour": [
+                    69,
+                    61,
+                    65
+                  ],
+                  "weight": 215
+                },
+                {
+                  "colour": [
+                    73,
+                    61,
+                    57
+                  ],
+                  "weight": 1042
+                },
+                {
+                  "colour": [
+                    69,
+                    73,
+                    77
+                  ],
+                  "weight": 766
+                },
+                {
+                  "colour": [
+                    81,
+                    77,
+                    61
+                  ],
+                  "weight": 252
+                },
+                {
+                  "colour": [
+                    77,
+                    81,
+                    85
+                  ],
+                  "weight": 525
+                },
+                {
+                  "colour": [
+                    93,
+                    85,
+                    89
+                  ],
+                  "weight": 99
+                },
+                {
+                  "colour": [
+                    93,
+                    93,
+                    73
+                  ],
+                  "weight": 166
+                },
+                {
+                  "colour": [
+                    97,
+                    101,
+                    93
+                  ],
+                  "weight": 108
+                },
+                {
+                  "colour": [
+                    113,
+                    109,
+                    105
+                  ],
+                  "weight": 10
+                }
+              ]
+            }
+          }
+        },
+        {
+          "striate": {
+            "amount": 1.2,
+            "period": 26,
+            "angle": 65,
+            "scale": 1.2,
+            "contrast": 1,
+            "seed": 1224
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.012,
+            "seed": 1225
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "strata_10": {
+      "frames": 1,
+      "seed": "Strata Rock-Yellow-Olive Layered Strata Floor-1759",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                182,
+                194,
+                4
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "stripes",
+              "rect": [
+                0,
+                0,
+                64,
+                64
+              ],
+              "spacing": 16,
+              "thickness": 55,
+              "angle": 90
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                142,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "warp": {
+            "amount": 10,
+            "scale": 5,
+            "seed": 1265
+          }
+        },
+        {
+          "erode": {
+            "amount": 0.15,
+            "scale": 3,
+            "seed": 1266
+          }
+        },
+        {
+          "speckle": {
+            "amount": 0.006,
+            "scale": 2,
+            "light": [
+              243,
+              251,
+              0
+            ],
+            "dark": [
+              81,
+              77,
+              0
+            ],
+            "seed": 1267
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.004,
+            "seed": 1268
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  }
+}

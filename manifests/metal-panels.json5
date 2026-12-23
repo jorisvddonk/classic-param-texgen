@@ -1,0 +1,3718 @@
+// procedural Misc Bright Panel recipes, individually modelled on the retail D2
+// textures panel_01/panel_02/panel_03/panel_04/panel_05/panel_06/panel_07/panel_08/panel_09/panel_10 using the generated metal groupa palette.
+{
+  "version": 1,
+  "name": "metal-panels",
+  "canvas": {
+    "width": 64,
+    "height": 64
+  },
+  "palette": {
+    "file": "misc-palette.256",
+    "bits": 6
+  },
+  "textures": {
+    "panel_01": {
+      "frames": 1,
+      "seed": "Misc Bright Panel-Grey Maze Panel Wall-1910",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 2011,
+              "angle": 0,
+              "stretch": 8,
+              "cells": 11,
+              "octaves": 2,
+              "roughness": 0.5,
+              "contrast": 1.5,
+              "dither": 0.02,
+              "colours": [
+                {
+                  "colour": [
+                    166,
+                    170,
+                    162
+                  ],
+                  "weight": 36
+                },
+                {
+                  "colour": [
+                    150,
+                    150,
+                    138
+                  ],
+                  "weight": 24
+                },
+                {
+                  "colour": [
+                    198,
+                    194,
+                    186
+                  ],
+                  "weight": 12
+                },
+                {
+                  "colour": [
+                    170,
+                    190,
+                    186
+                  ],
+                  "weight": 10
+                },
+                {
+                  "colour": [
+                    130,
+                    134,
+                    117
+                  ],
+                  "weight": 5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                15,
+                1,
+                53,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                15,
+                1,
+                16,
+                10
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                51,
+                1,
+                53,
+                10
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                15,
+                8,
+                42,
+                10
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                40,
+                8,
+                42,
+                17
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                40,
+                16,
+                52,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                51,
+                10,
+                53,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                18,
+                20,
+                29
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                18,
+                20,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                28,
+                20,
+                30
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                16,
+                61,
+                24
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                16,
+                61,
+                17
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                60,
+                16,
+                61,
+                24
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                20,
+                32,
+                49,
+                33
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                20,
+                32,
+                21,
+                45
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                47,
+                32,
+                49,
+                45
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                20,
+                43,
+                47,
+                45
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                31,
+                24,
+                32,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                31,
+                32,
+                33,
+                39
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                49,
+                36,
+                61,
+                38
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                49,
+                41,
+                61,
+                43
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                49,
+                46,
+                61,
+                48
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                3,
+                51,
+                16,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                3,
+                51,
+                16,
+                52
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                3,
+                63,
+                16,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                15,
+                51,
+                16,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                12,
+                15,
+                31,
+                17
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                12,
+                15,
+                13,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                22,
+                22,
+                23,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                22,
+                30,
+                31,
+                32
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                16,
+                61,
+                24
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                105,
+                109,
+                101
+              ],
+              "highlight": [
+                142,
+                134,
+                121
+              ],
+              "shadow": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.008,
+            "seed": 2101
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "panel_02": {
+      "frames": 1,
+      "seed": "Misc Bright Panel-Seamed Brushed Panel Wall-1911",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 2012,
+              "angle": 0,
+              "stretch": 8,
+              "cells": 12,
+              "octaves": 2,
+              "roughness": 0.5,
+              "contrast": 1.5,
+              "dither": 0.02,
+              "colours": [
+                {
+                  "colour": [
+                    166,
+                    170,
+                    162
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    150,
+                    150,
+                    138
+                  ],
+                  "weight": 34
+                },
+                {
+                  "colour": [
+                    198,
+                    194,
+                    186
+                  ],
+                  "weight": 28
+                },
+                {
+                  "colour": [
+                    170,
+                    190,
+                    186
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    130,
+                    134,
+                    117
+                  ],
+                  "weight": 5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                14,
+                64,
+                15
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                15,
+                64,
+                16
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                170,
+                190,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                16,
+                64,
+                28
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                16,
+                64,
+                17
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                27,
+                64,
+                28
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                28,
+                64,
+                29
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                29,
+                64,
+                30
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                170,
+                190,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                53,
+                64,
+                55
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                55,
+                64,
+                56
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                56,
+                64,
+                57
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.008,
+            "seed": 2102
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "panel_03": {
+      "frames": 1,
+      "seed": "Misc Bright Panel-Recessed U-Panel Wall-1912",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 2015,
+              "angle": 0,
+              "stretch": 8,
+              "cells": 11,
+              "octaves": 2,
+              "roughness": 0.5,
+              "contrast": 1.5,
+              "dither": 0.02,
+              "colours": [
+                {
+                  "colour": [
+                    166,
+                    170,
+                    162
+                  ],
+                  "weight": 36
+                },
+                {
+                  "colour": [
+                    198,
+                    194,
+                    186
+                  ],
+                  "weight": 25
+                },
+                {
+                  "colour": [
+                    170,
+                    190,
+                    186
+                  ],
+                  "weight": 18
+                },
+                {
+                  "colour": [
+                    150,
+                    150,
+                    138
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    117,
+                    121,
+                    125
+                  ],
+                  "weight": 12
+                }
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                16,
+                17,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                16,
+                17,
+                17
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                30,
+                17,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                17,
+                16,
+                22,
+                44
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                17,
+                16,
+                22,
+                17
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                17,
+                39,
+                50,
+                45
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                17,
+                45,
+                50,
+                46
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                16,
+                51,
+                46
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                16,
+                51,
+                17
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                51,
+                16,
+                64,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                51,
+                16,
+                64,
+                17
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                51,
+                30,
+                64,
+                31
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                22,
+                17,
+                24,
+                40
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                24,
+                39,
+                50,
+                40
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                48,
+                17,
+                49,
+                40
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.008,
+            "seed": 2105
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "panel_04": {
+      "frames": 1,
+      "seed": "Misc Bright Panel-Fine Brushed Bright Wall-1913",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 2016,
+              "angle": 0,
+              "stretch": 4.6,
+              "cells": 13,
+              "octaves": 2,
+              "roughness": 0.5,
+              "contrast": 1.2,
+              "dither": 0.04,
+              "colours": [
+                {
+                  "colour": [
+                    166,
+                    170,
+                    162
+                  ],
+                  "weight": 55
+                },
+                {
+                  "colour": [
+                    198,
+                    194,
+                    186
+                  ],
+                  "weight": 35
+                },
+                {
+                  "colour": [
+                    170,
+                    190,
+                    186
+                  ],
+                  "weight": 26
+                },
+                {
+                  "colour": [
+                    150,
+                    150,
+                    138
+                  ],
+                  "weight": 20
+                },
+                [
+                  198,
+                  194,
+                  198
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.008,
+            "seed": 2106
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "panel_05": {
+      "frames": 1,
+      "seed": "Misc Bright Panel-Slotted Block Panel Wall-1914",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 2017,
+              "angle": 0,
+              "stretch": 8,
+              "cells": 11,
+              "octaves": 2,
+              "roughness": 0.5,
+              "contrast": 1.5,
+              "dither": 0.02,
+              "colours": [
+                {
+                  "colour": [
+                    166,
+                    170,
+                    162
+                  ],
+                  "weight": 38
+                },
+                {
+                  "colour": [
+                    198,
+                    194,
+                    186
+                  ],
+                  "weight": 22
+                },
+                {
+                  "colour": [
+                    170,
+                    190,
+                    186
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    150,
+                    150,
+                    138
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    117,
+                    121,
+                    125
+                  ],
+                  "weight": 10
+                }
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                12,
+                5,
+                30,
+                16
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                105,
+                109,
+                101
+              ],
+              "highlight": [
+                142,
+                134,
+                121
+              ],
+              "shadow": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                47,
+                3,
+                63,
+                12
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                105,
+                109,
+                101
+              ],
+              "highlight": [
+                142,
+                134,
+                121
+              ],
+              "shadow": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                4,
+                18,
+                27,
+                26
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                105,
+                109,
+                101
+              ],
+              "highlight": [
+                142,
+                134,
+                121
+              ],
+              "shadow": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                43,
+                14,
+                51,
+                36
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                105,
+                109,
+                101
+              ],
+              "highlight": [
+                142,
+                134,
+                121
+              ],
+              "shadow": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                54,
+                27,
+                64,
+                38
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                105,
+                109,
+                101
+              ],
+              "highlight": [
+                142,
+                134,
+                121
+              ],
+              "shadow": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                32,
+                8,
+                36
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                105,
+                109,
+                101
+              ],
+              "highlight": [
+                142,
+                134,
+                121
+              ],
+              "shadow": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                33,
+                39,
+                41,
+                58
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                105,
+                109,
+                101
+              ],
+              "highlight": [
+                142,
+                134,
+                121
+              ],
+              "shadow": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                49,
+                54,
+                60,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                105,
+                109,
+                101
+              ],
+              "highlight": [
+                142,
+                134,
+                121
+              ],
+              "shadow": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                30,
+                19,
+                41,
+                23
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                105,
+                109,
+                101
+              ],
+              "highlight": [
+                198,
+                194,
+                186
+              ],
+              "shadow": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                28,
+                47,
+                48,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                105,
+                109,
+                101
+              ],
+              "highlight": [
+                198,
+                194,
+                186
+              ],
+              "shadow": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                32,
+                4,
+                34
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.008,
+            "seed": 2107
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "panel_06": {
+      "frames": 1,
+      "seed": "Misc Bright Panel-Banded Grey Panel Wall-1915",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 2018,
+              "angle": 0,
+              "stretch": 8,
+              "cells": 12,
+              "octaves": 2,
+              "roughness": 0.5,
+              "contrast": 1.5,
+              "dither": 0.02,
+              "colours": [
+                {
+                  "colour": [
+                    166,
+                    170,
+                    162
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    150,
+                    150,
+                    138
+                  ],
+                  "weight": 22
+                },
+                {
+                  "colour": [
+                    198,
+                    194,
+                    186
+                  ],
+                  "weight": 19
+                },
+                {
+                  "colour": [
+                    170,
+                    190,
+                    186
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    142,
+                    134,
+                    121
+                  ],
+                  "weight": 12
+                }
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                1,
+                64,
+                2
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                19,
+                64,
+                36
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                19,
+                64,
+                20
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                35,
+                64,
+                36
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                36,
+                64,
+                37
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.008,
+            "seed": 2108
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "panel_07": {
+      "frames": 1,
+      "seed": "Misc Bright Panel-Interlocking Panel Wall-1916",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 2019,
+              "angle": 0,
+              "stretch": 8,
+              "cells": 11,
+              "octaves": 2,
+              "roughness": 0.5,
+              "contrast": 1.5,
+              "dither": 0.02,
+              "colours": [
+                {
+                  "colour": [
+                    166,
+                    170,
+                    162
+                  ],
+                  "weight": 32
+                },
+                {
+                  "colour": [
+                    198,
+                    194,
+                    186
+                  ],
+                  "weight": 23
+                },
+                {
+                  "colour": [
+                    170,
+                    190,
+                    186
+                  ],
+                  "weight": 16
+                },
+                {
+                  "colour": [
+                    150,
+                    150,
+                    138
+                  ],
+                  "weight": 13
+                },
+                {
+                  "colour": [
+                    130,
+                    134,
+                    117
+                  ],
+                  "weight": 12
+                }
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                18,
+                12
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                0,
+                18,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                12,
+                15,
+                20
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                20,
+                12,
+                22
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                18,
+                12,
+                28,
+                14
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                26,
+                12,
+                28,
+                30
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                14,
+                26,
+                31,
+                28
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                29,
+                26,
+                31,
+                36
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                54,
+                0,
+                64,
+                17
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                54,
+                0,
+                64,
+                1
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                62,
+                0,
+                64,
+                17
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                93,
+                101,
+                93
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                44,
+                16,
+                64,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                44,
+                16,
+                64,
+                17
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                62,
+                16,
+                64,
+                24
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                44,
+                22,
+                58,
+                24
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                56,
+                22,
+                58,
+                34
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                12,
+                44,
+                32,
+                46
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                12,
+                44,
+                32,
+                45
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                30,
+                32,
+                32,
+                58
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                54,
+                19,
+                56
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                17,
+                54,
+                19,
+                64
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                44,
+                32,
+                58,
+                57
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                105,
+                109,
+                101
+              ],
+              "highlight": [
+                142,
+                134,
+                121
+              ],
+              "shadow": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                23,
+                34,
+                31,
+                56
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            },
+            "border": {
+              "width": 1,
+              "style": "bevel",
+              "colour": [
+                105,
+                109,
+                101
+              ],
+              "highlight": [
+                142,
+                134,
+                121
+              ],
+              "shadow": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                31,
+                57,
+                44,
+                59
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.008,
+            "seed": 2109
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "panel_08": {
+      "frames": 1,
+      "seed": "Misc Bright Panel-Double Band Panel Wall-1917",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 2020,
+              "angle": 0,
+              "stretch": 8,
+              "cells": 12,
+              "octaves": 2,
+              "roughness": 0.5,
+              "contrast": 1.5,
+              "dither": 0.02,
+              "colours": [
+                {
+                  "colour": [
+                    166,
+                    170,
+                    162
+                  ],
+                  "weight": 34
+                },
+                {
+                  "colour": [
+                    198,
+                    194,
+                    186
+                  ],
+                  "weight": 21
+                },
+                {
+                  "colour": [
+                    117,
+                    121,
+                    125
+                  ],
+                  "weight": 20
+                },
+                {
+                  "colour": [
+                    170,
+                    190,
+                    186
+                  ],
+                  "weight": 14
+                },
+                {
+                  "colour": [
+                    150,
+                    150,
+                    138
+                  ],
+                  "weight": 12
+                }
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                16,
+                64,
+                17
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                17,
+                64,
+                18
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                170,
+                190,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                18,
+                64,
+                23
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                18,
+                64,
+                19
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                22,
+                64,
+                23
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                105,
+                109,
+                101
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                23,
+                64,
+                24
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                24,
+                64,
+                25
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                170,
+                190,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                48,
+                64,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                55,
+                64,
+                58
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                55,
+                64,
+                56
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                58,
+                64,
+                59
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.008,
+            "seed": 2110
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "panel_09": {
+      "frames": 1,
+      "seed": "Misc Bright Panel-Grooved Bright Panel Wall-1918",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 2021,
+              "angle": 0,
+              "stretch": 8,
+              "cells": 12,
+              "octaves": 2,
+              "roughness": 0.5,
+              "contrast": 1.5,
+              "dither": 0.02,
+              "colours": [
+                {
+                  "colour": [
+                    166,
+                    170,
+                    162
+                  ],
+                  "weight": 38
+                },
+                {
+                  "colour": [
+                    150,
+                    150,
+                    138
+                  ],
+                  "weight": 33
+                },
+                {
+                  "colour": [
+                    198,
+                    194,
+                    186
+                  ],
+                  "weight": 27
+                },
+                {
+                  "colour": [
+                    170,
+                    190,
+                    186
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    130,
+                    134,
+                    117
+                  ],
+                  "weight": 5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                6,
+                64,
+                8
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                15,
+                64,
+                17
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                15,
+                64,
+                16
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                44,
+                64,
+                47
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                44,
+                64,
+                45
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                47,
+                64,
+                49
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                49,
+                64,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                170,
+                190,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                60,
+                64,
+                62
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.008,
+            "seed": 2111
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    },
+    "panel_10": {
+      "frames": 1,
+      "seed": "Misc Bright Panel-Stepped Seam Panel Wall-1919",
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "mottle",
+              "seed": 2022,
+              "angle": 0,
+              "stretch": 8,
+              "cells": 12,
+              "octaves": 2,
+              "roughness": 0.5,
+              "contrast": 1.5,
+              "dither": 0.02,
+              "colours": [
+                {
+                  "colour": [
+                    166,
+                    170,
+                    162
+                  ],
+                  "weight": 37
+                },
+                {
+                  "colour": [
+                    150,
+                    150,
+                    138
+                  ],
+                  "weight": 29
+                },
+                {
+                  "colour": [
+                    198,
+                    194,
+                    186
+                  ],
+                  "weight": 29
+                },
+                {
+                  "colour": [
+                    170,
+                    190,
+                    186
+                  ],
+                  "weight": 17
+                },
+                {
+                  "colour": [
+                    130,
+                    134,
+                    117
+                  ],
+                  "weight": 5
+                }
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                7,
+                64,
+                9
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                9,
+                64,
+                11
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                9,
+                64,
+                10
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                22,
+                64,
+                23
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                23,
+                64,
+                24
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                170,
+                190,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                44,
+                64,
+                46
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                44,
+                64,
+                45
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                142,
+                134,
+                121
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                47,
+                36,
+                49
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                36,
+                47,
+                64,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                49,
+                36,
+                51
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                36,
+                50,
+                64,
+                52
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                130,
+                134,
+                117
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                51,
+                64,
+                52
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                198,
+                194,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                0,
+                52,
+                64,
+                53
+              ]
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                170,
+                190,
+                186
+              ]
+            }
+          }
+        },
+        {
+          "grain": {
+            "amount": 0.008,
+            "seed": 2112
+          }
+        },
+        {
+          "tile": {
+            "blend": 8
+          }
+        }
+      ]
+    }
+  }
+}

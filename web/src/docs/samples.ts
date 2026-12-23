@@ -2,13 +2,16 @@
 
 // ----------------------------------------------------------------- samples ----
 type Sample = { label: string; manifest: any };
-const sample = (label: string, ops: any[], frames = 1): Sample => ({
+const sample = (label: string, ops: any[], frames = 1, palette?: any): Sample => ({
   label,
   manifest: {
     canvas: { width: 64, height: 64 },
+    ...(palette ? { palette } : {}),
     textures: { demo: { frames, ops } },
   },
 });
+const damageSample = (label: string, ops: any[]) =>
+  sample(label, ops, 1, { file: "misc-palette.256", bits: 6 });
 const sBg = { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [8, 10, 14] } } };
 const sPlate = (shape: any, fill: any, extra: any = {}) =>
   ({ paint: { shape, fill, ...extra } });
@@ -69,6 +72,24 @@ export const SAMPLES: Record<string, Sample[]> = {
     sample("voronoi", [sBg, sPlate(sChamfer, { kind: "voronoi", colour: [40, 60, 90], colour2: [200, 120, 60], cells: 12 })]),
     sample("paletteBands", [sBg, sPlate(sChamfer, { kind: "paletteBands", colour: [20, 20, 30], colour2: [200, 40, 40], colour3: [40, 180, 80], cells: 5 })], 8),
     sample("colorPulse", [sBg, sPlate(sChamfer, { kind: "colorPulse", colour: [30, 40, 80], colour2: [220, 180, 40] })], 8),
+    sample("pulseWave", [sBg, sPlate({ kind: "mask", rects: [[8, 18, 56, 22], [28, 8, 32, 56]] },
+      { kind: "pulseWave", colour: [169, 22, 22], colour2: [255, 255, 255],
+        angle: 0, waves: 1, speed: 1, peak: 0.85 })], 8),
+    sample("cobbles", [sBg, sPlate(sChamfer, {
+      kind: "cobbles",
+      colours: [[105, 105, 105], [121, 121, 121], [137, 137, 137], [89, 89, 89]],
+      colour3: [32, 32, 34], cells: 9, contrast: 1.8, warp: 0.5,
+    })]),
+    sample("rockFace", [sBg, sPlate(sChamfer, {
+      kind: "rockFace", cells: 14, seam: 0.085, warp: 0.65,
+      contrast: 0.95, facet: 0.25, crack: 0.006,
+      colours: [[117, 109, 113], [162, 154, 158], [93, 85, 89]],
+      colour3: [32, 32, 40],
+    })]),
+    sample("masonry", [sBg, sPlate(sChamfer, {
+      kind: "masonry", cells: 16, roughness: 0.08, joint: 1,
+      colours: [[36, 32, 0], [57, 53, 20]], colour3: [69, 73, 77],
+    })]),
   ],
   borders: [
     sample("raised", [sBg, sPlate(sRound, { kind: "flat", colour: [34, 38, 42] }, { border: { width: 3, style: "raised", colour: [40, 90, 140], highlight: [150, 210, 255], shadow: [8, 18, 30] } })]),
@@ -139,5 +160,31 @@ export const SAMPLES: Record<string, Sample[]> = {
     sample("green plate", [sBg, sPlate(sChamfer, { kind: "flat", colour: [36, 130, 60] })]),
     sample("star", [sBg, sPlate(sStar, { kind: "flat", colour: [60, 150, 200] })]),
     sample("screen", [sBg, sPlate({ kind: "rect", rect: [8, 8, 56, 56] }, { kind: "flat", colour: [8, 10, 12] }, { content: { kind: "bars" } })]),
-  ]
+  ],
+  damage: [
+    damageSample("shot-burst", [sBg, sPlate(sChamfer, {
+      kind: "concrete", colour: [150, 146, 132], colour2: [198, 194, 186],
+      colour3: [70, 66, 58], cells: 7 }),
+      { impact: { count: 1, size: 6, colour: [14, 9, 8], rim: [228, 220, 206],
+                  dirt: [72, 36, 30], scorch: 0.22, core: 0.9, splat: 0.95,
+                  pits: 0.35, cracks: 0.5, chipped: 0.15, spread: 1.8, seed: 11 } }]),
+    damageSample("scorch-smear", [sBg, sPlate(sChamfer, {
+      kind: "steel", colour: [120, 128, 136], colour2: [190, 198, 206],
+      colour3: [44, 50, 56], cells: 7 }),
+      { impact: { count: 3, size: 10, colour: [12, 10, 8], rim: [150, 148, 140],
+                  dirt: [38, 32, 27], scorch: 0.95, core: 0.28, splat: 0.1,
+                  pits: 0.35, cracks: 0.08, chipped: 0.1, spread: 2.5, angle: 15, seed: 14 } }]),
+    damageSample("spalled-wall", [sBg, sPlate(sChamfer, {
+      kind: "concrete", colour: [156, 152, 138], colour2: [198, 194, 186],
+      colour3: [79, 77, 69], cells: 8 }),
+      { impact: { count: 3, size: 9, colour: [24, 22, 19], rim: [228, 222, 210],
+                  dirt: [104, 96, 84], scorch: 0.35, core: 0.55, splat: 0.12,
+                  pits: 0.95, cracks: 0.55, chipped: 0.95, spread: 2.4, seed: 16 } }]),
+    damageSample("blast-crater", [sBg, sPlate(sChamfer, {
+      kind: "concrete", colour: [162, 158, 144], colour2: [198, 194, 186],
+      colour3: [79, 77, 69], cells: 7 }),
+      { impact: { count: 1, size: 15, colour: [16, 14, 12], rim: [218, 212, 198],
+                  dirt: [58, 52, 44], scorch: 0.85, core: 0.98, splat: 0.6,
+                  pits: 0.65, cracks: 0.75, chipped: 0.85, spread: 2.0, seed: 18 } }]),
+  ],
 };

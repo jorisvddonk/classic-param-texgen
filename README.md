@@ -8,7 +8,7 @@ Parameterised generation of classic, palette-indexed game textures.
 > syntax-highlighted JSON, maximize buttons and galleries that render with the
 > real TypeScript engine in your browser. Run `npm --prefix web run
 > docs:playground`, then `mdbook serve docs`, and open the **Texture lab** or
-> the **2100 ideas** vault. Edit JSON, scrub frames, hover pixels, click a card.
+> the **2130 ideas** vault. Edit JSON, scrub frames, hover pixels, click a card.
 
 A manifest (JSON5) describes a palette and a set of textures as ordered ops —
 shapes + fills, borders, layered edge trims, generated screen content, and
@@ -64,6 +64,17 @@ npm run validate:borders             # 10 new border styles
 npm run validate:trims               # 10 new trim styles
 npm run validate:ops                 # 10 filter ops
 npm run validate:fx                  # explosion fireball/ring and spark effects
+npm run validate:maskbits            # mask ellipses/circles/bits and reusable masks
+npm run validate:pulsewave           # pulse01–pulse04 reactor-direction pulseWave traces
+npm run validate:cobbles             # packed cobble-rock fill parity
+npm run validate:rockcobbles           # ten classic rock cobble/brick ideas (cobbles/rockFace/masonry)
+npm run validate:rockfine              # ten classic rock flat-rock ideas (mottle/marble/profile/rockFace)
+npm run validate:rockstrata            # ten classic rock layered strata ideas (profile/mottle/rockFace/stripes+warp)
+npm run validate:rockjungle            # ten classic metal new-rock ideas (mottle/rockFace/stripes/warp)
+npm run validate:metalpanels             # ten classic metal bright-panel ideas (brushed mottle + panel masks)
+npm run validate:metalbulkheads          # ten classic metal tech-bulkhead ideas (hazards/pipes/ports/circuits)
+npm run validate:metalconcrete          # ten classic metal concrete-slab ideas (mottle masks + damage)
+npm run validate:impact              # wall-damage impact effect + shots/scorch/spall/blast samples
 npm run docs:check                  # every docs chapter has a live visual
 ```
 
@@ -126,18 +137,20 @@ texgen serve manifests/example.json5        # http://127.0.0.1:8765
   clamped). Ops can be dragged to reorder.
 - **No typing required**: every number has a slider and a drag-scrubbable
   label (shift = fine, alt = coarse); rectangles show four scrubbable fields.
-- **Stateless**: every edit is applied to the manifest text in the browser
-  (span-preserving, comments intact). Nothing is written to a server; unsaved
-  changes trigger the browser unload prompt, reload restores the original
-  file, and **save…** downloads the edited manifest.
+- **Span-preserving edits**: every edit is applied to the manifest text in the
+  browser (comments and layout intact). **save texture** writes just the
+  selected modified texture back to disk through the server (validated, atomic,
+  comment-preserving), so other local edits remain unsaved; **download** saves
+  a copy, and **revert** discards local changes. Modified textures are
+  highlighted in the gallery, and unsaved changes trigger the unload prompt.
 - **Undo/redo** (⌘Z / ⇧⌘Z) with local snapshots; destructive actions show an
   undo toast.
 - **Per-op visibility** (●/○, or `H`): hide an op from the preview to see what
   it contributes, without changing the file.
 - **+ new** creates a texture from a parameterised template; **+ mask** adds a
-  paintable mask layer: brush size slider, erase, clear. Painted pixels are
-  decomposed into the rectangle runs the format stores, so masks need no
-  numbers.
+  paintable mask layer: brush size slider, left-drag paint, right-drag erase,
+  clear. Painted pixels are stored as compact base64 `bits`, and masks can be
+  reused as top-level named masks.
 - Multi-select ops (⌘/Ctrl-click), copy/paste across textures, duplicate a
   texture, rename it in place, resize polygons and masks, wheel zoom.
 - Rendering happens in the browser; edits are persisted through the server.
@@ -157,17 +170,17 @@ GET /api/render/{name}/{frame}.json    both, base64, with metadata
 - Manifest (JSON5) with a pydantic model that also generates the JSON Schema.
 - Ops: `paint` (shape + fill + optional border/trim/content/clip), `bevel`,
   `lines`, `grain`, `alpha`, plus filters `blur`, `sharpen`, `tint`,
-  `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `glow`, plus natural finishing ops `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, damage decals `shots`, `scratches`, `stains`, the seamless `tile` op, and palette cycling `paletteShift`, plus mechanical detail ops `rivets` and `greeble`.
+  `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `glow`, plus natural finishing ops `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, damage decals `shots`, `impact`, `scratches`, `stains`, the seamless `tile` op, and palette cycling `paletteShift`, plus mechanical detail ops `rivets` and `greeble`.
 - Shapes: 36 kinds — whole / rect / chamfer / round / polygon / mask plus
   ellipse, ring, regular, star, gear, cross, capsule, arch, diamond, triangle,
   pentagon, hexagon, heptagon, octagon, nonagon, decagon, frame, grid,
   stripes, checker, waveplate, arrow, blob, chevron, tshape, lshape, ushape,
   hshape, semicircle, quarter — with insets.
-- Fills: 49 kinds — flat, sampled profile, brushed, plasma, natural material fills (rock, lava, magma, ice, crystal, metal, rust, sand, marble, water), plus checker,
+- Fills: 62 kinds — flat, sampled profile, brushed, plasma, natural material fills (rock, cobbles, rockFace, masonry, lava, magma, ice, crystal, metal, rust, sand, marble, water), plus checker,
   stripes, dots, grid, rings, radial, swirl, noise, scanlines, carbon, hex,
   bricks, gradient, diamonds, waves, voronoi, circuit, halftone, camo,
-  hologram, damage, plus palette-cycling fills `paletteBands`, `colorPulse`,
-  `mosaicShift`, `hatchFlow`, `dotWave`, `paletteNoise`, plus mech fills `panels`, `vent`, `pipes`, `grate`, `hexPlate`, `concrete`, `steel`.
+  hologram, damage, moving reactor-indicator `pulseWave`, plus palette-cycling fills `paletteBands`, `colorPulse`,
+  `mosaicShift`, `hatchFlow`, `dotWave`, `paletteNoise`, plus mech fills `panels`, `vent`, `pipes`, `grate`, `hexPlate`, `concrete`, `steel`, `brushedMetal`.
 - Border: drawn by dilating the shape, so it follows any silhouette. Layered
   `trim` bands add multi-colour inner/outer edges.
 - Content: 80 kinds — text, glyphs, wave, bars, chart, keys, fire, static,

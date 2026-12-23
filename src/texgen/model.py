@@ -41,6 +41,16 @@ class Shape(BaseModel):
     radius: int = 0
     points: list[Point] = Field(default_factory=list)
     rects: list[Rect] = Field(default_factory=list)
+    # mask geometry additions: ellipses are bounding rects, circles are
+    # [cx, cy, r], bits is base64-encoded 1-bit pixels (LSB first per byte)
+    ellipses: list[Rect] = Field(default_factory=list)
+    circles: list[tuple[float, float, float]] = Field(default_factory=list)
+    bits: str | None = None
+    # reference a reusable named mask from the manifest's `masks` section
+    ref: str | None = None
+    # pixel dimensions of `bits` when different from the target texture
+    width: int | None = None
+    height: int | None = None
     inset: int = 0
     # parameters for the extended shape family
     sides: int = 0
@@ -68,8 +78,37 @@ class Shape(BaseModel):
             raise ValueError(f"shape {self.kind!r} needs rect")
         if self.kind == "polygon" and len(self.points) < 3:
             raise ValueError("polygon shape needs at least 3 points")
-        if self.kind == "mask" and not self.rects:
-            raise ValueError("mask shape needs rects")
+        if self.kind == "mask" and not (
+                self.rects or self.ellipses or self.circles
+                or self.bits is not None or self.ref):
+            raise ValueError(
+                "mask shape needs rects, ellipses, circles, bits or ref")
+        return self
+
+
+class MaskDef(BaseModel):
+    """A reusable named mask ("virtual mask") defined at the top level.
+
+    Reference it from a mask shape (`shape: {kind: "mask", ref: "name"}`) or
+    use the name directly in `paint.mask` / `glow.mask`. Geometry entries
+    union together, exactly like a mask shape.
+    """
+
+    width: int | None = None
+    height: int | None = None
+    rects: list[Rect] = Field(default_factory=list)
+    ellipses: list[Rect] = Field(default_factory=list)
+    circles: list[tuple[float, float, float]] = Field(default_factory=list)
+    bits: str | None = None
+    ref: str | None = None
+    inset: int = 0
+
+    @model_validator(mode="after")
+    def _needs_geometry(self) -> "MaskDef":
+        if not (self.rects or self.ellipses or self.circles
+                or self.bits is not None or self.ref):
+            raise ValueError(
+                "mask needs rects, ellipses, circles, bits or ref")
         return self
 
 
@@ -105,7 +144,7 @@ class Fill(BaseModel):
         "marble", "water", "damage", "paletteBands", "colorPulse",
         "mosaicShift", "hatchFlow", "dotWave", "paletteNoise",
         "panels", "vent", "pipes", "grate", "hexPlate", "concrete", "steel",
-        "brushedMetal",
+        "brushedMetal", "pulseWave", "cobbles", "masonry", "rockFace",
     ] = "flat"
     colour: RGB = (0, 0, 0)
     colour2: RGB = (0, 0, 0)
@@ -138,6 +177,21 @@ class Fill(BaseModel):
     split: float = 0.5
     # hazard: fraction of each period occupied by colour2 (bright band)
     duty: float = 0.5
+    # pulseWave: travelling indicator crest along a direction (or quadrant)
+    waves: float = 1.0
+    peak: float = 0.85
+    scan: Literal["linear", "quadrant"] = "linear"
+    levels: list[float] = Field(default_factory=list)
+    # cobbles: site jitter and seam width as fractions of the stone grid
+    jitter: float = 0.9
+    seam: float = 0.18
+    # masonry: mortar joint thickness in pixels
+    joint: int = 1
+    # rockFace: hairline fracture threshold (0 = off), secondary-patch rim,
+    # and per-chunk planar facet shading strength (0..1)
+    crack: float = 0.0
+    accent: RGB = (0, 0, 0)
+    facet: float = 0.0
     # confetti: weighted colour list, entries are [r,g,b] or { colour, weight }
     colours: list[RGB | WeightedColour] = Field(default_factory=list)
     # confetti: second weighted palette for the region selected by split
@@ -320,6 +374,13 @@ class Grain(BaseModel):
 class Blur(BaseModel):
     radius: int = 1
     passes: int = 1
+    # named mask focus, same controls as glow: weights inside/outside the
+    # mask boundary plus grow/feather shaping
+    mask: str | None = None
+    infill: float = 1.0
+    outfill: float = 0.0
+    grow: int = 0
+    feather: int = 0
 
 
 class Sharpen(BaseModel):
@@ -529,6 +590,25 @@ class Shots(BaseModel):
     seed: int = 0
 
 
+class Impact(BaseModel):
+    """Wall damage: scorch/grime halo, crater core, chipped rim, splatter/pits."""
+    count: int = 3
+    size: float = 8.0
+    colour: RGB = (10, 8, 7)
+    rim: RGB = (205, 195, 175)
+    dirt: RGB = (42, 34, 28)
+    scorch: float = 0.55
+    core: float = 0.85
+    splat: float = 0.5
+    pits: float = 0.35
+    cracks: float = 0.3
+    chipped: float = 0.55
+    spread: float = 2.2
+    angle: float = 0.0
+    wrap: bool = True
+    seed: int = 0
+
+
 class Scratches(BaseModel):
     count: int = 12
     length: int = 16
@@ -583,6 +663,10 @@ class PaletteShift(BaseModel):
 class Alpha(BaseModel):
     index: int = 255
     rects: list[Rect] = Field(default_factory=list)
+    # punch alpha from a named mask (paint op name, transparent.as,
+    # top-level masks, or @previous)
+    mask: str | None = None
+    mask_invert: bool = False
 
 
 class OpBase(BaseModel):
@@ -702,6 +786,10 @@ class ShotsOp(OpBase):
     shots: Shots
 
 
+class ImpactOp(OpBase):
+    impact: Impact
+
+
 class ScratchesOp(OpBase):
     scratches: Scratches
 
@@ -743,7 +831,7 @@ Op = Annotated[
           TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp, DitherOp,
           VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp, ReferenceOp,
           CracksOp, VeinsOp, ErodeOp,
-          OxideOp, SpeckleOp, FacetOp, ShotsOp, ScratchesOp, StainsOp,
+          OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp, ScratchesOp, StainsOp,
           TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp,
           ExplosionOp, SparkOp],
     Field(discriminator=None),
@@ -755,7 +843,7 @@ OpUnion = Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp,
                 SharpenOp, TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp,
                 DitherOp, VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp,
                 SourceOp, ReferenceOp, CracksOp,
-                VeinsOp, ErodeOp, OxideOp, SpeckleOp, FacetOp, ShotsOp,
+                VeinsOp, ErodeOp, OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp,
                 ScratchesOp, StainsOp, TileOp, PaletteShiftOp, PaletteRampOp,
                 RivetsOp, GreebleOp, ExplosionOp, SparkOp]
 
@@ -816,6 +904,8 @@ class Manifest(BaseModel):
     name: str = "untitled"
     canvas: Canvas = Field(default_factory=Canvas)
     palette: Palette
+    # reusable named masks, shared by any texture
+    masks: dict[str, MaskDef] = Field(default_factory=dict)
     textures: dict[str, Texture] = Field(default_factory=dict)
 
     @model_validator(mode="after")

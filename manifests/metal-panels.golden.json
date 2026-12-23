@@ -1,0 +1,102 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/metal-panels.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 10,
+  "frames": 10
+ },
+ "textures": {
+  "panel_01": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "c9e4afbce7e228ce85f3d257e73fff6fc67e598ea9a3c5140610e1e7403d6460"
+   ],
+   "sha256": "c9e4afbce7e228ce85f3d257e73fff6fc67e598ea9a3c5140610e1e7403d6460"
+  },
+  "panel_02": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "0571b2e80800b1b72666bede7fcddd792eb15080f93ef30bd58071e71e0538bf"
+   ],
+   "sha256": "0571b2e80800b1b72666bede7fcddd792eb15080f93ef30bd58071e71e0538bf"
+  },
+  "panel_03": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "70d9872ce2184c5d3f0042b7d71e87e04ad5c19ec5c645cbaa9cd4b30a957951"
+   ],
+   "sha256": "70d9872ce2184c5d3f0042b7d71e87e04ad5c19ec5c645cbaa9cd4b30a957951"
+  },
+  "panel_04": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "833a63dafe9827fca97c8431f04f9b0227cf3772bb1199b670ee283eed8263c9"
+   ],
+   "sha256": "833a63dafe9827fca97c8431f04f9b0227cf3772bb1199b670ee283eed8263c9"
+  },
+  "panel_05": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "c29a1f8062ab6082640cdb5dd185d2958de53f0a16d414704a0f9ef4ade652db"
+   ],
+   "sha256": "c29a1f8062ab6082640cdb5dd185d2958de53f0a16d414704a0f9ef4ade652db"
+  },
+  "panel_06": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "8762c9574b792dfacd2a0900379642863da820887e142a56bff4534cea7526f3"
+   ],
+   "sha256": "8762c9574b792dfacd2a0900379642863da820887e142a56bff4534cea7526f3"
+  },
+  "panel_07": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "e4544c01a5d518d2ded7be0650fcf722596c3909cac9c52661a2b861e9bc4587"
+   ],
+   "sha256": "e4544c01a5d518d2ded7be0650fcf722596c3909cac9c52661a2b861e9bc4587"
+  },
+  "panel_08": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "c47a8d6ea978a7185f31a698e1702413ae28ba29e5c00c7ff97667a62dd3b2a5"
+   ],
+   "sha256": "c47a8d6ea978a7185f31a698e1702413ae28ba29e5c00c7ff97667a62dd3b2a5"
+  },
+  "panel_09": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "f3787618cd7eb505eec56143ca2fd64081eb68d997347133720d5d9ddc9f3cf2"
+   ],
+   "sha256": "f3787618cd7eb505eec56143ca2fd64081eb68d997347133720d5d9ddc9f3cf2"
+  },
+  "panel_10": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "acb53b9320e43836c2f48019fba1ce986165b94ba82cc8342d1ab3ca7e2cefdb"
+   ],
+   "sha256": "acb53b9320e43836c2f48019fba1ce986165b94ba82cc8342d1ab3ca7e2cefdb"
+  }
+ }
+}
