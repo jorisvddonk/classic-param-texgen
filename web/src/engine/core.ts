@@ -1372,6 +1372,57 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         if (pits > 0.62) damaged = mix(damaged, fill.colour3 ?? [0, 0, 0], 0.85);
         else if (pits > 0.55) damaged = mix(damaged, colour2, 0.55);
         rgb = damaged;
+      } else if (kind === "planet") {
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        const rx = Math.max(1, w / 2), ry = Math.max(1, h / 2);
+        const nx = (x + 0.5 - cx) / rx;
+        const ny = (y + 0.5 - cy) / ry;
+        const rr = nx * nx + ny * ny;
+        if (rr >= 1) continue;
+        const nz = Math.sqrt(Math.max(0, 1 - rr));
+        const lon = Math.atan2(nx, nz);
+        const lat = Math.asin(Math.max(-1, Math.min(1, ny)));
+        const sx = (lon / Math.PI + 0.5) * 64;
+        const sy = (lat / (Math.PI / 2) + 1) * 32;
+        const cells = Math.max(2, (fill.cells ?? 8)
+          * Math.max(0.1, fill.scale ?? 1) * 4);
+        const sea = Math.max(0, Math.min(1, fill.split ?? 0.5));
+        const accent = fill.accent
+          && Math.max(fill.accent[0], fill.accent[1], fill.accent[2]) > 0
+          ? fill.accent : [220, 232, 238];
+        const field = fbm(seed + 101, sx, sy, cells, fill.octaves ?? 3,
+                          fill.roughness ?? 0.5);
+        const detail = fbm(seed + 103, sx + 11, sy - 7,
+                           Math.max(2, cells * 0.5), fill.octaves ?? 3,
+                           fill.roughness ?? 0.5);
+        const coast = (field - sea) * Math.max(0.5, fill.contrast ?? 1.6) + detail * 0.08;
+        let surface: ArrayLike<number>;
+        if ((fill.ice ?? true) && Math.abs(ny) > 0.72 + 0.08 * detail) {
+          surface = accent;
+        } else if (coast > 0) {
+          const landT = Math.max(0, Math.min(1, 0.5 + detail * 1.4 + coast * 0.8));
+          surface = mix(fill.colour2 ?? [0, 0, 0], fill.colour3 ?? [0, 0, 0], landT);
+        } else {
+          const seaT = Math.max(0, Math.min(1, 0.35 - coast * 1.7));
+          const c = fill.colour ?? [0, 0, 0];
+          surface = mix(c, mix(c, fill.colour3 ?? [0, 0, 0], 0.18), seaT);
+        }
+        const cloud = Math.max(0, Math.min(1, fill.cloud ?? 0));
+        if (cloud > 0) {
+          const cw = fbm(seed + 107, sx * 1.25 + 19, sy * 1.25 - 13,
+                         Math.max(2, cells * 0.7), 3, 0.55);
+          const cover = Math.max(0, Math.min(1, (cw - (0.62 - 0.36 * cloud))
+                                        * (2 + 1.5 * cloud)));
+          surface = mix(surface, accent, cover * cloud);
+        }
+        const lx = -0.46, ly = -0.50, lz = 0.73;
+        const length = Math.sqrt(lx * lx + ly * ly + lz * lz);
+        const diff = Math.max(0, (nx * lx + ny * ly + nz * lz) / length);
+        const shade = 0.13 + 0.87 * Math.pow(diff, 0.78) + 0.10 * (1 - nz);
+        surface = [surface[0] * shade, surface[1] * shade, surface[2] * shade];
+        const edge = Math.pow(Math.max(0, 1 - nz), 2);
+        const limb = cloud > 0.2 ? [70, 140, 210] : colour;
+        rgb = mix(surface, limb, edge * 0.45);
       } else if (kind === "rock") {
         let n = fbm(seed, x, y, Math.max(1, fill.cells ?? 8),
                     fill.octaves ?? 3, fill.roughness ?? 0.5);

@@ -53,7 +53,8 @@
     "validate:rockjungle": "node tools/validate.mjs ../manifests/rock-jungle.json5 ../manifests/rock-jungle.golden.json",
     "validate:metalpanels": "node tools/validate.mjs ../manifests/metal-panels.json5 ../manifests/metal-panels.golden.json",
     "validate:metalbulkheads": "node tools/validate.mjs ../manifests/metal-bulkheads.json5 ../manifests/metal-bulkheads.golden.json",
-    "validate:metalconcrete": "node tools/validate.mjs ../manifests/metal-concrete.json5 ../manifests/metal-concrete.golden.json"
+    "validate:metalconcrete": "node tools/validate.mjs ../manifests/metal-concrete.json5 ../manifests/metal-concrete.golden.json",
+    "validate:planet": "node tools/validate.mjs ../manifests/planet.json5 ../manifests/planet.golden.json"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.0",

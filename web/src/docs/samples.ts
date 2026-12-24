@@ -90,6 +90,12 @@ export const SAMPLES: Record<string, Sample[]> = {
       kind: "masonry", cells: 16, roughness: 0.08, joint: 1,
       colours: [[36, 32, 0], [57, 53, 20]], colour3: [69, 73, 77],
     })]),
+    sample("planet", [sBg, sPlate({ kind: "ellipse", rect: [4, 4, 60, 60] }, {
+      kind: "planet", colour: [8, 28, 72], colour2: [28, 78, 38],
+      colour3: [176, 168, 128], accent: [230, 238, 246],
+      cells: 9, scale: 1, split: 0.55, contrast: 1.7,
+      cloud: 0.55, ice: true,
+    })]),
   ],
   borders: [
     sample("raised", [sBg, sPlate(sRound, { kind: "flat", colour: [34, 38, 42] }, { border: { width: 3, style: "raised", colour: [40, 90, 140], highlight: [150, 210, 255], shadow: [8, 18, 30] } })]),

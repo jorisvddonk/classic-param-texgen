@@ -39,7 +39,7 @@ export const FILLS = [
   "water", "damage", "paletteBands", "colorPulse", "mosaicShift", "hatchFlow",
   "dotWave", "paletteNoise", "panels", "vent", "pipes", "grate", "hexPlate",
   "concrete", "steel", "brushedMetal", "pulseWave", "cobbles", "masonry",
-  "rockFace",
+  "rockFace", "planet",
 ];
 export const CONTENT = [
   "none", "text", "glyphs", "wave", "bars", "chart", "keys", "fire",
@@ -107,7 +107,10 @@ export const LABELS = {
   size: "band size",
   highlight: "highlight",
   shadow: "shadow",
-  clip: "clip"
+  clip: "clip",
+  cloud: "cloud cover",
+  ice: "polar ice",
+  accent: "accent colour"
 };
 
 export function pretty(label) {

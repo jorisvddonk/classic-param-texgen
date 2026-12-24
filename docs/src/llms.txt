@@ -105,7 +105,7 @@ nonagon, decagon.
 
 Fills include flat, plasma, checker, stripes, streaks, confetti, hazard, lattice, dots, grid, rings, radial,
 swirl, noise, scanlines, carbon, hex, bricks, gradient, diamonds, waves,
-voronoi, circuit, halftone, camo, hologram, rock, cobbles, rockFace, masonry,
+voronoi, circuit, halftone, camo, hologram, rock, cobbles, rockFace, planet, masonry,
 lava, magma, ice, crystal, metal, rust, sand, marble, water, damage,
 paletteBands, colorPulse,
 mosaicShift, hatchFlow, dotWave, paletteNoise, panels, vent, pipes, grate,

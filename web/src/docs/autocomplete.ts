@@ -17,7 +17,8 @@ const AUTO_KEYS = [
   "vignette", "glow", "emboss", "edges", "dither", "opacity", "passes",
   "levels", "threshold", "octaves", "roughness", "warp", "terms", "freq_x",
   "freq_y", "phase", "offset_x", "offset_y", "seed", "cells", "start",
-  "jitter", "seam", "joint", "crack", "accent", "facet",
+  "jitter", "seam", "joint", "crack", "accent", "facet", "cloud", "ice",
+  "split",
   "dirt", "scorch", "core", "splat", "pits", "cracks", "chipped", "spread", "wrap",
   "length", "step", "mode", "transparent", "ranges", "luma", "tolerance",
   "as", "sample", "mask", "mask_invert", "grow", "feather",
@@ -45,7 +46,7 @@ const AUTO_FILLS = [
   "metal", "rust", "sand", "marble", "water", "damage", "paletteBands",
   "colorPulse", "mosaicShift", "hatchFlow", "dotWave", "paletteNoise",
   "panels", "vent", "pipes", "grate", "hexPlate", "concrete", "steel",
-  "brushedMetal", "pulseWave", "cobbles", "masonry", "rockFace",
+  "brushedMetal", "pulseWave", "cobbles", "masonry", "rockFace", "planet",
 ];
 
 const AUTO_CONTENT = [
@@ -96,7 +97,8 @@ const KEY_POOLS: Record<string, string[]> = {
   fill: ["kind", "colour", "colour2", "colour3", "colours", "stops",
          "brushed", "scale", "speed", "cells", "angle", "contrast",
          "roughness", "octaves", "warp", "seed", "waves", "peak", "scan",
-         "levels", "jitter", "seam", "joint", "crack", "accent", "facet"],
+         "levels", "jitter", "seam", "joint", "crack", "accent", "facet",
+         "cloud", "ice", "split"],
   content: ["kind", "ink", "ink2", "lines", "speed", "scale", "rows", "decay",
             "darken"],
   border: ["width", "style", "colour", "highlight", "shadow", "clip"],

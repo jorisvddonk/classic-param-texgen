@@ -145,6 +145,7 @@ class Fill(BaseModel):
         "mosaicShift", "hatchFlow", "dotWave", "paletteNoise",
         "panels", "vent", "pipes", "grate", "hexPlate", "concrete", "steel",
         "brushedMetal", "pulseWave", "cobbles", "masonry", "rockFace",
+        "planet",
     ] = "flat"
     colour: RGB = (0, 0, 0)
     colour2: RGB = (0, 0, 0)
@@ -227,6 +228,10 @@ class Fill(BaseModel):
     families: int = 0
     # blobs: interior speckle rate (dither the disc fill with the fine core)
     blend: float = 0.0
+    # planet: cloud coverage (0..1) and polar ice caps; colour=ocean,
+    # colour2=land low, colour3=land high, accent=clouds/ice
+    cloud: float = 0.0
+    ice: bool = True
     # patchdict: dictionary of patch_size x patch_size RGB tiles (row-major)
     patches: list[list[RGB]] = Field(default_factory=list)
     # patchdict: the same tiles as palette indices (compact, 1 byte per pixel)

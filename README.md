@@ -75,6 +75,7 @@ npm run validate:metalpanels             # ten classic metal bright-panel ideas 
 npm run validate:metalbulkheads          # ten classic metal tech-bulkhead ideas (hazards/pipes/ports/circuits)
 npm run validate:metalconcrete          # ten classic metal concrete-slab ideas (mottle masks + damage)
 npm run validate:impact              # wall-damage impact effect + shots/scorch/spall/blast samples
+npm run validate:planet              # planet worlds: ocean/land/cloud/ice + no-ice/cloud variants
 npm run docs:check                  # every docs chapter has a live visual
 ```
 
@@ -176,7 +177,7 @@ GET /api/render/{name}/{frame}.json    both, base64, with metadata
   pentagon, hexagon, heptagon, octagon, nonagon, decagon, frame, grid,
   stripes, checker, waveplate, arrow, blob, chevron, tshape, lshape, ushape,
   hshape, semicircle, quarter — with insets.
-- Fills: 62 kinds — flat, sampled profile, brushed, plasma, natural material fills (rock, cobbles, rockFace, masonry, lava, magma, ice, crystal, metal, rust, sand, marble, water), plus checker,
+- Fills: 63 kinds — flat, sampled profile, brushed, plasma, natural material fills (rock, cobbles, rockFace, planet, masonry, lava, magma, ice, crystal, metal, rust, sand, marble, water), plus checker,
   stripes, dots, grid, rings, radial, swirl, noise, scanlines, carbon, hex,
   bricks, gradient, diamonds, waves, voronoi, circuit, halftone, camo,
   hologram, damage, moving reactor-indicator `pulseWave`, plus palette-cycling fills `paletteBands`, `colorPulse`,

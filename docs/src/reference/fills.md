@@ -13,16 +13,16 @@ produces the same pixels on both engines.
 
 | field | type | default | notes |
 | --- | --- | --- | --- |
-| `kind` | 62 kinds, see below | `flat` | `none` paints nothing |
-| `colour` | `[r,g,b]` | `[0,0,0]` | 0..255 RGB; the base / first colour |
-| `colour2` | `[r,g,b]` | `[0,0,0]` | second colour of the mix or pattern |
-| `colour3` | `[r,g,b]` | `[0,0,0]` | third colour: veins, hot spots, mortar, voids |
+| `kind` | 63 kinds, see below | `flat` | `none` paints nothing |
+| `colour` | `[r,g,b]` | `[0,0,0]` | 0..255 RGB; the base / first colour (`planet`: ocean) |
+| `colour2` | `[r,g,b]` | `[0,0,0]` | second colour of the mix or pattern (`planet`: low land) |
+| `colour3` | `[r,g,b]` | `[0,0,0]` | third colour: veins, hot spots, mortar, voids (`planet`: high land and shallow-sea tint) |
 | `stops` | `[[pos, [r,g,b]], …]` | `[]` | `profile` only; `pos` is 0..1 of canvas height |
 | `brushed` | float ≥ 0 | `0` | per-pixel jitter (fraction of 255); also adds shading to `flat` |
 | `seed` | int | `0` | overrides the texture seed; `0` uses the texture seed |
-| `scale` | float | `1.0` | frequency / intensity for `plasma`, `radial`, `gradient`; grid/chunk multiplier for `cobbles`, `masonry`, `rockFace` |
+| `scale` | float | `1.0` | frequency / intensity for `plasma`, `radial`, `gradient`; grid/chunk multiplier for `cobbles`, `masonry`, `rockFace`; terrain frequency for `planet` |
 | `speed` | float | `1.0` | animation speed in frames for animated fills |
-| `cells` | int | `8` | pattern cell size, band width, stone grid spacing or facet scale |
+| `cells` | int | `8` | pattern cell size, band width, stone grid spacing, facet scale or `planet` terrain grid |
 | `angle` | degrees | `0` | `stripes`, `gradient`, `carbon`, `pulseWave` direction |
 | `waves` | float | `1.0` | `pulseWave` wave cycles across the canvas span |
 | `peak` | float | `0.85` | `pulseWave` hot crest strength |
@@ -32,7 +32,9 @@ produces the same pixels on both engines.
 | `seam` | float | `0.18` | `cobbles` seam width fraction; `rockFace` fracture width seed factor |
 | `joint` | int | `1` | `masonry` mortar joint thickness in pixels |
 | `crack` | float | `0.0` | `rockFace` hairline-fracture threshold (`0` disables) |
-| `accent` | `[r,g,b]` | `[0,0,0]` | `rockFace` accent rim colour around `colours2` patches |
+| `accent` | `[r,g,b]` | `[0,0,0]` | `rockFace` accent rim colour around `colours2` patches; `planet` cloud and polar-ice colour (all zeros falls back to icy white `[220,232,238]`) |
+| `cloud` | float 0..1 | `0` | `planet` cloud coverage; blends cloud noise toward `accent` |
+| `ice` | bool | `true` | `planet` polar ice caps at high latitudes, coloured with `accent` |
 | `facet` | float 0..1 | `0.0` | `rockFace` per-chunk planar facet shading strength |
 | `duty` | float 0..1 | `0.5` | `hazard` bright-band fraction of each period |
 | `colours` | `[[r,g,b]` or `{colour, weight}`, …] | `[]` | `confetti` weighted palette or `cobbles` / `masonry` / `rockFace` stone palette; a `{colour, weight}` entry counts as `weight` copies |
@@ -54,7 +56,7 @@ produces the same pixels on both engines.
 | `coverage` | bool | `false` | `blobs` leaves non-disc pixels unpainted (sentinel keyed by `transparent`) |
 | `sequence` | `hash` \| `r2` | `hash` | `confetti` pick order: hashed noise or a balanced R2 low-discrepancy sequence (seed phase, 8px block jitter) |
 | `supersample` | int | `1` | `confetti` render at NxN subpixels and box-downsample (single quantisation) |
-| `contrast` | float | `1.6` | threshold push for `noise`, `rock`, `camo`, `magma`; shading/mottle strength for `cobbles`, `rockFace` |
+| `contrast` | float | `1.6` | threshold push for `noise`, `rock`, `camo`, `magma`; shading/mottle strength for `cobbles`, `rockFace`; coastline sharpness for `planet` |
 | `octaves` | int | `3` | fBm octave count for natural fills |
 | `roughness` | float | `0.5` | fBm octave falloff; `masonry` layout irregularity; `rockFace` surface roughness |
 | `warp` | float | `0.35` | domain-warp strength for `lava`, `magma`, `rock`; cell-edge wobble for `cobbles`, `rockFace` |
@@ -63,7 +65,7 @@ produces the same pixels on both engines.
 | `phase` | float | `0.0` | `plasma` / `colorPulse` phase offset |
 | `offset_x`, `offset_y` | int | `0` | pattern coordinate offset; tweenable |
 | `palette`, `palette2` | `{start, length}` | — | per-op palette-leading: map this fill's luminance onto a palette ramp (or two, chosen by `split`) |
-| `split` | 0..1 | `0.5` | noise threshold for switching between `palette` and `palette2`, or between the primary and secondary palettes of `cobbles`, `masonry` and `rockFace` |
+| `split` | 0..1 | `0.5` | noise threshold for switching between `palette` and `palette2`, between the primary and secondary palettes of `cobbles`, `masonry` and `rockFace`, or `planet` sea level |
 
 `patchdict` tiles a dictionary of `patch_size` x `patch_size` RGB tiles across the
 canvas, choosing each tile by `patch_weights`; it is how a measured patch vocabulary
@@ -85,7 +87,7 @@ colour is drawn from `colours`.
 natural fills, alternating bands for the pattern fills, and ink/void/edge for
 the mech fills.
 
-## All 62 fills, live
+## All 63 fills, live
 
 <div class="texgen-gallery" data-gallery="fills"></div>
 
@@ -209,6 +211,7 @@ coordinates, and `lava`, `magma` and `water` animate with `speed`.
 | `rock` | mottled stone with dark veins and grit | `cells`, `contrast`, `octaves`, `roughness` |
 | `cobbles` | packed rounded cobblestones with dark mortar seams and top-left directional shading | `colours` (or `colour`/`colour2`), `colours2`, `colour3`, `cells`, `scale`, `jitter`, `seam`, `contrast`, `warp`, `roughness`, `split`, offsets |
 | `rockFace` | mined/cracked rock face: mottled stone, crevices, fractures, optional per-chunk facets and secondary marble/vein patches | `colours`/`colours2`, `colour3`, `accent`, `cells`, `scale`, `seam`, `warp`, `contrast`, `roughness`, `jitter`, `crack`, `facet`, `split` |
+| `planet` | sphere-mapped ocean/land/cloud/ice world painted inside an inscribed ellipse | `colour` ocean, `colour2` low land, `colour3` high land/shallow-sea tint, `accent` clouds/ice, `cells`, `scale`, `split` sea level, `contrast`, `cloud`, `ice` |
 | `masonry` | brick courses or irregular flagstones with mortar joints, per-block tones and optional secondary mineral staining | `colours`/`colours2`, `colour3`, `cells`, `scale`, `roughness`, `joint`, `split`, offsets |
 | `lava` | warped molten flow with hot cracks | `cells`, `warp`, `speed` |
 | `magma` | dark crust broken by glowing fissures | `cells`, `contrast`, `speed` |
@@ -257,6 +260,33 @@ rock face rather than individual cobbles.
   facet: 0.25, crack: 0.006,
   colours: [[117, 109, 113], [162, 154, 158], [93, 85, 89]],
   colour3: [32, 32, 40] }
+```
+
+`planet` projects its paint box orthographically onto a sphere and paints
+only the inscribed ellipse (pixels outside it are left untouched, so a
+background or an `ellipse` shape can frame the world). Longitude/latitude fBm
+picks the surface: `colour` is the ocean, `colour2` low land and `colour3`
+high land and a slight shallow-sea tint; `split` is the sea level (higher
+leaves more ocean, lower leaves more land), `contrast` sharpens the
+coastline, `cells` is the longitude feature grid scaled by `scale`, and
+`octaves` / `roughness` control terrain detail. Polar caps appear above
+roughly 0.72 latitude when `ice` is true (the default). `cloud` (0..1, default
+`0`) blends a second sphere-mapped noise layer over the surface, and both
+clouds and ice use `accent`, falling back to icy white `[220,232,238]` when
+`accent` is all zeros. A fixed top-left light shades the sphere with limb
+darkening, plus a cool atmospheric rim on cloudier worlds.
+
+```json5
+{ paint: {
+    shape: { kind: "ellipse", rect: [4, 4, 60, 60] },
+    fill: {
+      kind: "planet",
+      colour: [8, 28, 72], colour2: [28, 78, 38],
+      colour3: [176, 168, 128], accent: [230, 238, 246],
+      cells: 9, scale: 1, split: 0.55, contrast: 1.7,
+      cloud: 0.55, ice: true,
+    },
+  } }
 ```
 
 `masonry` lays out rectangular blocks in courses: at low `roughness` it is a

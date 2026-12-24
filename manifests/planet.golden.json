@@ -1,0 +1,48 @@
+{
+ "format": "texgen-golden",
+ "version": 1,
+ "manifest": "manifests/planet.json5",
+ "engine": "python",
+ "counts": {
+  "textures": 4,
+  "frames": 4
+ },
+ "textures": {
+  "planet_alpine": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "aeb86b55cd6d6414fabdbfb4145d4cdb87591ed9316c5ee3f2cc1fceca18ff57"
+   ],
+   "sha256": "aeb86b55cd6d6414fabdbfb4145d4cdb87591ed9316c5ee3f2cc1fceca18ff57"
+  },
+  "planet_desert": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "02fc9516a4533a7e9ae19dca896263144a4a9be8daec86146403c1938c4abce6"
+   ],
+   "sha256": "02fc9516a4533a7e9ae19dca896263144a4a9be8daec86146403c1938c4abce6"
+  },
+  "planet_ice": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "8f4d710bd351a9ed8e859417dc37156544419ea03e437f84e95bf57e562e549b"
+   ],
+   "sha256": "8f4d710bd351a9ed8e859417dc37156544419ea03e437f84e95bf57e562e549b"
+  },
+  "planet_gas": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "7f6e366642d3dd10fc684c00d82b1fc901d2c2c9f561e6e99016e3f99c4bd054"
+   ],
+   "sha256": "7f6e366642d3dd10fc684c00d82b1fc901d2c2c9f561e6e99016e3f99c4bd054"
+  }
+ }
+}

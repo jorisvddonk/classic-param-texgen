@@ -174,6 +174,8 @@
     power: [0.1, 8, 0.05, false],
     cells: [2, 64, 1, true],
     contrast: [0, 8, 0.1, false],
+    cloud: [0, 1, 0.05, false],
+    split: [0, 1, 0.01, false],
     seed: [0, 99999, 1, true],
   };
 

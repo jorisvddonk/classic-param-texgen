@@ -68,6 +68,7 @@ npm run validate:rockjungle     # ten classic metal rock ideas on the generated 
 npm run validate:metalpanels      # ten classic metal bright-panel ideas
 npm run validate:metalbulkheads   # ten classic metal tech-bulkhead ideas
 npm run validate:metalconcrete   # ten classic metal concrete-slab ideas
+npm run validate:planet       # planet worlds: ocean/land/cloud/ice + no-ice/cloud variants
 ```
 
 A pass prints:
@@ -119,7 +120,7 @@ PASS — 228 frames, 64 textures, 155 ms
 ```sh
 uv run pytest -q
 (cd web && npm ci && node tools/validate.mjs)
-(cd web && npm run validate:shapes && npm run validate:fills && npm run validate:content)
+(cd web && npm run validate:shapes && npm run validate:fills && npm run validate:content && npm run validate:planet)
 (cd web && npm run docs:playground && npm run docs:check)
 mdbook build docs
 ```

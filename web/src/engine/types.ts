@@ -29,7 +29,7 @@ export type FillKind =
   | "paletteBands" | "colorPulse" | "mosaicShift" | "hatchFlow" | "dotWave"
   | "paletteNoise" | "panels" | "vent" | "pipes" | "grate" | "hexPlate"
   | "concrete" | "steel" | "brushedMetal" | "pulseWave" | "cobbles"
-  | "masonry" | "rockFace";
+  | "masonry" | "rockFace" | "planet";
 export type BorderStyle =
   | "raised" | "inset" | "none" | "bevel" | "groove" | "ridge" | "outline"
   | "double" | "dashed" | "dotted" | "glow" | "gradient" | "notch";
@@ -179,6 +179,10 @@ export interface Fill {
   patch_merge?: number;
   /** blobs: leave non-disc pixels unpainted (sentinel keyed by transparent) */
   coverage?: boolean;
+  /** planet: cloud coverage (0..1) */
+  cloud?: number;
+  /** planet: polar ice caps */
+  ice?: boolean;
   /** Animate this fill's bright areas toward colour2 without moving the
    *  dark/crust detail. 0 = static, 1 = full pulse. */
   pulse?: number;

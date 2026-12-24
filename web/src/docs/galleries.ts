@@ -146,6 +146,13 @@ const FILL_GALLERY = [
       colours: [[102, 102, 104], [138, 138, 140], [78, 78, 82]],
       colour3: [22, 24, 28],
     })]) },
+  { label: "planet", note: "sphere-mapped ocean/land/cloud/ice world · cloud: 0.55",
+    manifest: one([bg, plate({ kind: "ellipse", rect: [4, 4, 60, 60] }, {
+      kind: "planet", colour: [8, 28, 72], colour2: [28, 78, 38],
+      colour3: [176, 168, 128], accent: [230, 238, 246],
+      cells: 9, scale: 1, split: 0.55, contrast: 1.7,
+      cloud: 0.55, ice: true,
+    })]) },
   { label: "masonry", note: "brick courses · cells: 16, joint: 1",
     manifest: one([bg, plate(chamfer(), {
       kind: "masonry", cells: 16, roughness: 0.08, joint: 1,

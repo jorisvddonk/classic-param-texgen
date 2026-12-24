@@ -620,6 +620,53 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                 elif pits > 0.55:
                     damaged = mix(damaged, colour2, 0.55)
                 colour = damaged
+            elif fill.kind == "planet":
+                cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+                rx, ry = max(1.0, w / 2.0), max(1.0, h / 2.0)
+                nx = (x + 0.5 - cx) / rx
+                ny = (y + 0.5 - cy) / ry
+                rr = nx * nx + ny * ny
+                if rr >= 1.0:
+                    continue
+                nz = math.sqrt(max(0.0, 1.0 - rr))
+                lon = math.atan2(nx, nz)
+                lat = math.asin(max(-1.0, min(1.0, ny)))
+                sx = (lon / math.pi + 0.5) * 64.0
+                sy = (lat / (math.pi / 2.0) + 1.0) * 32.0
+                cells = max(2.0, float(fill.cells) * max(0.1, fill.scale) * 4.0)
+                sea = max(0.0, min(1.0, fill.split))
+                accent = fill.accent if max(fill.accent) > 0 else (220, 232, 238)
+                land_field = _fbm(seed + 101, sx, sy, cells, fill.octaves,
+                                  fill.roughness)
+                detail = _fbm(seed + 103, sx + 11.0, sy - 7.0,
+                              max(2.0, cells * 0.5), fill.octaves,
+                              fill.roughness)
+                coast = (land_field - sea) * max(0.5, fill.contrast) + detail * 0.08
+                if fill.ice and abs(ny) > 0.72 + 0.08 * detail:
+                    surface = accent
+                elif coast > 0.0:
+                    land_t = max(0.0, min(1.0, 0.5 + detail * 1.4 + coast * 0.8))
+                    surface = mix(fill.colour2, fill.colour3, land_t)
+                else:
+                    sea_t = max(0.0, min(1.0, 0.35 - coast * 1.7))
+                    surface = mix(fill.colour, mix(fill.colour, fill.colour3, 0.18),
+                               sea_t)
+                cloud = max(0.0, min(1.0, fill.cloud))
+                if cloud > 0.0:
+                    cw = _fbm(seed + 107, sx * 1.25 + 19.0, sy * 1.25 - 13.0,
+                              max(2.0, cells * 0.7), 3, 0.55)
+                    cover = max(0.0, min(1.0, (cw - (0.62 - 0.36 * cloud))
+                                         * (2.0 + 1.5 * cloud)))
+                    surface = mix(surface, accent, cover * cloud)
+                lx, ly, lz = -0.46, -0.50, 0.73
+                length = math.sqrt(lx * lx + ly * ly + lz * lz)
+                diff = max(0.0, (nx * lx + ny * ly + nz * lz) / length)
+                shade = 0.13 + 0.87 * (diff ** 0.78) + 0.10 * (1.0 - nz)
+                surface = (surface[0] * shade, surface[1] * shade,
+                           surface[2] * shade)
+                edge = max(0.0, 1.0 - nz) ** 2
+                limb = (70, 140, 210) if cloud > 0.2 else fill.colour
+                colour = mix(surface, limb, edge * 0.45)
             elif fill.kind == "rock":
                 n = _fbm(seed, x, y, max(1.0, fill.cells), fill.octaves,
                          fill.roughness)

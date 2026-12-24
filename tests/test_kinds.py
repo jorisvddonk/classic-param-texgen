@@ -24,6 +24,7 @@ def load(name: str, path) -> Manifest:
     ("ops.json5", 10),
     ("animations2.json5", 21),
     ("naturalfills.json5", 10),
+    ("planet.json5", 4),
     ("naturalops.json5", 8),
     ("damageops.json5", 4),
     ("impact.json5", 6),
