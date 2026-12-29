@@ -4242,6 +4242,89 @@ export function gridTilesEffect(field: Field, periodX = 64, periodY = 32,
   }
 }
 
+export function hexTilesEffect(field: Field, periodX = 24, periodY = 16,
+                                offsetX = 0, offsetY = 0, groove = 0.6,
+                                inner = 1.8, outer = 2.9,
+                                strength = 1, highlight = 1,
+                                shadow = 1): void {
+  const px = Math.max(1, Math.trunc(periodX));
+  const py = Math.max(1, Math.trunc(periodY));
+  const ox = offsetX;
+  const oy = offsetY;
+  const grooveR = Math.max(0, groove);
+  const innerR = Math.max(grooveR, inner);
+  const outerR = Math.max(innerR, outer);
+  const scale = Math.max(0, Math.min(1, strength));
+  const lightFactor = Math.max(0, highlight);
+  const shadowFactor = Math.max(0, shadow);
+  const points: [number, number, number, number][] = [
+    [8, 0, 16, 8], [16, 8, 8, 16], [8, 16, 0, 8],
+    [0, 8, 8, 0], [16, 8, 24, 8],
+  ];
+  const base = points.map(([ax, ay, bx, by]) => {
+    const abx = bx - ax, aby = by - ay;
+    return [ax, ay, abx, aby,
+            1.0 / Math.max(1e-12, abx * abx + aby * aby)] as const;
+  });
+  const w = field.width, h = field.height;
+  for (let y = 0; y < h; y++) {
+    const cj = Math.floor((y - oy) / py);
+    for (let x = 0; x < w; x++) {
+      const ci = Math.floor((x - ox) / px);
+      let best = 1e30;
+      let vx = 0, vy = 0;
+      for (const di of [-1, 0, 1]) {
+        const cellX = ox + (ci + di) * px + 0.5;
+        for (const dj of [-1, 0, 1]) {
+          const cellY = oy + (cj + dj) * py;
+          for (const [ax, ay, abx, aby, inv] of base) {
+            const sx = cellX + ax;
+            const sy = cellY + ay;
+            let t = ((x - sx) * abx + (y - sy) * aby) * inv;
+            if (t < 0) t = 0;
+            else if (t > 1) t = 1;
+            const ex = sx + t * abx - x;
+            const ey = sy + t * aby - y;
+            const d2 = ex * ex + ey * ey;
+            if (d2 < best) {
+              best = d2;
+              vx = ex;
+              vy = ey;
+            }
+          }
+        }
+      }
+      const d = Math.sqrt(best);
+      const lit = -(0.5 * vx + vy) > 0;
+      let white = false;
+      let alpha = 0;
+      if (d < grooveR) {
+        alpha = 0.82;
+      } else if (lit) {
+        white = true;
+        if (d < innerR) alpha = 0.27 * lightFactor;
+        else if (d < outerR) alpha = 0.13 * lightFactor;
+      } else {
+        if (d < innerR) alpha = 0.40 * shadowFactor;
+        else if (d < outerR) alpha = 0.18 * shadowFactor;
+      }
+      if (alpha <= 0) continue;
+      alpha = Math.max(0, Math.min(1, alpha * scale));
+      const idx = y * w + x;
+      const p = field.get(x, y);
+      if (white) {
+        field.set(x, y, [p[0] + (255 - p[0]) * alpha,
+                         p[1] + (255 - p[1]) * alpha,
+                         p[2] + (255 - p[2]) * alpha]);
+      } else {
+        field.set(x, y, [p[0] * (1 - alpha), p[1] * (1 - alpha),
+                         p[2] * (1 - alpha)]);
+      }
+      void idx;
+    }
+  }
+}
+
 export function bevel(field: Field, strength = 0.06, limit = 10, gap = 110): void {
   const source = field.rgb.slice();
   const w = field.width;

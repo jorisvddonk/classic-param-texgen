@@ -332,6 +332,10 @@ export type Op = (
   | { gridTiles: { period_x?: number; period_y?: number; offset_x?: number;
                    offset_y?: number; groove_x?: number; groove_y?: number;
                    strength?: number } }
+  | { hexTiles: { period_x?: number; period_y?: number; offset_x?: number;
+                  offset_y?: number; groove?: number; inner?: number;
+                  outer?: number; strength?: number; highlight?: number;
+                  shadow?: number } }
   | { lines: { width?: number; shade?: number; shade_dark?: number } }
   | { grain: { amount?: number; clean_above?: number } }
   | { alpha: { index?: number; rects?: Rect[]; mask?: string | null;

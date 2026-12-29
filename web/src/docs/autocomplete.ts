@@ -10,7 +10,7 @@ const AUTO_KEYS = [
   "inset", "sides", "teeth", "depth", "thickness", "spacing", "waves",
   "amplitude", "angle", "power", "direction", "colour", "colour2",
   "colour3", "stops",
-  "brushed", "scale", "speed", "cells", "contrast", "duty", "period", "colours", "style", "highlight",
+  "brushed", "scale", "speed", "cells", "contrast", "duty", "period", "period_x", "period_y", "groove", "inner", "outer", "colours", "style", "highlight",
   "shadow", "ink", "ink2", "lines", "rows", "decay", "darken", "amount",
   "clean_above", "shade", "shade_dark", "index", "strength", "clamp", "gap",
   "bevel", "grain", "alpha", "blur", "soften", "sharpen", "tint", "duotone",
@@ -65,7 +65,7 @@ const AUTO_CONTENT = [
 ];
 
 const AUTO_OPS = [
-  "paint", "bevel", "lines", "grain", "alpha", "blur", "soften", "sharpen", "tint",
+  "paint", "bevel", "bevelTiles", "gridTiles", "hexTiles", "lines", "grain", "alpha", "blur", "soften", "sharpen", "tint",
   "duotone", "contrast", "emboss", "edges", "dither", "vignette", "glow",
   "warp", "relief", "striate", "source", "reference", "cracks", "veins", "erode", "oxide", "speckle", "facet",
   "shots", "impact", "scratches", "stains", "tile", "paletteShift", "rivets",

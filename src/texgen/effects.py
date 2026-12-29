@@ -7,7 +7,7 @@ import math
 
 from .field import Field, clamp, luma, mix, rnd
 from .model import (
-    Alpha, Bevel, BevelTiles, GridTiles, Blur, Contrast,
+    Alpha, Bevel, BevelTiles, GridTiles, HexTiles, Blur, Contrast,
                     Dither, Duotone, Edges, Emboss, Glow, Grain, Lines,
                     Sharpen, Tint, Vignette, Shots, Scratches, Stains, Blood,
                     Tile, PaletteShift, Rivets, Greeble, Shade, Rays, Scanlines,
@@ -116,6 +116,97 @@ def grid_tiles(field: Field, spec: GridTiles) -> None:
                                  for c in range(3)])
             else:
                 field.set(x, y, [px[c] * (1.0 - alpha) for c in range(3)])
+
+
+def hex_tiles(field: Field, spec: HexTiles) -> None:
+    """Beveled hexagon/diamond tile overlay lit from the top left.
+
+    Repeats a small flat-topped hexagon lattice (a diamond plus the short flat
+    edge next to it) on a period_x x period_y lattice. Pixels near the lattice
+    lines are darkened on the bottom-right side (shadows), lightened on the
+    top-left side (highlights), and made nearly black along the grooves; tile
+    centres stay untouched.
+    """
+    px = max(1, int(spec.period_x))
+    py = max(1, int(spec.period_y))
+    ox = float(spec.offset_x)
+    oy = float(spec.offset_y)
+    groove = max(0.0, float(spec.groove))
+    inner = max(groove, float(spec.inner))
+    outer = max(inner, float(spec.outer))
+    strength = max(0.0, min(1.0, float(spec.strength)))
+    highlight = max(0.0, float(spec.highlight))
+    shadow = max(0.0, float(spec.shadow))
+    points = (
+        ((8.0, 0.0), (16.0, 8.0)),
+        ((16.0, 8.0), (8.0, 16.0)),
+        ((8.0, 16.0), (0.0, 8.0)),
+        ((0.0, 8.0), (8.0, 0.0)),
+        ((16.0, 8.0), (24.0, 8.0)),
+    )
+    base = []
+    for (ax, ay), (bx, by) in points:
+        abx, aby = bx - ax, by - ay
+        base.append((ax, ay, abx, aby,
+                     1.0 / max(1e-12, abx * abx + aby * aby)))
+
+    for y in range(field.height):
+        cj = math.floor((y - oy) / py)
+        for x in range(field.width):
+            ci = math.floor((x - ox) / px)
+            best = 1e30
+            vx = vy = 0.0
+            for di in (-1, 0, 1):
+                cell_x = ox + (ci + di) * px + 0.5
+                for dj in (-1, 0, 1):
+                    cell_y = oy + (cj + dj) * py
+                    for ax, ay, abx, aby, inv in base:
+                        sx = cell_x + ax
+                        sy = cell_y + ay
+                        t = ((x - sx) * abx + (y - sy) * aby) * inv
+                        if t < 0.0:
+                            t = 0.0
+                        elif t > 1.0:
+                            t = 1.0
+                        ex = sx + t * abx - x
+                        ey = sy + t * aby - y
+                        d2 = ex * ex + ey * ey
+                        if d2 < best:
+                            best = d2
+                            vx, vy = ex, ey
+            d = math.sqrt(best)
+            lit = -(0.5 * vx + vy) > 0.0
+            if d < groove:
+                white = False
+                alpha = 0.82
+            elif lit:
+                white = True
+                if d < inner:
+                    alpha = 0.27 * highlight
+                elif d < outer:
+                    alpha = 0.13 * highlight
+                else:
+                    alpha = 0.0
+            else:
+                white = False
+                if d < inner:
+                    alpha = 0.40 * shadow
+                elif d < outer:
+                    alpha = 0.18 * shadow
+                else:
+                    alpha = 0.0
+            if alpha <= 0.0:
+                continue
+            alpha = max(0.0, min(1.0, alpha * strength))
+            index = y * field.width + x
+            px_rgb = field.rgb[index]
+            if white:
+                field.rgb[index] = [
+                    clamp(px_rgb[c] + (255.0 - px_rgb[c]) * alpha)
+                    for c in range(3)]
+            else:
+                field.rgb[index] = [clamp(px_rgb[c] * (1.0 - alpha))
+                                    for c in range(3)]
 
 
 def lines(field: Field, spec: Lines, segments) -> None:

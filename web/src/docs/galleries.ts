@@ -390,6 +390,11 @@ export const OPS_GALLERY = [
                      { gridTiles: { period_x: 64, period_y: 32,
                                     offset_x: 34, offset_y: 19,
                                     groove_x: 3, groove_y: 4 } }]) },
+  { label: "hexTiles", note: "period_x: 24, period_y: 16 · hex/diamond bevel overlay",
+    manifest: opOne([whole(flat([70, 74, 72])),
+                     { hexTiles: { period_x: 24, period_y: 16,
+                                    offset_x: 0, offset_y: 0,
+                                    groove: 0.6, inner: 1.8, outer: 2.9 } }]) },
   { label: "lines", note: "guides → grooves · shade: -34",
     manifest: opOne([bg, plate(chamfer(), {
       kind: "brushed", colour: [104, 122, 140], brushed: 0.1,

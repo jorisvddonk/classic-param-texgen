@@ -430,6 +430,20 @@ class GridTiles(BaseModel):
     strength: float = 1.0
 
 
+class HexTiles(BaseModel):
+    """Seamless beveled hexagon + diamond lattice overlay."""
+    period_x: int = 24
+    period_y: int = 16
+    offset_x: float = 0.0
+    offset_y: float = 0.0
+    groove: float = 0.6
+    inner: float = 1.8
+    outer: float = 2.9
+    strength: float = 1.0
+    highlight: float = 1.0
+    shadow: float = 1.0
+
+
 class Lines(BaseModel):
     width: int = 1
     shade: float = -22.0
@@ -868,6 +882,10 @@ class GridTilesOp(OpBase):
     gridTiles: GridTiles
 
 
+class HexTilesOp(OpBase):
+    hexTiles: HexTiles
+
+
 class LinesOp(OpBase):
     lines: Lines
 
@@ -1049,7 +1067,7 @@ class SparkOp(OpBase):
 
 
 Op = Annotated[
-    Union[PaintOp, BevelOp, BevelTilesOp, GridTilesOp, LinesOp, GrainOp, AlphaOp, BlurOp, SharpenOp,
+    Union[PaintOp, BevelOp, BevelTilesOp, GridTilesOp, HexTilesOp, LinesOp, GrainOp, AlphaOp, BlurOp, SharpenOp,
           TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp, DitherOp,
           VignetteOp, ShadeOp, GlowOp, WarpOp, ReliefOp, StriateOp, RaysOp,
           ScanlinesOp, SoftenOp, SourceOp, ReferenceOp,
@@ -1062,7 +1080,7 @@ Op = Annotated[
 
 # pydantic needs a discriminator key or a smart union; the keys are unique, so
 # a left-to-right union is fine but we make it explicit for error messages.
-OpUnion = Union[PaintOp, BevelOp, BevelTilesOp, GridTilesOp, LinesOp, GrainOp, AlphaOp, BlurOp,
+OpUnion = Union[PaintOp, BevelOp, BevelTilesOp, GridTilesOp, HexTilesOp, LinesOp, GrainOp, AlphaOp, BlurOp,
                 SharpenOp, TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp,
                 DitherOp, VignetteOp, ShadeOp, GlowOp, WarpOp, ReliefOp, StriateOp,
                 RaysOp, ScanlinesOp, GlitchOp, ShadowOp, FeatherOp,

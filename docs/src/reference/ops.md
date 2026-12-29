@@ -283,6 +283,35 @@ the pattern wraps seamlessly when the periods divide the canvas size.
 | `groove_y` | `4` | bottom groove thickness |
 | `strength` | `1` | overlay alpha scale |
 
+## `hexTiles`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="hexTiles"></div>
+
+```json5
+{ hexTiles: { period_x: 24, period_y: 16, offset_x: 0, offset_y: 0,
+              groove: 0.6, inner: 1.8, outer: 2.9, strength: 1,
+              highlight: 1, shadow: 1 } }
+```
+
+Overlays a seamless lattice of flat-topped stretched hexagons and small
+diamonds on any surface. Thin dark grooves mark the tile edges; the top-left
+side of every groove gets soft white highlights and the bottom-right side gets
+soft black shadows, leaving tile centres untouched. Default periods repeat
+every 24 px across and 16 px down.
+
+| field | default | effect |
+| --- | --- | --- |
+| `period_x` | `24` | horizontal tile repeat in pixels |
+| `period_y` | `16` | vertical tile repeat in pixels |
+| `offset_x` | `0` | horizontal lattice origin |
+| `offset_y` | `0` | vertical lattice origin |
+| `groove` | `0.6` | groove half-width in pixels |
+| `inner` | `1.8` | stronger highlight/shadow band half-width |
+| `outer` | `2.9` | soft highlight/shadow falloff half-width |
+| `strength` | `1` | overall overlay alpha scale |
+| `highlight` | `1` | scale for the top-left white highlight bands |
+| `shadow` | `1` | scale for the bottom-right black shadow bands |
+
 ## `lines`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="lines"></div>

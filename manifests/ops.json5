@@ -480,6 +480,40 @@
         }
       ]
     },
+    "op_hex_tiles": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                70,
+                74,
+                72
+              ]
+            }
+          }
+        },
+        {
+          "hexTiles": {
+            "period_x": 24,
+            "period_y": 16,
+            "offset_x": 0,
+            "offset_y": 0,
+            "groove": 0.6,
+            "inner": 1.8,
+            "outer": 2.9,
+            "strength": 1,
+            "highlight": 0.6,
+            "shadow": 0.8
+          }
+        }
+      ]
+    },
     "op_bevel_tiles_mask": {
       "frames": 1,
       "ops": [

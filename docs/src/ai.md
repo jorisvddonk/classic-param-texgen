@@ -90,6 +90,7 @@ Every op is a single-key object. Common keys:
 | `bevel` | raised/inset edge from luminance differences |
 | `bevelTiles` | seamless diamond-tile bevel overlay (two groove profiles) |
 | `gridTiles` | crisp rectangular slab overlay with mitred highlights and grooves |
+| `hexTiles` | seamless beveled hexagon/diamond lattice overlay (top-left light, bottom-right shadow) |
 | `lines` | one-pixel guides, using `texture.guides` |
 | `grain` | deterministic per-pixel noise |
 | `alpha` | force a palette index transparent in rectangles |
