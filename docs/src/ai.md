@@ -95,6 +95,7 @@ Every op is a single-key object. Common keys:
 | `alpha` | force a palette index transparent in rectangles |
 | `blur`, `sharpen`, `tint`, `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `shade`, `glow` | whole-canvas filters |
 | `rays`, `scanlines` | radial glowing veins and CRT scanline darkening |
+| `glitch`, `shadow` | CRT tear bands and ambient shadow cast outside a shape |
 | `source` | palette-indexed `.idx` image layer; `blend: "screen"` overlays light art (e.g. wordmarks) |
 | `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, `shots`, `impact`, `scratches`, `stains`, `blood`, `rivets`, `greeble`, `tile` | material/relief effects |
 | `paletteRamp`, `paletteShift` | quantise luminance onto palette ranges / animate indices |
@@ -148,7 +149,8 @@ A paint op can key out colours while compositing:
 - `sample: "first"` freezes the mask from its first rendered frame;
   `sample: "live"` recomputes each frame.
 - `content.kind: "text"` supports manifest `fonts` (inline 1bpp bitmap font sheets) with `plate: false`, `valign`, `text_scale`, `text_gap` and `shadow` for screen captions.
-- `fill.kind: "lens"` renders an optic lens (hot core, ring grooves, iris ticks and specular highlight) inside an ellipse shape; `rays` supplies radial veins and `scanlines` finishes a CRT display.
+- `fill.kind: "lens"` renders an optic lens (hot core, ring grooves, iris ticks and specular highlight) inside an ellipse shape; `rays` supplies radial veins, `glitch` tears bands, `scanlines` finishes a CRT display.
+- any fill accepts `light_angle` / `light_ambient` / `light_strength` directional lighting; `rock` adds `rock_relief`, `rock_crack` and `rock_crack_amount`; `shadow` casts ambient shade outside a shape.
 - Masks must be produced **before** the ops that consume them.
 - `paint.mask: "holes"` clips a later paint op to the mask.
 - `glow.mask: "holes"` focuses a glow. `infill` / `outfill` are weights for

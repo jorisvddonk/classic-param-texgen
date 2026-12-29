@@ -815,6 +815,71 @@
           }
         }
       ]
+    },
+    "op_glitch": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": { "kind": "whole" },
+            "fill": {
+              "kind": "gradient",
+              "colour": [22, 26, 34],
+              "colour2": [112, 62, 48],
+              "angle": 90
+            }
+          }
+        },
+        {
+          "glitch": {
+            "bands": [
+              { "y": 16, "height": 3, "shift": 5 },
+              { "y": 38, "height": 2, "shift": -4 }
+            ],
+            "highlight": [100, 20, 14],
+            "highlight_amount": 0.35
+          }
+        }
+      ]
+    },
+    "op_shadow": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": { "kind": "whole" },
+            "fill": {
+              "kind": "rock",
+              "colour": [30, 27, 25],
+              "colour2": [82, 70, 58],
+              "colour3": [10, 8, 8],
+              "cells": 34,
+              "contrast": 1.45,
+              "rock_relief": 1.0
+            }
+          }
+        },
+        {
+          "shadow": {
+            "shape": { "kind": "round", "rect": [14, 14, 50, 50], "radius": 10 },
+            "distance": 8,
+            "amount": 0.6,
+            "colour": [0, 0, 0]
+          }
+        },
+        {
+          "paint": {
+            "shape": { "kind": "round", "rect": [14, 14, 50, 50], "radius": 10 },
+            "fill": {
+              "kind": "brushedMetal",
+              "colour": [84, 90, 100],
+              "cells": 12,
+              "contrast": 1.4,
+              "light_angle": -124
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -269,6 +269,18 @@ class Fill(BaseModel):
     patch_merge: int = 0
     # blobs: leave non-disc pixels unpainted (sentinel keyed by transparent)
     coverage: bool = False
+    # directional light: multiply the filled colour by
+    # ambient + strength * max(0, n . (cos(angle), sin(angle))), n normalized
+    # over the shape's bounding box. None disables lighting.
+    light_angle: float | None = None
+    light_ambient: float = 0.34
+    light_strength: float = 0.74
+    # rock: directional relief shading from the height gradient (0 = flat),
+    # hairline crack threshold and how dark those cracks get
+    rock_relief: float = 0.0
+    rock_crack: float = 0.035
+    rock_crack_amount: float = 0.85
+    rock_crack_scale: float = 2.2
 
 
 class Border(BaseModel):
@@ -539,6 +551,30 @@ class Scanlines(BaseModel):
     period: int = 2
     offset: int = 0
     amount: float = 0.14
+    colour: RGB = (0, 0, 0)
+
+
+class GlitchBand(BaseModel):
+    """One horizontal tear band: rows y..y+height shifted by `shift` pixels."""
+    y: int = 0
+    height: int = 2
+    shift: int = 3
+
+
+class Glitch(BaseModel):
+    """CRT/tape glitch: shift horizontal bands and tint their top edges."""
+    bands: list[GlitchBand] = Field(default_factory=list)
+    origin: tuple[float, float] | None = None
+    radius: float = 0.0
+    highlight: RGB = (100, 20, 14)
+    highlight_amount: float = 0.35
+
+
+class Shadow(BaseModel):
+    """Ambient shadow cast outside a shape, fading over `distance` pixels."""
+    shape: Shape = Field(default_factory=Shape)
+    distance: int = 7
+    amount: float = 0.42
     colour: RGB = (0, 0, 0)
 
 
@@ -872,6 +908,14 @@ class RaysOp(OpBase):
 class ScanlinesOp(OpBase):
     scanlines: Scanlines
 
+
+class GlitchOp(OpBase):
+    glitch: Glitch
+
+
+class ShadowOp(OpBase):
+    shadow: Shadow
+
 class SoftenOp(OpBase):
     soften: Soften
 
@@ -975,7 +1019,7 @@ Op = Annotated[
 OpUnion = Union[PaintOp, BevelOp, BevelTilesOp, GridTilesOp, LinesOp, GrainOp, AlphaOp, BlurOp,
                 SharpenOp, TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp,
                 DitherOp, VignetteOp, ShadeOp, GlowOp, WarpOp, ReliefOp, StriateOp,
-                RaysOp, ScanlinesOp, SoftenOp,
+                RaysOp, ScanlinesOp, GlitchOp, ShadowOp, SoftenOp,
                 SourceOp, ReferenceOp, CracksOp,
                 VeinsOp, ErodeOp, OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp,
                 ScratchesOp, StainsOp, BloodOp, TileOp, PaletteShiftOp, PaletteRampOp,

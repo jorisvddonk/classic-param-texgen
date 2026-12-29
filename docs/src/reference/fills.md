@@ -162,6 +162,20 @@ highlight (default warm white) and `angle` to rotate the highlight.
                    contrast: 1.0, angle: -39 } } }
 ```
 
+### Directional lighting (`light_angle`)
+
+Any fill can be lit after it is computed: set `light_angle` (degrees in screen
+space, `0` = right, `90` = down, `-124` = upper-left) and the final colour is
+multiplied by `light_ambient + light_strength * max(0, n·L)` where `n` is the
+pixel position normalised over the shape's bounding box. This gives brushed
+metal and other fills a bright lit side and a dark far side.
+
+### `rock` relief and cracks
+
+`rock` takes `rock_relief` (0 = flat, 1 = directional height-gradient shading),
+`rock_crack` (hairline threshold), `rock_crack_amount` (how dark the cracks
+get) and `rock_crack_scale` (pattern scale relative to `cells`) for mined slate / stone walls.
+
 ### `plasma`
 
 Classic demoscene plasma: four summed sines, normalised to 0..1 and mixed

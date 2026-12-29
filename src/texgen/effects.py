@@ -10,7 +10,8 @@ from .model import (
     Alpha, Bevel, BevelTiles, GridTiles, Blur, Contrast,
                     Dither, Duotone, Edges, Emboss, Glow, Grain, Lines,
                     Sharpen, Tint, Vignette, Shots, Scratches, Stains, Blood,
-                    Tile, PaletteShift, Rivets, Greeble, Shade, Rays, Scanlines)
+                    Tile, PaletteShift, Rivets, Greeble, Shade, Rays, Scanlines,
+                    Glitch, Shadow)
 
 # Brightness multipliers by distance from the diagonal groove, from the
 # bevel_tiles recipe. Values below 1 darken, above 1 lighten.
@@ -526,6 +527,92 @@ def scanlines(field: Field, spec: Scanlines) -> None:
             field.rgb[base + x] = [
                 clamp(px[c] + (spec.colour[c] - px[c]) * amount)
                 for c in range(3)]
+
+
+def glitch(field: Field, spec: Glitch) -> None:
+    """Shift horizontal tear bands, optionally only inside a circular lens."""
+    w, h = field.width, field.height
+    if spec.origin is not None:
+        ox, oy = spec.origin
+    else:
+        ox, oy = w / 2.0, h / 2.0
+    radius = max(0.0, spec.radius)
+    source = [list(px) for px in field.rgb]
+    for band in spec.bands:
+        y0 = max(0, min(h - 1, band.y))
+        y1 = max(y0 + 1, min(h, band.y + max(1, band.height)))
+        shift = int(band.shift)
+        for y in range(y0, y1):
+            base = y * w
+            for x in range(w):
+                if radius > 0.0:
+                    if math.hypot(x + 0.5 - ox, y + 0.5 - oy) > radius:
+                        continue
+                    sx = x + shift
+                    if math.hypot(sx + 0.5 - ox, y + 0.5 - oy) > radius:
+                        continue
+                else:
+                    sx = (x + shift) % w
+                if 0 <= sx < w:
+                    field.rgb[base + x] = list(source[base + sx])
+        # tint the top edge of the tear across the full row
+        top = y0 * w
+        amount = max(0.0, min(1.0, spec.highlight_amount))
+        for x in range(w):
+            px = field.rgb[top + x]
+            field.rgb[top + x] = [
+                clamp(px[c] + spec.highlight[c] * amount) for c in range(3)]
+
+
+def shadow(field: Field, spec: Shadow, mask: bytearray) -> None:
+    """Darken pixels outside a shape, fading linearly over `distance`."""
+    w, h = field.width, field.height
+    distance = max(1, int(spec.distance))
+    amount = max(0.0, min(1.0, spec.amount))
+    if amount <= 0.0:
+        return
+    inf = float(distance + 1)
+    dist = [0.0 if mask[i] else inf for i in range(w * h)]
+    root2 = 1.4142135623730951
+    # two-pass chamfer distance transform outside the shape
+    for y in range(h):
+        for x in range(w):
+            i = y * w + x
+            if dist[i] == 0.0:
+                continue
+            d = dist[i]
+            if x > 0:
+                d = min(d, dist[i - 1] + 1.0)
+            if y > 0:
+                d = min(d, dist[i - w] + 1.0)
+                if x > 0:
+                    d = min(d, dist[i - w - 1] + root2)
+                if x < w - 1:
+                    d = min(d, dist[i - w + 1] + root2)
+            dist[i] = d
+    for y in range(h - 1, -1, -1):
+        for x in range(w - 1, -1, -1):
+            i = y * w + x
+            if dist[i] == 0.0:
+                continue
+            d = dist[i]
+            if x < w - 1:
+                d = min(d, dist[i + 1] + 1.0)
+            if y < h - 1:
+                d = min(d, dist[i + w] + 1.0)
+                if x < w - 1:
+                    d = min(d, dist[i + w + 1] + root2)
+                if x > 0:
+                    d = min(d, dist[i + w - 1] + root2)
+            dist[i] = d
+    for i in range(w * h):
+        d = dist[i]
+        if d <= 0.0 or d >= distance:
+            continue
+        f = amount * (1.0 - d / distance)
+        px = field.rgb[i]
+        field.rgb[i] = [clamp(px[c] + (spec.colour[c] - px[c]) * f)
+                        for c in range(3)]
 
 
 def relief(field: Field, spec: Relief) -> None:

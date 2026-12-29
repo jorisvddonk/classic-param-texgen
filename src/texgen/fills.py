@@ -704,16 +704,34 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                 limb = (70, 140, 210) if cloud > 0.2 else fill.colour
                 colour = mix(surface, limb, edge * 0.45)
             elif fill.kind == "rock":
-                n = _fbm(seed, x, y, max(1.0, fill.cells), fill.octaves,
-                         fill.roughness)
+                scale = max(1.0, fill.cells)
+                n = _fbm(seed, x, y, scale, fill.octaves, fill.roughness)
                 n = max(0.0, min(1.0, (n - 0.5) * fill.contrast + 0.5))
                 colour = mix(fill.colour, colour2, n)
-                crack = abs(_fbm(seed + 31, x, y, max(1.0, fill.cells) * 2.2,
+                crack = abs(_fbm(seed + 31, x, y,
+                                 scale * fill.rock_crack_scale,
                                  fill.octaves, fill.roughness) - 0.5)
-                if crack < 0.035:
-                    colour = mix(colour, fill.colour3, 0.85)
+                if crack < fill.rock_crack * 0.52:
+                    colour = mix(colour, fill.colour3, fill.rock_crack_amount)
+                elif crack < fill.rock_crack:
+                    colour = mix(colour, fill.colour3,
+                                 fill.rock_crack_amount * 0.45)
                 if n > 0.82:
                     colour = mix(colour, fill.colour3, 0.35)
+                if fill.rock_relief:
+                    hx = (_fbm(seed, x + 1, y, scale, fill.octaves,
+                               fill.roughness)
+                          - _fbm(seed, x - 1, y, scale, fill.octaves,
+                                 fill.roughness))
+                    hy = (_fbm(seed, x, y + 1, scale, fill.octaves,
+                               fill.roughness)
+                          - _fbm(seed, x, y - 1, scale, fill.octaves,
+                                 fill.roughness))
+                    shade = max(0.35, min(1.35,
+                                          0.86 - (hx * 6.5 + hy * 5.2)
+                                          * fill.rock_relief))
+                    colour = (colour[0] * shade, colour[1] * shade,
+                              colour[2] * shade)
             elif fill.kind == "cobbles":
                 cell = max(3.0, max(2, fill.cells) * max(0.25, fill.scale))
                 entries = expand_colours(fill.colours)
@@ -1560,6 +1578,13 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
             if fill.brushed and fill.kind != "brushed":
                 jitter = (rnd(seed + x * 7, y * 131) - 0.5) * fill.brushed * 255
                 colour = (colour[0] + jitter, colour[1] + jitter, colour[2] + jitter)
+            if fill.light_angle is not None:
+                nx = (x + 0.5 - (x0 + x1) / 2.0) / max(1.0, w / 2.0)
+                ny = (y + 0.5 - (y0 + y1) / 2.0) / max(1.0, h / 2.0)
+                la = math.radians(fill.light_angle)
+                lit = fill.light_ambient + fill.light_strength * max(
+                    0.0, nx * math.cos(la) + ny * math.sin(la))
+                colour = (colour[0] * lit, colour[1] * lit, colour[2] * lit)
             field.rgb[base + x] = [clamp(c) for c in colour]
 
 

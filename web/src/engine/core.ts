@@ -1459,15 +1459,36 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         const limb = cloud > 0.2 ? [70, 140, 210] : colour;
         rgb = mix(surface, limb, edge * 0.45);
       } else if (kind === "rock") {
-        let n = fbm(seed, x, y, Math.max(1, fill.cells ?? 8),
-                    fill.octaves ?? 3, fill.roughness ?? 0.5);
+        const scale = Math.max(1, fill.cells ?? 8);
+        let n = fbm(seed, x, y, scale, fill.octaves ?? 3,
+                    fill.roughness ?? 0.5);
         n = Math.max(0, Math.min(1, (n - 0.5) * (fill.contrast ?? 1.6) + 0.5));
         rgb = mix(colour, colour2, n);
         const crack = Math.abs(fbm(seed + 31, x, y,
-          Math.max(1, fill.cells ?? 8) * 2.2, fill.octaves ?? 3,
-          fill.roughness ?? 0.5) - 0.5);
-        if (crack < 0.035) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], 0.85);
+          scale * (fill.rock_crack_scale ?? 2.2),
+          fill.octaves ?? 3, fill.roughness ?? 0.5) - 0.5);
+        const crackAmount = fill.rock_crack_amount ?? 0.85;
+        const crackLimit = fill.rock_crack ?? 0.035;
+        if (crack < crackLimit * 0.52) {
+          rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], crackAmount);
+        } else if (crack < crackLimit) {
+          rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], crackAmount * 0.45);
+        }
         if (n > 0.82) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], 0.35);
+        const relief = fill.rock_relief ?? 0;
+        if (relief) {
+          const hx = fbm(seed, x + 1, y, scale, fill.octaves ?? 3,
+                         fill.roughness ?? 0.5)
+            - fbm(seed, x - 1, y, scale, fill.octaves ?? 3,
+                  fill.roughness ?? 0.5);
+          const hy = fbm(seed, x, y + 1, scale, fill.octaves ?? 3,
+                         fill.roughness ?? 0.5)
+            - fbm(seed, x, y - 1, scale, fill.octaves ?? 3,
+                  fill.roughness ?? 0.5);
+          const shade = Math.max(0.35, Math.min(1.35,
+            0.86 - (hx * 6.5 + hy * 5.2) * relief));
+          rgb = [rgb[0] * shade, rgb[1] * shade, rgb[2] * shade];
+        }
       } else if (kind === "cobbles") {
         const cell = Math.max(3, Math.max(2, fill.cells ?? 8)
           * Math.max(0.25, fill.scale ?? 1));
@@ -2395,6 +2416,15 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         const jitter = (rnd(seed + x * 7, y * 131) - 0.5) * brushed * 255;
         rgb = [rgb[0] + jitter, rgb[1] + jitter, rgb[2] + jitter];
       }
+      if (fill.light_angle !== undefined && fill.light_angle !== null) {
+        const nx = (x + 0.5 - (x0 + x1) / 2) / Math.max(1, w / 2);
+        const ny = (y + 0.5 - (y0 + y1) / 2) / Math.max(1, h / 2);
+        const la = fill.light_angle * Math.PI / 180;
+        const lit = (fill.light_ambient ?? 0.34)
+          + (fill.light_strength ?? 0.74)
+            * Math.max(0, nx * Math.cos(la) + ny * Math.sin(la));
+        rgb = [rgb[0] * lit, rgb[1] * lit, rgb[2] * lit];
+      }
       field.set(x, y, rgb);
     }
   }
@@ -3129,6 +3159,98 @@ export function scanlinesEffect(field: Field, spec: any): void {
         field.rgb[at + c] = clamp(field.rgb[at + c]
           + (colour[c] - field.rgb[at + c]) * amount);
       }
+    }
+  }
+}
+
+export function glitchEffect(field: Field, spec: any): void {
+  const w = field.width, h = field.height;
+  const origin = spec.origin ?? [w / 2, h / 2];
+  const ox = origin[0], oy = origin[1];
+  const radius = Math.max(0, spec.radius ?? 0);
+  const source = new Float32Array(field.rgb);
+  for (const band of spec.bands ?? []) {
+    const y0 = Math.max(0, Math.min(h - 1, Math.trunc(band.y)));
+    const y1 = Math.max(y0 + 1,
+      Math.min(h, Math.trunc(band.y) + Math.max(1, Math.trunc(band.height ?? 2))));
+    const shift = Math.trunc(band.shift ?? 3);
+    for (let y = y0; y < y1; y++) {
+      const base = y * w;
+      for (let x = 0; x < w; x++) {
+        let sx: number;
+        if (radius > 0) {
+          if (Math.hypot(x + 0.5 - ox, y + 0.5 - oy) > radius) continue;
+          sx = x + shift;
+          if (Math.hypot(sx + 0.5 - ox, y + 0.5 - oy) > radius) continue;
+        } else {
+          sx = ((x + shift) % w + w) % w;
+        }
+        if (sx >= 0 && sx < w) {
+          const dst = (base + x) * 3, src = (base + sx) * 3;
+          field.rgb[dst] = source[src];
+          field.rgb[dst + 1] = source[src + 1];
+          field.rgb[dst + 2] = source[src + 2];
+        }
+      }
+    }
+    const top = y0 * w;
+    const amount = Math.max(0, Math.min(1, spec.highlight_amount ?? 0.35));
+    const hi: Tri = spec.highlight ?? [100, 20, 14];
+    for (let x = 0; x < w; x++) {
+      const at = (top + x) * 3;
+      for (let c = 0; c < 3; c++) {
+        field.rgb[at + c] = clamp(field.rgb[at + c] + hi[c] * amount);
+      }
+    }
+  }
+}
+
+export function shadowEffect(field: Field, spec: any, mask: Uint8Array): void {
+  const w = field.width, h = field.height;
+  const distance = Math.max(1, Math.trunc(spec.distance ?? 7));
+  const amount = Math.max(0, Math.min(1, spec.amount ?? 0.42));
+  if (amount <= 0) return;
+  const colour: Tri = spec.colour ?? [0, 0, 0];
+  const inf = distance + 1;
+  const dist = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) dist[i] = mask[i] ? 0 : inf;
+  const root2 = 1.4142135623730951;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if (dist[i] === 0) continue;
+      let d = dist[i];
+      if (x > 0) d = Math.min(d, dist[i - 1] + 1);
+      if (y > 0) {
+        d = Math.min(d, dist[i - w] + 1);
+        if (x > 0) d = Math.min(d, dist[i - w - 1] + root2);
+        if (x < w - 1) d = Math.min(d, dist[i - w + 1] + root2);
+      }
+      dist[i] = d;
+    }
+  }
+  for (let y = h - 1; y >= 0; y--) {
+    for (let x = w - 1; x >= 0; x--) {
+      const i = y * w + x;
+      if (dist[i] === 0) continue;
+      let d = dist[i];
+      if (x < w - 1) d = Math.min(d, dist[i + 1] + 1);
+      if (y < h - 1) {
+        d = Math.min(d, dist[i + w] + 1);
+        if (x < w - 1) d = Math.min(d, dist[i + w + 1] + root2);
+        if (x > 0) d = Math.min(d, dist[i + w - 1] + root2);
+      }
+      dist[i] = d;
+    }
+  }
+  for (let i = 0; i < w * h; i++) {
+    const d = dist[i];
+    if (d <= 0 || d >= distance) continue;
+    const f = amount * (1 - d / distance);
+    const at = i * 3;
+    for (let c = 0; c < 3; c++) {
+      field.rgb[at + c] = clamp(field.rgb[at + c]
+        + (colour[c] - field.rgb[at + c]) * f);
     }
   }
 }

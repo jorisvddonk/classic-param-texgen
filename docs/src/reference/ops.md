@@ -713,6 +713,51 @@ finished screen. It is an effect, not a fill, so it preserves the art beneath.
 | `amount` | 0.14 | darkening strength (0..1) |
 | `colour` | `[0,0,0]` | colour blended toward |
 
+## `glitch`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="glitch"></div>
+
+Shift horizontal tear bands by a few pixels (CRT / tape glitch), optionally
+restricted to a circle around `origin` so an eye or screen tears inside its
+housing while the frame stays put. The top row of each band gets a tinted
+`highlight` edge.
+
+```json5
+{ glitch: { bands: [ { y: 24, height: 3, shift: 4 },
+                     { y: 30, height: 2, shift: -3 } ],
+            origin: [32, 32], radius: 22,
+            highlight: [100, 20, 14], highlight_amount: 0.35 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `bands` | `[]` | list of `{ y, height, shift }` tear bands |
+| `origin` | canvas centre | circle centre for `radius > 0` |
+| `radius` | 0 | restrict shifting to pixels within this circle (0 = whole rows) |
+| `highlight` | `[100,20,14]` | tint added to each band's top row |
+| `highlight_amount` | 0.35 | tint strength (0..1) |
+
+## `shadow`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="shadow"></div>
+
+Ambient shadow cast outside a shape onto whatever is already painted. Pixels
+outside the shape are blended toward `colour` with a linear falloff over
+`distance` pixels; paint the shape itself afterwards so it covers the inner
+edge.
+
+```json5
+{ shadow: { shape: { kind: "round", rect: [12, 12, 52, 52], radius: 12 },
+            distance: 7, amount: 0.42, colour: [0, 0, 0] } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `shape` | `whole` | shape that casts the shadow |
+| `distance` | 7 | falloff distance in pixels outside the shape |
+| `amount` | 0.42 | darkening at the shape edge (0..1) |
+| `colour` | `[0,0,0]` | shadow colour blended toward |
+
 ## `cracks`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="cracks"></div>

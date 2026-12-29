@@ -29,7 +29,7 @@ export type FillKind =
   | "paletteBands" | "colorPulse" | "mosaicShift" | "hatchFlow" | "dotWave"
   | "paletteNoise" | "panels" | "vent" | "pipes" | "grate" | "hexPlate"
   | "concrete" | "steel" | "brushedMetal" | "pulseWave" | "cobbles"
-  | "masonry" | "rockFace" | "planet";
+  | "masonry" | "rockFace" | "planet" | "lens";
 export type BorderStyle =
   | "raised" | "inset" | "none" | "bevel" | "groove" | "ridge" | "outline"
   | "double" | "dashed" | "dotted" | "glow" | "gradient" | "notch";
@@ -131,6 +131,20 @@ export interface Fill {
   accent?: RGB;
   /** rockFace: per-chunk planar facet shading strength (0..1) */
   facet?: number;
+  /** directional light angle in screen degrees (0 = right, -124 = upper-left) */
+  light_angle?: number | null;
+  /** directional light floor brightness */
+  light_ambient?: number;
+  /** directional light strength toward the lit side */
+  light_strength?: number;
+  /** rock: directional relief shading from the height gradient */
+  rock_relief?: number;
+  /** rock: hairline crack threshold */
+  rock_crack?: number;
+  /** rock: how dark the hairline cracks get */
+  rock_crack_amount?: number;
+  /** rock: crack pattern scale relative to cells */
+  rock_crack_scale?: number;
   colours?: (RGB | WeightedColour)[];
   /** confetti: second weighted palette for the region selected by split */
   colours2?: (RGB | WeightedColour)[];
@@ -343,6 +357,11 @@ export type Op = (
               falloff?: number; origin?: [number, number] | null; seed?: number } }
   | { scanlines: { period?: number; offset?: number; amount?: number;
                    colour?: RGB } }
+  | { glitch: { bands?: { y: number; height?: number; shift?: number }[];
+                origin?: [number, number] | null; radius?: number;
+                highlight?: RGB; highlight_amount?: number } }
+  | { shadow: { shape: Shape; distance?: number; amount?: number;
+                colour?: RGB } }
   | { source: { file: string; width: number; height: number;
                offset_x?: number; offset_y?: number; wrap?: boolean;
                blend?: "replace" | "screen" } }

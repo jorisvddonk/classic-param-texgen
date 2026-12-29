@@ -12,7 +12,7 @@ from .model import (AlphaOp, BevelOp, BevelTilesOp, GridTilesOp, BlurOp, Contras
                     DuotoneOp, EdgesOp, EmbossOp, GlowOp, GrainOp, LinesOp,
                     Manifest, PaintOp, SharpenOp, Shape, Texture, TintOp,
                     VignetteOp, ShadeOp, WarpOp, ReliefOp, StriateOp,
-                    RaysOp, ScanlinesOp, SoftenOp,
+                    RaysOp, ScanlinesOp, GlitchOp, ShadowOp, SoftenOp,
                     SourceOp, ReferenceOp, CracksOp, VeinsOp, ErodeOp,
                     OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp, ScratchesOp,
                     StainsOp, BloodOp, TileOp, PaletteShiftOp, PaletteRampOp,
@@ -321,6 +321,12 @@ def render_texture(texture: Texture, table: ColourTable,
                 effects.rays(field, op.rays)
             elif isinstance(op, ScanlinesOp):
                 effects.scanlines(field, op.scanlines)
+            elif isinstance(op, GlitchOp):
+                effects.glitch(field, op.glitch)
+            elif isinstance(op, ShadowOp):
+                shadow_mask = shapes.mask_of(width, height, op.shadow.shape,
+                                             manifest)
+                effects.shadow(field, op.shadow, shadow_mask)
             elif isinstance(op, SoftenOp):
                 effects.soften(field, op.soften)
             elif isinstance(op, SourceOp):

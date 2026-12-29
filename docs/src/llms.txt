@@ -77,6 +77,7 @@ Validation: `tools/render_hashes.py manifest.json5 manifest.golden.json`, then
 - bevel, bevelTiles, gridTiles, lines, grain, alpha
 - blur, sharpen, tint, duotone, contrast, emboss, edges, dither, vignette, shade, glow
 - rays: radial glowing veins from an origin; scanlines: periodic CRT row darkening
+- glitch: horizontal tear bands (optional circular radius); shadow: ambient shadow outside a shape
 - fill lens: native optic lens (colours, rings, accent highlight, angle)
 - source: exact palette .idx image; blend: "screen" for light overlays
 - content text: manifest fonts (1bpp bitmap sheets), plate/valign/scale

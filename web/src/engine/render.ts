@@ -4,6 +4,7 @@ import { ColourTable, Field, bevel, bevelTilesEffect, gridTilesEffect, bbox, blu
          dilate, duotone, edges, emboss, glow, grain, guideLines, paintBorder,
          paintFill, paintTrim, seedOf, sharpen, shapeMask, tint,
          vignette, shade, warpEffect, reliefEffect, striateEffect, raysEffect, scanlinesEffect,
+         glitchEffect, shadowEffect,
          softenEffect, sourceEffect, cracksEffect, veinsEffect,
          erodeEffect, oxideEffect, speckleEffect, facetEffect, shotsEffect, impactEffect,
          scratchesEffect, stainsEffect, bloodEffect, tileEffect, isTransparent,
@@ -331,6 +332,11 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       raysEffect(field, op.rays);
     } else if ("scanlines" in op) {
       scanlinesEffect(field, op.scanlines);
+    } else if ("glitch" in op) {
+      glitchEffect(field, op.glitch);
+    } else if ("shadow" in op) {
+      const mask = shapeMask(width, height, op.shadow.shape, manifest);
+      shadowEffect(field, op.shadow, mask);
     } else if ("soften" in op) {
       softenEffect(field, op.soften.amount ?? 0.5, op.soften.passes ?? 1);
     } else if ("source" in op) {
