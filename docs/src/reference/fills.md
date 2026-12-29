@@ -13,7 +13,7 @@ produces the same pixels on both engines.
 
 | field | type | default | notes |
 | --- | --- | --- | --- |
-| `kind` | 65 kinds, see below | `flat` | `none` paints nothing |
+| `kind` | 66 kinds, see below | `flat` | `none` paints nothing |
 | `colour` | `[r,g,b]` | `[0,0,0]` | 0..255 RGB; the base / first colour (`planet`: ocean) |
 | `colour2` | `[r,g,b]` | `[0,0,0]` | second colour of the mix or pattern (`planet`: low land) |
 | `colour3` | `[r,g,b]` | `[0,0,0]` | third colour: veins, hot spots, mortar, voids (`planet`: high land and shallow-sea tint) |
@@ -27,7 +27,10 @@ produces the same pixels on both engines.
 | `waves` | float | `1.0` | `pulseWave` wave cycles across the canvas span |
 | `peak` | float | `0.85` | `pulseWave` hot crest strength |
 | `scan` | `linear` \| `quadrant` | `linear` | `pulseWave` directional scan or quadrant strobe |
-| `levels` | float[] | `[]` | `pulseWave` per-frame brightness multipliers (empty = 1.0) |
+| `levels` | float[] | `[]` | `pulseWave` per-frame brightness multipliers (empty = 1.0); `scanner` per-frame normalised horizontal positions (empty = speed) |
+| `motion` | `wrap` \| `bounce` \| `mirror` | `wrap` | `scanner` travel mode |
+| `trail` | float | `0.0` | `scanner` trailing echo length behind the orb in pixels |
+| `tile` | int | `0` | `scanner` repeat period in `mirror` mode (`0` = box width) |
 | `jitter` | float 0..1 | `0.9` | `cobbles` / `rockFace` site-position jitter across the grid |
 | `seam` | float | `0.18` | `cobbles` seam width fraction; `rockFace` fracture width seed factor |
 | `joint` | int | `1` | `masonry` mortar joint thickness in pixels |
@@ -371,6 +374,7 @@ the [palette shift op](ops.md#palette-shift) and look best with several frames.
 | `paletteBands` | diagonal three-colour bands that scroll | `cells`, `speed` |
 | `colorPulse` | whole surface pulses `colour` ↔ `colour2` | `speed`, `phase` |
 | `pulseWave` | travelling directional reactor-indicator crest: dark `colour` trace with a moving `colour2` hot pulse; `scan: "quadrant"` does the 4-way pulse03 strobe | `angle`, `waves`, `speed`, `peak`, `scan`, `levels`, `phase` |
+| `scanner` | animated glowing orb with a blocky trailing echo on `colour3`; `wrap` travels right and wraps, `bounce` reflects back and forth with the tail flipping behind it, `mirror` repeats a periodic sprite mirrored inward from both box edges | `motion`, `cells`, `aspect`, `trail`, `tile`, `levels`, `speed`, offsets |
 | `mosaicShift` | three-colour mosaic of noise-chosen cells, scrolling diagonally | `cells`, `speed` |
 | `hatchFlow` | diagonal three-colour hatch that flows | `cells`, `speed` |
 | `dotWave` | dot grid whose radius waves with position and time | `cells`, `speed` |
@@ -379,6 +383,25 @@ the [palette shift op](ops.md#palette-shift) and look best with several frames.
 ```json5
 { kind: "paletteBands", colour: [18, 10, 30], colour2: [90, 40, 140],
   colour3: [200, 120, 255], cells: 5, speed: 0.6 }
+```
+
+`scanner` paints a glowing scanner/orb display: `colour2` is the bright core,
+`colour` the trail/edge colour and `colour3` the off background. `cells` is the
+orb diameter in pixels and `aspect` stretches it horizontally. The trailing
+echo uses deterministic 2px blocks and fades toward its rounded far end; in
+`wrap` mode it wraps around the box with the orb, while `bounce` flips the tail
+behind the current travel direction. `levels` optionally lists one normalised
+horizontal position per frame (`0` = left edge, `1` = right edge; in `mirror`
+mode it is the inward scroll phase as a fraction of `tile`). Without `levels`
+the orb advances with `offset_x` and `speed` pixels per frame.
+
+```json5
+{ paint: {
+    shape: { kind: "rect", rect: [4, 22, 60, 46] },
+    fill: { kind: "scanner", colour: [0, 150, 0], colour2: [0, 255, 0],
+            colour3: [0, 0, 0], motion: "bounce", cells: 12, trail: 18,
+            levels: [0.62, 0.36, 0.1, 0.33, 0.61, 0.87] },
+  } }
 ```
 
 `pulseWave` is the animated control-panel trace from the classic reactor

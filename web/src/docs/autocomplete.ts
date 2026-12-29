@@ -18,7 +18,7 @@ const AUTO_KEYS = [
   "levels", "threshold", "octaves", "roughness", "warp", "terms", "freq_x",
   "freq_y", "phase", "offset_x", "offset_y", "seed", "cells", "start",
   "jitter", "seam", "joint", "crack", "accent", "facet", "cloud", "ice",
-  "split",
+  "split", "trail", "tile", "motion",
   "dirt", "scorch", "core", "splat", "pits", "cracks", "chipped", "spread", "wrap",
   "length", "step", "mode", "transparent", "ranges", "luma", "tolerance",
   "as", "sample", "mask", "mask_invert", "grow", "feather",
@@ -46,7 +46,7 @@ const AUTO_FILLS = [
   "metal", "rust", "sand", "marble", "water", "damage", "paletteBands",
   "colorPulse", "mosaicShift", "hatchFlow", "dotWave", "paletteNoise",
   "panels", "vent", "pipes", "grate", "hexPlate", "concrete", "steel",
-  "brushedMetal", "pulseWave", "cobbles", "masonry", "rockFace", "planet",
+  "brushedMetal", "pulseWave", "scanner", "cobbles", "masonry", "rockFace", "planet",
 ];
 
 const AUTO_CONTENT = [

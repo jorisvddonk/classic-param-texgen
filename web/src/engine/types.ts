@@ -28,7 +28,7 @@ export type FillKind =
   | "rust" | "sand" | "marble" | "water" | "damage"
   | "paletteBands" | "colorPulse" | "mosaicShift" | "hatchFlow" | "dotWave"
   | "paletteNoise" | "panels" | "vent" | "pipes" | "grate" | "hexPlate"
-  | "concrete" | "steel" | "brushedMetal" | "pulseWave" | "cobbles"
+  | "concrete" | "steel" | "brushedMetal" | "pulseWave" | "scanner" | "cobbles"
   | "masonry" | "rockFace" | "planet" | "lens" | "nebula";
 export type BorderStyle =
   | "raised" | "inset" | "none" | "bevel" | "groove" | "ridge" | "outline"
@@ -113,8 +113,15 @@ export interface Fill {
   peak?: number;
   /** pulseWave: linear angle wave or quadrant strobe */
   scan?: "linear" | "quadrant";
-  /** pulseWave: per-frame brightness multipliers (empty = 1) */
+  /** pulseWave: per-frame brightness multipliers (empty = 1);
+   *  scanner: per-frame normalised horizontal positions (empty = speed) */
   levels?: number[];
+  /** scanner: wrap, bounce, or mirrored inward-scrolling repeats */
+  motion?: "wrap" | "bounce" | "mirror";
+  /** scanner: trailing echo length in pixels */
+  trail?: number;
+  /** scanner: repeat period for mirror mode (0 = box width) */
+  tile?: number;
   /** cobbles: site jitter as a fraction of the stone grid */
   jitter?: number;
   /** cobbles: repeat the stone grid seamlessly across the fill box */

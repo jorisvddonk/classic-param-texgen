@@ -177,10 +177,10 @@ GET /api/render/{name}/{frame}.json    both, base64, with metadata
   pentagon, hexagon, heptagon, octagon, nonagon, decagon, frame, grid,
   stripes, checker, waveplate, arrow, blob, chevron, tshape, lshape, ushape,
   hshape, semicircle, quarter — with insets.
-- Fills: 65 kinds — flat, sampled profile, brushed, plasma, natural material fills (rock, cobbles, rockFace, planet, masonry, lava, magma, ice, crystal, metal, rust, sand, marble, water, lens, nebula), plus checker,
+- Fills: 66 kinds — flat, sampled profile, brushed, plasma, natural material fills (rock, cobbles, rockFace, planet, masonry, lava, magma, ice, crystal, metal, rust, sand, marble, water, lens, nebula), plus checker,
   stripes, dots, grid, rings, radial, swirl, noise, scanlines, carbon, hex,
   bricks, gradient, diamonds, waves, voronoi, circuit, halftone, camo,
-  hologram, damage, moving reactor-indicator `pulseWave`, plus palette-cycling fills `paletteBands`, `colorPulse`,
+  hologram, damage, moving reactor-indicator `pulseWave`, animated trail-orb `scanner`, plus palette-cycling fills `paletteBands`, `colorPulse`,
   `mosaicShift`, `hatchFlow`, `dotWave`, `paletteNoise`, plus mech fills `panels`, `vent`, `pipes`, `grate`, `hexPlate`, `concrete`, `steel`, `brushedMetal`.
 - Border: drawn by dilating the shape, so it follows any silhouette. Layered
   `trim` bands add multi-colour inner/outer edges.

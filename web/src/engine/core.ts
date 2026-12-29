@@ -1389,6 +1389,91 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         rgb = [shade * colour[0] * pulseLevel + hot * colour2[0],
                shade * colour[1] * pulseLevel + hot * colour2[1],
                shade * colour[2] * pulseLevel + hot * colour2[2]];
+      } else if (kind === "scanner") {
+        const bg = colour3;
+        const dim = colour;
+        const bright = colour2;
+        const orbCells = Math.max(2, fill.cells ?? 8);
+        const ry = orbCells * 0.5;
+        const rx = Math.max(1, ry * Math.max(0.2, fill.aspect ?? 1));
+        const trailLen = Math.max(0, fill.trail ?? 0);
+        const lx = x - x0;
+        const ly = y - y0;
+        const dy = ly - Math.max(0, h - 1) * 0.5;
+        const levels = fill.levels ?? [];
+        const lv = levels.length ? levels[frame % levels.length] : null;
+        const motion = fill.motion ?? "wrap";
+        let dx = 0;
+        let behind = 0;
+        if (motion === "mirror") {
+          const tile = Math.max(2, (fill.tile ?? 0) > 0 ? fill.tile! : w);
+          const shift = lv !== null ? lv * tile
+            : (((fill.offset_x ?? 0) + frame * (fill.speed ?? 1)) % tile
+               + tile) % tile;
+          const rel = Math.min(lx, (w - 1) - lx);
+          const u = ((rel - shift) % tile + tile) % tile;
+          const headU = tile * 2 / 3;
+          dx = u - headU;
+          behind = -dx;
+        } else {
+          let cx: number;
+          let direction: number;
+          if (lv !== null) {
+            cx = lv * w;
+            const prevLv = levels[((frame - 1) % levels.length
+              + levels.length) % levels.length];
+            if (motion === "wrap") {
+              const delta = ((lv - prevLv) % 1 + 1) % 1;
+              direction = delta < 0.5 ? 1 : -1;
+            } else {
+              const diff = lv - prevLv;
+              direction = diff > 0 ? 1 : (diff < 0 ? -1 : 1);
+            }
+          } else if (motion === "bounce") {
+            const span = Math.max(1, w - 1);
+            const period = 2 * span;
+            const bouncePos = (pos: number): number => {
+              const m = ((pos % period) + period) % period;
+              return m <= span ? m : period - m;
+            };
+            cx = bouncePos((fill.offset_x ?? 0)
+              + frame * (fill.speed ?? 1));
+            const prevCx = bouncePos((fill.offset_x ?? 0)
+              + (frame - 1) * (fill.speed ?? 1));
+            direction = cx >= prevCx ? 1 : -1;
+          } else {
+            const spd = fill.speed ?? 1;
+            cx = ((((fill.offset_x ?? 0) + frame * spd) % w) + w) % w;
+            direction = spd >= 0 ? 1 : -1;
+          }
+          dx = lx - cx;
+          behind = (cx - lx) * direction;
+          if (motion === "wrap") behind = ((behind % w) + w) % w;
+        }
+        const rr = Math.sqrt((dx / rx) ** 2 + (dy / ry) ** 2);
+        let v = 0;
+        if (rr < 1) {
+          v = rr <= 0.35 ? 1 : 1 - 0.68 * ((rr - 0.35) / 0.65) ** 1.4;
+        }
+        if (trailLen > 0 && behind >= 0 && behind <= trailLen) {
+          const far = behind - (trailLen - ry);
+          const halfy = far > 0
+            ? Math.sqrt(Math.max(0, ry * ry - far * far)) : ry;
+          if (Math.abs(dy) <= halfy) {
+            const fade = 1 - 0.55 * (behind / Math.max(1e-6, trailLen));
+            const bx = Math.floor(behind / 2);
+            const by = Math.floor((dy + ry) / 2);
+            const jitter = rnd(seed + 211 + bx * 17, by * 23 + 5);
+            const shade = 0.72 + (jitter - 0.5) * 0.28;
+            const edgeFade = halfy <= 0 ? 1
+              : Math.max(0, 1 - 0.35 * (Math.abs(dy) / halfy) ** 2);
+            const vt = 0.50 * fade * shade * edgeFade;
+            if (vt > v) v = vt;
+          }
+        }
+        if (v <= 0) rgb = bg;
+        else if (v <= 0.55) rgb = mix(bg, dim, v / 0.55);
+        else rgb = mix(dim, bright, Math.min(1, (v - 0.55) / 0.45));
       } else if (kind === "mosaicShift") {
         const cell = Math.max(2, fill.cells ?? 8);
         const sx = x + (fill.offset_x ?? 0)

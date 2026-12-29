@@ -130,7 +130,7 @@ Fills: `flat`, `plasma`, `checker`, `stripes`, `streaks`, `confetti`, `hazard`, 
 `gradient`, `diamonds`, `waves`, `voronoi`, `circuit`, `halftone`, `camo`,
 `hologram`, `rock`, `cobbles`, `rockFace`, `planet`, `masonry`, `lava`, `magma`, `ice`,
 `crystal`, `metal`, `rust`, `sand`, `marble`, `water`, `damage`,
-`paletteBands`, `colorPulse`, `pulseWave`,
+`paletteBands`, `colorPulse`, `pulseWave`, `scanner`,
 `mosaicShift`, `hatchFlow`, `dotWave`, `paletteNoise`, `panels`, `vent`,
 `pipes`, `grate`, `hexPlate`, `concrete`, `steel`, `brushed`, `profile`.
 

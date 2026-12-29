@@ -17,7 +17,7 @@ def load(name: str, path) -> Manifest:
 
 @pytest.mark.parametrize("name,count", [
     ("shapes.json5", 30),
-    ("fills.json5", 20),
+    ("fills.json5", 21),
     ("content.json5", 40),
     ("borders.json5", 10),
     ("trims.json5", 10),

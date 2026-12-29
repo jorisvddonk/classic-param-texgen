@@ -159,8 +159,8 @@ class Fill(BaseModel):
         "marble", "water", "damage", "paletteBands", "colorPulse",
         "mosaicShift", "hatchFlow", "dotWave", "paletteNoise",
         "panels", "vent", "pipes", "grate", "hexPlate", "concrete", "steel",
-        "brushedMetal", "pulseWave", "cobbles", "masonry", "rockFace",
-        "planet", "lens", "nebula",
+        "brushedMetal", "pulseWave", "scanner", "cobbles", "masonry",
+        "rockFace", "planet", "lens", "nebula",
     ] = "flat"
     colour: RGB = (0, 0, 0)
     colour2: RGB = (0, 0, 0)
@@ -198,6 +198,10 @@ class Fill(BaseModel):
     peak: float = 0.85
     scan: Literal["linear", "quadrant"] = "linear"
     levels: list[float] = Field(default_factory=list)
+    # scanner: travel mode, trailing echo length in pixels, mirror repeat width
+    motion: Literal["wrap", "bounce", "mirror"] = "wrap"
+    trail: float = 0.0
+    tile: int = 0
     # cobbles: site jitter and seam width as fractions of the stone grid;
     # wrap repeats the stone grid seamlessly across the fill box
     jitter: float = 0.9

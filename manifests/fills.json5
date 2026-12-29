@@ -670,6 +670,54 @@
           }
         }
       ]
+    },
+    "fill_scanner": {
+      "frames": 6,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "rect",
+              "rect": [
+                6,
+                18,
+                58,
+                50
+              ]
+            },
+            "fill": {
+              "kind": "scanner",
+              "colour": [
+                24,
+                140,
+                36
+              ],
+              "colour2": [
+                180,
+                255,
+                190
+              ],
+              "colour3": [
+                0,
+                0,
+                0
+              ],
+              "motion": "wrap",
+              "cells": 12,
+              "aspect": 1.0,
+              "trail": 20,
+              "levels": [
+                0.1,
+                0.3,
+                0.5,
+                0.7,
+                0.9,
+                0.05
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

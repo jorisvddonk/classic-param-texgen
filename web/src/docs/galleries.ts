@@ -168,7 +168,13 @@ const FILL_GALLERY = [
     manifest: one([plate({ kind: "whole" },
       { kind: "nebula", colour: [4, 4, 12], colour2: [42, 20, 68],
         colour3: [128, 64, 148], cells: 4, octaves: 4, roughness: 0.55,
-        contrast: 1.3, warp: 0.55, split: 0.62, seed: 7 })]) }
+        contrast: 1.3, warp: 0.55, split: 0.62, seed: 7 })]) },
+  { label: "scanner", note: "animated orb + trailing echo · motion: wrap", animated: true,
+    manifest: one([plate({ kind: "whole" }, {
+      kind: "scanner", colour: [24, 140, 36], colour2: [180, 255, 190],
+      colour3: [0, 0, 0], motion: "wrap", cells: 14, aspect: 1,
+      trail: 22, levels: [0.1, 0.28, 0.46, 0.64, 0.82, 0.0],
+    })], 6) }
 ];
 
 const EXTRA_FILLS: [string, any][] = [

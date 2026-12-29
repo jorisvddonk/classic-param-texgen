@@ -4,8 +4,8 @@
  "manifest": "manifests/fills.json5",
  "engine": "python",
  "counts": {
-  "textures": 20,
-  "frames": 20
+  "textures": 21,
+  "frames": 26
  },
  "textures": {
   "fill_checker": {
@@ -187,6 +187,20 @@
     "abfe8a40d6d353262636b76b3cfd72c32ac127021e0797f6c8a7f6e09ad57eb6"
    ],
    "sha256": "abfe8a40d6d353262636b76b3cfd72c32ac127021e0797f6c8a7f6e09ad57eb6"
+  },
+  "fill_scanner": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "9815e64244e23e9d671c45820e82f359158ee67bf949ba00ffdd096404b56d7b",
+    "31d730a612bd932f5a6ffc569364d75e996c054a78274d6ec64cc6ff926fe5b0",
+    "df546ee06e5fbe2fba9db4b5f7b8770cbaf9039b3810053be21059be29f5cf61",
+    "2145411b823e3a401a687d9169c848f4464f69d2b0c9969860b89cbdadc844ba",
+    "5221eebcc96edcce8f3f95e4afdd3d185c0310695ad31b549c02c8502008e22d",
+    "d77ace7169cf8968fd7d868f7839bf1c5e566e34db6c143386e792ccec711f33"
+   ],
+   "sha256": "c1607449f85bcbf7d1c35b2af2caeabfc30152fb3fe98ba224e38d618e56f273"
   }
  }
 }

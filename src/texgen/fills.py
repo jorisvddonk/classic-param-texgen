@@ -640,6 +640,92 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                 hot = wave2 * wave2 * fill.peak
                 colour = [shade * fill.colour[c] * pulse_level
                           + hot * colour2[c] for c in range(3)]
+            elif fill.kind == "scanner":
+                bg = fill.colour3
+                dim = fill.colour
+                bright = colour2
+                orb_cells = max(2, fill.cells)
+                ry = orb_cells * 0.5
+                rx = max(1.0, ry * max(0.2, fill.aspect))
+                trail_len = max(0.0, float(fill.trail))
+                lx = float(x - x0)
+                ly = float(y - y0)
+                dy = ly - max(0.0, h - 1.0) * 0.5
+                levels = fill.levels
+                lv = levels[frame % len(levels)] if levels else None
+                if fill.motion == "mirror":
+                    tile = max(2, fill.tile if fill.tile > 0 else w)
+                    if lv is not None:
+                        shift = lv * tile
+                    else:
+                        shift = (fill.offset_x + frame * fill.speed) % tile
+                    rel = min(lx, (w - 1.0) - lx)
+                    u = (rel - shift) % tile
+                    head_u = tile * 2.0 / 3.0
+                    dx = u - head_u
+                    behind = -dx
+                else:
+                    if lv is not None:
+                        cx = lv * w
+                        prev_lv = levels[(frame - 1) % len(levels)]
+                        if fill.motion == "wrap":
+                            delta = (lv - prev_lv) % 1.0
+                            direction = 1.0 if delta < 0.5 else -1.0
+                        else:
+                            diff = lv - prev_lv
+                            direction = 1.0 if diff > 0.0 else (
+                                -1.0 if diff < 0.0 else 1.0)
+                    elif fill.motion == "bounce":
+                        span = max(1.0, w - 1.0)
+                        period = 2.0 * span
+
+                        def bounce_pos(pos):
+                            m = pos % period
+                            return m if m <= span else period - m
+
+                        cx = bounce_pos(fill.offset_x + frame * fill.speed)
+                        prev_cx = bounce_pos(
+                            fill.offset_x + (frame - 1) * fill.speed)
+                        direction = 1.0 if cx >= prev_cx else -1.0
+                    else:
+                        cx = (fill.offset_x + frame * fill.speed) % w
+                        direction = 1.0 if fill.speed >= 0.0 else -1.0
+                    dx = lx - cx
+                    behind = (cx - lx) * direction
+                    if fill.motion == "wrap":
+                        behind = behind % w
+                rr = math.sqrt((dx / rx) ** 2 + (dy / ry) ** 2)
+                v = 0.0
+                if rr < 1.0:
+                    if rr <= 0.35:
+                        v = 1.0
+                    else:
+                        v = 1.0 - 0.68 * ((rr - 0.35) / 0.65) ** 1.4
+                if trail_len > 0.0 and 0.0 <= behind <= trail_len:
+                    far = behind - (trail_len - ry)
+                    if far > 0.0:
+                        halfy = math.sqrt(max(0.0, ry * ry - far * far))
+                    else:
+                        halfy = ry
+                    if abs(dy) <= halfy:
+                        fade = 1.0 - 0.55 * (behind / max(1e-6, trail_len))
+                        bx = int(behind // 2.0)
+                        by = int((dy + ry) // 2.0)
+                        jitter = rnd(seed + 211 + bx * 17, by * 23 + 5)
+                        shade = 0.72 + (jitter - 0.5) * 0.28
+                        edge_fade = (1.0 if halfy <= 0.0 else
+                                     max(0.0, 1.0 - 0.35
+                                         * (abs(dy) / halfy) ** 2))
+                        vt = 0.50 * fade * shade * edge_fade
+                        if vt > v:
+                            v = vt
+                if v <= 0.0:
+                    colour = bg
+                elif v <= 0.55:
+                    colour = mix(bg, dim, v / 0.55)
+                else:
+                    colour = mix(dim, bright,
+                                 min(1.0, (v - 0.55) / 0.45))
             elif fill.kind == "mosaicShift":
                 cell = max(2, fill.cells)
                 sx = x + fill.offset_x + int(t * fill.speed * cell * 2)
