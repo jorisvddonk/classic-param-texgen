@@ -370,6 +370,66 @@
           }
         }
       ]
+    },
+    "op_bevel_tiles": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                96,
+                132,
+                168
+              ]
+            }
+          }
+        },
+        {
+          "bevelTiles": {
+            "period": 32,
+            "offset_a": 16,
+            "offset_b": 15,
+            "base": 54,
+            "strength": 1
+          }
+        }
+      ]
+    },
+    "op_grid_tiles": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                112,
+                112,
+                118
+              ]
+            }
+          }
+        },
+        {
+          "gridTiles": {
+            "period_x": 64,
+            "period_y": 32,
+            "offset_x": 34,
+            "offset_y": 19,
+            "groove_x": 3,
+            "groove_y": 4,
+            "strength": 1
+          }
+        }
+      ]
     }
   }
 }

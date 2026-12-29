@@ -6,10 +6,21 @@ import array
 import math
 
 from .field import Field, clamp, luma, mix, rnd
-from .model import (Alpha, Bevel, Blur, Contrast, Dither, Duotone, Edges,
-                    Emboss, Glow, Grain, Lines, Sharpen, Tint, Vignette,
-                    Shots, Scratches, Stains, Tile, PaletteShift, Rivets,
-                    Greeble)
+from .model import (Alpha, Bevel, BevelTiles, GridTiles, Blur, Contrast,
+                    Dither, Duotone, Edges, Emboss, Glow, Grain, Lines,
+                    Sharpen, Tint, Vignette, Shots, Scratches, Stains, Tile,
+                    PaletteShift, Rivets, Greeble)
+
+# Brightness multipliers by distance from the diagonal groove, from the
+# bevel_tiles recipe. Values below 1 darken, above 1 lighten.
+BEVEL_TILES_PROFILE_A = {
+    -5: 1.19, -4: 1.36, -3: 1.37, -2: 1.29, -1: 0.36,
+    0: 0.19, 1: 0.78, 2: 0.74, 3: 0.81, 4: 0.81, 5: 0.76,
+}
+BEVEL_TILES_PROFILE_B = {
+    -4: 0.82, -3: 0.60, -2: 0.60, -1: 0.60,
+    0: 0.19, 1: 0.22, 2: 1.38, 3: 1.38, 4: 1.38, 5: 1.21,
+}
 
 
 def bevel(field: Field, spec: Bevel) -> None:
@@ -29,6 +40,69 @@ def bevel(field: Field, spec: Bevel) -> None:
                 delta += gap * spec.strength
             if delta:
                 field.add(x, y, max(-spec.clamp, min(spec.clamp, delta)))
+
+
+def bevel_tiles(field: Field, spec: BevelTiles) -> None:
+    """Overlay two periodic diagonal groove profiles as a diamond-tile bevel."""
+    period = max(1, spec.period)
+    lut_a = [1.0] * period
+    lut_b = [1.0] * period
+    for distance, multiplier in BEVEL_TILES_PROFILE_A.items():
+        lut_a[distance % period] = multiplier
+    for distance, multiplier in BEVEL_TILES_PROFILE_B.items():
+        lut_b[distance % period] = multiplier
+    base = max(0.0, min(254.0, spec.base))
+    light_scale = base / (255.0 - base) if base < 255.0 else 0.0
+    for y in range(field.height):
+        for x in range(field.width):
+            f = (lut_a[(x - y - spec.offset_a) % period]
+                 * lut_b[(x + y - spec.offset_b) % period])
+            px = field.rgb[y * field.width + x]
+            if f < 1.0:
+                alpha = max(0.0, min(1.0, (1.0 - f) * spec.strength))
+                field.set(x, y, [px[c] * (1.0 - alpha) for c in range(3)])
+            else:
+                alpha = max(0.0, min(1.0, (f - 1.0) * light_scale * spec.strength))
+                field.set(x, y, [px[c] + (255.0 - px[c]) * alpha
+                                 for c in range(3)])
+
+
+def grid_tiles(field: Field, spec: GridTiles) -> None:
+    """Overlay crisp rectangular slab bevels: mitred highlights, shadows, grooves."""
+    period_x = max(1, spec.period_x)
+    period_y = max(1, spec.period_y)
+    tile_x = max(1, period_x - max(0, min(period_x - 1, spec.groove_x)))
+    tile_y = max(1, period_y - max(0, min(period_y - 1, spec.groove_y)))
+    for y in range(field.height):
+        v = (y - spec.offset_y) % period_y
+        for x in range(field.width):
+            u = (x - spec.offset_x) % period_x
+            white = False
+            alpha = 0.0
+            if u >= tile_x or v >= tile_y:
+                alpha = 0.82
+            else:
+                inner = ((v < 1 and u <= tile_x - 1 - v)
+                         or (u < 1 and v <= tile_y - 1 - u))
+                outer = ((v < 3 and u <= tile_x - 1 - v)
+                         or (u < 3 and v <= tile_y - 1 - u))
+                if inner:
+                    white, alpha = True, 0.27
+                elif outer:
+                    white, alpha = True, 0.13
+                elif u >= tile_x - 3 or v >= tile_y - 3:
+                    alpha = 0.40
+                elif u >= tile_x - 5 or v >= tile_y - 5:
+                    alpha = 0.18
+            if alpha <= 0.0:
+                continue
+            alpha = max(0.0, min(1.0, alpha * spec.strength))
+            px = field.rgb[y * field.width + x]
+            if white:
+                field.set(x, y, [px[c] + (255.0 - px[c]) * alpha
+                                 for c in range(3)])
+            else:
+                field.set(x, y, [px[c] * (1.0 - alpha) for c in range(3)])
 
 
 def lines(field: Field, spec: Lines, segments) -> None:

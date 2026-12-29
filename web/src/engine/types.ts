@@ -291,6 +291,11 @@ export interface Paint {
 export type Op = (
   | { paint: Paint }
   | { bevel: { strength?: number; clamp?: number; gap?: number } }
+  | { bevelTiles: { period?: number; offset_a?: number; offset_b?: number;
+                    base?: number; strength?: number } }
+  | { gridTiles: { period_x?: number; period_y?: number; offset_x?: number;
+                   offset_y?: number; groove_x?: number; groove_y?: number;
+                   strength?: number } }
   | { lines: { width?: number; shade?: number; shade_dark?: number } }
   | { grain: { amount?: number; clean_above?: number } }
   | { alpha: { index?: number; rects?: Rect[]; mask?: string | null;

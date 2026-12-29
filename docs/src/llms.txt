@@ -74,7 +74,7 @@ Validation: `tools/render_hashes.py manifest.json5 manifest.golden.json`, then
 ## Op keys
 
 - paint: shape + fill, optional border, trim, content, clip, transparent, mask
-- bevel, lines, grain, alpha
+- bevel, bevelTiles, gridTiles, lines, grain, alpha
 - blur, sharpen, tint, duotone, contrast, emboss, edges, dither, vignette, glow
 - warp, relief, cracks, veins, erode, oxide, speckle, facet, shots, scratches,
   shots, impact, scratches, stains, rivets, greeble, tile

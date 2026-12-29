@@ -88,6 +88,8 @@ Every op is a single-key object. Common keys:
 | --- | --- |
 | `paint` | shape + fill, optional border/trim/content/clip/transparent/mask |
 | `bevel` | raised/inset edge from luminance differences |
+| `bevelTiles` | seamless diamond-tile bevel overlay (two groove profiles) |
+| `gridTiles` | crisp rectangular slab overlay with mitred highlights and grooves |
 | `lines` | one-pixel guides, using `texture.guides` |
 | `grain` | deterministic per-pixel noise |
 | `alpha` | force a palette index transparent in rectangles |

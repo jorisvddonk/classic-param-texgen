@@ -170,7 +170,7 @@ GET /api/render/{name}/{frame}.json    both, base64, with metadata
 
 - Manifest (JSON5) with a pydantic model that also generates the JSON Schema.
 - Ops: `paint` (shape + fill + optional border/trim/content/clip), `bevel`,
-  `lines`, `grain`, `alpha`, plus filters `blur`, `sharpen`, `tint`,
+  `bevelTiles`, `gridTiles`, `lines`, `grain`, `alpha`, plus filters `blur`, `sharpen`, `tint`,
   `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `glow`, plus natural finishing ops `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, damage decals `shots`, `impact`, `scratches`, `stains`, the seamless `tile` op, and palette cycling `paletteShift`, plus mechanical detail ops `rivets` and `greeble`.
 - Shapes: 36 kinds — whole / rect / chamfer / round / polygon / mask plus
   ellipse, ring, regular, star, gear, cross, capsule, arch, diamond, triangle,

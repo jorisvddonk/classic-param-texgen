@@ -4,8 +4,8 @@
  "manifest": "manifests/ops.json5",
  "engine": "python",
  "counts": {
-  "textures": 10,
-  "frames": 10
+  "textures": 12,
+  "frames": 12
  },
  "textures": {
   "op_blur": {
@@ -97,6 +97,24 @@
     "952f7021d01a34447a678f6ed3a8fc581fa57fba9963391da4ae38efce5b34f9"
    ],
    "sha256": "952f7021d01a34447a678f6ed3a8fc581fa57fba9963391da4ae38efce5b34f9"
+  },
+  "op_bevel_tiles": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "70017f952cade68dd951f59e2fdf9cddeec848a8a039e8ff0ffd835574e1b3ca"
+   ],
+   "sha256": "70017f952cade68dd951f59e2fdf9cddeec848a8a039e8ff0ffd835574e1b3ca"
+  },
+  "op_grid_tiles": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "d288bf43ca44a2d6bd9d7f8ee9fdebe8c2c639358a316ef5a4dcdd82f01cc4ba"
+   ],
+   "sha256": "d288bf43ca44a2d6bd9d7f8ee9fdebe8c2c639358a316ef5a4dcdd82f01cc4ba"
   }
  }
 }

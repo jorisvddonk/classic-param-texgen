@@ -1,6 +1,6 @@
 // Manifest -> frames, ported 1:1 from src/texgen/render.py.
 
-import { ColourTable, Field, bevel, bbox, blurEffect, contrast, dither,
+import { ColourTable, Field, bevel, bevelTilesEffect, gridTilesEffect, bbox, blurEffect, contrast, dither,
          dilate, duotone, edges, emboss, glow, grain, guideLines, paintBorder,
          paintFill, paintTrim, seedOf, sharpen, shapeMask, tint,
          vignette, warpEffect, reliefEffect, striateEffect, softenEffect, sourceEffect, cracksEffect, veinsEffect,
@@ -243,6 +243,20 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
     } else if ("bevel" in op) {
       bevel(field, op.bevel.strength ?? 0.06, op.bevel.clamp ?? 10,
             op.bevel.gap ?? 110);
+    } else if ("bevelTiles" in op) {
+      bevelTilesEffect(field, op.bevelTiles.period ?? 32,
+                       op.bevelTiles.offset_a ?? 16,
+                       op.bevelTiles.offset_b ?? 15,
+                       op.bevelTiles.base ?? 54,
+                       op.bevelTiles.strength ?? 1);
+    } else if ("gridTiles" in op) {
+      gridTilesEffect(field, op.gridTiles.period_x ?? 64,
+                      op.gridTiles.period_y ?? 32,
+                      op.gridTiles.offset_x ?? 34,
+                      op.gridTiles.offset_y ?? 19,
+                      op.gridTiles.groove_x ?? 3,
+                      op.gridTiles.groove_y ?? 4,
+                      op.gridTiles.strength ?? 1);
     } else if ("lines" in op) {
       guideLines(field, op.lines.shade ?? -22, op.lines.shade_dark ?? -14,
                  texture.guides ?? []);

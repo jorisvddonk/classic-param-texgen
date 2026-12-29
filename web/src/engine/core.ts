@@ -3461,6 +3461,106 @@ export function blurEffect(field: Field, radius = 1, passes = 1,
   boxBlur(field, radius, passes, mask);
 }
 
+const BEVEL_TILES_PROFILE_A: [number, number][] = [
+  [-5, 1.19], [-4, 1.36], [-3, 1.37], [-2, 1.29], [-1, 0.36],
+  [0, 0.19], [1, 0.78], [2, 0.74], [3, 0.81], [4, 0.81], [5, 0.76],
+];
+const BEVEL_TILES_PROFILE_B: [number, number][] = [
+  [-4, 0.82], [-3, 0.60], [-2, 0.60], [-1, 0.60],
+  [0, 0.19], [1, 0.22], [2, 1.38], [3, 1.38], [4, 1.38], [5, 1.21],
+];
+
+export function bevelTilesEffect(field: Field, period = 32, offsetA = 16,
+                                 offsetB = 15, base = 54,
+                                 strength = 1): void {
+  const p = Math.max(1, Math.trunc(period));
+  const lutA = new Array<number>(p).fill(1);
+  const lutB = new Array<number>(p).fill(1);
+  for (const [distance, multiplier] of BEVEL_TILES_PROFILE_A) {
+    lutA[((distance % p) + p) % p] = multiplier;
+  }
+  for (const [distance, multiplier] of BEVEL_TILES_PROFILE_B) {
+    lutB[((distance % p) + p) % p] = multiplier;
+  }
+  const b = Math.max(0, Math.min(254, base));
+  const lightScale = b < 255 ? b / (255 - b) : 0;
+  const w = field.width, h = field.height;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let ia = (x - y - offsetA) % p;
+      if (ia < 0) ia += p;
+      let ib = (x + y - offsetB) % p;
+      if (ib < 0) ib += p;
+      const f = lutA[ia] * lutB[ib];
+      const px = field.get(x, y);
+      if (f < 1) {
+        const alpha = Math.max(0, Math.min(1, (1 - f) * strength));
+        field.set(x, y, [px[0] * (1 - alpha), px[1] * (1 - alpha),
+                         px[2] * (1 - alpha)]);
+      } else {
+        const alpha = Math.max(0, Math.min(1,
+          (f - 1) * lightScale * strength));
+        field.set(x, y, [px[0] + (255 - px[0]) * alpha,
+                         px[1] + (255 - px[1]) * alpha,
+                         px[2] + (255 - px[2]) * alpha]);
+      }
+    }
+  }
+}
+
+export function gridTilesEffect(field: Field, periodX = 64, periodY = 32,
+                                 offsetX = 34, offsetY = 19,
+                                 grooveX = 3, grooveY = 4,
+                                 strength = 1): void {
+  const px = Math.max(1, Math.trunc(periodX));
+  const py = Math.max(1, Math.trunc(periodY));
+  const tileX = Math.max(1, px - Math.max(0, Math.min(px - 1,
+    Math.trunc(grooveX))));
+  const tileY = Math.max(1, py - Math.max(0, Math.min(py - 1,
+    Math.trunc(grooveY))));
+  const w = field.width, h = field.height;
+  for (let y = 0; y < h; y++) {
+    let v = (y - offsetY) % py;
+    if (v < 0) v += py;
+    for (let x = 0; x < w; x++) {
+      let u = (x - offsetX) % px;
+      if (u < 0) u += px;
+      let white = false;
+      let alpha = 0;
+      if (u >= tileX || v >= tileY) {
+        alpha = 0.82;
+      } else {
+        const inner = (v < 1 && u <= tileX - 1 - v)
+          || (u < 1 && v <= tileY - 1 - u);
+        const outer = (v < 3 && u <= tileX - 1 - v)
+          || (u < 3 && v <= tileY - 1 - u);
+        if (inner) {
+          white = true;
+          alpha = 0.27;
+        } else if (outer) {
+          white = true;
+          alpha = 0.13;
+        } else if (u >= tileX - 3 || v >= tileY - 3) {
+          alpha = 0.40;
+        } else if (u >= tileX - 5 || v >= tileY - 5) {
+          alpha = 0.18;
+        }
+      }
+      if (alpha <= 0) continue;
+      alpha = Math.max(0, Math.min(1, alpha * strength));
+      const p = field.get(x, y);
+      if (white) {
+        field.set(x, y, [p[0] + (255 - p[0]) * alpha,
+                         p[1] + (255 - p[1]) * alpha,
+                         p[2] + (255 - p[2]) * alpha]);
+      } else {
+        field.set(x, y, [p[0] * (1 - alpha), p[1] * (1 - alpha),
+                         p[2] * (1 - alpha)]);
+      }
+    }
+  }
+}
+
 export function bevel(field: Field, strength = 0.06, limit = 10, gap = 110): void {
   const source = field.rgb.slice();
   const w = field.width;

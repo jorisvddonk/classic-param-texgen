@@ -225,6 +225,54 @@ example), and `clamp` limits the adjustment per pixel.
 | `clamp` | `10` |
 | `gap` | `110` |
 
+## `bevelTiles`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="bevelTiles"></div>
+
+```json5
+{ bevelTiles: { period: 32, offset_a: 16, offset_b: 15, base: 54, strength: 1 } }
+```
+
+Overlays a seamless diamond-tile bevel on any surface. Two periodic diagonal
+groove profiles (one keyed by `x - y`, one by `x + y`) are multiplied together;
+distances that darken become a black-alpha shadow and distances that lighten
+become a white-alpha highlight. `base` is the reference flat-face brightness
+used to convert the highlight multiplier into alpha, and `strength` scales the
+overlay (for a stronger 3D effect, `1.3`). Keep `period` set to a divisor of
+the canvas size and the pattern tiles cleanly.
+
+| field | default | effect |
+| --- | --- | --- |
+| `period` | `32` | groove repeat in pixels |
+| `offset_a` | `16` | shift of the `x - y` groove family |
+| `offset_b` | `15` | shift of the `x + y` groove family |
+| `base` | `54` | reference tile-face brightness (0-255) |
+| `strength` | `1` | overlay alpha scale |
+
+## `gridTiles`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="gridTiles"></div>
+
+```json5
+{ gridTiles: { period_x: 64, period_y: 32, offset_x: 34, offset_y: 19,
+               groove_x: 3, groove_y: 4, strength: 1 } }
+```
+
+Overlays crisp rectangular slabs on any surface: dark grooves on the right and
+bottom of each tile, soft stepped shadows just inside them, and mitred white
+highlights on the top and left edges. The tile centres stay transparent, and
+the pattern wraps seamlessly when the periods divide the canvas size.
+
+| field | default | effect |
+| --- | --- | --- |
+| `period_x` | `64` | horizontal tile repeat in pixels |
+| `period_y` | `32` | vertical tile repeat in pixels |
+| `offset_x` | `34` | horizontal origin of the slab layout |
+| `offset_y` | `19` | vertical origin of the slab layout |
+| `groove_x` | `3` | right-side groove thickness |
+| `groove_y` | `4` | bottom groove thickness |
+| `strength` | `1` | overlay alpha scale |
+
 ## `lines`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="lines"></div>

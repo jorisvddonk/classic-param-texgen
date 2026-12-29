@@ -365,6 +365,26 @@ class Bevel(BaseModel):
     gap: float = 110.0
 
 
+class BevelTiles(BaseModel):
+    """Seamless diamond-tile bevel overlay (two diagonal groove profiles)."""
+    period: int = 32
+    offset_a: int = 16
+    offset_b: int = 15
+    base: float = 54.0
+    strength: float = 1.0
+
+
+class GridTiles(BaseModel):
+    """Seamless rectangular slab overlay with mitred highlights and grooves."""
+    period_x: int = 64
+    period_y: int = 32
+    offset_x: int = 34
+    offset_y: int = 19
+    groove_x: int = 3
+    groove_y: int = 4
+    strength: float = 1.0
+
+
 class Lines(BaseModel):
     width: int = 1
     shade: float = -22.0
@@ -687,6 +707,14 @@ class BevelOp(OpBase):
     bevel: Bevel
 
 
+class BevelTilesOp(OpBase):
+    bevelTiles: BevelTiles
+
+
+class GridTilesOp(OpBase):
+    gridTiles: GridTiles
+
+
 class LinesOp(OpBase):
     lines: Lines
 
@@ -832,7 +860,7 @@ class SparkOp(OpBase):
 
 
 Op = Annotated[
-    Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp, SharpenOp,
+    Union[PaintOp, BevelOp, BevelTilesOp, GridTilesOp, LinesOp, GrainOp, AlphaOp, BlurOp, SharpenOp,
           TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp, DitherOp,
           VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp, ReferenceOp,
           CracksOp, VeinsOp, ErodeOp,
@@ -844,7 +872,7 @@ Op = Annotated[
 
 # pydantic needs a discriminator key or a smart union; the keys are unique, so
 # a left-to-right union is fine but we make it explicit for error messages.
-OpUnion = Union[PaintOp, BevelOp, LinesOp, GrainOp, AlphaOp, BlurOp,
+OpUnion = Union[PaintOp, BevelOp, BevelTilesOp, GridTilesOp, LinesOp, GrainOp, AlphaOp, BlurOp,
                 SharpenOp, TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp,
                 DitherOp, VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp,
                 SourceOp, ReferenceOp, CracksOp,

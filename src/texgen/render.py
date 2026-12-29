@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import borders, content, effects, fills, masks as mask_ops, shapes, trims, tweens
 from .field import Field, dilate, seed_of
-from .model import (AlphaOp, BevelOp, BlurOp, ContrastOp, DitherOp,
+from .model import (AlphaOp, BevelOp, BevelTilesOp, GridTilesOp, BlurOp, ContrastOp, DitherOp,
                     DuotoneOp, EdgesOp, EmbossOp, GlowOp, GrainOp, LinesOp,
                     Manifest, PaintOp, SharpenOp, Shape, Texture, TintOp,
                     VignetteOp, WarpOp, ReliefOp, StriateOp, SoftenOp,
@@ -254,6 +254,10 @@ def render_texture(texture: Texture, table: ColourTable,
                         field.rgb[index] = rgb
             elif isinstance(op, BevelOp):
                 effects.bevel(field, op.bevel)
+            elif isinstance(op, BevelTilesOp):
+                effects.bevel_tiles(field, op.bevelTiles)
+            elif isinstance(op, GridTilesOp):
+                effects.grid_tiles(field, op.gridTiles)
             elif isinstance(op, LinesOp):
                 effects.lines(field, op.lines, tex.guides)
             elif isinstance(op, GrainOp):
