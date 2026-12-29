@@ -160,7 +160,7 @@ class Fill(BaseModel):
         "mosaicShift", "hatchFlow", "dotWave", "paletteNoise",
         "panels", "vent", "pipes", "grate", "hexPlate", "concrete", "steel",
         "brushedMetal", "pulseWave", "cobbles", "masonry", "rockFace",
-        "planet", "lens",
+        "planet", "lens", "nebula",
     ] = "flat"
     colour: RGB = (0, 0, 0)
     colour2: RGB = (0, 0, 0)
@@ -554,6 +554,29 @@ class Scanlines(BaseModel):
     colour: RGB = (0, 0, 0)
 
 
+class Starfield(BaseModel):
+    """Scatter deterministic stars over the existing canvas (with flares)."""
+    count: int = 400
+    dim: RGB = (78, 88, 110)
+    mid: RGB = (165, 180, 215)
+    bright: RGB = (255, 255, 255)
+    warm: RGB = (255, 225, 185)
+    dim_share: float = 0.72
+    mid_share: float = 0.25
+    warm_share: float = 0.30
+    flare_share: float = 0.20
+    seed: int = 0
+
+
+class Bezel(BaseModel):
+    """Panel bezel lighting: diagonal falloff plus bright top-left edges."""
+    strength: float = 0.14
+    edge: int = 2
+    highlight: float = 0.16
+    highlight2: float = 0.07
+    shadow: float = 0.08
+
+
 class GlitchBand(BaseModel):
     """One horizontal tear band: rows y..y+height shifted by `shift` pixels."""
     y: int = 0
@@ -921,6 +944,14 @@ class GlitchOp(OpBase):
     glitch: Glitch
 
 
+class StarfieldOp(OpBase):
+    starfield: Starfield
+
+
+class BezelOp(OpBase):
+    bezel: Bezel
+
+
 class ShadowOp(OpBase):
     shadow: Shadow
 
@@ -1031,7 +1062,8 @@ Op = Annotated[
 OpUnion = Union[PaintOp, BevelOp, BevelTilesOp, GridTilesOp, LinesOp, GrainOp, AlphaOp, BlurOp,
                 SharpenOp, TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp,
                 DitherOp, VignetteOp, ShadeOp, GlowOp, WarpOp, ReliefOp, StriateOp,
-                RaysOp, ScanlinesOp, GlitchOp, ShadowOp, FeatherOp, SoftenOp,
+                RaysOp, ScanlinesOp, GlitchOp, ShadowOp, FeatherOp,
+                StarfieldOp, BezelOp, SoftenOp,
                 SourceOp, ReferenceOp, CracksOp,
                 VeinsOp, ErodeOp, OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp,
                 ScratchesOp, StainsOp, BloodOp, TileOp, PaletteShiftOp, PaletteRampOp,

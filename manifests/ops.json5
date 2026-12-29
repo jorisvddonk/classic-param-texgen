@@ -915,6 +915,62 @@
           }
         }
       ]
+    },
+    "op_starfield": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": { "kind": "whole" },
+            "fill": { "kind": "nebula", "colour": [4, 4, 12],
+                      "colour2": [42, 20, 68], "colour3": [128, 64, 148],
+                      "cells": 4, "contrast": 1.3, "warp": 0.55,
+                      "split": 0.62, "seed": 7 }
+          }
+        },
+        {
+          "starfield": {
+            "count": 120,
+            "dim": [78, 88, 110],
+            "mid": [165, 180, 215],
+            "bright": [255, 255, 255],
+            "warm": [255, 225, 185],
+            "dim_share": 0.72,
+            "mid_share": 0.25,
+            "warm_share": 0.3,
+            "flare_share": 0.2,
+            "seed": 17
+          }
+        }
+      ]
+    },
+    "op_bezel": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": { "kind": "whole" },
+            "fill": {
+              "kind": "rock",
+              "colour": [39, 35, 33],
+              "colour2": [52, 47, 44],
+              "colour3": [20, 18, 17],
+              "cells": 14,
+              "contrast": 1.1,
+              "rock_crack": 0.0
+            }
+          }
+        },
+        {
+          "bezel": {
+            "strength": 0.14,
+            "edge": 2,
+            "highlight": 0.16,
+            "highlight2": 0.07,
+            "shadow": 0.08
+          }
+        }
+      ]
     }
   }
 }

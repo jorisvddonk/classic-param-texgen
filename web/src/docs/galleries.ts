@@ -163,7 +163,12 @@ const FILL_GALLERY = [
       kind: "lens", colour: [255, 244, 214], colour2: [255, 74, 38],
       colour3: [36, 4, 10], accent: [255, 214, 176], cells: 5,
       contrast: 1.0, angle: -39,
-    })]) }
+    })]) },
+  { label: "nebula", note: "fBm space haze · dark → violet → bright core",
+    manifest: one([plate({ kind: "whole" },
+      { kind: "nebula", colour: [4, 4, 12], colour2: [42, 20, 68],
+        colour3: [128, 64, 148], cells: 4, octaves: 4, roughness: 0.55,
+        contrast: 1.3, warp: 0.55, split: 0.62, seed: 7 })]) }
 ];
 
 const EXTRA_FILLS: [string, any][] = [
@@ -498,6 +503,15 @@ export const OPS_GALLERY = [
                      { feather: { shape: { kind: "round", rect: [14, 14, 50, 50],
                                            radius: 10 },
                                   radius: 1, width: 3, amount: 0.65 } }]) },
+  { label: "starfield", note: "count 90 · dim/mid/bright + flares",
+    manifest: opOne([whole(flat([3, 4, 10])),
+                     { starfield: { count: 90, seed: 11 } }]) },
+  { label: "bezel", note: "diagonal light + top/left chamfer + dark opposite",
+    manifest: opOne([whole({ kind: "gradient", colour: [80, 84, 92],
+                             colour2: [44, 46, 52], angle: 90 }),
+                     { bezel: { strength: 0.35, edge: 2,
+                                highlight: 0.35, highlight2: 0.15,
+                                shadow: 0.25 } }]) },
   { label: "reference", note: "splices base ops · base is virtual",
     manifest: { canvas: { width: 64, height: 64 },
       palette: { file: "misc-palette.256", bits: 6 },

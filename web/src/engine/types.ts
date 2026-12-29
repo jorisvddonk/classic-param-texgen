@@ -29,7 +29,7 @@ export type FillKind =
   | "paletteBands" | "colorPulse" | "mosaicShift" | "hatchFlow" | "dotWave"
   | "paletteNoise" | "panels" | "vent" | "pipes" | "grate" | "hexPlate"
   | "concrete" | "steel" | "brushedMetal" | "pulseWave" | "cobbles"
-  | "masonry" | "rockFace" | "planet" | "lens";
+  | "masonry" | "rockFace" | "planet" | "lens" | "nebula";
 export type BorderStyle =
   | "raised" | "inset" | "none" | "bevel" | "groove" | "ridge" | "outline"
   | "double" | "dashed" | "dotted" | "glow" | "gradient" | "notch";
@@ -364,6 +364,11 @@ export type Op = (
                 colour?: RGB } }
   | { feather: { shape: Shape; radius?: number; width?: number;
                  amount?: number } }
+  | { starfield: { count?: number; dim?: RGB; mid?: RGB; bright?: RGB;
+                   warm?: RGB; dim_share?: number; mid_share?: number;
+                   warm_share?: number; flare_share?: number; seed?: number } }
+  | { bezel: { strength?: number; edge?: number; highlight?: number;
+               highlight2?: number; shadow?: number } }
   | { source: { file: string; width: number; height: number;
                offset_x?: number; offset_y?: number; wrap?: boolean;
                blend?: "replace" | "screen" } }

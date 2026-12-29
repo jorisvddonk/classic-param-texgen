@@ -4,7 +4,7 @@ import { ColourTable, Field, bevel, bevelTilesEffect, gridTilesEffect, bbox, blu
          dilate, duotone, edges, emboss, glow, grain, guideLines, paintBorder,
          paintFill, paintTrim, seedOf, sharpen, shapeMask, tint,
          vignette, shade, warpEffect, reliefEffect, striateEffect, raysEffect, scanlinesEffect,
-         glitchEffect, shadowEffect, featherEffect,
+         glitchEffect, shadowEffect, featherEffect, starfieldEffect, bezelEffect,
          softenEffect, sourceEffect, cracksEffect, veinsEffect,
          erodeEffect, oxideEffect, speckleEffect, facetEffect, shotsEffect, impactEffect,
          scratchesEffect, stainsEffect, bloodEffect, tileEffect, isTransparent,
@@ -340,6 +340,10 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
     } else if ("feather" in op) {
       const mask = shapeMask(width, height, op.feather.shape, manifest);
       featherEffect(field, op.feather, mask);
+    } else if ("starfield" in op) {
+      starfieldEffect(field, op.starfield);
+    } else if ("bezel" in op) {
+      bezelEffect(field, op.bezel);
     } else if ("soften" in op) {
       softenEffect(field, op.soften.amount ?? 0.5, op.soften.passes ?? 1);
     } else if ("source" in op) {

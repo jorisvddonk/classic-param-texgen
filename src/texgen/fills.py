@@ -486,7 +486,27 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
         for x in range(max(0, x0), min(field.width, x1)):
             if not mask[base + x]:
                 continue
-            if fill.kind == "plasma":
+            if fill.kind == "nebula":
+                span = max(w, h)
+                base_scale = max(2.0, span / max(1, fill.cells)
+                                 * max(0.1, fill.scale))
+                px = x + fill.offset_x - x0
+                py = y + fill.offset_y - y0
+                warp_scale = base_scale * 1.7
+                wx = (_fbm(seed + 71, px, py, warp_scale, 3, 0.55) - 0.5) \
+                    * fill.warp * base_scale
+                wy = (_fbm(seed + 73, px, py, warp_scale, 3, 0.55) - 0.5) \
+                    * fill.warp * base_scale
+                n = _fbm(seed + 77, px + wx, py + wy, base_scale,
+                         fill.octaves, fill.roughness)
+                n = max(0.0, min(1.0, (n - 0.5) * fill.contrast + 0.5))
+                haze = n * n * (3.0 - 2.0 * n)
+                colour = mix(fill.colour, colour2, haze)
+                if n > fill.split:
+                    core = (n - fill.split) / max(1e-6, 1.0 - fill.split)
+                    colour = mix(colour, fill.colour3,
+                                 min(1.0, core * core * 1.4))
+            elif fill.kind == "plasma":
                 t = frame / (frames - 1) if frames > 1 else 0.5
                 u = (x - x0) / w * 6.283185307179586 * max(0.01, fill.scale)
                 v = (y - y0) / h * 6.283185307179586 * max(0.01, fill.scale)

@@ -12,7 +12,8 @@ from .model import (AlphaOp, BevelOp, BevelTilesOp, GridTilesOp, BlurOp, Contras
                     DuotoneOp, EdgesOp, EmbossOp, GlowOp, GrainOp, LinesOp,
                     Manifest, PaintOp, SharpenOp, Shape, Texture, TintOp,
                     VignetteOp, ShadeOp, WarpOp, ReliefOp, StriateOp,
-                    RaysOp, ScanlinesOp, GlitchOp, ShadowOp, FeatherOp, SoftenOp,
+                    RaysOp, ScanlinesOp, GlitchOp, ShadowOp, FeatherOp,
+                    StarfieldOp, BezelOp, SoftenOp,
                     SourceOp, ReferenceOp, CracksOp, VeinsOp, ErodeOp,
                     OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp, ScratchesOp,
                     StainsOp, BloodOp, TileOp, PaletteShiftOp, PaletteRampOp,
@@ -331,6 +332,10 @@ def render_texture(texture: Texture, table: ColourTable,
                 feather_mask = shapes.mask_of(width, height, op.feather.shape,
                                               manifest)
                 effects.feather(field, op.feather, feather_mask)
+            elif isinstance(op, StarfieldOp):
+                effects.starfield(field, op.starfield)
+            elif isinstance(op, BezelOp):
+                effects.bezel(field, op.bezel)
             elif isinstance(op, SoftenOp):
                 effects.soften(field, op.soften)
             elif isinstance(op, SourceOp):

@@ -79,6 +79,8 @@ Validation: `tools/render_hashes.py manifest.json5 manifest.golden.json`, then
 - rays: radial glowing veins from an origin; scanlines: periodic CRT row darkening
 - glitch: horizontal tear bands (optional circular radius); shadow: ambient shadow outside a shape
 - feather: soften a shape boundary band with a box blur
+- starfield: deterministic dim/mid/bright stars with flares; bezel: diagonal panel lighting + edge chamfers
+- fill nebula: domain-warped fBm space haze/dust
 - fill lens: native optic lens (colours, rings, accent highlight, angle)
 - source: exact palette .idx image; blend: "screen" for light overlays
 - content text: manifest fonts (1bpp bitmap sheets), plate/valign/scale

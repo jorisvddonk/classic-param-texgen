@@ -1255,7 +1255,30 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
     for (let x = Math.max(0, x0); x < Math.min(field.width, x1); x++) {
       if (!mask[base + x]) continue;
       let rgb: ArrayLike<number>;
-      if (kind === "plasma") {
+      if (kind === "nebula") {
+        const span = Math.max(w, h);
+        const baseScale = Math.max(2, span / Math.max(1, fill.cells ?? 8)
+          * Math.max(0.1, fill.scale ?? 1));
+        const px = x + (fill.offset_x ?? 0) - x0;
+        const py = y + (fill.offset_y ?? 0) - y0;
+        const warpScale = baseScale * 1.7;
+        const wx = (fbm(seed + 71, px, py, warpScale, 3, 0.55) - 0.5)
+          * (fill.warp ?? 0.35) * baseScale;
+        const wy = (fbm(seed + 73, px, py, warpScale, 3, 0.55) - 0.5)
+          * (fill.warp ?? 0.35) * baseScale;
+        let n = fbm(seed + 77, px + wx, py + wy, baseScale,
+                    fill.octaves ?? 3, fill.roughness ?? 0.5);
+        n = Math.max(0, Math.min(1, (n - 0.5) * (fill.contrast ?? 1.6) + 0.5));
+        const haze = n * n * (3 - 2 * n);
+        const c1 = mix(colour, colour2, haze);
+        const split = fill.split ?? 0.5;
+        if (n > split) {
+          const core = (n - split) / Math.max(1e-6, 1 - split);
+          rgb = mix(c1, colour3, Math.min(1, core * core * 1.4));
+        } else {
+          rgb = c1;
+        }
+      } else if (kind === "plasma") {
         const t = frames > 1 ? frame / (frames - 1) : 0.5;
         const u = ((x - x0) / w) * Math.PI * 2 * Math.max(0.01, fill.scale ?? 1);
         const v = ((y - y0) / h) * Math.PI * 2 * Math.max(0.01, fill.scale ?? 1);
@@ -3330,6 +3353,76 @@ export function featherEffect(field: Field, spec: any, mask: Uint8Array): void {
     for (let c = 0; c < 3; c++) {
       field.rgb[at + c] = clamp(source[at + c]
         + (blurred[at + c] - source[at + c]) * f);
+    }
+  }
+}
+
+export function starfieldEffect(field: Field, spec: any): void {
+  const w = field.width, h = field.height;
+  const count = Math.max(0, Math.trunc(spec.count ?? 400));
+  const dim: Tri = spec.dim ?? [78, 88, 110];
+  const mid: Tri = spec.mid ?? [165, 180, 215];
+  const bright: Tri = spec.bright ?? [255, 255, 255];
+  const warm: Tri = spec.warm ?? [255, 225, 185];
+  const dimShare = Math.max(0, Math.min(1, spec.dim_share ?? 0.72));
+  const midShare = Math.max(0, Math.min(1, spec.mid_share ?? 0.25));
+  const warmShare = Math.max(0, Math.min(1, spec.warm_share ?? 0.30));
+  const flareShare = Math.max(0, Math.min(1, spec.flare_share ?? 0.20));
+  const seed = spec.seed ?? 0;
+  for (let i = 0; i < count; i++) {
+    const x = Math.min(w - 1, Math.max(0,
+      Math.floor(rnd(seed, i * 7 + 1) * w)));
+    const y = Math.min(h - 1, Math.max(0,
+      Math.floor(rnd(seed, i * 7 + 2) * h)));
+    const roll = rnd(seed, i * 7 + 3);
+    const index = y * w + x;
+    if (roll < dimShare) {
+      field.rgb[index * 3] = dim[0];
+      field.rgb[index * 3 + 1] = dim[1];
+      field.rgb[index * 3 + 2] = dim[2];
+    } else if (roll < dimShare + midShare) {
+      field.rgb[index * 3] = mid[0];
+      field.rgb[index * 3 + 1] = mid[1];
+      field.rgb[index * 3 + 2] = mid[2];
+    } else {
+      const colour = rnd(seed, i * 7 + 4) < warmShare ? warm : bright;
+      field.rgb[index * 3] = colour[0];
+      field.rgb[index * 3 + 1] = colour[1];
+      field.rgb[index * 3 + 2] = colour[2];
+      const dirs: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (let d = 0; d < 4; d++) {
+        if (rnd(seed, i * 31 + 11 + d) < flareShare) {
+          const nx = x + dirs[d][0], ny = y + dirs[d][1];
+          if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+            const at = (ny * w + nx) * 3;
+            field.rgb[at] = mid[0];
+            field.rgb[at + 1] = mid[1];
+            field.rgb[at + 2] = mid[2];
+          }
+        }
+      }
+    }
+  }
+}
+
+export function bezelEffect(field: Field, spec: any): void {
+  const w = field.width, h = field.height;
+  const strength = spec.strength ?? 0.14;
+  const edge = Math.max(0, Math.trunc(spec.edge ?? 2));
+  const edge2 = edge * 2;
+  const highlight = spec.highlight ?? 0.16;
+  const highlight2 = spec.highlight2 ?? 0.07;
+  const shadow = spec.shadow ?? 0.08;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let light = 1 + strength * (0.5 - (0.7 * x / w + 0.3 * y / h));
+      if (x < edge || y < edge) light += highlight;
+      else if (x < edge2 || y < edge2) light += highlight2;
+      if (x >= w - edge || y >= h - edge) light -= shadow;
+      const at = (y * w + x) * 3;
+      field.rgb[at] = clamp(field.rgb[at] * light);
+      field.rgb[at + 1] = clamp(field.rgb[at + 1] * light);
+      field.rgb[at + 2] = clamp(field.rgb[at + 2] * light);
     }
   }
 }

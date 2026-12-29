@@ -11,7 +11,7 @@ from .model import (
                     Dither, Duotone, Edges, Emboss, Glow, Grain, Lines,
                     Sharpen, Tint, Vignette, Shots, Scratches, Stains, Blood,
                     Tile, PaletteShift, Rivets, Greeble, Shade, Rays, Scanlines,
-                    Glitch, Shadow, Feather)
+                    Glitch, Shadow, Feather, Starfield, Bezel)
 
 # Brightness multipliers by distance from the diagonal groove, from the
 # bevel_tiles recipe. Values below 1 darken, above 1 lighten.
@@ -687,6 +687,53 @@ def feather(field: Field, spec: Feather, mask: bytearray) -> None:
         blur = blurred[i]
         field.rgb[i] = [clamp(own[c] + (blur[c] - own[c]) * f)
                         for c in range(3)]
+
+
+def starfield(field: Field, spec: Starfield) -> None:
+    """Scatter deterministic point stars with rare cross flares."""
+    w, h = field.width, field.height
+    count = max(0, int(spec.count))
+    dim_share = max(0.0, min(1.0, spec.dim_share))
+    mid_share = max(0.0, min(1.0, spec.mid_share))
+    warm_share = max(0.0, min(1.0, spec.warm_share))
+    flare_share = max(0.0, min(1.0, spec.flare_share))
+    for i in range(count):
+        x = min(w - 1, max(0, int(rnd(spec.seed, i * 7 + 1) * w)))
+        y = min(h - 1, max(0, int(rnd(spec.seed, i * 7 + 2) * h)))
+        roll = rnd(spec.seed, i * 7 + 3)
+        index = y * w + x
+        if roll < dim_share:
+            field.rgb[index] = [float(c) for c in spec.dim]
+        elif roll < dim_share + mid_share:
+            field.rgb[index] = [float(c) for c in spec.mid]
+        else:
+            colour = (spec.warm if rnd(spec.seed, i * 7 + 4) < warm_share
+                      else spec.bright)
+            field.rgb[index] = [float(c) for c in colour]
+            for d, (dx, dy) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1))):
+                if rnd(spec.seed, i * 31 + 11 + d) < flare_share:
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < w and 0 <= ny < h:
+                        field.rgb[ny * w + nx] = [float(c) for c in spec.mid]
+
+
+def bezel(field: Field, spec: Bezel) -> None:
+    """Apply diagonal bezel lighting and bright top-left edge chamfers."""
+    w, h = field.width, field.height
+    edge = max(0, int(spec.edge))
+    edge2 = edge * 2
+    for y in range(h):
+        for x in range(w):
+            light = 1.0 + spec.strength * (
+                0.5 - (0.7 * x / w + 0.3 * y / h))
+            if x < edge or y < edge:
+                light += spec.highlight
+            elif x < edge2 or y < edge2:
+                light += spec.highlight2
+            if x >= w - edge or y >= h - edge:
+                light -= spec.shadow
+            px = field.rgb[y * w + x]
+            field.rgb[y * w + x] = [clamp(px[c] * light) for c in range(3)]
 
 
 def relief(field: Field, spec: Relief) -> None:

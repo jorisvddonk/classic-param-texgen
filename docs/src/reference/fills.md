@@ -13,7 +13,7 @@ produces the same pixels on both engines.
 
 | field | type | default | notes |
 | --- | --- | --- | --- |
-| `kind` | 64 kinds, see below | `flat` | `none` paints nothing |
+| `kind` | 65 kinds, see below | `flat` | `none` paints nothing |
 | `colour` | `[r,g,b]` | `[0,0,0]` | 0..255 RGB; the base / first colour (`planet`: ocean) |
 | `colour2` | `[r,g,b]` | `[0,0,0]` | second colour of the mix or pattern (`planet`: low land) |
 | `colour3` | `[r,g,b]` | `[0,0,0]` | third colour: veins, hot spots, mortar, voids (`planet`: high land and shallow-sea tint) |
@@ -89,7 +89,7 @@ colour is drawn from `colours`.
 natural fills, alternating bands for the pattern fills, and ink/void/edge for
 the mech fills.
 
-## All 63 fills, live
+## All 65 fills, live
 
 <div class="texgen-gallery" data-gallery="fills"></div>
 
@@ -175,6 +175,21 @@ metal and other fills a bright lit side and a dark far side.
 `rock` takes `rock_relief` (0 = flat, 1 = directional height-gradient shading),
 `rock_crack` (hairline threshold), `rock_crack_amount` (how dark the cracks
 get) and `rock_crack_scale` (pattern scale relative to `cells`) for mined slate / stone walls.
+
+### `nebula`
+
+Domain-warped fBm cloud field for space haze and galaxy dust. `cells` sets the
+number of base clouds across the longer canvas edge, `warp` bends their
+contours, `contrast` stretches the field, and `colour` → `colour2` → `colour3`
+moves from empty space through haze to the bright core above `split`:
+
+```json5
+{ paint: { shape: { kind: "whole" },
+           fill: { kind: "nebula", colour: [4, 4, 12],
+                   colour2: [42, 20, 68], colour3: [128, 64, 148],
+                   cells: 4, octaves: 4, roughness: 0.55,
+                   contrast: 1.3, warp: 0.55, split: 0.62, seed: 7 } } }
+```
 
 ### `plasma`
 

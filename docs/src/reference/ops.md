@@ -779,6 +779,52 @@ shape so plate, outline and background mix into a soft edge.
 | `width` | 3 | band thickness each side of the edge |
 | `amount` | 0.65 | blend strength at the edge (0..1) |
 
+## `starfield`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="starfield"></div>
+
+Scatter deterministic point stars over the canvas. Each star is either `dim`,
+`mid` or `bright`/`warm`; bright stars may get a one-pixel cross flare. Combine
+with the `nebula` fill for a space backdrop.
+
+```json5
+{ starfield: { count: 900, dim: [78, 88, 110], mid: [165, 180, 215],
+               bright: [255, 255, 255], warm: [255, 225, 185],
+               dim_share: 0.72, mid_share: 0.25, warm_share: 0.3,
+               flare_share: 0.2, seed: 17 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `count` | 400 | number of stars |
+| `dim`, `mid`, `bright`, `warm` | cool blue / white / warm | star colours |
+| `dim_share` | 0.72 | fraction of stars at `dim` |
+| `mid_share` | 0.25 | next fraction at `mid`; remainder are bright |
+| `warm_share` | 0.30 | fraction of bright stars that use `warm` |
+| `flare_share` | 0.20 | chance of each flare arm around a bright star |
+| `seed` | 0 | layout seed |
+
+## `bezel`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="bezel"></div>
+
+Panel bezel lighting: a diagonal brightness falloff across the canvas plus a
+bright chamfer along the top and left edges and a dark edge along the bottom
+and right. Apply it over a plate or stone screen to give the frame depth.
+
+```json5
+{ bezel: { strength: 0.14, edge: 2, highlight: 0.16,
+           highlight2: 0.07, shadow: 0.08 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `strength` | 0.14 | diagonal lighting multiplier spread |
+| `edge` | 2 | chamfer band thickness in pixels |
+| `highlight` | 0.16 | brightness boost on the outer top/left edge |
+| `highlight2` | 0.07 | boost on the second edge band |
+| `shadow` | 0.08 | darkening on the bottom/right edge |
+
 ## `cracks`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="cracks"></div>
