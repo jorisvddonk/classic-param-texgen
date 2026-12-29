@@ -758,6 +758,27 @@ edge.
 | `amount` | 0.42 | darkening at the shape edge (0..1) |
 | `colour` | `[0,0,0]` | shadow colour blended toward |
 
+## `feather`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="feather"></div>
+
+Soften the hard boundary of a shape instead of blurring the whole canvas: a
+band of `width` pixels on both sides of the silhouette is blended toward a box
+blur of `radius`, fading out away from the edge. Put it after painting the
+shape so plate, outline and background mix into a soft edge.
+
+```json5
+{ feather: { shape: { kind: "round", rect: [12, 12, 52, 52], radius: 12 },
+             radius: 1, width: 3, amount: 0.65 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `shape` | `whole` | shape whose boundary is softened |
+| `radius` | 1 | box blur radius in pixels |
+| `width` | 3 | band thickness each side of the edge |
+| `amount` | 0.65 | blend strength at the edge (0..1) |
+
 ## `cracks`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="cracks"></div>

@@ -578,6 +578,14 @@ class Shadow(BaseModel):
     colour: RGB = (0, 0, 0)
 
 
+class Feather(BaseModel):
+    """Soften a shape's boundary: blend a band around its edge with a box blur."""
+    shape: Shape = Field(default_factory=Shape)
+    radius: int = 1
+    width: int = 3
+    amount: float = 0.65
+
+
 class Soften(BaseModel):
     """Blend each pixel with its 4-neighbours (subtle softness)."""
     amount: float = 0.5
@@ -916,6 +924,10 @@ class GlitchOp(OpBase):
 class ShadowOp(OpBase):
     shadow: Shadow
 
+
+class FeatherOp(OpBase):
+    feather: Feather
+
 class SoftenOp(OpBase):
     soften: Soften
 
@@ -1019,7 +1031,7 @@ Op = Annotated[
 OpUnion = Union[PaintOp, BevelOp, BevelTilesOp, GridTilesOp, LinesOp, GrainOp, AlphaOp, BlurOp,
                 SharpenOp, TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp,
                 DitherOp, VignetteOp, ShadeOp, GlowOp, WarpOp, ReliefOp, StriateOp,
-                RaysOp, ScanlinesOp, GlitchOp, ShadowOp, SoftenOp,
+                RaysOp, ScanlinesOp, GlitchOp, ShadowOp, FeatherOp, SoftenOp,
                 SourceOp, ReferenceOp, CracksOp,
                 VeinsOp, ErodeOp, OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp,
                 ScratchesOp, StainsOp, BloodOp, TileOp, PaletteShiftOp, PaletteRampOp,

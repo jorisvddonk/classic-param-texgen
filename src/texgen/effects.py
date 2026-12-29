@@ -11,7 +11,7 @@ from .model import (
                     Dither, Duotone, Edges, Emboss, Glow, Grain, Lines,
                     Sharpen, Tint, Vignette, Shots, Scratches, Stains, Blood,
                     Tile, PaletteShift, Rivets, Greeble, Shade, Rays, Scanlines,
-                    Glitch, Shadow)
+                    Glitch, Shadow, Feather)
 
 # Brightness multipliers by distance from the diagonal groove, from the
 # bevel_tiles recipe. Values below 1 darken, above 1 lighten.
@@ -612,6 +612,80 @@ def shadow(field: Field, spec: Shadow, mask: bytearray) -> None:
         f = amount * (1.0 - d / distance)
         px = field.rgb[i]
         field.rgb[i] = [clamp(px[c] + (spec.colour[c] - px[c]) * f)
+                        for c in range(3)]
+
+
+def feather(field: Field, spec: Feather, mask: bytearray) -> None:
+    """Soften the edge of a shape by blending its boundary band with blur."""
+    w, h = field.width, field.height
+    radius = max(0, int(spec.radius))
+    band = max(1, int(spec.width))
+    amount = max(0.0, min(1.0, spec.amount))
+    if radius == 0 or amount <= 0.0:
+        return
+    root2 = 1.4142135623730951
+    inf = float(band + 1)
+
+    def chamfer(zeros: list[bool]) -> list[float]:
+        dist = [0.0 if zeros[i] else inf for i in range(w * h)]
+        for y in range(h):
+            for x in range(w):
+                i = y * w + x
+                if dist[i] == 0.0:
+                    continue
+                d = dist[i]
+                if x > 0:
+                    d = min(d, dist[i - 1] + 1.0)
+                if y > 0:
+                    d = min(d, dist[i - w] + 1.0)
+                    if x > 0:
+                        d = min(d, dist[i - w - 1] + root2)
+                    if x < w - 1:
+                        d = min(d, dist[i - w + 1] + root2)
+                dist[i] = d
+        for y in range(h - 1, -1, -1):
+            for x in range(w - 1, -1, -1):
+                i = y * w + x
+                if dist[i] == 0.0:
+                    continue
+                d = dist[i]
+                if x < w - 1:
+                    d = min(d, dist[i + 1] + 1.0)
+                if y < h - 1:
+                    d = min(d, dist[i + w] + 1.0)
+                    if x < w - 1:
+                        d = min(d, dist[i + w + 1] + root2)
+                    if x > 0:
+                        d = min(d, dist[i + w - 1] + root2)
+                dist[i] = d
+        return dist
+
+    inside = [bool(mask[i]) for i in range(w * h)]
+    dist_out = chamfer(inside)
+    dist_in = chamfer([not flag for flag in inside])
+    source = [list(px) for px in field.rgb]
+    blurred = [[0.0, 0.0, 0.0] for _ in range(w * h)]
+    for y in range(h):
+        for x in range(w):
+            sums = [0.0, 0.0, 0.0]
+            count = 0
+            for oy in range(-radius, radius + 1):
+                yy = min(h - 1, max(0, y + oy))
+                for ox in range(-radius, radius + 1):
+                    xx = min(w - 1, max(0, x + ox))
+                    px = source[yy * w + xx]
+                    sums[0] += px[0]; sums[1] += px[1]; sums[2] += px[2]
+                    count += 1
+            blurred[y * w + x] = [sums[0] // count, sums[1] // count,
+                                  sums[2] // count]
+    for i in range(w * h):
+        d = dist_in[i] if inside[i] else dist_out[i]
+        if d <= 0.0 or d > band:
+            continue
+        f = amount * max(0.0, 1.0 - (d - 1.0) / (band + 1))
+        own = source[i]
+        blur = blurred[i]
+        field.rgb[i] = [clamp(own[c] + (blur[c] - own[c]) * f)
                         for c in range(3)]
 
 

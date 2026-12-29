@@ -362,6 +362,8 @@ export type Op = (
                 highlight?: RGB; highlight_amount?: number } }
   | { shadow: { shape: Shape; distance?: number; amount?: number;
                 colour?: RGB } }
+  | { feather: { shape: Shape; radius?: number; width?: number;
+                 amount?: number } }
   | { source: { file: string; width: number; height: number;
                offset_x?: number; offset_y?: number; wrap?: boolean;
                blend?: "replace" | "screen" } }

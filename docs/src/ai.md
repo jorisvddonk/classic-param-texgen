@@ -95,7 +95,7 @@ Every op is a single-key object. Common keys:
 | `alpha` | force a palette index transparent in rectangles |
 | `blur`, `sharpen`, `tint`, `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `shade`, `glow` | whole-canvas filters |
 | `rays`, `scanlines` | radial glowing veins and CRT scanline darkening |
-| `glitch`, `shadow` | CRT tear bands and ambient shadow cast outside a shape |
+| `glitch`, `shadow`, `feather` | CRT tear bands, ambient shadow outside a shape, soft shape edges |
 | `source` | palette-indexed `.idx` image layer; `blend: "screen"` overlays light art (e.g. wordmarks) |
 | `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, `shots`, `impact`, `scratches`, `stains`, `blood`, `rivets`, `greeble`, `tile` | material/relief effects |
 | `paletteRamp`, `paletteShift` | quantise luminance onto palette ranges / animate indices |

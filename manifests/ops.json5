@@ -880,6 +880,41 @@
           }
         }
       ]
+    },
+    "op_feather": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": { "kind": "whole" },
+            "fill": {
+              "kind": "gradient",
+              "colour": [30, 34, 42],
+              "colour2": [120, 100, 80],
+              "angle": 70
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": { "kind": "round", "rect": [14, 14, 50, 50], "radius": 10 },
+            "fill": {
+              "kind": "brushedMetal",
+              "colour": [84, 90, 100],
+              "cells": 12,
+              "contrast": 1.4
+            }
+          }
+        },
+        {
+          "feather": {
+            "shape": { "kind": "round", "rect": [14, 14, 50, 50], "radius": 10 },
+            "radius": 1,
+            "width": 3,
+            "amount": 0.65
+          }
+        }
+      ]
     }
   }
 }

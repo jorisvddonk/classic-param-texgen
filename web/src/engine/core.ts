@@ -3255,6 +3255,85 @@ export function shadowEffect(field: Field, spec: any, mask: Uint8Array): void {
   }
 }
 
+export function featherEffect(field: Field, spec: any, mask: Uint8Array): void {
+  const w = field.width, h = field.height;
+  const radius = Math.max(0, Math.trunc(spec.radius ?? 1));
+  const band = Math.max(1, Math.trunc(spec.width ?? 3));
+  const amount = Math.max(0, Math.min(1, spec.amount ?? 0.65));
+  if (radius === 0 || amount <= 0) return;
+  const root2 = 1.4142135623730951;
+  const inf = band + 1;
+  const chamfer = (zeros: Uint8Array): Float32Array => {
+    const dist = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) dist[i] = zeros[i] ? 0 : inf;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        if (dist[i] === 0) continue;
+        let d = dist[i];
+        if (x > 0) d = Math.min(d, dist[i - 1] + 1);
+        if (y > 0) {
+          d = Math.min(d, dist[i - w] + 1);
+          if (x > 0) d = Math.min(d, dist[i - w - 1] + root2);
+          if (x < w - 1) d = Math.min(d, dist[i - w + 1] + root2);
+        }
+        dist[i] = d;
+      }
+    }
+    for (let y = h - 1; y >= 0; y--) {
+      for (let x = w - 1; x >= 0; x--) {
+        const i = y * w + x;
+        if (dist[i] === 0) continue;
+        let d = dist[i];
+        if (x < w - 1) d = Math.min(d, dist[i + 1] + 1);
+        if (y < h - 1) {
+          d = Math.min(d, dist[i + w] + 1);
+          if (x < w - 1) d = Math.min(d, dist[i + w + 1] + root2);
+          if (x > 0) d = Math.min(d, dist[i + w - 1] + root2);
+        }
+        dist[i] = d;
+      }
+    }
+    return dist;
+  };
+  const inside = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) inside[i] = mask[i] ? 1 : 0;
+  const distOut = chamfer(inside);
+  const inverted = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) inverted[i] = inside[i] ? 0 : 1;
+  const distIn = chamfer(inverted);
+  const source = new Float32Array(field.rgb);
+  const blurred = new Float32Array(w * h * 3);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let sr = 0, sg = 0, sb = 0, count = 0;
+      for (let oy = -radius; oy <= radius; oy++) {
+        const yy = Math.min(h - 1, Math.max(0, y + oy));
+        for (let ox = -radius; ox <= radius; ox++) {
+          const xx = Math.min(w - 1, Math.max(0, x + ox));
+          const at = (yy * w + xx) * 3;
+          sr += source[at]; sg += source[at + 1]; sb += source[at + 2];
+          count++;
+        }
+      }
+      const dst = (y * w + x) * 3;
+      blurred[dst] = Math.floor(sr / count);
+      blurred[dst + 1] = Math.floor(sg / count);
+      blurred[dst + 2] = Math.floor(sb / count);
+    }
+  }
+  for (let i = 0; i < w * h; i++) {
+    const d = inside[i] ? distIn[i] : distOut[i];
+    if (d <= 0 || d > band) continue;
+    const f = amount * Math.max(0, 1 - (d - 1) / (band + 1));
+    const at = i * 3;
+    for (let c = 0; c < 3; c++) {
+      field.rgb[at + c] = clamp(source[at + c]
+        + (blurred[at + c] - source[at + c]) * f);
+    }
+  }
+}
+
 export function reliefEffect(field: Field, strength = 1, angle = 45): void {
   const w = field.width, h = field.height;
   const src = new Float64Array(w * h);
