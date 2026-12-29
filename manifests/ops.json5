@@ -430,6 +430,34 @@
           }
         }
       ]
+    },
+    "op_blood": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                112,
+                112,
+                118
+              ]
+            }
+          }
+        },
+        {
+          "blood": {
+            "count": 1,
+            "size": 8,
+            "angle": -20,
+            "seed": 7
+          }
+        }
+      ]
     }
   }
 }

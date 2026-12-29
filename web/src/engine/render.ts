@@ -5,7 +5,7 @@ import { ColourTable, Field, bevel, bevelTilesEffect, gridTilesEffect, bbox, blu
          paintFill, paintTrim, seedOf, sharpen, shapeMask, tint,
          vignette, warpEffect, reliefEffect, striateEffect, softenEffect, sourceEffect, cracksEffect, veinsEffect,
          erodeEffect, oxideEffect, speckleEffect, facetEffect, shotsEffect, impactEffect,
-         scratchesEffect, stainsEffect, tileEffect, isTransparent,
+         scratchesEffect, stainsEffect, bloodEffect, tileEffect, isTransparent,
          paletteShiftIndices, paletteRampEffect, rivetsEffect,
          greebleEffect, explosionEffect, sparkEffect } from "./core";
 import { paintContent } from "./content";
@@ -361,6 +361,15 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       stainsEffect(field, op.stains.count ?? 4, op.stains.size ?? 12,
                    op.stains.colour ?? [80, 10, 12],
                    op.stains.amount ?? 0.6, op.stains.seed ?? 0);
+    } else if ("blood" in op) {
+      bloodEffect(field, op.blood.count ?? 1, op.blood.size ?? 7,
+                  op.blood.colour ?? [160, 8, 0],
+                  op.blood.bright ?? [200, 8, 0],
+                  op.blood.dark ?? [92, 0, 0],
+                  op.blood.edge ?? [86, 32, 26],
+                  op.blood.spread ?? 2.4, op.blood.splat ?? 0.8,
+                  op.blood.droplets ?? 0.8, op.blood.angle ?? 0,
+                  op.blood.wrap ?? true, op.blood.seed ?? 0);
     } else if ("tile" in op) {
       tileCuts.set(opIndex, tileEffect(field, op.tile.blend ?? 8,
                                        tileCuts.get(opIndex)));

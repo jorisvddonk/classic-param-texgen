@@ -649,6 +649,22 @@ class Stains(BaseModel):
     seed: int = 0
 
 
+class Blood(BaseModel):
+    """Blood splatter: irregular splashes, radial streaks and droplets."""
+    count: int = 1
+    size: float = 7.0
+    colour: RGB = (160, 8, 0)
+    bright: RGB = (200, 8, 0)
+    dark: RGB = (92, 0, 0)
+    edge: RGB = (86, 32, 26)
+    spread: float = 2.4
+    splat: float = 0.8
+    droplets: float = 0.8
+    angle: float = 0.0
+    wrap: bool = True
+    seed: int = 0
+
+
 class Tile(BaseModel):
     blend: int = 8
 
@@ -831,6 +847,10 @@ class StainsOp(OpBase):
     stains: Stains
 
 
+class BloodOp(OpBase):
+    blood: Blood
+
+
 class TileOp(OpBase):
     tile: Tile
 
@@ -865,7 +885,7 @@ Op = Annotated[
           VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp, ReferenceOp,
           CracksOp, VeinsOp, ErodeOp,
           OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp, ScratchesOp, StainsOp,
-          TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp,
+          BloodOp, TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp,
           ExplosionOp, SparkOp],
     Field(discriminator=None),
 ]
@@ -877,7 +897,7 @@ OpUnion = Union[PaintOp, BevelOp, BevelTilesOp, GridTilesOp, LinesOp, GrainOp, A
                 DitherOp, VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp,
                 SourceOp, ReferenceOp, CracksOp,
                 VeinsOp, ErodeOp, OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp,
-                ScratchesOp, StainsOp, TileOp, PaletteShiftOp, PaletteRampOp,
+                ScratchesOp, StainsOp, BloodOp, TileOp, PaletteShiftOp, PaletteRampOp,
                 RivetsOp, GreebleOp, ExplosionOp, SparkOp]
 
 

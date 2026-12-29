@@ -94,7 +94,7 @@ Every op is a single-key object. Common keys:
 | `grain` | deterministic per-pixel noise |
 | `alpha` | force a palette index transparent in rectangles |
 | `blur`, `sharpen`, `tint`, `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `glow` | whole-canvas filters |
-| `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, `shots`, `impact`, `scratches`, `stains`, `rivets`, `greeble`, `tile` | material/relief effects |
+| `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, `shots`, `impact`, `scratches`, `stains`, `blood`, `rivets`, `greeble`, `tile` | material/relief effects |
 | `paletteRamp`, `paletteShift` | quantise luminance onto palette ranges / animate indices |
 | `reference` | splice another texture's effective ops here for compositional reuse; mark the source `virtual: true` if it is definition-only |
 

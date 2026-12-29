@@ -14,7 +14,7 @@ from .model import (AlphaOp, BevelOp, BevelTilesOp, GridTilesOp, BlurOp, Contras
                     VignetteOp, WarpOp, ReliefOp, StriateOp, SoftenOp,
                     SourceOp, ReferenceOp, CracksOp, VeinsOp, ErodeOp,
                     OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp, ScratchesOp,
-                    StainsOp, TileOp, PaletteShiftOp, PaletteRampOp,
+                    StainsOp, BloodOp, TileOp, PaletteShiftOp, PaletteRampOp,
                     RivetsOp, GreebleOp, ExplosionOp, SparkOp)
 from .palette import ColourTable
 
@@ -349,6 +349,8 @@ def render_texture(texture: Texture, table: ColourTable,
                 effects.scratches(field, op.scratches)
             elif isinstance(op, StainsOp):
                 effects.stains(field, op.stains)
+            elif isinstance(op, BloodOp):
+                effects.blood(field, op.blood)
             elif isinstance(op, TileOp):
                 tile_cuts[op_index] = effects.tile(
                     field, op.tile, tile_cuts.get(op_index))

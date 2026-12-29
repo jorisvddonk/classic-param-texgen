@@ -8,8 +8,8 @@ import math
 from .field import Field, clamp, luma, mix, rnd
 from .model import (Alpha, Bevel, BevelTiles, GridTiles, Blur, Contrast,
                     Dither, Duotone, Edges, Emboss, Glow, Grain, Lines,
-                    Sharpen, Tint, Vignette, Shots, Scratches, Stains, Tile,
-                    PaletteShift, Rivets, Greeble)
+                    Sharpen, Tint, Vignette, Shots, Scratches, Stains, Blood,
+                    Tile, PaletteShift, Rivets, Greeble)
 
 # Brightness multipliers by distance from the diagonal groove, from the
 # bevel_tiles recipe. Values below 1 darken, above 1 lighten.
@@ -731,6 +731,126 @@ def stains(field: Field, spec: Stains) -> None:
                     px = field.rgb[y * w + x]
                     field.rgb[y * w + x] = [clamp(px[c] + (spec.colour[c] - px[c]) * f)
                                             for c in range(3)]
+
+
+def blood(field: Field, spec: Blood) -> None:
+    """Stamp organic blood splashes with radial streaks and droplets."""
+    from .fills import _fbm
+
+    w, h = field.width, field.height
+
+    def smoothstep(edge0: float, edge1: float, x: float) -> float:
+        t = (x - edge0) / max(1e-9, edge1 - edge0)
+        t = max(0.0, min(1.0, t))
+        return t * t * (3.0 - 2.0 * t)
+
+    def wrap_delta(v: float, n: int) -> float:
+        if not spec.wrap:
+            return v
+        if v > n * 0.5:
+            v -= n
+        elif v < -n * 0.5:
+            v += n
+        return v
+
+    for i in range(max(0, spec.count)):
+        cx = int(rnd(spec.seed, i * 29 + 1) * w)
+        cy = int(rnd(spec.seed, i * 29 + 2) * h)
+        radius = max(2.0, spec.size * (0.65 + 0.65 * rnd(spec.seed, i * 29 + 3)))
+        ang = math.radians(spec.angle) + (rnd(spec.seed, i * 29 + 4) - 0.5) * 0.5
+        ca, sa = math.cos(ang), math.sin(ang)
+        elong = 1.0 + 0.55 * rnd(spec.seed, i * 29 + 5)
+        reach = int(math.ceil(radius * max(1.5, spec.spread) * 1.35)) + 2
+
+        nrays = max(0, int(math.floor(0.5 + spec.splat * 5)))
+        rays = []
+        for k in range(nrays):
+            ra = rnd(spec.seed + i * 91, k * 7 + 1) * math.pi * 2
+            ln = radius * (1.0 + rnd(spec.seed + i * 91, k * 7 + 2)
+                           * spec.spread * 0.55)
+            wd = 0.7 + rnd(spec.seed + i * 91, k * 7 + 3) * 1.5
+            rays.append((math.cos(ra), math.sin(ra), ln, wd))
+
+        ndrops = max(0, int(math.floor(0.5 + spec.droplets * 10)))
+        drops = []
+        for k in range(ndrops):
+            da = rnd(spec.seed + i * 97, k * 7 + 1) * math.pi * 2
+            dd = radius * (0.9 + math.sqrt(rnd(spec.seed + i * 97, k * 7 + 2))
+                           * spec.spread * 0.9)
+            dr = 0.4 + rnd(spec.seed + i * 97, k * 7 + 3) * 1.1
+            drops.append((cx + math.cos(da) * dd, cy + math.sin(da) * dd, dr))
+
+        core_seed = spec.seed + i * 151
+        detail_seed = core_seed + 19
+        for oy in range(-reach, reach + 1):
+            yy = cy + oy
+            if spec.wrap:
+                py = yy % h
+            elif yy < 0 or yy >= h:
+                continue
+            else:
+                py = yy
+            dy0 = float(oy)
+            for ox in range(-reach, reach + 1):
+                xx = cx + ox
+                if spec.wrap:
+                    px_ = xx % w
+                elif xx < 0 or xx >= w:
+                    continue
+                else:
+                    px_ = xx
+                dx0 = float(ox)
+                rotu = (dx0 * ca + dy0 * sa) / elong
+                rotv = -dx0 * sa + dy0 * ca
+                r = math.hypot(rotu, rotv) / radius
+                if r > max(1.5, spec.spread) * 1.3:
+                    continue
+                n_core = _fbm(core_seed, rotu, rotv, max(1.6, radius * 0.5), 3, 0.55)
+                n_det = _fbm(detail_seed, dx0, dy0, max(1.5, radius * 0.3), 2, 0.5)
+                idx = py * w + px_
+                out = list(field.rgb[idx])
+
+                def mix_to(target, f):
+                    f = max(0.0, min(1.0, f))
+                    for c in range(3):
+                        out[c] += (target[c] - out[c]) * f
+
+                core_d = r + (n_core - 0.5) * 0.9
+                if core_d < 0.74:
+                    f = (1.0 - smoothstep(0.18, 0.74, core_d)) * 0.95
+                    if n_det < 0.42:
+                        target = spec.dark
+                    elif n_det < 0.68:
+                        target = spec.colour
+                    else:
+                        target = spec.bright
+                    mix_to(target, min(0.95, f * (0.75 + 0.35 * n_core)))
+
+                ring = abs(core_d - 0.76)
+                if ring < 0.20:
+                    fr = (1.0 - smoothstep(0.0, 0.20, ring)) * 0.35
+                    mix_to(spec.edge, fr)
+
+                for rx, ry, ln, wd in rays:
+                    along = dx0 * rx + dy0 * ry
+                    if 0.3 * radius <= along <= ln:
+                        wob = (n_det - 0.5) * 1.2 * min(1.0, along / radius)
+                        perp = abs(-dx0 * ry + dy0 * rx + wob)
+                        half = wd * (0.25 + 0.75 * (1.0 - along / ln)) * (0.6 + 0.6 * n_det)
+                        if perp < half:
+                            target = spec.bright if n_det > 0.55 else spec.colour
+                            mix_to(target, min(0.88, spec.splat
+                                               * (0.35 + 0.5 * (1.0 - along / ln))))
+
+                for dcx, dcy, dr in drops:
+                    ddx = wrap_delta(xx - dcx, w)
+                    ddy = wrap_delta(yy - dcy, h)
+                    dd = math.hypot(ddx, ddy)
+                    if dd < dr:
+                        target = spec.bright if n_det > 0.6 else spec.colour
+                        mix_to(target, min(0.92, 0.5 + 0.5 * (1.0 - dd / dr)))
+
+                field.rgb[idx] = [clamp(out[c]) for c in range(3)]
 
 
 def _smoothstep(t: float) -> float:

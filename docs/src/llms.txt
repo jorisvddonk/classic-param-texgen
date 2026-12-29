@@ -77,7 +77,7 @@ Validation: `tools/render_hashes.py manifest.json5 manifest.golden.json`, then
 - bevel, bevelTiles, gridTiles, lines, grain, alpha
 - blur, sharpen, tint, duotone, contrast, emboss, edges, dither, vignette, glow
 - warp, relief, cracks, veins, erode, oxide, speckle, facet, shots, scratches,
-  shots, impact, scratches, stains, rivets, greeble, tile
+  shots, impact, scratches, stains, blood, rivets, greeble, tile
 - paletteRamp, paletteShift
 - reference: splice another texture's effective ops into this texture
   (source textures marked `virtual: true` are definition-only and not rendered)

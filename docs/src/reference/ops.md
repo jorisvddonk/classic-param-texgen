@@ -888,6 +888,34 @@ the spill radius.
 | `amount` | 0.6 | 0..1 stain opacity |
 | `seed` | 0 | deterministic layout seed |
 
+## `blood`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="blood"></div>
+
+Stamps an organic blood splatter cluster: an irregular red splash body with
+dark dried blotches, bright fresh streaks, radial splatter rays, satellite
+droplets and a brownish edge stain. It is deterministic from `seed`; `wrap`
+lets splatters cross tile edges cleanly.
+
+```json5
+{ blood: { count: 1, size: 8, angle: 0, spread: 2.4, splat: 0.8, droplets: 0.8, seed: 0 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `count` | `1` | number of splatter clusters |
+| `size` | `7` | base splash radius in pixels |
+| `colour` | `[160,8,0]` | main blood red |
+| `bright` | `[200,8,0]` | fresh bright red highlights |
+| `dark` | `[92,0,0]` | dark dried blood tone |
+| `edge` | `[86,32,26]` | brownish stain edge |
+| `spread` | `2.4` | splatter/droplet reach as a multiple of `size` |
+| `splat` | `0.8` | 0..1 radial streak strength |
+| `droplets` | `0.8` | 0..1 satellite droplet density |
+| `angle` | `0` | degrees; biases the splash elongation |
+| `wrap` | `true` | wrap stamps across tile edges |
+| `seed` | `0` | deterministic layout seed |
+
 ## `rivets`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="rivets"></div>

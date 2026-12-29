@@ -19,7 +19,7 @@ def op_keys() -> list[str]:
 def test_every_op_has_its_own_documented_example():
     """Each model op needs a `## `op`` section with a live gallery example."""
     keys = op_keys()
-    assert len(keys) == 40
+    assert len(keys) == 41
     docs = (ROOT / "docs" / "src" / "reference" / "ops.md").read_text()
     sections = {}
     for part in re.split(r"(?m)^## ", docs)[1:]:

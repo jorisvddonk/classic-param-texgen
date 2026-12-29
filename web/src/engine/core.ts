@@ -3508,6 +3508,120 @@ export function bevelTilesEffect(field: Field, period = 32, offsetA = 16,
   }
 }
 
+export function bloodEffect(field: Field, count = 1, size = 7,
+                            colour: Tri = [160, 8, 0],
+                            bright: Tri = [200, 8, 0],
+                            dark: Tri = [92, 0, 0],
+                            edge: Tri = [86, 32, 26],
+                            spread = 2.4, splat = 0.8, droplets = 0.8,
+                            angle = 0, wrap = true, seed = 0): void {
+  const w = field.width, h = field.height;
+  const smoothstep = (edge0: number, edge1: number, x: number): number => {
+    const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(1e-9, edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  };
+  const wrapDelta = (v: number, n: number): number => {
+    if (!wrap) return v;
+    if (v > n * 0.5) return v - n;
+    if (v < -n * 0.5) return v + n;
+    return v;
+  };
+  for (let i = 0; i < Math.max(0, count); i++) {
+    const cx = Math.trunc(rnd(seed, i * 29 + 1) * w);
+    const cy = Math.trunc(rnd(seed, i * 29 + 2) * h);
+    const radius = Math.max(2.0, size * (0.65 + 0.65 * rnd(seed, i * 29 + 3)));
+    const ang = angle * Math.PI / 180 + (rnd(seed, i * 29 + 4) - 0.5) * 0.5;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const elong = 1.0 + 0.55 * rnd(seed, i * 29 + 5);
+    const reach = Math.ceil(radius * Math.max(1.5, spread) * 1.35) + 2;
+    const nrays = Math.max(0, Math.floor(0.5 + splat * 5));
+    const rays: [number, number, number, number][] = [];
+    for (let k = 0; k < nrays; k++) {
+      const ra = rnd(seed + i * 91, k * 7 + 1) * Math.PI * 2;
+      const ln = radius * (1.0 + rnd(seed + i * 91, k * 7 + 2) * spread * 0.55);
+      const wd = 0.7 + rnd(seed + i * 91, k * 7 + 3) * 1.5;
+      rays.push([Math.cos(ra), Math.sin(ra), ln, wd]);
+    }
+    const ndrops = Math.max(0, Math.floor(0.5 + droplets * 10));
+    const drops: [number, number, number][] = [];
+    for (let k = 0; k < ndrops; k++) {
+      const da = rnd(seed + i * 97, k * 7 + 1) * Math.PI * 2;
+      const dd = radius * (0.9 + Math.sqrt(rnd(seed + i * 97, k * 7 + 2))
+        * spread * 0.9);
+      const dr = 0.4 + rnd(seed + i * 97, k * 7 + 3) * 1.1;
+      drops.push([cx + Math.cos(da) * dd, cy + Math.sin(da) * dd, dr]);
+    }
+    const coreSeed = seed + i * 151;
+    const detailSeed = coreSeed + 19;
+    for (let oy = -reach; oy <= reach; oy++) {
+      const yy = cy + oy;
+      let py: number;
+      if (wrap) py = ((yy % h) + h) % h;
+      else if (yy < 0 || yy >= h) continue;
+      else py = yy;
+      const dy0 = oy;
+      for (let ox = -reach; ox <= reach; ox++) {
+        const xx = cx + ox;
+        let px_: number;
+        if (wrap) px_ = ((xx % w) + w) % w;
+        else if (xx < 0 || xx >= w) continue;
+        else px_ = xx;
+        const dx0 = ox;
+        const rotu = (dx0 * ca + dy0 * sa) / elong;
+        const rotv = -dx0 * sa + dy0 * ca;
+        const r = Math.hypot(rotu, rotv) / radius;
+        if (r > Math.max(1.5, spread) * 1.3) continue;
+        const nCore = fbm(coreSeed, rotu, rotv, Math.max(1.6, radius * 0.5), 3, 0.55);
+        const nDet = fbm(detailSeed, dx0, dy0, Math.max(1.5, radius * 0.3), 2, 0.5);
+        const idx = py * w + px_;
+        const out = field.get(px_, py);
+        const mixTo = (target: Tri, f: number): void => {
+          f = Math.max(0, Math.min(1, f));
+          for (let c = 0; c < 3; c++) out[c] += (target[c] - out[c]) * f;
+        };
+        const coreD = r + (nCore - 0.5) * 0.9;
+        if (coreD < 0.74) {
+          const f = (1.0 - smoothstep(0.18, 0.74, coreD)) * 0.95;
+          let target: Tri;
+          if (nDet < 0.42) target = dark;
+          else if (nDet < 0.68) target = colour;
+          else target = bright;
+          mixTo(target, Math.min(0.95, f * (0.75 + 0.35 * nCore)));
+        }
+        const ring = Math.abs(coreD - 0.76);
+        if (ring < 0.20) {
+          const fr = (1.0 - smoothstep(0.0, 0.20, ring)) * 0.35;
+          mixTo(edge, fr);
+        }
+        for (const [rx, ry, ln, wd] of rays) {
+          const along = dx0 * rx + dy0 * ry;
+          if (0.3 * radius <= along && along <= ln) {
+            const wob = (nDet - 0.5) * 1.2 * Math.min(1.0, along / radius);
+            const perp = Math.abs(-dx0 * ry + dy0 * rx + wob);
+            const half = wd * (0.25 + 0.75 * (1.0 - along / ln)) * (0.6 + 0.6 * nDet);
+            if (perp < half) {
+              const target = nDet > 0.55 ? bright : colour;
+              mixTo(target, Math.min(0.88, splat
+                * (0.35 + 0.5 * (1.0 - along / ln))));
+            }
+          }
+        }
+        for (const [dcx, dcy, dr] of drops) {
+          const ddx = wrapDelta(xx - dcx, w);
+          const ddy = wrapDelta(yy - dcy, h);
+          const dd = Math.hypot(ddx, ddy);
+          if (dd < dr) {
+            const target = nDet > 0.6 ? bright : colour;
+            mixTo(target, Math.min(0.92, 0.5 + 0.5 * (1.0 - dd / dr)));
+          }
+        }
+        void idx;
+        field.set(px_, py, out);
+      }
+    }
+  }
+}
+
 export function gridTilesEffect(field: Field, periodX = 64, periodY = 32,
                                  offsetX = 34, offsetY = 19,
                                  grooveX = 3, grooveY = 4,
