@@ -264,6 +264,8 @@ export interface Transparent {
   as?: string | null;
   /** "first" freezes the mask at frame 0; "live" recomputes per frame */
   sample?: "live" | "first";
+  /** which pixels a published mask marks: keyed-out or composited */
+  publish?: "keyed" | "opaque";
 }
 
 export interface Glow {

@@ -78,6 +78,7 @@ A transparency key can publish its keyed pixels as a named mask:
 | --- | --- |
 | `as` | name used by later ops |
 | `sample` | `"live"` recomputes each frame; `"first"` freezes its first rendered frame |
+| `publish` | `"keyed"` (default) marks keyed-out pixels; `"opaque"` marks the pixels that were composited |
 
 A paint op can also publish its touched-pixel mask simply by giving the op a
 `name` (the same optional name used by tween paths): any later `paint.mask`,

@@ -74,6 +74,20 @@ function transparencyMask(layer: Field, spec: Transparent,
   return out;
 }
 
+function publishedMask(layer: Field, spec: Transparent,
+                       width: number, height: number): Float32Array {
+  const out = new Float32Array(width * height);
+  const opaque = (spec.publish ?? "keyed") === "opaque";
+  for (let i = 0; i < out.length; i++) {
+    const at = i * 3;
+    if (layer.rgb[at] < 0) continue;
+    const keyed = isTransparent([layer.rgb[at], layer.rgb[at + 1], layer.rgb[at + 2]],
+                                spec);
+    if (keyed !== opaque) out[i] = 1;
+  }
+  return out;
+}
+
 function paintFootprint(mask: Uint8Array, paint: any,
                         width: number, height: number): Uint8Array {
   let touched = mask;
@@ -145,6 +159,7 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
                    frame: number,
                    tileCuts: Map<number, [number, number]> = new Map(),
                    stableMasks: Map<string, Float32Array> = new Map(),
+                   stablePublished: Map<string, Float32Array> = new Map(),
                    maskStore?: Record<string, Uint8Array[]>): Uint8Array {
   const width = texture.width ?? manifest.canvas.width;
   const height = texture.height ?? manifest.canvas.height;
@@ -227,13 +242,15 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
           if (frame === 0 || !saved) {
             weights = transparencyMask(layer, key, width, height);
             stableMasks.set(name!, weights);
+            stablePublished.set(name!, publishedMask(layer, key, width, height));
           } else {
             weights = saved;
           }
-          currentMasks.set(name!, weights);
+          if (name !== null) currentMasks.set(name, stablePublished.get(name!)!);
         } else {
           weights = transparencyMask(layer, key, width, height);
-          if (name !== null) currentMasks.set(name, weights);
+          if (name !== null) currentMasks.set(name,
+            publishedMask(layer, key, width, height));
         }
         for (let i = 0; i < weights.length; i++) {
           if (layer.rgb[i * 3] < 0 || weights[i] > 0.5) continue;
@@ -562,13 +579,14 @@ export function renderTexture(texture: Texture, table: ColourTable,
   };
   const tileCuts = new Map<number, [number, number]>();
   const stableMasks = new Map<string, Float32Array>();
+  const stablePublished = new Map<string, Float32Array>();
   const masks: Record<string, Uint8Array[]> = {};
   for (let frame = 0; frame < frames; frame++) {
     const tex = texture.animate?.length
       ? JSON.parse(JSON.stringify(texture)) as Texture : texture;
     if (tex.animate?.length) applyTweens(tex, frame);
     rendered.frames.push(textFrame(tex, table, manifest, frame, tileCuts,
-                                   stableMasks, masks));
+                                   stableMasks, stablePublished, masks));
   }
   if (Object.keys(masks).length) rendered.masks = masks;
   return rendered;

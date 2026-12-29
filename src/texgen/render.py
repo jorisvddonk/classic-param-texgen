@@ -71,6 +71,20 @@ def _transparency_mask(layer: Field, spec, width: int,
     return values
 
 
+def _published_mask(layer: Field, spec, width: int,
+                    height: int) -> list[float]:
+    """Named-mask weights: keyed-out pixels or composited opaque pixels."""
+    values = [0.0] * (width * height)
+    opaque = spec.publish == "opaque"
+    for index, rgb in enumerate(layer.rgb):
+        if rgb[0] < 0:
+            continue
+        keyed = fills.is_transparent(rgb, spec)
+        if keyed != opaque:
+            values[index] = 1.0
+    return values
+
+
 def _effective_ops(texture: Texture, frame: int):
     """The op list a texture actually uses for one frame."""
     ops = texture.frame_ops.get(frame)
@@ -168,6 +182,7 @@ def render_texture(texture: Texture, table: ColourTable,
                       metadata=_source_metadata(texture))
     tile_cuts: dict[int, tuple[int, int]] = {}
     stable_masks: dict[str, list[float]] = {}
+    stable_published: dict[str, list[float]] = {}
     for frame in range(texture.frames):
         tex = texture.model_copy(deep=True) if texture.animate else texture
         if tex.animate:
@@ -243,14 +258,18 @@ def render_texture(texture: Texture, table: ColourTable,
                             weights = _transparency_mask(layer, key,
                                                          width, height)
                             stable_masks[name] = weights
+                            stable_published[name] = _published_mask(
+                                layer, key, width, height)
                         else:
                             weights = stable_masks[name]
-                        current_masks[name] = weights
+                        if name is not None:
+                            current_masks[name] = stable_published[name]
                     else:
                         weights = _transparency_mask(layer, key,
                                                      width, height)
                         if name is not None:
-                            current_masks[name] = weights
+                            current_masks[name] = _published_mask(
+                                layer, key, width, height)
                     for index, rgb in enumerate(layer.rgb):
                         if rgb[0] < 0 or weights[index] > 0.5:
                             continue

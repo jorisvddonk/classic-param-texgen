@@ -373,6 +373,9 @@ class Transparent(BaseModel):
     tolerance: int = 0
     as_: str | None = Field(default=None, alias="as")
     sample: Literal["live", "first"] = "live"
+    # which pixels a published mask marks: the keyed-out ones (default) or
+    # the composited (opaque) pixels
+    publish: Literal["keyed", "opaque"] = "keyed"
 
     @model_validator(mode="after")
     def _needs_a_key(self) -> "Transparent":
