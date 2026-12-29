@@ -32,6 +32,7 @@ produces the same pixels on both engines.
 | `seam` | float | `0.18` | `cobbles` seam width fraction; `rockFace` fracture width seed factor |
 | `joint` | int | `1` | `masonry` mortar joint thickness in pixels |
 | `aspect` | float | `1.0` | `masonry` block width divided by course height (e.g. `2.0` for 2:1 bricks) |
+| `wrap` | bool | `false` | `cobbles` periodic stone field across the fill box for seamless tiling |
 | `crack` | float | `0.0` | `rockFace` hairline-fracture threshold (`0` disables) |
 | `accent` | `[r,g,b]` | `[0,0,0]` | `rockFace` accent rim colour around `colours2` patches; `planet` cloud and polar-ice colour (all zeros falls back to icy white `[220,232,238]`) |
 | `cloud` | float 0..1 | `0` | `planet` cloud coverage; blends cloud noise toward `accent` |
@@ -210,7 +211,7 @@ coordinates, and `lava`, `magma` and `water` animate with `speed`.
 | kind | draws | key fields |
 | --- | --- | --- |
 | `rock` | mottled stone with dark veins and grit | `cells`, `contrast`, `octaves`, `roughness` |
-| `cobbles` | packed rounded cobblestones with dark mortar seams and top-left directional shading | `colours` (or `colour`/`colour2`), `colours2`, `colour3`, `cells`, `scale`, `jitter`, `seam`, `contrast`, `warp`, `roughness`, `split`, offsets |
+| `cobbles` | packed rounded cobblestones with dark mortar seams and top-left directional shading | `colours` (or `colour`/`colour2`), `colours2`, `colour3`, `cells`, `scale`, `jitter`, `seam`, `contrast`, `warp`, `roughness`, `split`, `wrap`, offsets |
 | `rockFace` | mined/cracked rock face: mottled stone, crevices, fractures, optional per-chunk facets and secondary marble/vein patches | `colours`/`colours2`, `colour3`, `accent`, `cells`, `scale`, `seam`, `warp`, `contrast`, `roughness`, `jitter`, `crack`, `facet`, `split` |
 | `planet` | sphere-mapped ocean/land/cloud/ice world painted inside an inscribed ellipse | `colour` ocean, `colour2` low land, `colour3` high land/shallow-sea tint, `accent` clouds/ice, `cells`, `scale`, `split` sea level, `contrast`, `cloud`, `ice` |
 | `masonry` | brick courses or irregular flagstones with mortar joints, per-block tones and optional secondary mineral staining | `colours`/`colours2`, `colour3`, `cells`, `scale`, `roughness`, `joint`, `split`, offsets |

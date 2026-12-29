@@ -378,6 +378,42 @@ def _fbm(seed: int, x: float, y: float, scale: float, octaves: int,
     return total / max(1e-6, norm)
 
 
+def _noise2_periodic(seed: int, x: float, y: float,
+                     period_x: int, period_y: int) -> float:
+    ix, iy = int(math.floor(x)), int(math.floor(y))
+    fx, fy = x - ix, y - iy
+    sx, sy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    px, py = max(1, period_x), max(1, period_y)
+
+    def at(a: int, b: int) -> float:
+        return rnd(seed + (a % px) * 374761, (b % py) * 668265)
+
+    a = at(ix, iy)
+    b = at(ix + 1, iy)
+    c = at(ix, iy + 1)
+    d = at(ix + 1, iy + 1)
+    return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy
+
+
+def _fbm_periodic(seed: int, x: float, y: float, w: float, h: float,
+                  scale: float, octaves: int, roughness: float) -> float:
+    """Periodic fBm over [0, w) x [0, h); x/y are in pixels."""
+    periods_x = max(1, int(round(w / max(1e-6, scale))))
+    periods_y = max(1, int(round(h / max(1e-6, scale))))
+    total, amplitude, norm = 0.0, 1.0, 0.0
+    frequency = 1.0
+    for _ in range(max(1, octaves)):
+        nx = max(1, int(round(periods_x * frequency)))
+        ny = max(1, int(round(periods_y * frequency)))
+        u = (x / max(1e-6, w)) * nx
+        v = (y / max(1e-6, h)) * ny
+        total += _noise2_periodic(seed, u, v, nx, ny) * amplitude
+        norm += amplitude
+        amplitude *= max(0.05, min(0.95, roughness))
+        frequency *= 2.0
+    return total / max(1e-6, norm)
+
+
 def _voronoi(seed: int, x: float, y: float, scale: float):
     gx, gy = math.floor(x / scale), math.floor(y / scale)
     best, second, best_id = 1e9, 1e9, 0
@@ -684,60 +720,108 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                 if not entries:
                     entries = [tuple(fill.colour), tuple(fill.colour2)]
                 entries2 = expand_colours(fill.colours2)
-                px = x + fill.offset_x - x0
-                py = y + fill.offset_y - y0
+                wrap = bool(fill.wrap)
+                if wrap:
+                    nx = max(1, int(round(w / cell)))
+                    ny = max(1, int(round(h / cell)))
+                    cell_x, cell_y = w / nx, h / ny
+                    px = (x + fill.offset_x - x0) % w
+                    py = (y + fill.offset_y - y0) % h
+                else:
+                    nx = ny = 1
+                    cell_x = cell_y = cell
+                    px = x + fill.offset_x - x0
+                    py = y + fill.offset_y - y0
                 rough = fill.roughness
                 jitter = max(0.0, min(1.0, fill.jitter))
                 wscale = max(2.0, cell * 1.8)
-                wx = _fbm(seed + 301, px, py, wscale, 2, rough) - 0.5
-                wy = _fbm(seed + 303, px, py, wscale, 2, rough) - 0.5
+                if wrap:
+                    wx = _fbm_periodic(seed + 301, px, py, w, h,
+                                       wscale, 2, rough) - 0.5
+                    wy = _fbm_periodic(seed + 303, px, py, w, h,
+                                       wscale, 2, rough) - 0.5
+                else:
+                    wx = _fbm(seed + 301, px, py, wscale, 2, rough) - 0.5
+                    wy = _fbm(seed + 303, px, py, wscale, 2, rough) - 0.5
                 fx = px + wx * cell * fill.warp
                 fy = py + wy * cell * fill.warp
-                gx, gy = math.floor(fx / cell), math.floor(fy / cell)
+                if wrap:
+                    fx %= w
+                    fy %= h
+                gx, gy = math.floor(fx / cell_x), math.floor(fy / cell_y)
                 best, second = 1e9, 1e9
                 bx = by = 0.0
                 bcx = bcy = 0
+                bdx = bdy = 0.0
                 for oy in (-1, 0, 1):
                     for ox in (-1, 0, 1):
                         cx, cy = gx + ox, gy + oy
-                        jx = _hash01(seed + 101, cx, cy)
-                        jy = _hash01(seed + 103, cx, cy)
-                        spx = (cx + 0.5 + (jx - 0.5) * jitter) * cell
-                        spy = (cy + 0.5 + (jy - 0.5) * jitter) * cell
+                        if wrap:
+                            cxw, cyw = cx % nx, cy % ny
+                        else:
+                            cxw, cyw = cx, cy
+                        jx = _hash01(seed + 101, cxw, cyw)
+                        jy = _hash01(seed + 103, cxw, cyw)
+                        spx = (cxw + 0.5 + (jx - 0.5) * jitter) * cell_x
+                        spy = (cyw + 0.5 + (jy - 0.5) * jitter) * cell_y
                         dx, dy = fx - spx, fy - spy
+                        if wrap:
+                            if dx > w * 0.5:
+                                dx -= w
+                            elif dx < -w * 0.5:
+                                dx += w
+                            if dy > h * 0.5:
+                                dy -= h
+                            elif dy < -h * 0.5:
+                                dy += h
                         d2 = dx * dx + dy * dy
                         if d2 < best:
                             second = best
                             best = d2
                             bx, by = spx, spy
-                            bcx, bcy = cx, cy
+                            bcx, bcy = cxw, cyw
+                            bdx, bdy = dx, dy
                         elif d2 < second:
                             second = d2
                 edge = math.sqrt(second) - math.sqrt(best)
-                sn = _fbm(seed + 307, px, py, max(2.0, cell * 0.9), 2, rough)
+                if wrap:
+                    sn = _fbm_periodic(seed + 307, px, py, w, h,
+                                       max(2.0, cell * 0.9), 2, rough)
+                else:
+                    sn = _fbm(seed + 307, px, py, max(2.0, cell * 0.9), 2, rough)
                 seam = max(1.0, cell * max(0.0, fill.seam)) * (0.78 + 0.44 * sn)
+                hx = (int(px) % int(w)) if wrap else int(px)
+                hy = (int(py) % int(h)) if wrap else int(py)
                 if edge <= seam:
-                    v = 0.85 + 0.3 * _hash01(seed + 311, px, py)
+                    v = 0.85 + 0.3 * _hash01(seed + 311, hx, hy)
                     colour = (fill.colour3[0] * v, fill.colour3[1] * v,
                               fill.colour3[2] * v)
                 else:
                     active = entries
                     if entries2:
-                        region = _fbm(seed + 71, bx, by,
-                                      max(2.0, cell * 3.2), 2, 0.5)
+                        if wrap:
+                            region = _fbm_periodic(
+                                seed + 71, bx % w, by % h, w, h,
+                                max(2.0, cell * 3.2), 2, 0.5)
+                        else:
+                            region = _fbm(seed + 71, bx, by,
+                                          max(2.0, cell * 3.2), 2, 0.5)
                         if region > fill.split:
                             active = entries2
-                    h = _hash01(seed + 313, bcx, bcy)
-                    stone = active[int(h * len(active)) % len(active)]
+                    sh = _hash01(seed + 313, bcx, bcy)
+                    stone = active[int(sh * len(active)) % len(active)]
                     h2 = _hash01(seed + 317, bcx, bcy)
                     tone = 0.85 + 0.34 * h2
-                    light = ((bx - fx) + (by - fy)) * 0.7071067811865476
+                    if wrap:
+                        light = -(bdx + bdy) * 0.7071067811865476
+                    else:
+                        light = ((bx - fx) + (by - fy)) * 0.7071067811865476
                     light = max(-1.2, min(1.2, light / max(1.0, cell * 0.85)))
                     rim = min(1.0, max(0.0,
                                       (edge - seam) / max(0.8, cell * 0.30)))
                     shade = ((1.0 + fill.contrast * 0.35 * light)
                              * (0.72 + 0.28 * rim))
-                    shade += (_hash01(seed + 331, px, py) - 0.5) * 0.10
+                    shade += (_hash01(seed + 331, hx, hy) - 0.5) * 0.10
                     colour = (stone[0] * tone * shade, stone[1] * tone * shade,
                               stone[2] * tone * shade)
             elif fill.kind == "masonry":

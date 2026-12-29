@@ -577,6 +577,50 @@
           }
         }
       ]
+    },
+    "op_cobbles_wrap": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "cobbles",
+              "seed": 5,
+              "cells": 10,
+              "jitter": 0.85,
+              "seam": 0.16,
+              "warp": 0.5,
+              "contrast": 1.2,
+              "wrap": true,
+              "colours": [
+                [
+                  96,
+                  88,
+                  80
+                ],
+                [
+                  120,
+                  112,
+                  104
+                ],
+                [
+                  72,
+                  64,
+                  56
+                ]
+              ],
+              "colour3": [
+                28,
+                20,
+                16
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

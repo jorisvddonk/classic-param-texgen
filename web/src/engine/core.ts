@@ -1154,6 +1154,41 @@ function fbm(seed: number, x: number, y: number, scale: number,
   return total / Math.max(1e-6, norm);
 }
 
+function noise2Periodic(seed: number, x: number, y: number,
+                        periodX: number, periodY: number): number {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  const px = Math.max(1, periodX), py = Math.max(1, periodY);
+  const at = (a: number, b: number): number =>
+    rnd(seed + positiveMod(a, px) * 374761,
+        positiveMod(b, py) * 668265);
+  const a = at(ix, iy);
+  const b = at(ix + 1, iy);
+  const c = at(ix, iy + 1);
+  const d = at(ix + 1, iy + 1);
+  return (a + (b - a) * sx)
+    + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
+}
+
+function fbmPeriodic(seed: number, x: number, y: number, w: number, h: number,
+                     scale: number, octaves: number, roughness: number): number {
+  const periodsX = Math.max(1, pyRound(w / Math.max(1e-6, scale)));
+  const periodsY = Math.max(1, pyRound(h / Math.max(1e-6, scale)));
+  let total = 0, amplitude = 1, norm = 0, frequency = 1;
+  for (let i = 0; i < Math.max(1, octaves); i++) {
+    const nx = Math.max(1, pyRound(periodsX * frequency));
+    const ny = Math.max(1, pyRound(periodsY * frequency));
+    const u = (x / Math.max(1e-6, w)) * nx;
+    const v = (y / Math.max(1e-6, h)) * ny;
+    total += noise2Periodic(seed, u, v, nx, ny) * amplitude;
+    norm += amplitude;
+    amplitude *= Math.max(0.05, Math.min(0.95, roughness));
+    frequency *= 2;
+  }
+  return total / Math.max(1e-6, norm);
+}
+
 function voronoi(seed: number, x: number, y: number, scale: number): [number, number, number] {
   const gx = Math.floor(x / scale), gy = Math.floor(y / scale);
   let best = 1e9, second = 1e9, bestId = 0;
@@ -1451,65 +1486,102 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         expandEntries(fill.colours, entries);
         if (!entries.length) entries.push([...colour], [...colour2]);
         expandEntries(fill.colours2, entries2);
-        const px = x + (fill.offset_x ?? 0) - x0;
-        const py = y + (fill.offset_y ?? 0) - y0;
+        const wrap = Boolean(fill.wrap);
+        let nx = 1, ny = 1, cellX = cell, cellY = cell;
+        let px: number, py: number;
+        if (wrap) {
+          nx = Math.max(1, pyRound(w / cell));
+          ny = Math.max(1, pyRound(h / cell));
+          cellX = w / nx;
+          cellY = h / ny;
+          px = positiveMod(x + (fill.offset_x ?? 0) - x0, w);
+          py = positiveMod(y + (fill.offset_y ?? 0) - y0, h);
+        } else {
+          px = x + (fill.offset_x ?? 0) - x0;
+          py = y + (fill.offset_y ?? 0) - y0;
+        }
         const rough = fill.roughness ?? 0.5;
         const jitter = Math.max(0, Math.min(1, fill.jitter ?? 0.9));
         const wscale = Math.max(2, cell * 1.8);
-        const wx = fbm(seed + 301, px, py, wscale, 2, rough) - 0.5;
-        const wy = fbm(seed + 303, px, py, wscale, 2, rough) - 0.5;
-        const fx = px + wx * cell * (fill.warp ?? 0.35);
-        const fy = py + wy * cell * (fill.warp ?? 0.35);
-        const gx = Math.floor(fx / cell), gy = Math.floor(fy / cell);
+        const wx = (wrap ? fbmPeriodic(seed + 301, px, py, w, h, wscale, 2, rough)
+          : fbm(seed + 301, px, py, wscale, 2, rough)) - 0.5;
+        const wy = (wrap ? fbmPeriodic(seed + 303, px, py, w, h, wscale, 2, rough)
+          : fbm(seed + 303, px, py, wscale, 2, rough)) - 0.5;
+        let fx = px + wx * cell * (fill.warp ?? 0.35);
+        let fy = py + wy * cell * (fill.warp ?? 0.35);
+        if (wrap) {
+          fx = positiveMod(fx, w);
+          fy = positiveMod(fy, h);
+        }
+        const gx = Math.floor(fx / cellX), gy = Math.floor(fy / cellY);
         let best = 1e9, second = 1e9;
         let bx = 0, by = 0, bcx = 0, bcy = 0;
+        let bdx = 0, bdy = 0;
         for (let oy = -1; oy <= 1; oy++) {
           for (let ox = -1; ox <= 1; ox++) {
             const cx = gx + ox, cy = gy + oy;
-            const jx = hash01(seed + 101, cx, cy);
-            const jy = hash01(seed + 103, cx, cy);
-            const spx = (cx + 0.5 + (jx - 0.5) * jitter) * cell;
-            const spy = (cy + 0.5 + (jy - 0.5) * jitter) * cell;
-            const dx = fx - spx, dy = fy - spy;
+            const cxw = wrap ? positiveMod(cx, nx) : cx;
+            const cyw = wrap ? positiveMod(cy, ny) : cy;
+            const jx = hash01(seed + 101, cxw, cyw);
+            const jy = hash01(seed + 103, cxw, cyw);
+            const spx = (cxw + 0.5 + (jx - 0.5) * jitter) * cellX;
+            const spy = (cyw + 0.5 + (jy - 0.5) * jitter) * cellY;
+            let dx = fx - spx, dy = fy - spy;
+            if (wrap) {
+              if (dx > w * 0.5) dx -= w;
+              else if (dx < -w * 0.5) dx += w;
+              if (dy > h * 0.5) dy -= h;
+              else if (dy < -h * 0.5) dy += h;
+            }
             const d2 = dx * dx + dy * dy;
             if (d2 < best) {
               second = best;
               best = d2;
               bx = spx;
               by = spy;
-              bcx = cx;
-              bcy = cy;
+              bcx = cxw;
+              bcy = cyw;
+              bdx = dx;
+              bdy = dy;
             } else if (d2 < second) {
               second = d2;
             }
           }
         }
         const edge = Math.sqrt(second) - Math.sqrt(best);
-        const sn = fbm(seed + 307, px, py, Math.max(2, cell * 0.9), 2, rough);
+        const sn = wrap
+          ? fbmPeriodic(seed + 307, px, py, w, h, Math.max(2, cell * 0.9), 2, rough)
+          : fbm(seed + 307, px, py, Math.max(2, cell * 0.9), 2, rough);
         const seam = Math.max(1, cell * Math.max(0, fill.seam ?? 0.18))
           * (0.78 + 0.44 * sn);
+        const hx = wrap ? positiveMod(Math.trunc(px), w) : px;
+        const hy = wrap ? positiveMod(Math.trunc(py), h) : py;
         if (edge <= seam) {
-          const v = 0.85 + 0.3 * hash01(seed + 311, px, py);
+          const v = 0.85 + 0.3 * hash01(seed + 311, hx, hy);
           rgb = [colour3[0] * v, colour3[1] * v, colour3[2] * v];
         } else {
           let active = entries;
           if (entries2.length) {
-            const region = fbm(seed + 71, bx, by,
-                               Math.max(2, cell * 3.2), 2, 0.5);
+            const region = wrap
+              ? fbmPeriodic(seed + 71, positiveMod(bx, w), positiveMod(by, h),
+                            w, h, Math.max(2, cell * 3.2), 2, 0.5)
+              : fbm(seed + 71, bx, by, Math.max(2, cell * 3.2), 2, 0.5);
             if (region > (fill.split ?? 0.5)) active = entries2;
           }
           const h = hash01(seed + 313, bcx, bcy);
           const stone = active[Math.floor(h * active.length) % active.length];
           const h2 = hash01(seed + 317, bcx, bcy);
           const tone = 0.85 + 0.34 * h2;
-          let light = ((bx - fx) + (by - fy)) * 0.7071067811865476;
+          let light = wrap
+            ? -(bdx + bdy) * 0.7071067811865476
+            : ((bx - fx) + (by - fy)) * 0.7071067811865476;
           light = Math.max(-1.2, Math.min(1.2,
             light / Math.max(1, cell * 0.85)));
           const rim = Math.min(1, Math.max(0,
             (edge - seam) / Math.max(0.8, cell * 0.3)));
           let shade = (1 + (fill.contrast ?? 1.6) * 0.35 * light)
             * (0.72 + 0.28 * rim);
-          shade += (hash01(seed + 331, px, py) - 0.5) * 0.1;
+          shade += (hash01(seed + 331, hx, hy) - 0.5) * 0.1;
           rgb = [stone[0] * tone * shade, stone[1] * tone * shade,
                  stone[2] * tone * shade];
         }

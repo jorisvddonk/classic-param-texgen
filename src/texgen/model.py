@@ -183,9 +183,11 @@ class Fill(BaseModel):
     peak: float = 0.85
     scan: Literal["linear", "quadrant"] = "linear"
     levels: list[float] = Field(default_factory=list)
-    # cobbles: site jitter and seam width as fractions of the stone grid
+    # cobbles: site jitter and seam width as fractions of the stone grid;
+    # wrap repeats the stone grid seamlessly across the fill box
     jitter: float = 0.9
     seam: float = 0.18
+    wrap: bool = False
     # masonry: mortar joint thickness in pixels and block width / course height
     joint: int = 1
     aspect: float = 1.0

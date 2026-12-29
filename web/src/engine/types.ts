@@ -117,6 +117,8 @@ export interface Fill {
   levels?: number[];
   /** cobbles: site jitter as a fraction of the stone grid */
   jitter?: number;
+  /** cobbles: repeat the stone grid seamlessly across the fill box */
+  wrap?: boolean;
   /** cobbles: seam width as a fraction of the stone grid */
   seam?: number;
   /** masonry: mortar joint thickness in pixels */
