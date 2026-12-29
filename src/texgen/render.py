@@ -11,7 +11,7 @@ from .field import Field, dilate, seed_of
 from .model import (AlphaOp, BevelOp, BevelTilesOp, GridTilesOp, BlurOp, ContrastOp, DitherOp,
                     DuotoneOp, EdgesOp, EmbossOp, GlowOp, GrainOp, LinesOp,
                     Manifest, PaintOp, SharpenOp, Shape, Texture, TintOp,
-                    VignetteOp, WarpOp, ReliefOp, StriateOp, SoftenOp,
+                    VignetteOp, ShadeOp, WarpOp, ReliefOp, StriateOp, SoftenOp,
                     SourceOp, ReferenceOp, CracksOp, VeinsOp, ErodeOp,
                     OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp, ScratchesOp,
                     StainsOp, BloodOp, TileOp, PaletteShiftOp, PaletteRampOp,
@@ -230,7 +230,8 @@ def render_texture(texture: Texture, table: ColourTable,
                 if paint.content is not None and paint.content.kind != "none":
                     with target.clipped(mask):
                         content.paint(target, paint.content, box, frame,
-                                      tex.frames, seed)
+                                      tex.frames, seed,
+                                      manifest.fonts if manifest else {})
                 if layer is not None:
                     key = paint.transparent
                     name = key.as_
@@ -297,6 +298,8 @@ def render_texture(texture: Texture, table: ColourTable,
                 effects.dither(field, op.dither)
             elif isinstance(op, VignetteOp):
                 effects.vignette(field, op.vignette)
+            elif isinstance(op, ShadeOp):
+                effects.shade(field, op.shade)
             elif isinstance(op, GlowOp):
                 weights = None
                 if op.glow.mask is not None:
@@ -336,8 +339,16 @@ def render_texture(texture: Texture, table: ColourTable,
                             tx %= width
                             ty %= height
                         if 0 <= tx < width and 0 <= ty < height:
-                            field.rgb[ty * width + tx] = list(
-                                table.to_rgb(raw[at]))
+                            src_rgb = table.to_rgb(raw[at])
+                            if src.blend == "screen":
+                                dst = field.rgb[ty * width + tx]
+                                field.rgb[ty * width + tx] = [
+                                    max(0.0, min(255.0,
+                                        255.0 - (255.0 - dst[c])
+                                        * (255.0 - src_rgb[c]) / 255.0))
+                                    for c in range(3)]
+                            else:
+                                field.rgb[ty * width + tx] = list(src_rgb)
             elif isinstance(op, CracksOp):
                 effects.cracks(field, op.cracks)
             elif isinstance(op, VeinsOp):

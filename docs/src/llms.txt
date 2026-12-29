@@ -75,7 +75,9 @@ Validation: `tools/render_hashes.py manifest.json5 manifest.golden.json`, then
 
 - paint: shape + fill, optional border, trim, content, clip, transparent, mask
 - bevel, bevelTiles, gridTiles, lines, grain, alpha
-- blur, sharpen, tint, duotone, contrast, emboss, edges, dither, vignette, glow
+- blur, sharpen, tint, duotone, contrast, emboss, edges, dither, vignette, shade, glow
+- source: exact palette .idx image; blend: "screen" for light overlays
+- content text: manifest fonts (1bpp bitmap sheets), plate/valign/scale
 - warp, relief, cracks, veins, erode, oxide, speckle, facet, shots, scratches,
   shots, impact, scratches, stains, blood, rivets, greeble, tile
 - paletteRamp, paletteShift

@@ -6,10 +6,11 @@ import array
 import math
 
 from .field import Field, clamp, luma, mix, rnd
-from .model import (Alpha, Bevel, BevelTiles, GridTiles, Blur, Contrast,
+from .model import (
+    Alpha, Bevel, BevelTiles, GridTiles, Blur, Contrast,
                     Dither, Duotone, Edges, Emboss, Glow, Grain, Lines,
                     Sharpen, Tint, Vignette, Shots, Scratches, Stains, Blood,
-                    Tile, PaletteShift, Rivets, Greeble)
+                    Tile, PaletteShift, Rivets, Greeble, Shade)
 
 # Brightness multipliers by distance from the diagonal groove, from the
 # bevel_tiles recipe. Values below 1 darken, above 1 lighten.
@@ -316,6 +317,24 @@ def vignette(field: Field, spec: Vignette) -> None:
             field.rgb[y * field.width + x] = [
                 clamp(px[c] * f + spec.colour[c] * (1 - f)) for c in range(3)
             ]
+
+
+def shade(field: Field, spec: Shade) -> None:
+    """Blend toward ``colour`` from one screen edge over ``falloff`` height."""
+    amount = max(0.0, min(1.0, spec.amount))
+    falloff = max(1e-6, spec.falloff)
+    power = max(0.01, spec.power)
+    h = max(1, field.height)
+    for y in range(field.height):
+        u = y / h if spec.edge == "top" else 1.0 - y / h
+        f = max(0.0, 1.0 - min(1.0, u / falloff) ** power) * amount
+        if f <= 0.0:
+            continue
+        base = y * field.width
+        for x in range(field.width):
+            px = field.rgb[base + x]
+            field.rgb[base + x] = [
+                clamp(px[c] + (spec.colour[c] - px[c]) * f) for c in range(3)]
 
 
 def glow(field: Field, spec: Glow,

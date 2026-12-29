@@ -21,6 +21,15 @@
       ]
     }
   },
+  "fonts": {
+    "demo": {
+      "height": 5,
+      "first_char": 65,
+      "widths": [3, 3],
+      "bits": "Wvu1HQ==",
+      "spacing": 1
+    }
+  },
   "textures": {
     "op_blur": {
       "frames": 1,
@@ -617,6 +626,109 @@
                 20,
                 16
               ]
+            }
+          }
+        }
+      ]
+    },
+    "op_shade": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                168,
+                158,
+                148
+              ]
+            }
+          }
+        },
+        {
+          "shade": {
+            "amount": 0.75,
+            "falloff": 0.7,
+            "power": 1.4,
+            "colour": [
+              0,
+              0,
+              0
+            ],
+            "edge": "top"
+          }
+        }
+      ]
+    },
+    "op_source_screen": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                24,
+                34,
+                48
+              ]
+            }
+          }
+        },
+        {
+          "source": {
+            "file": "example-source/lq_metal/reference_slat.idx",
+            "width": 64,
+            "height": 64,
+            "blend": "screen"
+          }
+        }
+      ]
+    },
+    "op_font_text": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                24,
+                28,
+                36
+              ]
+            }
+          }
+        },
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "content": {
+              "kind": "text",
+              "font": "demo",
+              "lines": [
+                "ABBA"
+              ],
+              "ink": [
+                230,
+                200,
+                80
+              ],
+              "plate": false,
+              "valign": "top",
+              "shadow": false
             }
           }
         }

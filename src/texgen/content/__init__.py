@@ -10,7 +10,8 @@ from __future__ import annotations
 import math
 
 from ..field import Field, luma, mix, rnd, wave
-from ..model import RGB, Content, Rect
+from ..model import RGB, Content, FontDef, Rect
+from ..shapes import decode_bits
 
 FONT = {
     "A": "01110 10001 10001 11111 10001 10001 10001",
@@ -181,8 +182,60 @@ def waveform(field: Field, box: Rect, rgb, seed: int, phase: float) -> None:
         prev = (x, y)
 
 
+def _bitmap_text(field: Field, content: Content, font: FontDef,
+                 x0: int, y0: int, x1: int, y1: int, ink: RGB) -> None:
+    """Render custom bitmap-font lines from a left-to-right glyph sheet."""
+    widths = font.widths
+    sheet_w = sum(max(0, w) for w in widths)
+    sheet = decode_bits(font.bits, max(1, sheet_w), max(1, font.height))
+    offsets = []
+    cursor = 0
+    for w in widths:
+        offsets.append(cursor)
+        cursor += max(0, w)
+    scale = max(1, int(content.text_scale))
+    spacing = max(0, int(font.spacing))
+    gap = max(0, int(content.text_gap)) * scale
+    line_h = max(1, font.height) * scale
+    lines = content.lines
+    block_h = (len(lines) * line_h + max(0, len(lines) - 1) * gap
+               if lines else 0)
+    y = y0 if content.valign == "top" else y0 + (y1 - y0 - block_h) // 2
+    shade = (ink[0] * 0.15, ink[1] * 0.15, ink[2] * 0.15)
+    for line in lines:
+        codes = []
+        line_w = 0
+        for ch in line:
+            index = ord(ch) - font.first_char
+            if 0 <= index < len(widths) and widths[index] > 0:
+                codes.append((index, widths[index]))
+                line_w += (widths[index] + spacing) * scale
+        x = x0 + (x1 - x0 - line_w) // 2
+        for index, gw in codes:
+            ox = offsets[index]
+            if content.shadow:
+                for gy in range(font.height):
+                    for gx in range(gw):
+                        if not sheet[gy * sheet_w + ox + gx]:
+                            continue
+                        for sy in range(scale):
+                            for sx in range(scale):
+                                field.set(x + gx * scale + sx + 1,
+                                          y + gy * scale + sy + 1, shade)
+            for gy in range(font.height):
+                for gx in range(gw):
+                    if not sheet[gy * sheet_w + ox + gx]:
+                        continue
+                    for sy in range(scale):
+                        for sx in range(scale):
+                            field.set(x + gx * scale + sx,
+                                      y + gy * scale + sy, ink)
+            x += (gw + spacing) * scale
+        y += line_h + gap
+
+
 def paint(field: Field, content: Content, box: Rect, frame: int, frames: int,
-          seed: int) -> None:
+          seed: int, fonts: dict[str, FontDef] | None = None) -> None:
     kind = content.kind
     if kind == "none":
         return
@@ -194,8 +247,22 @@ def paint(field: Field, content: Content, box: Rect, frame: int, frames: int,
     ink2: RGB = content.ink2
 
     if kind == "text":
-        field.rect(x0, y0, x1, y1, (10, 10, 9))
+        if content.font:
+            if content.plate:
+                field.rect(x0, y0, x1, y1, (10, 10, 9))
+            font = (fonts or {}).get(content.font)
+            if font is None:
+                raise ValueError(f"unknown font {content.font!r}")
+            _bitmap_text(field, content, font, x0, y0, x1, y1, ink)
+            if content.decay:
+                static(field, box, seed + frame * 91,
+                       max(0.0, min(1.0, (t - 0.45) / 0.45)))
+            return
+        if content.plate:
+            field.rect(x0, y0, x1, y1, (10, 10, 9))
         y = y0 + (h - len(content.lines) * 9) // 2
+        if content.valign == "top":
+            y = y0
         for line in content.lines:
             advance = 6 if len(line) * 6 - 1 <= w else 5
             text_centre(field, (x0 + x1) // 2, y, line, ink, clip=box,

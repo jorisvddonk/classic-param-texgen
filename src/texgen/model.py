@@ -112,6 +112,21 @@ class MaskDef(BaseModel):
         return self
 
 
+class FontDef(BaseModel):
+    """Bitmap font sheet for custom ``content.text`` rendering.
+
+    Glyphs are laid out left-to-right in one row of columns (``widths`` gives
+    each glyph's width); ``bits`` is base64 bit-packed 1bpp pixels, row-major,
+    least-significant bit first.  Codes start at ``first_char``.
+    """
+
+    height: int = 7
+    first_char: int = 32
+    widths: list[int] = Field(default_factory=list)
+    bits: str = ""
+    spacing: int = 1
+
+
 class WeightedColour(BaseModel):
     """One entry of a weighted colour list.
 
@@ -307,6 +322,13 @@ class Content(BaseModel):
     ink: RGB = (200, 200, 200)
     ink2: RGB = (40, 190, 70)
     lines: list[str] = Field(default_factory=list)
+    # text: optional manifest font name, transparent overlay mode and layout
+    font: str | None = None
+    plate: bool = True
+    valign: Literal["center", "top"] = "center"
+    text_scale: int = 1
+    text_gap: int = 2
+    shadow: bool = True
     speed: float = 1.0
     scale: float = 1.0
     rows: int | None = None
@@ -452,6 +474,15 @@ class Vignette(BaseModel):
     colour: RGB = (0, 0, 0)
 
 
+class Shade(BaseModel):
+    """Directional top/bottom fade toward a colour, over a fraction of height."""
+    amount: float = 0.55
+    falloff: float = 0.62
+    power: float = 1.4
+    colour: RGB = (0, 0, 0)
+    edge: Literal["top", "bottom"] = "top"
+
+
 class Glow(BaseModel):
     radius: int = 2
     amount: float = 0.5
@@ -500,6 +531,8 @@ class Source(BaseModel):
     offset_x: int = 0
     offset_y: int = 0
     wrap: bool = False
+    # screen keeps black pixels transparent, for light overlays over a backdrop
+    blend: Literal["replace", "screen"] = "replace"
 
 
 class Cracks(BaseModel):
@@ -788,6 +821,10 @@ class VignetteOp(OpBase):
     vignette: Vignette
 
 
+class ShadeOp(OpBase):
+    shade: Shade
+
+
 class GlowOp(OpBase):
     glow: Glow
 
@@ -891,7 +928,7 @@ class SparkOp(OpBase):
 Op = Annotated[
     Union[PaintOp, BevelOp, BevelTilesOp, GridTilesOp, LinesOp, GrainOp, AlphaOp, BlurOp, SharpenOp,
           TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp, DitherOp,
-          VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp, ReferenceOp,
+          VignetteOp, ShadeOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp, ReferenceOp,
           CracksOp, VeinsOp, ErodeOp,
           OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp, ScratchesOp, StainsOp,
           BloodOp, TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp,
@@ -903,7 +940,7 @@ Op = Annotated[
 # a left-to-right union is fine but we make it explicit for error messages.
 OpUnion = Union[PaintOp, BevelOp, BevelTilesOp, GridTilesOp, LinesOp, GrainOp, AlphaOp, BlurOp,
                 SharpenOp, TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp,
-                DitherOp, VignetteOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp,
+                DitherOp, VignetteOp, ShadeOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp,
                 SourceOp, ReferenceOp, CracksOp,
                 VeinsOp, ErodeOp, OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp,
                 ScratchesOp, StainsOp, BloodOp, TileOp, PaletteShiftOp, PaletteRampOp,
@@ -968,6 +1005,8 @@ class Manifest(BaseModel):
     palette: Palette
     # reusable named masks, shared by any texture
     masks: dict[str, MaskDef] = Field(default_factory=dict)
+    # reusable bitmap fonts for content.text
+    fonts: dict[str, FontDef] = Field(default_factory=dict)
     textures: dict[str, Texture] = Field(default_factory=dict)
 
     @model_validator(mode="after")

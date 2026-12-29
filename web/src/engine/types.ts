@@ -211,11 +211,25 @@ export interface Trim {
   shadow?: RGB;
 }
 
+export interface FontDef {
+  height?: number;
+  first_char?: number;
+  widths?: number[];
+  bits?: string;
+  spacing?: number;
+}
+
 export interface Content {
   kind: ContentKind;
   ink?: RGB;
   ink2?: RGB;
   lines?: string[];
+  font?: string | null;
+  plate?: boolean;
+  valign?: "center" | "top";
+  text_scale?: number;
+  text_gap?: number;
+  shadow?: boolean;
   speed?: number;
   scale?: number;
   rows?: number | null;
@@ -316,13 +330,16 @@ export type Op = (
   | { edges: { threshold?: number; colour?: RGB } }
   | { dither: { levels?: number } }
   | { vignette: { amount?: number; colour?: RGB } }
+  | { shade: { amount?: number; falloff?: number; power?: number;
+               colour?: RGB; edge?: "top" | "bottom" } }
   | { glow: Glow }
   | { warp: { amount?: number; scale?: number; seed?: number } }
   | { relief: { strength?: number; angle?: number } }
   | { striate: { amount?: number; period?: number; angle?: number;
                scale?: number; contrast?: number; seed?: number } }
   | { source: { file: string; width: number; height: number;
-               offset_x?: number; offset_y?: number; wrap?: boolean } }
+               offset_x?: number; offset_y?: number; wrap?: boolean;
+               blend?: "replace" | "screen" } }
   | { reference: string }
   | { soften: { amount?: number; passes?: number } }
   | { cracks: { amount?: number; colour?: RGB; cells?: number; seed?: number } }
@@ -406,6 +423,7 @@ export interface Manifest {
   canvas: { width: number; height: number };
   palette: { file?: string; bits?: number; colours?: RGB[] };
   masks?: Record<string, MaskDef>;
+  fonts?: Record<string, FontDef>;
   textures: Record<string, Texture>;
 }
 

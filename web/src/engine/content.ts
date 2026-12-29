@@ -1,7 +1,7 @@
 // Content generators, ported 1:1 from src/texgen/content/__init__.py.
 
-import { Field, clamp, luma, mix, rnd, plasmaColour, type Tri } from "./core";
-import type { Content, Rect } from "./types";
+import { Field, clamp, decodeMaskBits, luma, mix, rnd, plasmaColour, type Tri } from "./core";
+import type { Content, FontDef, Rect } from "./types";
 
 const FONT: Record<string, string> = {
   A: "01110 10001 10001 11111 10001 10001 10001",
@@ -94,6 +94,66 @@ export function textCentre(field: Field, cx: number, y: number, value: string,
                            advance = 6): void {
   const width = value.length * advance * scale - scale;
   text(field, Math.trunc(cx - width / 2), y, value, rgb, scale, clip, advance);
+}
+
+export function bitmapText(field: Field, x0: number, y0: number,
+                          x1: number, y1: number, lines: string[],
+                          font: FontDef, ink: Tri, scale = 1,
+                          gap = 2, valign: "center" | "top" = "center",
+                          shadow = true): void {
+  const widths = font.widths ?? [];
+  const height = Math.max(1, font.height ?? 7);
+  const spacing = Math.max(0, font.spacing ?? 1);
+  const sheetW = widths.reduce((a, b) => a + b, 0);
+  const sheet = decodeMaskBits(font.bits ?? "", Math.max(1, sheetW), height);
+  const offsets: number[] = [];
+  let cursor = 0;
+  for (const w of widths) { offsets.push(cursor); cursor += Math.max(0, w); }
+  const s = Math.max(1, Math.trunc(scale));
+  const lineGap = Math.max(0, Math.trunc(gap)) * s;
+  const lineH = height * s;
+  const blockH = lines.length ? lines.length * lineH + Math.max(0, lines.length - 1) * lineGap : 0;
+  let y = valign === "top" ? y0 : y0 + Math.trunc((y1 - y0 - blockH) / 2);
+  const shade: Tri = [ink[0] * 0.15, ink[1] * 0.15, ink[2] * 0.15];
+  for (const line of lines) {
+    const codes: [number, number][] = [];
+    let lineW = 0;
+    for (const ch of line) {
+      const index = ch.charCodeAt(0) - (font.first_char ?? 32);
+      if (index >= 0 && index < widths.length && widths[index] > 0) {
+        codes.push([index, widths[index]]);
+        lineW += (widths[index] + spacing) * s;
+      }
+    }
+    let x = x0 + Math.trunc((x1 - x0 - lineW) / 2);
+    for (const [index, gw] of codes) {
+      const ox = offsets[index];
+      if (shadow) {
+        for (let gy = 0; gy < height; gy++) {
+          for (let gx = 0; gx < gw; gx++) {
+            if (!sheet[gy * sheetW + ox + gx]) continue;
+            for (let sy = 0; sy < s; sy++) {
+              for (let sx = 0; sx < s; sx++) {
+                field.set(x + gx * s + sx + 1, y + gy * s + sy + 1, shade);
+              }
+            }
+          }
+        }
+      }
+      for (let gy = 0; gy < height; gy++) {
+        for (let gx = 0; gx < gw; gx++) {
+          if (!sheet[gy * sheetW + ox + gx]) continue;
+          for (let sy = 0; sy < s; sy++) {
+            for (let sx = 0; sx < s; sx++) {
+              field.set(x + gx * s + sx, y + gy * s + sy, ink);
+            }
+          }
+        }
+      }
+      x += (gw + spacing) * s;
+    }
+    y += lineH + lineGap;
+  }
 }
 
 export function glyphs(field: Field, x0: number, y0: number, cols: number,
@@ -191,7 +251,8 @@ export function waveform(field: Field, box: Rect, rgb: Tri, seed: number,
 }
 
 export function paintContent(field: Field, content: Content, box: Rect,
-                             frame: number, frames: number, seed: number): void {
+                             frame: number, frames: number, seed: number,
+                             fonts: Record<string, FontDef> = {}): void {
   const kind = content.kind ?? "none";
   if (kind === "none") return;
   const [x0, y0, x1, y1] = box;
@@ -218,9 +279,23 @@ export function paintContent(field: Field, content: Content, box: Rect,
       return;
     }
     case "text": {
-      field.rect(x0, y0, x1, y1, [10, 10, 9]);
+      if (content.font) {
+        if (content.plate ?? true) field.rect(x0, y0, x1, y1, [10, 10, 9]);
+        const font = fonts[content.font];
+        if (!font) throw new Error(`unknown font ${JSON.stringify(content.font)}`);
+        bitmapText(field, x0, y0, x1, y1, content.lines ?? [], font, ink,
+                   content.text_scale ?? 1, content.text_gap ?? 2,
+                   content.valign ?? "center", content.shadow ?? true);
+        if (content.decay) {
+          noise(field, box, seed + frame * 91,
+                Math.max(0, Math.min(1, (t - 0.45) / 0.45)));
+        }
+        return;
+      }
+      if (content.plate ?? true) field.rect(x0, y0, x1, y1, [10, 10, 9]);
       const lines = content.lines ?? [];
-      let y = y0 + Math.trunc((h - lines.length * 9) / 2);
+      let y = content.valign === "top"
+        ? y0 : y0 + Math.trunc((h - lines.length * 9) / 2);
       for (const line of lines) {
         const advance = line.length * 6 - 1 <= w ? 6 : 5;
         textCentre(field, Math.trunc((x0 + x1) / 2), y, line, ink, 1, box, advance);

@@ -64,6 +64,7 @@ allowed. The pydantic models in `src/texgen/model.py` are authoritative, and
 | `canvas` | object | `64×64` | default texture size |
 | `palette` | object | required | see [Palette](palette.md) |
 | `masks` | object | `{}` | reusable named ("virtual") masks, see below |
+| `fonts` | object | `{}` | reusable bitmap fonts for custom `content.text`, see [Content](content.md) |
 | `textures` | object | `{}` | key is the texture name |
 
 ## Reusable masks

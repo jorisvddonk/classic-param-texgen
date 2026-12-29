@@ -2814,6 +2814,28 @@ export function vignette(field: Field, amount = 0.55, colour: Tri = [0, 0, 0]): 
   }
 }
 
+export function shade(field: Field, amount = 0.55, falloff = 0.62,
+                      power = 1.4, colour: Tri = [0, 0, 0],
+                      edge: "top" | "bottom" = "top"): void {
+  const a = Math.max(0, Math.min(1, amount));
+  const span = Math.max(1e-6, falloff);
+  const p = Math.max(0.01, power);
+  const h = Math.max(1, field.height);
+  for (let y = 0; y < field.height; y++) {
+    const u = edge === "top" ? y / h : 1 - y / h;
+    const f = Math.max(0, 1 - Math.min(1, u / span) ** p) * a;
+    if (f <= 0) continue;
+    const base = y * field.width;
+    for (let x = 0; x < field.width; x++) {
+      const at = (base + x) * 3;
+      for (let c = 0; c < 3; c++) {
+        field.rgb[at + c] = clamp(field.rgb[at + c]
+          + (colour[c] - field.rgb[at + c]) * f);
+      }
+    }
+  }
+}
+
 export function glow(field: Field, radius = 2, amount = 0.5, colour: Tri = [120, 180, 255],
                      mask: Float32Array | null = null,
                      threshold = 110, falloff = 145): void {
@@ -2913,7 +2935,13 @@ export function sourceEffect(field: Field, spec: any, table: any): void {
       if (tx < 0 || ty < 0 || tx >= w || ty >= h) continue;
       const [r, g, b] = table.toRgb(raw[at]);
       const dst = (ty * w + tx) * 3;
-      field.rgb[dst] = r; field.rgb[dst + 1] = g; field.rgb[dst + 2] = b;
+      if (spec.blend === "screen") {
+        field.rgb[dst] = clamp(255 - (255 - field.rgb[dst]) * (255 - r) / 255);
+        field.rgb[dst + 1] = clamp(255 - (255 - field.rgb[dst + 1]) * (255 - g) / 255);
+        field.rgb[dst + 2] = clamp(255 - (255 - field.rgb[dst + 2]) * (255 - b) / 255);
+      } else {
+        field.rgb[dst] = r; field.rgb[dst + 1] = g; field.rgb[dst + 2] = b;
+      }
     }
   }
 }

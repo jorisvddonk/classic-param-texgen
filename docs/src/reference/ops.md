@@ -495,6 +495,28 @@ falloff. It frames a panel or screen naturally without adding a border.
 | `amount` | 0.55 | 0..1 corner darkening strength |
 | `colour` | `[0,0,0]` | corner colour |
 
+## `shade`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="shade"></div>
+
+Fades from one edge toward a colour over a fraction of the canvas height —
+the vertical title-band dimmer that lets a bright wordmark sit over a busy
+backdrop. `falloff` is the fraction of the height affected, `power` bends the
+ramp, and `edge` picks the top or bottom.
+
+```json5
+{ shade: { amount: 0.55, falloff: 0.62, power: 1.4,
+           colour: [0, 0, 0], edge: "top" } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `amount` | 0.55 | strength at the chosen edge (0..1) |
+| `falloff` | 0.62 | fraction of height covered by the fade |
+| `power` | 1.4 | ramp exponent |
+| `colour` | `[0,0,0]` | colour blended toward |
+| `edge` | `"top"` | `"top"` or `"bottom"` |
+
 ## `glow`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="glow"></div>
@@ -602,6 +624,7 @@ so use a matching palette (for example `example-palette.256`) for a faithful cop
 | `offset_x` | 0 | horizontal destination offset |
 | `offset_y` | 0 | vertical destination offset |
 | `wrap` | false | wrap destination coordinates across edges |
+| `blend` | `"replace"` | `"replace"` or `"screen"` (screen keeps black transparent for light overlays) |
 
 ## `reference`
 

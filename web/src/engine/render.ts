@@ -3,7 +3,7 @@
 import { ColourTable, Field, bevel, bevelTilesEffect, gridTilesEffect, bbox, blurEffect, contrast, dither,
          dilate, duotone, edges, emboss, glow, grain, guideLines, paintBorder,
          paintFill, paintTrim, seedOf, sharpen, shapeMask, tint,
-         vignette, warpEffect, reliefEffect, striateEffect, softenEffect, sourceEffect, cracksEffect, veinsEffect,
+         vignette, shade, warpEffect, reliefEffect, striateEffect, softenEffect, sourceEffect, cracksEffect, veinsEffect,
          erodeEffect, oxideEffect, speckleEffect, facetEffect, shotsEffect, impactEffect,
          scratchesEffect, stainsEffect, bloodEffect, tileEffect, isTransparent,
          paletteShiftIndices, paletteRampEffect, rivetsEffect,
@@ -211,7 +211,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       if (paint.content && paint.content.kind !== "none") {
         target.withMask(mask, () => {
           paintContent(target, paint.content!, box, frame,
-                       Math.max(1, texture.frames ?? 1), seed);
+                       Math.max(1, texture.frames ?? 1), seed,
+                       manifest.fonts ?? {});
         });
       }
       if (layer && paint.transparent) {
@@ -299,6 +300,10 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       dither(field, op.dither.levels ?? 4);
     } else if ("vignette" in op) {
       vignette(field, op.vignette.amount ?? 0.55, op.vignette.colour ?? [0, 0, 0]);
+    } else if ("shade" in op) {
+      shade(field, op.shade.amount ?? 0.55, op.shade.falloff ?? 0.62,
+            op.shade.power ?? 1.4, op.shade.colour ?? [0, 0, 0],
+            op.shade.edge ?? "top");
     } else if ("glow" in op) {
       let weights: Float32Array | null = null;
       if (op.glow.mask) {

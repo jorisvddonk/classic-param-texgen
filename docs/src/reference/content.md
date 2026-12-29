@@ -16,6 +16,12 @@ box).
 | `ink` | `[r,g,b]` | `[200,200,200]` | primary colour |
 | `ink2` | `[r,g,b]` | `[40,190,70]` | secondary (text row) |
 | `lines` | string[] | `[]` | `text` only, one entry per line |
+| `font` | string or null | `null` | `text`: manifest `fonts` entry for a custom bitmap font |
+| `plate` | bool | `true` | `text`: fill the box dark behind the letters |
+| `valign` | `"center"` / `"top"` | `"center"` | `text`: vertical text alignment in the box |
+| `text_scale` | int | `1` | `text`: custom-font pixel scale |
+| `text_gap` | int | `2` | `text`: extra pixels between custom-font lines |
+| `shadow` | bool | `true` | `text`: 1px drop shadow for custom fonts |
 | `speed` | float | `1.0` | animation multiplier |
 | `rows` | int or null | auto | `glyphs` row count |
 | `decay` | bool | `false` | `text`: fade into static |
@@ -65,6 +71,20 @@ lines switch to tighter spacing; text outside the box is clipped.
 
 ```json5
 { kind: "text", lines: ["AUTHORISED", "PERSONNEL"], ink: [200, 150, 40] }
+```
+
+Set `plate: false` to draw the letters directly over the existing artwork (for
+title captions and overlays), and `valign: "top"` to anchor the first line at the
+box top.
+
+A custom bitmap font can be named with `font`. Define it under the manifest’s
+`fonts` map: `height`, `first_char`, per-glyph `widths`, `spacing`, and `bits`
+(base64 bit-packed 1bpp pixels, row-major over the left-to-right glyph sheet).
+
+```json5
+{ fonts: { demo: { height: 5, first_char: 65, widths: [3, 3], spacing: 1,
+                   bits: "…" } },
+  content: { kind: "text", font: "demo", lines: ["AB"], plate: false } }
 ```
 
 `decay: true` mixes noise in over the second half of the frames.

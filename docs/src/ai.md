@@ -93,7 +93,8 @@ Every op is a single-key object. Common keys:
 | `lines` | one-pixel guides, using `texture.guides` |
 | `grain` | deterministic per-pixel noise |
 | `alpha` | force a palette index transparent in rectangles |
-| `blur`, `sharpen`, `tint`, `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `glow` | whole-canvas filters |
+| `blur`, `sharpen`, `tint`, `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `shade`, `glow` | whole-canvas filters |
+| `source` | palette-indexed `.idx` image layer; `blend: "screen"` overlays light art (e.g. wordmarks) |
 | `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, `shots`, `impact`, `scratches`, `stains`, `blood`, `rivets`, `greeble`, `tile` | material/relief effects |
 | `paletteRamp`, `paletteShift` | quantise luminance onto palette ranges / animate indices |
 | `reference` | splice another texture's effective ops here for compositional reuse; mark the source `virtual: true` if it is definition-only |
@@ -145,6 +146,7 @@ A paint op can key out colours while compositing:
 - `as` publishes the keyed-out pixels as a named mask.
 - `sample: "first"` freezes the mask from its first rendered frame;
   `sample: "live"` recomputes each frame.
+- `content.kind: "text"` supports manifest `fonts` (inline 1bpp bitmap font sheets) with `plate: false`, `valign`, `text_scale`, `text_gap` and `shadow` for screen captions.
 - Masks must be produced **before** the ops that consume them.
 - `paint.mask: "holes"` clips a later paint op to the mask.
 - `glow.mask: "holes"` focuses a glow. `infill` / `outfill` are weights for

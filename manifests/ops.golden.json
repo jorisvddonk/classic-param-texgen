@@ -4,8 +4,8 @@
  "manifest": "manifests/ops.json5",
  "engine": "python",
  "counts": {
-  "textures": 17,
-  "frames": 17
+  "textures": 20,
+  "frames": 20
  },
  "textures": {
   "op_blur": {
@@ -160,6 +160,33 @@
     "561c602c7ef8a407288205bf0f9697d76078d0ec480c983a6b2ed8231dbe6c89"
    ],
    "sha256": "561c602c7ef8a407288205bf0f9697d76078d0ec480c983a6b2ed8231dbe6c89"
+  },
+  "op_shade": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "2b8c8cede00e7c5eaaba622bca45be16d57a0e32f28d9a3e3743c7ba8b5f68ed"
+   ],
+   "sha256": "2b8c8cede00e7c5eaaba622bca45be16d57a0e32f28d9a3e3743c7ba8b5f68ed"
+  },
+  "op_source_screen": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "44bab13ef2e95bbbde6a315c6710409cf43255e0fe4ecf2c9f5301a55dbc2681"
+   ],
+   "sha256": "44bab13ef2e95bbbde6a315c6710409cf43255e0fe4ecf2c9f5301a55dbc2681"
+  },
+  "op_font_text": {
+   "width": 64,
+   "height": 64,
+   "alpha_index": null,
+   "frames": [
+    "faa08da57c49fbab978c5bd12e0de6a912ecc9044ab9e7a8d6a7e761af863bff"
+   ],
+   "sha256": "faa08da57c49fbab978c5bd12e0de6a912ecc9044ab9e7a8d6a7e761af863bff"
   }
  }
 }
