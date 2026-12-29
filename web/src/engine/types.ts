@@ -122,6 +122,16 @@ export interface Fill {
   trail?: number;
   /** scanner: repeat period for mirror mode (0 = box width) */
   tile?: number;
+  /** scanner: flat orb core radius as a fraction of the orb radius */
+  core?: number;
+  /** scanner: orb brightness drop at the rim (1 = falls to zero) */
+  falloff?: number;
+  /** scanner: orb radial falloff curve exponent */
+  power?: number;
+  /** scanner: spacing in pixels between trailing echo copies */
+  echo_step?: number;
+  /** scanner: brightness multipliers for echo copies behind the orb */
+  echo_levels?: number[];
   /** cobbles: site jitter as a fraction of the stone grid */
   jitter?: number;
   /** cobbles: repeat the stone grid seamlessly across the fill box */

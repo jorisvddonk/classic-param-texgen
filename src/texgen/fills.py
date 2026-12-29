@@ -653,6 +653,10 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                 dy = ly - max(0.0, h - 1.0) * 0.5
                 levels = fill.levels
                 lv = levels[frame % len(levels)] if levels else None
+                core = min(0.95, max(0.0, float(fill.core)))
+                falloff = max(0.0, float(fill.falloff))
+                power = max(0.2, float(fill.power))
+                direction = 1.0
                 if fill.motion == "mirror":
                     tile = max(2, fill.tile if fill.tile > 0 else w)
                     if lv is not None:
@@ -694,13 +698,25 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                     behind = (cx - lx) * direction
                     if fill.motion == "wrap":
                         behind = behind % w
+                def orb_value(rr_):
+                    if rr_ >= 1.0:
+                        return 0.0
+                    if rr_ <= core:
+                        return 1.0
+                    q = (rr_ - core) / max(1e-6, 1.0 - core)
+                    return max(0.0, 1.0 - falloff * q ** power)
+
                 rr = math.sqrt((dx / rx) ** 2 + (dy / ry) ** 2)
-                v = 0.0
-                if rr < 1.0:
-                    if rr <= 0.35:
-                        v = 1.0
-                    else:
-                        v = 1.0 - 0.68 * ((rr - 0.35) / 0.65) ** 1.4
+                v = orb_value(rr)
+                echo_step = max(0.0, float(fill.echo_step))
+                if (fill.echo_levels and echo_step > 0.0
+                        and fill.motion != "mirror"):
+                    for k, level in enumerate(fill.echo_levels, 1):
+                        edx = (echo_step * k - behind) * direction
+                        err = math.sqrt((edx / rx) ** 2 + (dy / ry) ** 2)
+                        ev = orb_value(err) * float(level)
+                        if ev > v:
+                            v = ev
                 if trail_len > 0.0 and 0.0 <= behind <= trail_len:
                     far = behind - (trail_len - ry)
                     if far > 0.0:

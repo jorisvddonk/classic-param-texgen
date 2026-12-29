@@ -29,8 +29,13 @@ produces the same pixels on both engines.
 | `scan` | `linear` \| `quadrant` | `linear` | `pulseWave` directional scan or quadrant strobe |
 | `levels` | float[] | `[]` | `pulseWave` per-frame brightness multipliers (empty = 1.0); `scanner` per-frame normalised horizontal positions (empty = speed) |
 | `motion` | `wrap` \| `bounce` \| `mirror` | `wrap` | `scanner` travel mode |
-| `trail` | float | `0.0` | `scanner` trailing echo length behind the orb in pixels |
+| `trail` | float | `0.0` | `scanner` trailing blocky echo length behind the orb in pixels |
 | `tile` | int | `0` | `scanner` repeat period in `mirror` mode (`0` = box width) |
+| `core` | float | `0.35` | `scanner` flat core radius as a fraction of the orb radius |
+| `falloff` | float | `0.68` | `scanner` orb brightness drop at the rim (`1.0` = falls to zero) |
+| `power` | float | `1.4` | `scanner` orb radial falloff exponent |
+| `echo_step` | float | `0.0` | `scanner` spacing in pixels between trailing echo copies |
+| `echo_levels` | float[] | `[]` | `scanner` brightness multipliers for echo copies behind the orb |
 | `jitter` | float 0..1 | `0.9` | `cobbles` / `rockFace` site-position jitter across the grid |
 | `seam` | float | `0.18` | `cobbles` seam width fraction; `rockFace` fracture width seed factor |
 | `joint` | int | `1` | `masonry` mortar joint thickness in pixels |
@@ -393,7 +398,11 @@ echo uses deterministic 2px blocks and fades toward its rounded far end; in
 behind the current travel direction. `levels` optionally lists one normalised
 horizontal position per frame (`0` = left edge, `1` = right edge; in `mirror`
 mode it is the inward scroll phase as a fraction of `tile`). Without `levels`
-the orb advances with `offset_x` and `speed` pixels per frame.
+the orb advances with `offset_x` and `speed` pixels per frame. `core`,
+`falloff` and `power` shape the orb's radial gradient; `echo_step` and
+`echo_levels` add dimmed copies of the orb behind it (each level scales the orb
+intensity), giving a crisp repeated after-image trail instead of the blocky
+`trail` smear.
 
 ```json5
 { paint: {

@@ -1403,6 +1403,10 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         const levels = fill.levels ?? [];
         const lv = levels.length ? levels[frame % levels.length] : null;
         const motion = fill.motion ?? "wrap";
+        const core = Math.min(0.95, Math.max(0, fill.core ?? 0.35));
+        const falloff = Math.max(0, fill.falloff ?? 0.68);
+        const power = Math.max(0.2, fill.power ?? 1.4);
+        let direction = 1;
         let dx = 0;
         let behind = 0;
         if (motion === "mirror") {
@@ -1417,7 +1421,6 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
           behind = -dx;
         } else {
           let cx: number;
-          let direction: number;
           if (lv !== null) {
             cx = lv * w;
             const prevLv = levels[((frame - 1) % levels.length
@@ -1450,10 +1453,23 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
           behind = (cx - lx) * direction;
           if (motion === "wrap") behind = ((behind % w) + w) % w;
         }
+        const orbValue = (r: number): number => {
+          if (r >= 1) return 0;
+          if (r <= core) return 1;
+          const q = (r - core) / Math.max(1e-6, 1 - core);
+          return Math.max(0, 1 - falloff * q ** power);
+        };
         const rr = Math.sqrt((dx / rx) ** 2 + (dy / ry) ** 2);
-        let v = 0;
-        if (rr < 1) {
-          v = rr <= 0.35 ? 1 : 1 - 0.68 * ((rr - 0.35) / 0.65) ** 1.4;
+        let v = orbValue(rr);
+        const echoStep = Math.max(0, fill.echo_step ?? 0);
+        const echoLevels = fill.echo_levels ?? [];
+        if (echoLevels.length && echoStep > 0 && motion !== "mirror") {
+          for (let k = 0; k < echoLevels.length; k++) {
+            const edx = (echoStep * (k + 1) - behind) * direction;
+            const er = Math.sqrt((edx / rx) ** 2 + (dy / ry) ** 2);
+            const ev = orbValue(er) * echoLevels[k];
+            if (ev > v) v = ev;
+          }
         }
         if (trailLen > 0 && behind >= 0 && behind <= trailLen) {
           const far = behind - (trailLen - ry);

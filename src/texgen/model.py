@@ -202,6 +202,13 @@ class Fill(BaseModel):
     motion: Literal["wrap", "bounce", "mirror"] = "wrap"
     trail: float = 0.0
     tile: int = 0
+    # scanner: orb radial profile (flat core fraction, falloff at the rim,
+    # curve exponent) and trailing echo copies spaced echo_step pixels behind
+    core: float = 0.35
+    falloff: float = 0.68
+    power: float = 1.4
+    echo_step: float = 0.0
+    echo_levels: list[float] = Field(default_factory=list)
     # cobbles: site jitter and seam width as fractions of the stone grid;
     # wrap repeats the stone grid seamlessly across the fill box
     jitter: float = 0.9
