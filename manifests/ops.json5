@@ -534,6 +534,49 @@
           }
         }
       ]
+    },
+    "op_masonry_aspect": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "masonry",
+              "seed": 7,
+              "cells": 16,
+              "roughness": 0,
+              "joint": 2,
+              "aspect": 2,
+              "colours": [
+                {
+                  "colour": [
+                    96,
+                    88,
+                    72
+                  ],
+                  "weight": 3
+                },
+                {
+                  "colour": [
+                    72,
+                    64,
+                    52
+                  ],
+                  "weight": 2
+                }
+              ],
+              "colour3": [
+                150,
+                146,
+                136
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -1516,6 +1516,7 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
       } else if (kind === "masonry") {
         const cell = Math.max(4, Math.trunc(Math.max(2, fill.cells ?? 8)
           * Math.max(0.25, fill.scale ?? 1)));
+        const brickW = Math.max(4, pyRound(cell * Math.max(0.25, fill.aspect ?? 1)));
         const rough = Math.max(0, Math.min(1, fill.roughness ?? 0.5));
         const joint = Math.max(1, Math.min(fill.joint ?? 1,
           Math.max(1, Math.floor(cell / 2))));
@@ -1550,17 +1551,17 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         }
         const ly = py - ystart;
         const roff = rough <= 0.001
-          ? (row % 2 ? Math.floor(cell / 2) : 0)
+          ? (row % 2 ? Math.floor(brickW / 2) : 0)
           : Math.trunc(hash01(seed + 503, row, 1)
-            * cell * (0.4 + rough * 0.8));
+            * brickW * (0.4 + rough * 0.8));
         const xa = px + roff;
         let col = 0, xstart = 0;
         for (;;) {
           let bw: number;
-          if (rough <= 0.001) bw = cell;
+          if (rough <= 0.001) bw = brickW;
           else {
             const h = hash01(seed + 509, row * 131 + col, 7);
-            bw = Math.max(4, pyRound(cell * (1 + (h - 0.5) * rough * 1.1)));
+            bw = Math.max(4, pyRound(brickW * (1 + (h - 0.5) * rough * 1.1)));
           }
           if (xa < xstart + bw) break;
           xstart += bw;

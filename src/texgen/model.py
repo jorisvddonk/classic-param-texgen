@@ -186,8 +186,9 @@ class Fill(BaseModel):
     # cobbles: site jitter and seam width as fractions of the stone grid
     jitter: float = 0.9
     seam: float = 0.18
-    # masonry: mortar joint thickness in pixels
+    # masonry: mortar joint thickness in pixels and block width / course height
     joint: int = 1
+    aspect: float = 1.0
     # rockFace: hairline fracture threshold (0 = off), secondary-patch rim,
     # and per-chunk planar facet shading strength (0..1)
     crack: float = 0.0

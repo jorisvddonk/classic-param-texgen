@@ -742,6 +742,7 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                               stone[2] * tone * shade)
             elif fill.kind == "masonry":
                 cell = max(4, int(fill.cells * max(0.25, fill.scale)))
+                brick_w = max(4, int(round(cell * max(0.25, fill.aspect))))
                 rough = max(0.0, min(1.0, fill.roughness))
                 joint = max(1, min(fill.joint, max(1, cell // 2)))
                 entries = expand_colours(fill.colours)
@@ -765,20 +766,20 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                     row += 1
                 ly = py - ystart
                 if rough <= 0.001:
-                    roff = (cell // 2) if row % 2 else 0
+                    roff = (brick_w // 2) if row % 2 else 0
                 else:
                     roff = int(_hash01(seed + 503, row, 1)
-                               * cell * (0.4 + rough * 0.8))
+                               * brick_w * (0.4 + rough * 0.8))
                 xa = px + roff
                 col = 0
                 xstart = 0
                 while True:
                     if rough <= 0.001:
-                        bw = cell
+                        bw = brick_w
                     else:
                         h = _hash01(seed + 509, row * 131 + col, 7)
                         bw = max(4, int(round(
-                            cell * (1.0 + (h - 0.5) * rough * 1.1))))
+                            brick_w * (1.0 + (h - 0.5) * rough * 1.1))))
                     if xa < xstart + bw:
                         break
                     xstart += bw

@@ -31,6 +31,7 @@ produces the same pixels on both engines.
 | `jitter` | float 0..1 | `0.9` | `cobbles` / `rockFace` site-position jitter across the grid |
 | `seam` | float | `0.18` | `cobbles` seam width fraction; `rockFace` fracture width seed factor |
 | `joint` | int | `1` | `masonry` mortar joint thickness in pixels |
+| `aspect` | float | `1.0` | `masonry` block width divided by course height (e.g. `2.0` for 2:1 bricks) |
 | `crack` | float | `0.0` | `rockFace` hairline-fracture threshold (`0` disables) |
 | `accent` | `[r,g,b]` | `[0,0,0]` | `rockFace` accent rim colour around `colours2` patches; `planet` cloud and polar-ice colour (all zeros falls back to icy white `[220,232,238]`) |
 | `cloud` | float 0..1 | `0` | `planet` cloud coverage; blends cloud noise toward `accent` |

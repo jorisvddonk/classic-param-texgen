@@ -121,6 +121,8 @@ export interface Fill {
   seam?: number;
   /** masonry: mortar joint thickness in pixels */
   joint?: number;
+  /** masonry: block width divided by course height (1 = square bricks) */
+  aspect?: number;
   /** rockFace: hairline fracture threshold (0 = off) */
   crack?: number;
   /** rockFace: accent rim colour around secondary palette patches */
