@@ -2224,6 +2224,48 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         const radius = Math.min(1, Math.hypot(x - cx, y - cy)
           / Math.max(1, Math.hypot(w, h) / 2));
         rgb = mix(colour, colour2, radius * Math.max(0.01, fill.scale ?? 1));
+      } else if (kind === "lens") {
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        const rx = Math.max(1, w / 2), ry = Math.max(1, h / 2);
+        const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - cy) / ry;
+        const rad = Math.hypot(dx, dy);
+        const t1 = Math.pow(Math.max(0, Math.min(1, rad / 0.46)), 1.4);
+        const t2 = Math.pow(Math.max(0, Math.min(1, (rad - 0.40) / 0.60)), 1.4);
+        let col = mix(fill.colour ?? [0, 0, 0], colour2, t1);
+        col = mix(col, colour3, t2);
+        const cells = Math.max(1, Math.min(16, Math.trunc(fill.cells ?? 8)));
+        const depth = Math.max(0, Math.min(1, (fill.contrast ?? 1.6) * 0.30));
+        const wd = 0.026;
+        if (cells > 1) {
+          for (let k = 0; k < cells; k++) {
+            const rr = 0.27 + 0.62 * k / (cells - 1);
+            const d = Math.abs(rad - rr);
+            if (d < wd) {
+              const f = 1.0 - depth * (1.0 - d / wd);
+              col = [col[0] * f, col[1] * f, col[2] * f];
+            } else if (d < wd + 0.022) {
+              col = mix(col, colour2, 0.18 * (1.0 - (d - wd) / 0.022));
+            }
+          }
+        }
+        if (rad > 0.68 && rad < 0.95) {
+          const ang = Math.atan2(dy, dx);
+          const tick = Math.abs(positiveMod(ang / (2 * Math.PI) * 32 + 0.5, 1) - 0.5);
+          if (tick < 0.055) col = [col[0] * 0.55, col[1] * 0.55, col[2] * 0.55];
+        }
+        const acc = fill.accent ?? [0, 0, 0];
+        const hl: Tri = Math.max(acc[0], acc[1], acc[2]) > 0 ? acc : [255, 224, 190];
+        const a = (fill.angle ?? 0) * Math.PI / 180;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        let ux = dx + 0.29, uy = dy + 0.33;
+        let hx = ux * ca - uy * sa, hy = ux * sa + uy * ca;
+        const refl = Math.exp(-((hx / 0.40) ** 2 + (hy / 0.145) ** 2));
+        if (rad < 0.94) col = mix(col, hl, Math.min(1, refl * 0.82));
+        ux = dx - 0.29; uy = dy - 0.34;
+        hx = ux * ca - uy * sa; hy = ux * sa + uy * ca;
+        const refl2 = Math.exp(-((hx / 0.21) ** 2 + (hy / 0.095) ** 2));
+        if (rad < 0.78) col = mix(col, hl, refl2 * 0.25);
+        rgb = col;
       } else if (kind === "swirl") {
         const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
         const dx = x - cx, dy = y - cy;
@@ -2967,6 +3009,125 @@ export function striateEffect(field: Field, amount = 10, period = 8,
         field.rgb[at] = clamp(field.rgb[at] + delta);
         field.rgb[at + 1] = clamp(field.rgb[at + 1] + delta);
         field.rgb[at + 2] = clamp(field.rgb[at + 2] + delta);
+      }
+    }
+  }
+}
+
+export function raysEffect(field: Field, spec: any): void {
+  const w = field.width, h = field.height;
+  const origin = spec.origin ?? [w / 2, h / 2];
+  const ox = origin[0], oy = origin[1];
+  const core = new Float32Array(w * h);
+  const glow = new Float32Array(w * h);
+  const radius = Math.max(0.5, spec.glow_radius ?? 3.5);
+  const colour: Tri = spec.colour ?? [244, 44, 24];
+  const glowCol: Tri = spec.glow ?? [178, 22, 12];
+  const glowAmount = spec.glow_amount ?? 0.6;
+  const seed = spec.seed ?? 0;
+  const stamp = (x0: number, y0: number, x1: number, y1: number,
+                 s0: number, s1: number, width: number) => {
+    const pad = radius + width + 1;
+    const bx0 = Math.max(0, Math.floor(Math.min(x0, x1) - pad));
+    const bx1 = Math.min(w - 1, Math.ceil(Math.max(x0, x1) + pad));
+    const by0 = Math.max(0, Math.floor(Math.min(y0, y1) - pad));
+    const by1 = Math.min(h - 1, Math.ceil(Math.max(y0, y1) + pad));
+    const dx = x1 - x0, dy = y1 - y0;
+    const seg2 = dx * dx + dy * dy;
+    if (seg2 < 1e-9) return;
+    for (let py = by0; py <= by1; py++) {
+      for (let px = bx0; px <= bx1; px++) {
+        let t = ((px - x0) * dx + (py - y0) * dy) / seg2;
+        t = Math.max(0, Math.min(1, t));
+        const d = Math.hypot(px - (x0 + dx * t), py - (y0 + dy * t));
+        const strength = s0 + (s1 - s0) * t;
+        const idx = py * w + px;
+        if (d <= width + 0.55) {
+          const v = strength * Math.max(0, 1 - d / (width + 0.55));
+          if (v > core[idx]) core[idx] = v;
+        }
+        if (d < radius) {
+          const g = strength * (1 - d / radius) ** 2 * glowAmount;
+          if (g > glow[idx]) glow[idx] = g;
+        }
+      }
+    }
+  };
+  const count = Math.max(0, spec.count ?? 16);
+  const start = spec.start ?? 0;
+  const lengthBase = spec.length ?? 110;
+  const jitter = spec.jitter ?? 0.22;
+  const branch = spec.branch ?? 0.5;
+  const falloff = Math.max(0, spec.falloff ?? 0.3);
+  const width = spec.width ?? 1;
+  for (let i = 0; i < count; i++) {
+    const ang = 2 * Math.PI * (i + (rnd(seed, i * 17 + 1) - 0.5) * 2 * jitter)
+      / Math.max(1, count);
+    const length = lengthBase * (0.55 + 0.45 * rnd(seed, i * 17 + 2));
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const sx0 = ox + start * ca, sy0 = oy + start * sa;
+    const ex = ox + (start + length) * ca, ey = oy + (start + length) * sa;
+    stamp(sx0, sy0, ex, ey, 1, falloff, width);
+    if (rnd(seed, i * 17 + 5) < branch) {
+      const frac = 0.28 + 0.34 * rnd(seed, i * 17 + 6);
+      const bx = ox + (start + length * frac) * ca;
+      const by = oy + (start + length * frac) * sa;
+      const side = rnd(seed, i * 17 + 7) < 0.5 ? 1 : -1;
+      const ba = ang + side * (0.5 + 0.45 * rnd(seed, i * 17 + 8));
+      const blen = length * (0.24 + 0.30 * rnd(seed, i * 17 + 9));
+      const sMid = 1 - (1 - falloff) * frac;
+      const sEnd = Math.max(0, falloff * 0.85);
+      stamp(bx, by, bx + blen * Math.cos(ba), by + blen * Math.sin(ba),
+            sMid, sEnd, width * 0.85);
+    }
+    for (let py = Math.max(0, Math.floor(ey - 3));
+         py <= Math.min(h - 1, Math.ceil(ey + 3)); py++) {
+      for (let px = Math.max(0, Math.floor(ex - 3));
+           px <= Math.min(w - 1, Math.ceil(ex + 3)); px++) {
+        const d = Math.hypot(px - ex, py - ey);
+        const idx = py * w + px;
+        if (d <= 1.6) {
+          const v = 0.55 * (1 - d / 1.8);
+          if (v > core[idx]) core[idx] = v;
+        }
+        if (d < radius) {
+          const g = 0.55 * (1 - d / radius) ** 2 * glowAmount;
+          if (g > glow[idx]) glow[idx] = g;
+        }
+      }
+    }
+  }
+  for (let i = 0; i < w * h; i++) {
+    const at = i * 3;
+    const g = glow[i];
+    if (g > 0) {
+      field.rgb[at] = clamp(field.rgb[at] + glowCol[0] * g);
+      field.rgb[at + 1] = clamp(field.rgb[at + 1] + glowCol[1] * g);
+      field.rgb[at + 2] = clamp(field.rgb[at + 2] + glowCol[2] * g);
+    }
+    const v = core[i];
+    if (v > 0) {
+      const f = Math.max(0, Math.min(1, v));
+      field.rgb[at] = clamp(field.rgb[at] + (colour[0] - field.rgb[at]) * f);
+      field.rgb[at + 1] = clamp(field.rgb[at + 1] + (colour[1] - field.rgb[at + 1]) * f);
+      field.rgb[at + 2] = clamp(field.rgb[at + 2] + (colour[2] - field.rgb[at + 2]) * f);
+    }
+  }
+}
+
+export function scanlinesEffect(field: Field, spec: any): void {
+  const amount = Math.max(0, Math.min(1, spec.amount ?? 0.14));
+  const period = Math.max(2, Math.trunc(spec.period ?? 2));
+  const offset = Math.trunc(spec.offset ?? 0);
+  const colour: Tri = spec.colour ?? [0, 0, 0];
+  for (let y = 0; y < field.height; y++) {
+    if (((y - offset) % period + period) % period !== 0) continue;
+    const base = y * field.width;
+    for (let x = 0; x < field.width; x++) {
+      const at = (base + x) * 3;
+      for (let c = 0; c < 3; c++) {
+        field.rgb[at + c] = clamp(field.rgb[at + c]
+          + (colour[c] - field.rgb[at + c]) * amount);
       }
     }
   }

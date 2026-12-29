@@ -13,7 +13,7 @@ produces the same pixels on both engines.
 
 | field | type | default | notes |
 | --- | --- | --- | --- |
-| `kind` | 63 kinds, see below | `flat` | `none` paints nothing |
+| `kind` | 64 kinds, see below | `flat` | `none` paints nothing |
 | `colour` | `[r,g,b]` | `[0,0,0]` | 0..255 RGB; the base / first colour (`planet`: ocean) |
 | `colour2` | `[r,g,b]` | `[0,0,0]` | second colour of the mix or pattern (`planet`: low land) |
 | `colour3` | `[r,g,b]` | `[0,0,0]` | third colour: veins, hot spots, mortar, voids (`planet`: high land and shallow-sea tint) |
@@ -146,6 +146,21 @@ deterministic noise from `seed` (or the texture seed when `seed` is `0`).
 ```
 
 `brushed: 0.1` jitters by up to ±12.75 levels. `0.02` is a subtle grain.
+
+### `lens`
+
+A camera / optic lens in the paint shape (usually an ellipse): hot core in
+`colour`, bright mid ring in `colour2`, deep outer edge in `colour3`, concentric
+grooves controlled by `cells` and `contrast`, `accent` for the specular
+highlight (default warm white) and `angle` to rotate the highlight.
+
+```json5
+{ paint: { shape: { kind: "ellipse", rect: [102, 42, 218, 158] },
+           fill: { kind: "lens", colour: [255, 244, 214],
+                   colour2: [255, 74, 38], colour3: [36, 4, 10],
+                   accent: [255, 214, 176], cells: 5,
+                   contrast: 1.0, angle: -39 } } }
+```
 
 ### `plasma`
 

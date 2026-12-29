@@ -160,7 +160,7 @@ class Fill(BaseModel):
         "mosaicShift", "hatchFlow", "dotWave", "paletteNoise",
         "panels", "vent", "pipes", "grate", "hexPlate", "concrete", "steel",
         "brushedMetal", "pulseWave", "cobbles", "masonry", "rockFace",
-        "planet",
+        "planet", "lens",
     ] = "flat"
     colour: RGB = (0, 0, 0)
     colour2: RGB = (0, 0, 0)
@@ -517,6 +517,31 @@ class Striate(BaseModel):
     contrast: float = 1.0
     seed: int = 0
 
+class Rays(BaseModel):
+    """Straight radial energy veins with a soft glow and optional branches."""
+    count: int = 16
+    length: float = 110.0
+    start: float = 0.0
+    width: float = 1.0
+    colour: RGB = (244, 44, 24)
+    glow: RGB = (178, 22, 12)
+    glow_radius: float = 3.5
+    glow_amount: float = 0.6
+    branch: float = 0.5
+    jitter: float = 0.22
+    falloff: float = 0.3
+    origin: tuple[float, float] | None = None
+    seed: int = 0
+
+
+class Scanlines(BaseModel):
+    """Darken periodic CRT scanline rows over the existing screen."""
+    period: int = 2
+    offset: int = 0
+    amount: float = 0.14
+    colour: RGB = (0, 0, 0)
+
+
 class Soften(BaseModel):
     """Blend each pixel with its 4-neighbours (subtle softness)."""
     amount: float = 0.5
@@ -839,6 +864,14 @@ class ReliefOp(OpBase):
 class StriateOp(OpBase):
     striate: Striate
 
+
+class RaysOp(OpBase):
+    rays: Rays
+
+
+class ScanlinesOp(OpBase):
+    scanlines: Scanlines
+
 class SoftenOp(OpBase):
     soften: Soften
 
@@ -928,7 +961,8 @@ class SparkOp(OpBase):
 Op = Annotated[
     Union[PaintOp, BevelOp, BevelTilesOp, GridTilesOp, LinesOp, GrainOp, AlphaOp, BlurOp, SharpenOp,
           TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp, DitherOp,
-          VignetteOp, ShadeOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp, SourceOp, ReferenceOp,
+          VignetteOp, ShadeOp, GlowOp, WarpOp, ReliefOp, StriateOp, RaysOp,
+          ScanlinesOp, SoftenOp, SourceOp, ReferenceOp,
           CracksOp, VeinsOp, ErodeOp,
           OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp, ScratchesOp, StainsOp,
           BloodOp, TileOp, PaletteShiftOp, PaletteRampOp, RivetsOp, GreebleOp,
@@ -940,7 +974,8 @@ Op = Annotated[
 # a left-to-right union is fine but we make it explicit for error messages.
 OpUnion = Union[PaintOp, BevelOp, BevelTilesOp, GridTilesOp, LinesOp, GrainOp, AlphaOp, BlurOp,
                 SharpenOp, TintOp, DuotoneOp, ContrastOp, EmbossOp, EdgesOp,
-                DitherOp, VignetteOp, ShadeOp, GlowOp, WarpOp, ReliefOp, StriateOp, SoftenOp,
+                DitherOp, VignetteOp, ShadeOp, GlowOp, WarpOp, ReliefOp, StriateOp,
+                RaysOp, ScanlinesOp, SoftenOp,
                 SourceOp, ReferenceOp, CracksOp,
                 VeinsOp, ErodeOp, OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp,
                 ScratchesOp, StainsOp, BloodOp, TileOp, PaletteShiftOp, PaletteRampOp,

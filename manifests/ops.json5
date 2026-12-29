@@ -733,6 +733,88 @@
           }
         }
       ]
+    },
+    "op_lens_fill": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "ellipse",
+              "rect": [8, 8, 56, 56]
+            },
+            "fill": {
+              "kind": "lens",
+              "colour": [255, 244, 214],
+              "colour2": [255, 74, 38],
+              "colour3": [36, 4, 10],
+              "accent": [255, 214, 176],
+              "cells": 5,
+              "contrast": 1.0,
+              "angle": -39
+            }
+          }
+        }
+      ]
+    },
+    "op_rays": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [12, 14, 18]
+            }
+          }
+        },
+        {
+          "rays": {
+            "count": 8,
+            "length": 34,
+            "start": 6,
+            "width": 1,
+            "origin": [32, 32],
+            "colour": [244, 44, 24],
+            "glow": [178, 22, 12],
+            "glow_radius": 3,
+            "glow_amount": 0.5,
+            "branch": 0.5,
+            "jitter": 0.2,
+            "falloff": 0.3,
+            "seed": 5
+          }
+        }
+      ]
+    },
+    "op_scanlines": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "gradient",
+              "colour": [20, 24, 32],
+              "colour2": [120, 140, 160],
+              "angle": 90
+            }
+          }
+        },
+        {
+          "scanlines": {
+            "period": 2,
+            "offset": 0,
+            "amount": 0.3,
+            "colour": [8, 8, 12]
+          }
+        }
+      ]
     }
   }
 }

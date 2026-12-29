@@ -337,6 +337,12 @@ export type Op = (
   | { relief: { strength?: number; angle?: number } }
   | { striate: { amount?: number; period?: number; angle?: number;
                scale?: number; contrast?: number; seed?: number } }
+  | { rays: { count?: number; length?: number; start?: number; width?: number;
+              colour?: RGB; glow?: RGB; glow_radius?: number;
+              glow_amount?: number; branch?: number; jitter?: number;
+              falloff?: number; origin?: [number, number] | null; seed?: number } }
+  | { scanlines: { period?: number; offset?: number; amount?: number;
+                   colour?: RGB } }
   | { source: { file: string; width: number; height: number;
                offset_x?: number; offset_y?: number; wrap?: boolean;
                blend?: "replace" | "screen" } }

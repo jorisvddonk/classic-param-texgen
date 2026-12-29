@@ -10,7 +10,7 @@ from .model import (
     Alpha, Bevel, BevelTiles, GridTiles, Blur, Contrast,
                     Dither, Duotone, Edges, Emboss, Glow, Grain, Lines,
                     Sharpen, Tint, Vignette, Shots, Scratches, Stains, Blood,
-                    Tile, PaletteShift, Rivets, Greeble, Shade)
+                    Tile, PaletteShift, Rivets, Greeble, Shade, Rays, Scanlines)
 
 # Brightness multipliers by distance from the diagonal groove, from the
 # bevel_tiles recipe. Values below 1 darken, above 1 lighten.
@@ -427,6 +427,105 @@ def striate(field: Field, spec: Striate, seed: int) -> None:
             if delta:
                 px = field.rgb[index]
                 field.rgb[index] = [clamp(px[c] + delta) for c in range(3)]
+
+
+def rays(field: Field, spec: Rays) -> None:
+    """Paint straight radial energy veins with a soft glow and branches."""
+    w, h = field.width, field.height
+    if spec.origin is not None:
+        ox, oy = spec.origin
+    else:
+        ox, oy = w / 2.0, h / 2.0
+    core = [0.0] * (w * h)
+    glow = [0.0] * (w * h)
+    radius = max(0.5, spec.glow_radius)
+
+    def stamp(x0, y0, x1, y1, s0, s1, width):
+        pad = radius + width + 1.0
+        bx0 = max(0, int(math.floor(min(x0, x1) - pad)))
+        bx1 = min(w - 1, int(math.ceil(max(x0, x1) + pad)))
+        by0 = max(0, int(math.floor(min(y0, y1) - pad)))
+        by1 = min(h - 1, int(math.ceil(max(y0, y1) + pad)))
+        dx, dy = x1 - x0, y1 - y0
+        seg2 = dx * dx + dy * dy
+        if seg2 < 1e-9:
+            return
+        for py in range(by0, by1 + 1):
+            for px in range(bx0, bx1 + 1):
+                t = ((px - x0) * dx + (py - y0) * dy) / seg2
+                t = max(0.0, min(1.0, t))
+                qx, qy = x0 + dx * t, y0 + dy * t
+                d = math.hypot(px - qx, py - qy)
+                strength = s0 + (s1 - s0) * t
+                idx = py * w + px
+                if d <= width + 0.55:
+                    v = strength * max(0.0, 1.0 - d / (width + 0.55))
+                    if v > core[idx]:
+                        core[idx] = v
+                if d < radius:
+                    g = strength * (1.0 - d / radius) ** 2 * spec.glow_amount
+                    if g > glow[idx]:
+                        glow[idx] = g
+
+    count = max(0, spec.count)
+    for i in range(count):
+        ang = (2.0 * math.pi * (i + (rnd(spec.seed, i * 17 + 1) - 0.5)
+                                * 2.0 * spec.jitter) / max(1, count))
+        length = spec.length * (0.55 + 0.45 * rnd(spec.seed, i * 17 + 2))
+        ca, sa = math.cos(ang), math.sin(ang)
+        sx0, sy0 = ox + spec.start * ca, oy + spec.start * sa
+        ex, ey = ox + (spec.start + length) * ca, oy + (spec.start + length) * sa
+        stamp(sx0, sy0, ex, ey, 1.0, max(0.0, spec.falloff), spec.width)
+        if rnd(spec.seed, i * 17 + 5) < spec.branch:
+            frac = 0.28 + 0.34 * rnd(spec.seed, i * 17 + 6)
+            bx, by = ox + (spec.start + length * frac) * ca, oy + (spec.start + length * frac) * sa
+            side = 1.0 if rnd(spec.seed, i * 17 + 7) < 0.5 else -1.0
+            ba = ang + side * (0.5 + 0.45 * rnd(spec.seed, i * 17 + 8))
+            blen = length * (0.24 + 0.30 * rnd(spec.seed, i * 17 + 9))
+            s_mid = 1.0 - (1.0 - spec.falloff) * frac
+            s_end = max(0.0, spec.falloff * 0.85)
+            stamp(bx, by, bx + blen * math.cos(ba), by + blen * math.sin(ba),
+                  s_mid, s_end, spec.width * 0.85)
+        # glowing tip
+        tip_x, tip_y = ex, ey
+        for py in range(max(0, int(math.floor(tip_y - 3))), min(h, int(math.ceil(tip_y + 3)) + 1)):
+            for px in range(max(0, int(math.floor(tip_x - 3))), min(w, int(math.ceil(tip_x + 3)) + 1)):
+                d = math.hypot(px - tip_x, py - tip_y)
+                idx = py * w + px
+                if d <= 1.6:
+                    v = 0.55 * (1.0 - d / 1.8)
+                    if v > core[idx]:
+                        core[idx] = v
+                if d < radius:
+                    g = 0.55 * (1.0 - d / radius) ** 2 * spec.glow_amount
+                    if g > glow[idx]:
+                        glow[idx] = g
+
+    for idx in range(w * h):
+        px = field.rgb[idx]
+        g = glow[idx]
+        if g > 0.0:
+            field.rgb[idx] = [clamp(px[c] + spec.glow[c] * g) for c in range(3)]
+            px = field.rgb[idx]
+        v = core[idx]
+        if v > 0.0:
+            f = max(0.0, min(1.0, v))
+            field.rgb[idx] = [clamp(px[c] + (spec.colour[c] - px[c]) * f)
+                              for c in range(3)]
+
+
+def scanlines(field: Field, spec: Scanlines) -> None:
+    amount = max(0.0, min(1.0, spec.amount))
+    period = max(2, spec.period)
+    for y in range(field.height):
+        if (y - spec.offset) % period != 0:
+            continue
+        base = y * field.width
+        for x in range(field.width):
+            px = field.rgb[base + x]
+            field.rgb[base + x] = [
+                clamp(px[c] + (spec.colour[c] - px[c]) * amount)
+                for c in range(3)]
 
 
 def relief(field: Field, spec: Relief) -> None:

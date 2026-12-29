@@ -11,7 +11,8 @@ from .field import Field, dilate, seed_of
 from .model import (AlphaOp, BevelOp, BevelTilesOp, GridTilesOp, BlurOp, ContrastOp, DitherOp,
                     DuotoneOp, EdgesOp, EmbossOp, GlowOp, GrainOp, LinesOp,
                     Manifest, PaintOp, SharpenOp, Shape, Texture, TintOp,
-                    VignetteOp, ShadeOp, WarpOp, ReliefOp, StriateOp, SoftenOp,
+                    VignetteOp, ShadeOp, WarpOp, ReliefOp, StriateOp,
+                    RaysOp, ScanlinesOp, SoftenOp,
                     SourceOp, ReferenceOp, CracksOp, VeinsOp, ErodeOp,
                     OxideOp, SpeckleOp, FacetOp, ShotsOp, ImpactOp, ScratchesOp,
                     StainsOp, BloodOp, TileOp, PaletteShiftOp, PaletteRampOp,
@@ -316,6 +317,10 @@ def render_texture(texture: Texture, table: ColourTable,
                 effects.relief(field, op.relief)
             elif isinstance(op, StriateOp):
                 effects.striate(field, op.striate, seed)
+            elif isinstance(op, RaysOp):
+                effects.rays(field, op.rays)
+            elif isinstance(op, ScanlinesOp):
+                effects.scanlines(field, op.scanlines)
             elif isinstance(op, SoftenOp):
                 effects.soften(field, op.soften)
             elif isinstance(op, SourceOp):

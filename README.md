@@ -177,7 +177,7 @@ GET /api/render/{name}/{frame}.json    both, base64, with metadata
   pentagon, hexagon, heptagon, octagon, nonagon, decagon, frame, grid,
   stripes, checker, waveplate, arrow, blob, chevron, tshape, lshape, ushape,
   hshape, semicircle, quarter — with insets.
-- Fills: 63 kinds — flat, sampled profile, brushed, plasma, natural material fills (rock, cobbles, rockFace, planet, masonry, lava, magma, ice, crystal, metal, rust, sand, marble, water), plus checker,
+- Fills: 64 kinds — flat, sampled profile, brushed, plasma, natural material fills (rock, cobbles, rockFace, planet, masonry, lava, magma, ice, crystal, metal, rust, sand, marble, water, lens), plus checker,
   stripes, dots, grid, rings, radial, swirl, noise, scanlines, carbon, hex,
   bricks, gradient, diamonds, waves, voronoi, circuit, halftone, camo,
   hologram, damage, moving reactor-indicator `pulseWave`, plus palette-cycling fills `paletteBands`, `colorPulse`,

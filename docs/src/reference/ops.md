@@ -658,6 +658,61 @@ emitting it in the rendered output. Virtual textures still participate in
 references, nested references and animation, and are skipped by `render()`
 and the browser's `renderManifest()`.
 
+## `rays`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="rays"></div>
+
+Straight radial energy veins / cables radiating from a point (default: canvas
+centre), each with a bright core, additive glow, optional straight branch and a
+lit tip. Useful for red laser veins, cracks or circuit roots around an eye,
+reactor or core. Painted in manifest order, so a later lens or housing op covers
+the convergence point.
+
+```json5
+{ rays: { count: 17, length: 120, origin: [160, 100], width: 1.1,
+          colour: [244, 44, 24], glow: [178, 22, 12],
+          glow_radius: 3.5, glow_amount: 0.6, branch: 0.5,
+          jitter: 0.22, falloff: 0.3, seed: 4 } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `count` | 16 | number of radial veins |
+| `length` | 110 | base vein length in pixels |
+| `start` | 0 | inner start radius from the origin |
+| `width` | 1 | core line half-width |
+| `colour` | `[244,44,24]` | bright core colour |
+| `glow` | `[178,22,12]` | additive halo colour |
+| `glow_radius` | 3.5 | halo falloff radius |
+| `glow_amount` | 0.6 | halo strength |
+| `branch` | 0.5 | probability of adding one straight branch |
+| `jitter` | 0.22 | angular irregularity |
+| `falloff` | 0.3 | core strength at the vein tip |
+| `origin` | canvas centre | `[x,y]` origin point |
+| `seed` | 0 | layout seed |
+
+## `rays` trait notes
+
+`rays` only adds light; use it after rock/metal and before the lens housing.
+
+## `scanlines`
+
+<div class="texgen-gallery" data-gallery="ops" data-op="scanlines"></div>
+
+Darkens every Nth row toward a colour, for CRT / monitor scanlines over a
+finished screen. It is an effect, not a fill, so it preserves the art beneath.
+
+```json5
+{ scanlines: { period: 2, offset: 0, amount: 0.14, colour: [0, 0, 0] } }
+```
+
+| field | default | effect |
+| --- | --- | --- |
+| `period` | 2 | row period in pixels |
+| `offset` | 0 | row phase offset |
+| `amount` | 0.14 | darkening strength (0..1) |
+| `colour` | `[0,0,0]` | colour blended toward |
+
 ## `cracks`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="cracks"></div>

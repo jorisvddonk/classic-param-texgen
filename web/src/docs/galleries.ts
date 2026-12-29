@@ -157,7 +157,13 @@ const FILL_GALLERY = [
     manifest: one([bg, plate(chamfer(), {
       kind: "masonry", cells: 16, roughness: 0.08, joint: 1,
       colours: [[36, 32, 0], [57, 53, 20]], colour3: [69, 73, 77],
-    })]) },
+    })]) },,
+  { label: "lens", note: "optic lens · hot core, ring grooves, specular",
+    manifest: one([bg, plate({ kind: "ellipse", rect: [8, 8, 56, 56] }, {
+      kind: "lens", colour: [255, 244, 214], colour2: [255, 74, 38],
+      colour3: [36, 4, 10], accent: [255, 214, 176], cells: 5,
+      contrast: 1.0, angle: -39,
+    })]) }
 ];
 
 const EXTRA_FILLS: [string, any][] = [
@@ -451,6 +457,20 @@ export const OPS_GALLERY = [
         { source: { file: "example-source/lq_metal/reference_slat.idx",
                     width: 64, height: 64 } },
       ] } } } },
+  { label: "rays", note: "radial red veins · count 12, glow",
+    manifest: opOne([whole(flat([12, 14, 18])),
+      { rays: { count: 12, length: 34, origin: [32, 32], width: 1,
+                colour: [244, 44, 24], glow: [178, 22, 12],
+                glow_radius: 3, glow_amount: 0.5, branch: 0.4, seed: 3 } },
+      { paint: { shape: { kind: "ellipse", rect: [24, 24, 40, 40] },
+                 fill: { kind: "lens", colour: [255, 244, 214],
+                         colour2: [255, 74, 38], colour3: [36, 4, 10],
+                         cells: 5, contrast: 1.0, angle: -39 } } }]) },
+  { label: "scanlines", note: "period: 2 · darken alternate CRT rows",
+    manifest: opOne([whole({ kind: "gradient", colour: [20, 24, 32],
+                             colour2: [120, 140, 160], angle: 90 }),
+                     { scanlines: { period: 2, amount: 0.3,
+                                    colour: [8, 8, 12] } }]) },
   { label: "reference", note: "splices base ops · base is virtual",
     manifest: { canvas: { width: 64, height: 64 },
       palette: { file: "misc-palette.256", bits: 6 },

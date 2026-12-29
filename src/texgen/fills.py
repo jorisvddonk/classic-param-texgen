@@ -1389,6 +1389,51 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                 radius = min(1.0, math.hypot(x - cx, y - cy)
                              / max(1.0, math.hypot(w, h) / 2.0))
                 colour = mix(fill.colour, colour2, radius * max(0.01, fill.scale))
+            elif fill.kind == "lens":
+                cx = (x0 + x1) / 2.0
+                cy = (y0 + y1) / 2.0
+                rx = max(1.0, w / 2.0)
+                ry = max(1.0, h / 2.0)
+                dx = (x + 0.5 - cx) / rx
+                dy = (y + 0.5 - cy) / ry
+                rad = math.hypot(dx, dy)
+                t1 = max(0.0, min(1.0, rad / 0.46)) ** 1.4
+                t2 = max(0.0, min(1.0, (rad - 0.40) / 0.60)) ** 1.4
+                col = mix(fill.colour, colour2, t1)
+                col = mix(col, colour3, t2)
+                cells = max(1, min(16, fill.cells))
+                depth = max(0.0, min(1.0, fill.contrast * 0.30))
+                wd = 0.026
+                if cells > 1:
+                    for k in range(cells):
+                        rr = 0.27 + 0.62 * k / (cells - 1)
+                        d = abs(rad - rr)
+                        if d < wd:
+                            f = 1.0 - depth * (1.0 - d / wd)
+                            col = (col[0] * f, col[1] * f, col[2] * f)
+                        elif d < wd + 0.022:
+                            col = mix(col, colour2, 0.18 * (1.0 - (d - wd) / 0.022))
+                if 0.68 < rad < 0.95:
+                    ang = math.atan2(dy, dx)
+                    tick = abs(((ang / (2.0 * math.pi) * 32.0 + 0.5) % 1.0) - 0.5)
+                    if tick < 0.055:
+                        col = (col[0] * 0.55, col[1] * 0.55, col[2] * 0.55)
+                hl = fill.accent if max(fill.accent) > 0 else (255, 224, 190)
+                a = math.radians(fill.angle)
+                ca, sa = math.cos(a), math.sin(a)
+                ux, uy = dx + 0.29, dy + 0.33
+                hx1 = ux * ca - uy * sa
+                hy1 = ux * sa + uy * ca
+                refl = math.exp(-((hx1 / 0.40) ** 2 + (hy1 / 0.145) ** 2))
+                if rad < 0.94:
+                    col = mix(col, hl, min(1.0, refl * 0.82))
+                ux, uy = dx - 0.29, dy - 0.34
+                hx2 = ux * ca - uy * sa
+                hy2 = ux * sa + uy * ca
+                refl2 = math.exp(-((hx2 / 0.21) ** 2 + (hy2 / 0.095) ** 2))
+                if rad < 0.78:
+                    col = mix(col, hl, refl2 * 0.25)
+                colour = col
             elif fill.kind == "swirl":
                 cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
                 dx, dy = x - cx, y - cy
