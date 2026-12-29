@@ -292,7 +292,9 @@ export type Op = (
   | { paint: Paint }
   | { bevel: { strength?: number; clamp?: number; gap?: number } }
   | { bevelTiles: { period?: number; offset_a?: number; offset_b?: number;
-                    base?: number; strength?: number } }
+                    base?: number; strength?: number; mask?: string | null;
+                    infill?: number; outfill?: number; grow?: number;
+                    feather?: number } }
   | { gridTiles: { period_x?: number; period_y?: number; offset_x?: number;
                    offset_y?: number; groove_x?: number; groove_y?: number;
                    strength?: number } }

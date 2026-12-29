@@ -372,6 +372,11 @@ class BevelTiles(BaseModel):
     offset_b: int = 15
     base: float = 54.0
     strength: float = 1.0
+    mask: str | None = None
+    infill: float = 1.0
+    outfill: float = 0.0
+    grow: int = 0
+    feather: int = 0
 
 
 class GridTiles(BaseModel):

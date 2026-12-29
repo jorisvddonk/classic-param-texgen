@@ -244,11 +244,20 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       bevel(field, op.bevel.strength ?? 0.06, op.bevel.clamp ?? 10,
             op.bevel.gap ?? 110);
     } else if ("bevelTiles" in op) {
+      let weights: Float32Array | null = null;
+      if (op.bevelTiles.mask) {
+        const ref = resolveNamedMask(op.bevelTiles.mask, currentMasks,
+                                     manifest, width, height, lastPaintMask);
+        weights = prepareMask(ref, width, height, op.bevelTiles.grow ?? 0,
+                              op.bevelTiles.feather ?? 0,
+                              op.bevelTiles.infill ?? 1,
+                              op.bevelTiles.outfill ?? 0);
+      }
       bevelTilesEffect(field, op.bevelTiles.period ?? 32,
                        op.bevelTiles.offset_a ?? 16,
                        op.bevelTiles.offset_b ?? 15,
                        op.bevelTiles.base ?? 54,
-                       op.bevelTiles.strength ?? 1);
+                       op.bevelTiles.strength ?? 1, weights);
     } else if ("gridTiles" in op) {
       gridTilesEffect(field, op.gridTiles.period_x ?? 64,
                       op.gridTiles.period_y ?? 32,

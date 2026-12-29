@@ -9,6 +9,18 @@
     "file": "example-palette.256",
     "bits": 6
   },
+  "masks": {
+    "bevel_mask": {
+      "rects": [
+        [
+          16,
+          16,
+          48,
+          48
+        ]
+      ]
+    }
+  },
   "textures": {
     "op_blur": {
       "frames": 1,
@@ -455,6 +467,38 @@
             "size": 8,
             "angle": -20,
             "seed": 7
+          }
+        }
+      ]
+    },
+    "op_bevel_tiles_mask": {
+      "frames": 1,
+      "ops": [
+        {
+          "paint": {
+            "shape": {
+              "kind": "whole"
+            },
+            "fill": {
+              "kind": "flat",
+              "colour": [
+                96,
+                132,
+                168
+              ]
+            }
+          }
+        },
+        {
+          "bevelTiles": {
+            "period": 32,
+            "offset_a": 16,
+            "offset_b": 15,
+            "base": 54,
+            "strength": 1,
+            "mask": "bevel_mask",
+            "infill": 0,
+            "outfill": 1
           }
         }
       ]

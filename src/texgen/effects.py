@@ -42,7 +42,8 @@ def bevel(field: Field, spec: Bevel) -> None:
                 field.add(x, y, max(-spec.clamp, min(spec.clamp, delta)))
 
 
-def bevel_tiles(field: Field, spec: BevelTiles) -> None:
+def bevel_tiles(field: Field, spec: BevelTiles,
+                weights: list[float] | None = None) -> None:
     """Overlay two periodic diagonal groove profiles as a diamond-tile bevel."""
     period = max(1, spec.period)
     lut_a = [1.0] * period
@@ -53,16 +54,26 @@ def bevel_tiles(field: Field, spec: BevelTiles) -> None:
         lut_b[distance % period] = multiplier
     base = max(0.0, min(254.0, spec.base))
     light_scale = base / (255.0 - base) if base < 255.0 else 0.0
+    if weights is not None:
+        # Mirror JS Float32Array storage so Python and TypeScript match.
+        weights = array.array("f", weights).tolist()
     for y in range(field.height):
         for x in range(field.width):
+            idx = y * field.width + x
+            if weights is not None and weights[idx] <= 0.0:
+                continue
             f = (lut_a[(x - y - spec.offset_a) % period]
                  * lut_b[(x + y - spec.offset_b) % period])
-            px = field.rgb[y * field.width + x]
+            px = field.rgb[idx]
             if f < 1.0:
                 alpha = max(0.0, min(1.0, (1.0 - f) * spec.strength))
+                if weights is not None:
+                    alpha *= max(0.0, min(1.0, weights[idx]))
                 field.set(x, y, [px[c] * (1.0 - alpha) for c in range(3)])
             else:
                 alpha = max(0.0, min(1.0, (f - 1.0) * light_scale * spec.strength))
+                if weights is not None:
+                    alpha *= max(0.0, min(1.0, weights[idx]))
                 field.set(x, y, [px[c] + (255.0 - px[c]) * alpha
                                  for c in range(3)])
 

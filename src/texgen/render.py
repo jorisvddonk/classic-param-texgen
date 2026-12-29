@@ -255,7 +255,16 @@ def render_texture(texture: Texture, table: ColourTable,
             elif isinstance(op, BevelOp):
                 effects.bevel(field, op.bevel)
             elif isinstance(op, BevelTilesOp):
-                effects.bevel_tiles(field, op.bevelTiles)
+                weights = None
+                if op.bevelTiles.mask is not None:
+                    ref = _resolve_named_mask(
+                        op.bevelTiles.mask, current_masks, manifest,
+                        width, height, last_paint_mask)
+                    weights = mask_ops.prepare(
+                        ref, width, height, op.bevelTiles.grow,
+                        op.bevelTiles.feather, op.bevelTiles.infill,
+                        op.bevelTiles.outfill)
+                effects.bevel_tiles(field, op.bevelTiles, weights)
             elif isinstance(op, GridTilesOp):
                 effects.grid_tiles(field, op.gridTiles)
             elif isinstance(op, LinesOp):

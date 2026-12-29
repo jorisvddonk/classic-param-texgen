@@ -3472,7 +3472,8 @@ const BEVEL_TILES_PROFILE_B: [number, number][] = [
 
 export function bevelTilesEffect(field: Field, period = 32, offsetA = 16,
                                  offsetB = 15, base = 54,
-                                 strength = 1): void {
+                                 strength = 1,
+                                 weights: Float32Array | null = null): void {
   const p = Math.max(1, Math.trunc(period));
   const lutA = new Array<number>(p).fill(1);
   const lutB = new Array<number>(p).fill(1);
@@ -3487,6 +3488,8 @@ export function bevelTilesEffect(field: Field, period = 32, offsetA = 16,
   const w = field.width, h = field.height;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
+      const idx = y * w + x;
+      if (weights !== null && weights[idx] <= 0) continue;
       let ia = (x - y - offsetA) % p;
       if (ia < 0) ia += p;
       let ib = (x + y - offsetB) % p;
@@ -3494,12 +3497,18 @@ export function bevelTilesEffect(field: Field, period = 32, offsetA = 16,
       const f = lutA[ia] * lutB[ib];
       const px = field.get(x, y);
       if (f < 1) {
-        const alpha = Math.max(0, Math.min(1, (1 - f) * strength));
+        let alpha = Math.max(0, Math.min(1, (1 - f) * strength));
+        if (weights !== null) {
+          alpha *= Math.max(0, Math.min(1, weights[idx]));
+        }
         field.set(x, y, [px[0] * (1 - alpha), px[1] * (1 - alpha),
                          px[2] * (1 - alpha)]);
       } else {
-        const alpha = Math.max(0, Math.min(1,
+        let alpha = Math.max(0, Math.min(1,
           (f - 1) * lightScale * strength));
+        if (weights !== null) {
+          alpha *= Math.max(0, Math.min(1, weights[idx]));
+        }
         field.set(x, y, [px[0] + (255 - px[0]) * alpha,
                          px[1] + (255 - px[1]) * alpha,
                          px[2] + (255 - px[2]) * alpha]);

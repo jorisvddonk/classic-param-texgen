@@ -248,6 +248,15 @@ the canvas size and the pattern tiles cleanly.
 | `offset_b` | `15` | shift of the `x + y` groove family |
 | `base` | `54` | reference tile-face brightness (0-255) |
 | `strength` | `1` | overlay alpha scale |
+| `mask` | `null` | optional named mask limiting where the bevel applies |
+| `infill` | `1` | weight inside the mask |
+| `outfill` | `0` | weight outside the mask |
+| `grow` | `0` | expand the mask before beveling |
+| `feather` | `0` | soften the mask falloff |
+
+The optional mask controls use the same weights as [`glow`](#glow), so
+`infill: 0, outfill: 1` applies the bevel only outside a named window/shape
+mask while leaving masked areas flat.
 
 ## `gridTiles`
 
