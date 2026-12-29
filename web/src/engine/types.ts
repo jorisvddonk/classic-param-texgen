@@ -339,7 +339,7 @@ export type Op = (
                dark?: RGB; edge?: RGB; spread?: number; splat?: number;
                droplets?: number; angle?: number; wrap?: boolean;
                seed?: number } }
-  | { tile: { blend?: number } }
+  | { tile: { blend?: number; force?: boolean } }
   | { paletteShift: { start?: number; length?: number; step?: number;
                       speed?: number; direction?: number;
                       mode?: "cycle" | "pingpong" | "reflect"; rects?: Rect[] } }

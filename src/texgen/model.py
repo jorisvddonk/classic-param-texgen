@@ -672,6 +672,7 @@ class Blood(BaseModel):
 
 class Tile(BaseModel):
     blend: int = 8
+    force: bool = False
 
 
 class PaletteRamp(BaseModel):

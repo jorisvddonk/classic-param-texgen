@@ -970,7 +970,7 @@ def tile(field: Field, spec: Tile, cut=None):
         # the quality gate chose not to blend on the first frame
         return (0, 0)
     if cut is None:
-        if _already_tiles(source, w, h):
+        if not spec.force and _already_tiles(source, w, h):
             return (0, 0)
         ox = _quiet_cut(source, w, h, 0, blend)
         oy = _quiet_cut(source, w, h, 1, blend)

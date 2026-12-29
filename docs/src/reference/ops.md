@@ -983,11 +983,17 @@ shifts a copy so the wrap seam falls on that pair, then cross-fades the outer
 `blend` pixels into that copy with a smoothstep mask. Because the edge samples
 a normal adjacent pair instead of a flat average, the texture keeps its detail
 and the seam is no stronger than an ordinary pixel-to-pixel step. `blend`
-controls the feather width.
+controls the feather width. Set `force: true` to always apply the blend even
+when the seam heuristic thinks the texture already wraps.
 
 ```json5
 { tile: { blend: 8 } }
 ```
+
+| field | default | effect |
+| --- | --- | --- |
+| `blend` | `8` | cross-fade feather width in pixels |
+| `force` | `false` | skip the already-tiles check and always blend |
 
 | field | ops | default |
 | --- | --- | --- |
@@ -1005,6 +1011,7 @@ controls the feather width.
 | `rim` | shots, impact | crater rim colour |
 | `dirt`, `scorch`, `core`, `splat`, `pits`, `cracks`, `chipped`, `spread`, `wrap` | impact | wall-damage layers and tile wrapping |
 | `blend` | tile | `8` |
+| `force` | tile | `false` |
 
 ## `paletteShift`
 

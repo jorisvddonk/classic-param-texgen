@@ -3318,12 +3318,14 @@ function alreadyTiles(source: Int32Array, w: number, h: number): boolean {
     && wrapY <= Math.max(high, localY) * 1.1 + 2;
 }
 
-export function tileEffect(field: Field, blendIn = 8, cut?: [number, number]): [number, number] {
+export function tileEffect(field: Field, blendIn = 8,
+                           cut?: [number, number],
+                           force = false): [number, number] {
   const w = field.width, h = field.height;
   const blend = Math.max(1, Math.min(blendIn, Math.trunc(w / 2), Math.trunc(h / 2)));
   const source = new Int32Array(field.rgb);
   if (cut && cut[0] === 0 && cut[1] === 0) return [0, 0];
-  if (!cut && alreadyTiles(source, w, h)) return [0, 0];
+  if (!cut && !force && alreadyTiles(source, w, h)) return [0, 0];
   const ox = cut ? Math.max(1, Math.min(w - 1, cut[0])) : quietCut(source, w, h, 0, blend);
   const oy = cut ? Math.max(1, Math.min(h - 1, cut[1])) : quietCut(source, w, h, 1, blend);
   for (let y = 0; y < h; y++) {

@@ -381,7 +381,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
                   op.blood.wrap ?? true, op.blood.seed ?? 0);
     } else if ("tile" in op) {
       tileCuts.set(opIndex, tileEffect(field, op.tile.blend ?? 8,
-                                       tileCuts.get(opIndex)));
+                                       tileCuts.get(opIndex),
+                                       op.tile.force ?? false));
     } else if ("paletteShift" in op) {
       paletteSpecs.push(op.paletteShift);
     } else if ("paletteRamp" in op) {
