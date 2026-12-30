@@ -8,6 +8,7 @@
   import Thumb from "./Thumb.svelte";
   import TweenEditor from "./TweenEditor.svelte";
   import { OPS, css, nearest } from "./fields.js";
+  import { remapAfterDelete, remapAfterInsert, remapAfterMove } from "./opVisibility";
   import { parseManifest, tableFromBytes, renderAll, renderTexture,
          sha256, shapeMask, encodeMaskBits } from "./engine/index";
   import { stamp as stampMask, line as lineMask } from "./mask";
@@ -498,6 +499,7 @@
     };
     const alphaAt = activeOps.findIndex(value => value && value.alpha);
     const index = alphaAt >= 0 ? alphaAt : activeOps.length;
+    remapHiddenForCurrent(set => remapAfterInsert(set, index));
     if (!structuralLocal(ops => { ops.splice(index, 0, op); return ops; })) {
       commit({ inserts: [[opsPath, index, op]] });
     }
@@ -665,6 +667,7 @@
     };
     const alphaAt = activeOps.findIndex(value => value && value.alpha);
     const at = alphaAt >= 0 ? alphaAt : activeOps.length;
+    remapHiddenForCurrent(set => remapAfterInsert(set, at));
     if (!structuralLocal(ops => { ops.splice(at, 0, op); return ops; })) {
       commit({ inserts: [[opsPath, at, op]] });
     }
@@ -1193,6 +1196,7 @@
     const indices = selectedIndices().sort((a, b) => b - a);
     if (!indices.length) return;
     if (activeOps.length - indices.length < 1) return;
+    remapHiddenForCurrent(set => remapAfterDelete(set, indices));
     if (!structuralLocal(ops => {
       for (const index of indices) ops.splice(index, 1);
       return ops;
@@ -1580,6 +1584,18 @@
     const count = activeOps.length;
     // build a fresh array so Svelte sees the change (a Set mutation does not)
     hiddenList = Array.from({ length: count }, (_, i) => opHidden(i));
+  }
+
+  function remapHiddenForCurrent(remap) {
+    if (!selected) return;
+    const key = hiddenKey(selected);
+    const set = hiddenOps.get(key);
+    if (!set?.size) return;
+    const next = remap(set);
+    if (next.size) hiddenOps.set(key, next);
+    else hiddenOps.delete(key);
+    hiddenOps = new Map(hiddenOps);
+    refreshHidden();
   }
 
   function toggleOp(index, event) {
@@ -2819,6 +2835,7 @@
                     ondrop={() => {
                       if (dragIndex !== null && dragIndex !== index) {
                         const from = dragIndex;
+                        remapHiddenForCurrent(set => remapAfterMove(set, from, index));
                         if (!structuralLocal(ops => {
                           const [moved] = ops.splice(from, 1);
                           ops.splice(index, 0, moved);
