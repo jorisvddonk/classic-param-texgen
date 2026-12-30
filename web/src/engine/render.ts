@@ -410,7 +410,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
                    op.impact.splat ?? 0.5, op.impact.pits ?? 0.35,
                    op.impact.cracks ?? 0.3, op.impact.chipped ?? 0.55,
                    op.impact.spread ?? 2.2, op.impact.angle ?? 0,
-                   op.impact.wrap ?? true, op.impact.seed ?? 0);
+                   op.impact.wrap ?? true, op.impact.seed ?? 0,
+                   op.impact.origin ?? null);
     } else if ("scratches" in op) {
       scratchesEffect(field, op.scratches.count ?? 12,
                       op.scratches.length ?? 16,
@@ -428,7 +429,8 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
                   op.blood.edge ?? [86, 32, 26],
                   op.blood.spread ?? 2.4, op.blood.splat ?? 0.8,
                   op.blood.droplets ?? 0.8, op.blood.angle ?? 0,
-                  op.blood.wrap ?? true, op.blood.seed ?? 0);
+                  op.blood.wrap ?? true, op.blood.seed ?? 0,
+                  op.blood.origin ?? null);
     } else if ("tile" in op) {
       tileCuts.set(opIndex, tileEffect(field, op.tile.blend ?? 8,
                                        tileCuts.get(opIndex),

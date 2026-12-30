@@ -1230,6 +1230,7 @@ edges cleanly.
 ```json5
 { impact: {
     count: 2, size: 9, seed: 14,
+    origin: [32, 32],         // anchor first stamp at x,y
     colour: [12, 10, 8],      // dark crater / splatter
     rim: [220, 214, 200],     // exposed chipped rim
     dirt: [42, 34, 28],       // scorch/grime halo
@@ -1255,6 +1256,7 @@ edges cleanly.
 | `spread` | `2.2` | outer scorch halo radius as a multiple of `size` |
 | `angle` | `0` | degrees; biases the elliptical warp/direction |
 | `wrap` | `true` | wrap stamps across tile edges for seamless tiling |
+| `origin` | `null` | optional `[x, y]` pixel anchor for the first stamp; extra stamps keep their seed-relative offsets (in the editor, click **pick** by position, then click the texture) |
 | `seed` | `0` | deterministic stamp layout |
 
 ## `scratches`
@@ -1306,7 +1308,8 @@ droplets and a brownish edge stain. It is deterministic from `seed`; `wrap`
 lets splatters cross tile edges cleanly.
 
 ```json5
-{ blood: { count: 1, size: 8, angle: 0, spread: 2.4, splat: 0.8, droplets: 0.8, seed: 0 } }
+{ blood: { count: 1, size: 8, angle: 0, spread: 2.4, splat: 0.8,
+           droplets: 0.8, origin: [32, 32], seed: 0 } }
 ```
 
 | field | default | effect |
@@ -1322,6 +1325,7 @@ lets splatters cross tile edges cleanly.
 | `droplets` | `0.8` | 0..1 satellite droplet density |
 | `angle` | `0` | degrees; biases the splash elongation |
 | `wrap` | `true` | wrap stamps across tile edges |
+| `origin` | `null` | optional `[x, y]` pixel anchor for the first stamp; extra stamps keep their seed-relative offsets (in the editor, click **pick** by position, then click the texture) |
 | `seed` | `0` | deterministic layout seed |
 
 ### Another example: multiple splatters

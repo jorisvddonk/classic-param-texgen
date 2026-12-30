@@ -408,13 +408,13 @@ export type Op = (
                 dirt?: RGB; scorch?: number; core?: number; splat?: number;
                 pits?: number; cracks?: number; chipped?: number;
                 spread?: number; angle?: number; wrap?: boolean;
-                seed?: number } }
+                origin?: [number, number] | null; seed?: number } }
   | { scratches: { count?: number; length?: number; colour?: RGB; seed?: number } }
   | { stains: { count?: number; size?: number; colour?: RGB; amount?: number; seed?: number } }
   | { blood: { count?: number; size?: number; colour?: RGB; bright?: RGB;
                dark?: RGB; edge?: RGB; spread?: number; splat?: number;
                droplets?: number; angle?: number; wrap?: boolean;
-               seed?: number } }
+               origin?: [number, number] | null; seed?: number } }
   | { tile: { blend?: number; force?: boolean } }
   | { paletteShift: { start?: number; length?: number; step?: number;
                       speed?: number; direction?: number;

@@ -81,6 +81,7 @@
   let strokeErase = false;    // right-button/alt stroke is an erase stroke
   let pickColour = false;     // click a pixel to build a mask from its colour
   let pickAlphaColour = false; // click a pixel to key its colour out as alpha
+  let pointPicker = null;     // { path, pathKey, contextKey, apply }
   let lastPaint = null;
   let query = "";
   $: visibleTextures = textures.filter(t =>
@@ -446,6 +447,7 @@
   function togglePlay() { playing ? stop() : start(); }
 
   function selectOp(index, event) {
+    pointPicker = null;
     if (event && (event.metaKey || event.ctrlKey)) {
       multi = multi.includes(index)
         ? multi.filter(i => i !== index)
@@ -469,6 +471,7 @@
     selectedOp = null;
     multi = [];
     paintMode = false;
+    pointPicker = null;
     showToast("selection cleared");
   }
 
@@ -657,6 +660,7 @@
   function togglePickColour() {
     pickColour = !pickColour;
     if (pickColour) {
+      pointPicker = null;
       pickAlphaColour = false;
       paintMode = false;
       paintBits = null;
@@ -667,12 +671,57 @@
   function togglePickAlphaColour() {
     pickAlphaColour = !pickAlphaColour;
     if (pickAlphaColour) {
+      pointPicker = null;
       pickColour = false;
       viewMask = null;
       paintMode = false;
       paintBits = null;
       showToast("click a pixel to make every pixel of its colour transparent");
     }
+  }
+
+  function requestPointPick(path, apply) {
+    const pathKey = JSON.stringify(path);
+    if (pointPicker && pointPicker.pathKey === pathKey) {
+      pointPicker = null;
+      showToast("position pick cancelled");
+      return;
+    }
+    pointPicker = {
+      path,
+      pathKey,
+      contextKey: `${selected}:${selectedOp}:${frame}`,
+      apply,
+    };
+    pickColour = false;
+    pickAlphaColour = false;
+    viewMask = null;
+    paintMode = false;
+    paintBits = null;
+    showToast("click the texture to set the position");
+  }
+
+  function pickCanvasPoint(event) {
+    if (!pointPicker) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const box = event.currentTarget.getBoundingClientRect();
+    const w = selectedRendered?.width ?? meta?.width ?? 64;
+    const h = selectedRendered?.height ?? meta?.height ?? 64;
+    const reps = Math.max(1, tileReps || 1);
+    const localW = box.width / reps, localH = box.height / reps;
+    let px = (event.clientX - box.left) / localW * w;
+    let py = (event.clientY - box.top) / localH * h;
+    if (reps > 1) {
+      px = ((px % w) + w) % w;
+      py = ((py % h) + h) % h;
+    }
+    const x = Math.min(w - 1, Math.max(0, Math.floor(px)));
+    const y = Math.min(h - 1, Math.max(0, Math.floor(py)));
+    const picker = pointPicker;
+    pointPicker = null;
+    picker.apply([x, y]);
+    showToast(`position ${x}, ${y}`);
   }
 
   function pickAlphaPixel(event) {
@@ -929,6 +978,7 @@
     paintMode = !paintMode;
     paintBits = null;
     if (paintMode) {
+      pointPicker = null;
       viewMask = null;
       showToast(isAlpha
         ? "drawing alpha mask — left-drag makes pixels transparent, right-drag restores"
@@ -942,6 +992,7 @@
       paintMode = false;
       pickColour = false;
       pickAlphaColour = false;
+      pointPicker = null;
       paintBits = null;
     }
   }
@@ -1321,6 +1372,7 @@
   }
 
   function select(name) {
+    pointPicker = null;
     if (hiddenOps.get(hiddenKey(name))?.size) {
       rendered = { ...rendered, [name]: renderOneFiltered(name) };
     }
@@ -1338,6 +1390,7 @@
     paintMode = false;
     pickColour = false;
     pickAlphaColour = false;
+    pointPicker = null;
     paintBits = null;
     frame = 0;
     stop();
@@ -1646,6 +1699,11 @@
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "y") {
       event.preventDefault();
       redo();
+      return;
+    }
+    if (event.key === "Escape" && pointPicker) {
+      pointPicker = null;
+      showToast("position pick cancelled");
       return;
     }
     if (event.key === "Escape" && (pickColour || pickAlphaColour)) {
@@ -2170,6 +2228,13 @@
     : null;
   $: isMask = activeBody?.shape?.kind === "mask";
   $: isAlpha = activeKind === "alpha" && !!activeBody;
+  $: activeOrigin = Array.isArray(activeBody?.origin)
+    && activeBody.origin.length >= 2
+    && activeBody.origin.every(v => typeof v === "number")
+    ? [Number(activeBody.origin[0]), Number(activeBody.origin[1])] : null;
+  $: if (pointPicker && pointPicker.contextKey !== `${selected}:${selectedOp}:${frame}`) {
+    pointPicker = null;
+  }
   // mask editing stays single-tile so paint strokes map 1:1 to mask bits
   $: tileReps = tiled && !selectedMask && !viewMask
     && !(paintMode && (isMask || isAlpha)) ? 3 : 1;
@@ -2694,6 +2759,20 @@
           {:else}
             <TextureCanvas rendered={rendered[selected]} {table} {frame}
                            {zoom} reps={tileReps} />
+            {#if activeOrigin}
+              {#each Array(tileReps) as _, ty}
+                {#each Array(tileReps) as _, tx}
+                  <svg class="origin-marker" class:picking={!!pointPicker}
+                       aria-hidden="true"
+                       style={`left:${(tx * meta.width + activeOrigin[0] + 0.5) * zoom}px;top:${(ty * meta.height + activeOrigin[1] + 0.5) * zoom}px`}
+                       viewBox="-10 -10 20 20">
+                    <circle cx="0" cy="0" r="4.2" />
+                    <line x1="-9" y1="0" x2="9" y2="0" />
+                    <line x1="0" y1="-9" x2="0" y2="9" />
+                  </svg>
+                {/each}
+              {/each}
+            {/if}
             {#if paintMode && (isMask || isAlpha)}
               <canvas bind:this={paintCanvas} class="paintlayer"
                       style={`width:${meta.width * zoom}px;height:${meta.height * zoom}px`}
@@ -2736,17 +2815,23 @@
                 {/each}
               {/each}
             {/if}
-            {#if pickColour || pickAlphaColour}
+            {#if pickColour || pickAlphaColour || pointPicker}
               <div class="picklayer"
-                   title={pickAlphaColour
-                     ? "click a pixel to make its colour transparent"
-                     : "click a pixel to make a mask from its colour"}
-                   onpointerdown={pickAlphaColour ? pickAlphaPixel : pickPixel}></div>
+                   title={pointPicker
+                     ? "click the texture to set the position"
+                     : pickAlphaColour
+                       ? "click a pixel to make its colour transparent"
+                       : "click a pixel to make a mask from its colour"}
+                   onpointerdown={pointPicker
+                     ? pickCanvasPoint
+                     : pickAlphaColour ? pickAlphaPixel : pickPixel}></div>
             {/if}
           {/if}
         </div>
         {#if viewMask}
           <div class="painthint">mask view: {viewMask} · black / white</div>
+        {:else if pointPicker}
+          <div class="painthint">click the texture to set the position · esc cancels</div>
         {:else if pickColour}
           <div class="painthint">click a pixel · esc cancels</div>
         {:else if pickAlphaColour}
@@ -3168,13 +3253,15 @@
           </section>
         {/if}
 
-        {#if textureValue.ops?.[selectedOp]}
+        {#if activeOps[selectedOp]}
           <OpEditor op={activeOps[selectedOp]}
                     path={[...opsPath, selectedOp]}
                     {setValue} {setMany} setName={setOpName}
                     textureNames={Object.keys(manifest?.textures ?? {})}
                     maskNames={usableMaskNames}
                     namedMaskNames={namedMaskNames}
+                    pickPointKey={pointPicker?.pathKey ?? null}
+                    {requestPointPick}
                     palette={{ colours: table.colours, bits: table.bits }} />
         {/if}
       </section>
@@ -3383,6 +3470,16 @@
   .overlay .vertex:hover, .overlay .vertex.active { fill: #fff; stroke: #4a90d9;
                                                     stroke-width: 0.6;
                                                     cursor: grabbing; }
+  .origin-marker { position: absolute; width: 22px; height: 22px;
+                   transform: translate(-50%, -50%); pointer-events: none;
+                   z-index: 3; overflow: visible; }
+  .origin-marker circle { fill: rgba(10, 15, 22, .62); stroke: #ffca7a;
+                          stroke-width: 1.4; }
+  .origin-marker line { stroke: #ffca7a; stroke-width: 1.4;
+                        stroke-linecap: round; }
+  .origin-marker.picking circle, .origin-marker.picking line {
+    stroke: #9fd0ff;
+  }
   .hud { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
          background: #0b0f13cc; color: #b9c4d0; font-size: 11px;
          padding: 2px 8px; border-radius: 4px; }

@@ -983,9 +983,13 @@ def impact(field: Field, spec: Impact) -> None:
             v += n
         return v
 
+    shift_x = shift_y = 0
+    if spec.origin is not None:
+        shift_x = int(spec.origin[0]) - int(rnd(spec.seed, 1) * w)
+        shift_y = int(spec.origin[1]) - int(rnd(spec.seed, 2) * h)
     for i in range(max(0, spec.count)):
-        cx = int(rnd(spec.seed, i * 29 + 1) * w)
-        cy = int(rnd(spec.seed, i * 29 + 2) * h)
+        cx = int(rnd(spec.seed, i * 29 + 1) * w) + shift_x
+        cy = int(rnd(spec.seed, i * 29 + 2) * h) + shift_y
         radius = max(2.0, spec.size * (0.65 + 0.65 * rnd(spec.seed, i * 29 + 3)))
         ang = math.radians(spec.angle) + (rnd(spec.seed, i * 29 + 4) - 0.5) * 0.5
         ca, sa = math.cos(ang), math.sin(ang)
@@ -1181,9 +1185,13 @@ def blood(field: Field, spec: Blood) -> None:
             v += n
         return v
 
+    shift_x = shift_y = 0
+    if spec.origin is not None:
+        shift_x = int(spec.origin[0]) - int(rnd(spec.seed, 1) * w)
+        shift_y = int(spec.origin[1]) - int(rnd(spec.seed, 2) * h)
     for i in range(max(0, spec.count)):
-        cx = int(rnd(spec.seed, i * 29 + 1) * w)
-        cy = int(rnd(spec.seed, i * 29 + 2) * h)
+        cx = int(rnd(spec.seed, i * 29 + 1) * w) + shift_x
+        cy = int(rnd(spec.seed, i * 29 + 2) * h) + shift_y
         radius = max(2.0, spec.size * (0.65 + 0.65 * rnd(spec.seed, i * 29 + 3)))
         ang = math.radians(spec.angle) + (rnd(spec.seed, i * 29 + 4) - 0.5) * 0.5
         ca, sa = math.cos(ang), math.sin(ang)

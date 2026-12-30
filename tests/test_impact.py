@@ -53,6 +53,51 @@ def test_impact_layers_change_output():
     assert render_impact({**base, "angle": 45}) != render_impact(base)
 
 
+def test_impact_origin_anchors_first_stamp():
+    wall = {"paint": {"shape": {"kind": "whole"},
+                      "fill": {"kind": "flat", "colour": [120, 120, 120]}}}
+    base = render_impact({"count": 0}, wall)
+    spec = {"count": 1, "size": 4, "seed": 5, "scorch": 0.9, "core": 0.9,
+            "splat": 0.5, "pits": 0.5, "spread": 1.8}
+    left = render_impact({**spec, "origin": [12, 32]}, wall)
+    right = render_impact({**spec, "origin": [52, 32]}, wall)
+    assert left != right
+    assert left[32 * 64 + 12] != base[32 * 64 + 12]
+    assert right[32 * 64 + 52] != base[32 * 64 + 52]
+    assert left[32 * 64 + 52] == base[32 * 64 + 52]
+
+
+def test_blood_origin_anchors_first_stamp():
+    from texgen.model import Manifest
+    from texgen.render import render
+
+    manifest = Manifest.model_validate({
+        "version": 1,
+        "canvas": {"width": 64, "height": 64},
+        "palette": {"file": "example-palette.256", "bits": 6},
+        "textures": {"wall": {"frames": 1, "ops": [
+            {"paint": {"shape": {"kind": "whole"},
+                       "fill": {"kind": "flat", "colour": [120, 120, 120]}}},
+            {"blood": {"count": 1, "size": 5, "seed": 8,
+                       "origin": [48, 16]}},
+        ]}},
+    })
+    frame = render(manifest, PALETTE)["wall"].frames[0]
+    plain = Manifest.model_validate({
+        "version": 1,
+        "canvas": {"width": 64, "height": 64},
+        "palette": {"file": "example-palette.256", "bits": 6},
+        "textures": {"wall": {"frames": 1, "ops": [
+            {"paint": {"shape": {"kind": "whole"},
+                       "fill": {"kind": "flat", "colour": [120, 120, 120]}}},
+            {"blood": {"count": 0}},
+        ]}},
+    })
+    base = render(plain, PALETTE)["wall"].frames[0]
+    assert frame[16 * 64 + 48] != base[16 * 64 + 48]
+    assert frame[16 * 64 + 16] == base[16 * 64 + 16]
+
+
 def test_impact_wraps_edges():
     # choose a stamp near the edge by searching a seed with cx/cy near the edge
     for seed in range(200):

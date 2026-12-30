@@ -1,6 +1,7 @@
 <script>
   import ValueField from "./ValueField.svelte";
   import NumberField from "./NumberField.svelte";
+  import PointField from "./PointField.svelte";
 
   export let op;
   export let path;
@@ -11,6 +12,10 @@
   export let textureNames = [];
   export let maskNames = [];
   export let namedMaskNames = [];
+  export let pickPointKey = null;
+  export let requestPointPick = () => {};
+
+  const ORIGIN_OPS = new Set(["rays", "glitch", "impact", "blood"]);
 
   $: kind = op && typeof op === "object"
     ? Object.keys(op).find(key => key !== "name") ?? "?"
@@ -43,11 +48,15 @@
   }
 
   $: entries = body && typeof body === "object"
-    ? Object.entries(body).sort((a, b) => {
-        const ai = ORDER.indexOf(a[0]), bi = ORDER.indexOf(b[0]);
-        return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
-      })
+    ? Object.entries(body)
+        .filter(([key]) => !(key === "origin" && ORIGIN_OPS.has(kind)))
+        .sort((a, b) => {
+          const ai = ORDER.indexOf(a[0]), bi = ORDER.indexOf(b[0]);
+          return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
+        })
     : [];
+  $: originPath = [...path, kind, "origin"];
+  $: originPicking = pickPointKey === JSON.stringify(originPath);
 </script>
 
 <div class="op">
@@ -67,6 +76,12 @@
                   {textureNames} {maskNames} {namedMaskNames}
                   value={value} childPath={[...path, kind, key]} />
     {/each}
+    {#if ORIGIN_OPS.has(kind)}
+      <PointField value={body.origin ?? null} picking={originPicking}
+                  onchange={(next) => setField("origin", next)}
+                  onpick={() => requestPointPick(originPath,
+                    (point) => setField("origin", point))} />
+    {/if}
     {#if (kind === "paint" || kind === "glow" || kind === "blur"
           || kind === "alpha") && !("mask" in body)}
       {@const listId = `masks-${path.join("-")}`}

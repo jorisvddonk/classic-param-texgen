@@ -792,6 +792,9 @@ class Impact(BaseModel):
     spread: float = 2.2
     angle: float = 0.0
     wrap: bool = True
+    # anchor the first stamp at [x, y] in pixels; later stamps keep their
+    # seed-derived offsets relative to it
+    origin: tuple[float, float] | None = None
     seed: int = 0
 
 
@@ -823,6 +826,9 @@ class Blood(BaseModel):
     droplets: float = 0.8
     angle: float = 0.0
     wrap: bool = True
+    # anchor the first stamp at [x, y] in pixels; later stamps keep their
+    # seed-derived offsets relative to it
+    origin: tuple[float, float] | None = None
     seed: int = 0
 
 

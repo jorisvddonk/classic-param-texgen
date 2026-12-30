@@ -155,7 +155,9 @@ texgen serve manifests/example.json5        # http://127.0.0.1:8765
   reused as top-level named masks. An `alpha` op can likewise be drawn directly
   on the canvas; its strokes are saved as compressed `alpha.rects`. **alpha from
   colour** picks a pixel and turns every pixel of that colour transparent in a
-  new `alpha` op.
+  new `alpha` op. Ops with an `origin` (`impact`, `blood`, `rays`, `glitch`) get
+  a position row in the inspector: type x/y or click **pick** and click the
+  texture, with a crosshair marker on the canvas.
 - Multi-select ops (⌘/Ctrl-click), copy/paste across textures, duplicate a
   texture, rename it in place, resize polygons and masks, wheel zoom.
 - Rendering happens in the browser; edits are persisted through the server.

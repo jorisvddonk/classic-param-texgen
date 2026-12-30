@@ -237,7 +237,13 @@ touch other frames. From there it behaves like any mask: paint it, use it as a
 Press **alpha from colour** for the same flow with transparency: click a pixel
 and the editor inserts an `alpha` op covering every pixel of that palette
 index, setting `alpha_index` if the texture did not have one yet. Escape
-cancels. You can also select any `alpha` op and click **draw alpha** (or press
+cancels.
+
+Ops with an `origin` field (`impact`, `blood`, `rays`, `glitch`) show a
+**position** row in the inspector. Click **pick**, then click the texture to
+set `origin: [x, y]` at that pixel; the crosshair marker shows the anchor.
+You can also type x/y directly, clear it back to auto, or cancel the pick with
+Escape. You can also select any `alpha` op and click **draw alpha** (or press
 `B`) to paint transparent runs directly with the brush; right-drag restores
 them.
 

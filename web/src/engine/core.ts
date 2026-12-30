@@ -3689,7 +3689,8 @@ export function impactEffect(field: Field, count = 3, size = 8,
                               scorch = 0.55, core = 0.85, splat = 0.5,
                               pits = 0.35, cracks = 0.3, chipped = 0.55,
                               spread = 2.2, angle = 0, wrap = true,
-                              seed = 0): void {
+                              seed = 0,
+                              origin: [number, number] | null = null): void {
   const w = field.width, h = field.height;
   const smoothstep = (edge0: number, edge1: number, x: number): number => {
     let t = (x - edge0) / Math.max(1e-9, edge1 - edge0);
@@ -3702,9 +3703,11 @@ export function impactEffect(field: Field, count = 3, size = 8,
     else if (v < -n * 0.5) v += n;
     return v;
   };
+  const shiftX = origin ? Math.trunc(origin[0]) - Math.trunc(rnd(seed, 1) * w) : 0;
+  const shiftY = origin ? Math.trunc(origin[1]) - Math.trunc(rnd(seed, 2) * h) : 0;
   for (let i = 0; i < Math.max(0, count); i++) {
-    const cx = Math.trunc(rnd(seed, i * 29 + 1) * w);
-    const cy = Math.trunc(rnd(seed, i * 29 + 2) * h);
+    const cx = Math.trunc(rnd(seed, i * 29 + 1) * w) + shiftX;
+    const cy = Math.trunc(rnd(seed, i * 29 + 2) * h) + shiftY;
     const radius = Math.max(2, size * (0.65 + 0.65 * rnd(seed, i * 29 + 3)));
     const ang = (angle * Math.PI) / 180 + (rnd(seed, i * 29 + 4) - 0.5) * 0.5;
     const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -4182,7 +4185,8 @@ export function bloodEffect(field: Field, count = 1, size = 7,
                             dark: Tri = [92, 0, 0],
                             edge: Tri = [86, 32, 26],
                             spread = 2.4, splat = 0.8, droplets = 0.8,
-                            angle = 0, wrap = true, seed = 0): void {
+                            angle = 0, wrap = true, seed = 0,
+                            origin: [number, number] | null = null): void {
   const w = field.width, h = field.height;
   const smoothstep = (edge0: number, edge1: number, x: number): number => {
     const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(1e-9, edge1 - edge0)));
@@ -4194,9 +4198,11 @@ export function bloodEffect(field: Field, count = 1, size = 7,
     if (v < -n * 0.5) return v + n;
     return v;
   };
+  const shiftX = origin ? Math.trunc(origin[0]) - Math.trunc(rnd(seed, 1) * w) : 0;
+  const shiftY = origin ? Math.trunc(origin[1]) - Math.trunc(rnd(seed, 2) * h) : 0;
   for (let i = 0; i < Math.max(0, count); i++) {
-    const cx = Math.trunc(rnd(seed, i * 29 + 1) * w);
-    const cy = Math.trunc(rnd(seed, i * 29 + 2) * h);
+    const cx = Math.trunc(rnd(seed, i * 29 + 1) * w) + shiftX;
+    const cy = Math.trunc(rnd(seed, i * 29 + 2) * h) + shiftY;
     const radius = Math.max(2.0, size * (0.65 + 0.65 * rnd(seed, i * 29 + 3)));
     const ang = angle * Math.PI / 180 + (rnd(seed, i * 29 + 4) - 0.5) * 0.5;
     const ca = Math.cos(ang), sa = Math.sin(ang);
