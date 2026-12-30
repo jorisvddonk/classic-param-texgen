@@ -1420,6 +1420,13 @@
     // no per-texture changes (e.g. a top-level mask edit) save the whole text.
     const saveTexture = !selectedMask
       && !!(selected && modifiedTextures.has(selected));
+    let baseTexture;
+    if (saveTexture) {
+      const base = savedTextureJson.get(selected);
+      if (base !== undefined) {
+        try { baseTexture = JSON.parse(base); } catch { /* ignore */ }
+      }
+    }
     try {
       const response = await fetch("/api/save", {
         method: "POST",
@@ -1428,6 +1435,7 @@
           text: manifestText,
           texture: saveTexture ? selected : undefined,
           base_hash: hash,
+          base_texture: saveTexture ? baseTexture : undefined,
         }),
       });
       if (!response.ok) {
@@ -1441,17 +1449,50 @@
       }
       const data = await response.json();
       if (data.hash) hash = data.hash;
-      if (typeof data.text === "string") originalText = data.text;
       if (saveTexture) {
-        if (manifest?.textures?.[selected]) {
-          savedTextureJson.set(selected,
-            JSON.stringify(manifest.textures[selected]));
+        const savedName = selected;
+        const others = [...modifiedTextures].filter(name => name !== savedName);
+        if (typeof data.text === "string") {
+          // The server returns the merged disk text. Reapply any other local
+          // texture edits on top so unrelated disk changes sync without
+          // dropping local work.
+          originalText = data.text;
+          let mergedText = data.text;
+          if (others.length) {
+            let localValue = null;
+            try { localValue = parseJSON5(manifestText).value; } catch {}
+            for (const other of others) {
+              const raw = localValue?.textures?.[other];
+              if (raw === undefined) continue;
+              try {
+                mergedText = editSet(mergedText, ["textures", other], raw);
+              } catch {
+                mergedText = editInsertKey(mergedText, ["textures"], other, raw);
+              }
+            }
+          }
+          const oldSaved = savedTextureJson;
+          const mergedManifest = parseManifest(mergedText);
+          const nextSaved = textureSignatures(mergedManifest);
+          for (const other of others) {
+            const base = oldSaved.get(other);
+            if (base !== undefined) nextSaved.set(other, base);
+          }
+          savedTextureJson = nextSaved;
+          modifiedTextures = new Set(others);
+          adoptLocal(mergedText, savedName);
+        } else {
+          if (manifest?.textures?.[selected]) {
+            savedTextureJson.set(selected,
+              JSON.stringify(manifest.textures[selected]));
+          }
+          const nextModified = new Set(modifiedTextures);
+          nextModified.delete(selected);
+          modifiedTextures = nextModified;
+          dirty = manifestText !== originalText || nextModified.size > 0;
         }
-        const nextModified = new Set(modifiedTextures);
-        nextModified.delete(selected);
-        modifiedTextures = nextModified;
-        dirty = manifestText !== originalText || nextModified.size > 0;
       } else {
+        if (typeof data.text === "string") originalText = data.text;
         savedTextureJson = textureSignatures(manifest);
         modifiedTextures = new Set();
         dirty = manifestText !== originalText;

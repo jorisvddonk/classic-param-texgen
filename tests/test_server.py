@@ -227,3 +227,59 @@ def test_virtual_textures_listed_and_previewable(tmp_path):
     variant = api.get("/api/render/variant/0.idx")
     assert variant.status_code == 200
     assert len(variant.content) == 64
+
+
+def test_save_texture_ignores_unrelated_disk_change(tmp_path):
+    from texgen import json5edit
+
+    path = tmp_path / "two.json5"
+    path.write_text(TWO_TEXTURE_MANIFEST)
+    api = TestClient(create_app(path))
+    body = api.get("/api/manifest").json()
+    original = json5edit.parse(body["text"]).value
+    # Match the browser's normalised per-texture baseline.
+    base_box = dict(original["textures"]["box"])
+    base_box.update({"name": "box", "frames": 1, "width": 8, "height": 8})
+
+    # Someone else edits the lamp texture on disk.
+    changed = path.read_text().replace("colour: [32, 32, 32]",
+                                        "colour: [0, 0, 0]", 1)
+    path.write_text(changed)
+    local = body["text"].replace("colour: [63, 63, 63]",
+                                 "colour: [0, 0, 0]", 1)
+    response = api.post("/api/save", json={
+        "text": local, "texture": "box", "base_hash": body["hash"],
+        "base_texture": base_box,
+    })
+    assert response.status_code == 200, response.text
+    saved = response.json()
+    on_disk = path.read_text()
+    assert "// keep this comment" in on_disk
+    assert on_disk == saved["text"]
+    assert on_disk == changed.replace("colour: [63, 63, 63]",
+                                      "colour: [0, 0, 0]")
+
+
+def test_save_texture_rejects_changed_same_texture(tmp_path):
+    from texgen import json5edit
+
+    path = tmp_path / "two.json5"
+    path.write_text(TWO_TEXTURE_MANIFEST)
+    api = TestClient(create_app(path))
+    body = api.get("/api/manifest").json()
+    original = json5edit.parse(body["text"]).value
+    base_box = dict(original["textures"]["box"])
+    base_box.update({"name": "box", "frames": 1, "width": 8, "height": 8})
+
+    # The box texture itself changed on disk after the page loaded.
+    changed = path.read_text().replace("colour: [63, 63, 63]",
+                                        "colour: [0, 0, 0]", 1)
+    path.write_text(changed)
+    local = body["text"].replace("colour: [63, 63, 63]",
+                                 "colour: [0, 0, 0]", 1)
+    response = api.post("/api/save", json={
+        "text": local, "texture": "box", "base_hash": body["hash"],
+        "base_texture": base_box,
+    })
+    assert response.status_code == 409
+    assert path.read_text() == changed

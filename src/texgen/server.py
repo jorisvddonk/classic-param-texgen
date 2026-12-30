@@ -143,6 +143,23 @@ class Project:
         return texture, texture.frames[frame]
 
 
+def _normalised_texture(name: str, texture, canvas) -> object:
+    """Normalise defaults the way the browser's parseManifest does."""
+    if not isinstance(texture, dict):
+        return texture
+    out = dict(texture)
+    out["name"] = name
+    frames = out.get("frames")
+    out["frames"] = max(1, frames if isinstance(frames, (int, float)) else 1)
+    cw = canvas.get("width", 64) if isinstance(canvas, dict) else 64
+    ch = canvas.get("height", 64) if isinstance(canvas, dict) else 64
+    if out.get("width") is None:
+        out["width"] = cw
+    if out.get("height") is None:
+        out["height"] = ch
+    return out
+
+
 def create_app(path: str | Path) -> FastAPI:
     project = Project(Path(path))
     app = FastAPI(title="classic-param-texgen", version="0.1.0")
@@ -181,6 +198,7 @@ def create_app(path: str | Path) -> FastAPI:
         if texture is not None and not isinstance(texture, str):
             raise HTTPException(400, "texture must be a string")
         base_hash = body.get("base_hash")
+        base_texture = body.get("base_texture")
         if isinstance(base_hash, str):
             if project.path.exists() and project.file_mtime() != project.mtime:
                 try:
@@ -188,8 +206,29 @@ def create_app(path: str | Path) -> FastAPI:
                 except RuntimeError as error:
                     raise HTTPException(422, str(error)) from error
             if base_hash != project.hash:
-                raise HTTPException(
-                    409, "manifest changed on disk since it was loaded")
+                if texture and isinstance(base_texture, dict):
+                    # A texture save merges only that texture's span into disk.
+                    # An unrelated disk change must not block it: reject stale
+                    # saves only when this texture itself changed on disk.
+                    try:
+                        disk = json5edit.parse(project.text).value
+                    except json5edit.JSON5Error as error:
+                        raise HTTPException(422, str(error)) from error
+                    disk_textures = (disk.get("textures", {})
+                                     if isinstance(disk, dict) else {})
+                    current = (disk_textures.get(texture)
+                               if isinstance(disk_textures, dict) else None)
+                    canvas = (disk.get("canvas", {})
+                              if isinstance(disk, dict) else {})
+                    if (current is None
+                            or _normalised_texture(texture, current, canvas)
+                            != _normalised_texture(texture, base_texture, canvas)):
+                        raise HTTPException(
+                            409,
+                            f"texture {texture!r} changed on disk since it was loaded")
+                else:
+                    raise HTTPException(
+                        409, "manifest changed on disk since it was loaded")
         target_text = text
         if texture:
             # Merge just this texture's span from the browser text into the
