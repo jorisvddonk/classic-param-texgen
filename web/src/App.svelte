@@ -1645,14 +1645,50 @@
     if (event) event.stopPropagation();
     if (!selected || index === null || index === undefined) return;
     const set = hiddenFor(selected);
-    set.has(index) ? set.delete(index) : set.add(index);
+    const wasHidden = set.has(index);
+    wasHidden ? set.delete(index) : set.add(index);
     hiddenOps = new Map(hiddenOps);
-    const one = renderOneFiltered(selected);
+    let one;
+    try {
+      one = renderOneFiltered(selected);
+    } catch (e) {
+      wasHidden ? set.add(index) : set.delete(index);
+      hiddenOps = new Map(hiddenOps);
+      refreshHidden();
+      showToast(`cannot ${wasHidden ? "show" : "hide"} op: ${e.message ?? e}`);
+      return;
+    }
     rendered = { ...rendered, [selected]: one };
     selectedRendered = one;
     frameTotal = one.frames.length;
     refreshHidden();
     showToast(set.has(index) ? "op hidden (view only)" : "op shown");
+  }
+
+  function renderFiltered(copy, name) {
+    try {
+      return renderTexture({ ...copy, name }, table, manifest);
+    } catch (first) {
+      // a hidden op may have produced a named mask (paint name or
+      // transparent.as) that later visible ops still reference. Reuse the
+      // full texture's masks as top-level masks for the filtered preview.
+      const full = renderOne(name);
+      const extra = {};
+      const width = full.width, height = full.height;
+      for (const [maskName, frames] of Object.entries(full.masks ?? {})) {
+        if (manifest.masks?.[maskName]) continue;
+        const bitmap = frames?.[0];
+        if (!bitmap) continue;
+        const bits = new Uint8Array(width * height);
+        for (let i = 0; i < bits.length; i++) bits[i] = bitmap[i] ? 1 : 0;
+        extra[maskName] = { width, height,
+          bits: encodeMaskBits(bits, width, height) };
+      }
+      if (!Object.keys(extra).length) throw first;
+      const maskManifest = { ...manifest,
+        masks: { ...(manifest.masks ?? {}), ...extra } };
+      return renderTexture({ ...copy, name }, table, maskManifest);
+    }
   }
 
   function renderOneFiltered(name) {
@@ -1666,14 +1702,14 @@
       const copy = { ...texture,
                      frame_ops: { ...texture.frame_ops,
                                   [String(name === selected ? frame : 0)]: ops } };
-      return renderTexture({ ...copy, name }, table, manifest);
+      return renderFiltered(copy, name);
     }
     const frameIndex = name === selected ? frame : 0;
     const base = withPatches(texture.ops ?? [],
                              texture.frame_patches?.[String(frameIndex)]);
     const ops = base.filter((_, index) => !hidden.has(index));
     const copy = { ...texture, ops };
-    return renderTexture({ ...copy, name }, table, manifest);
+    return renderFiltered(copy, name);
   }
 
   function opTemplate(kind) {
