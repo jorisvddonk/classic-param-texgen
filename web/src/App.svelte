@@ -3374,13 +3374,19 @@
                       border: 1px solid #2b3542; border-radius: 4px;
                       font: inherit; padding: 1px 4px; }
   .opactions button.danger { border-color: #5a2b2b; color: #ffb4b4; }
-  .toast { position: fixed; right: 18px; bottom: 18px;
+  .toast { position: fixed; right: auto; bottom: 66px;
+           left: calc(var(--sidebar) + 7px + (100vw - var(--sidebar) - 7px - 380px) / 2);
+           transform: translateX(-50%);
            background: #16202b; border: 1px solid #2b3542; border-radius: 6px;
            padding: 6px 12px; display: flex; gap: 10px; align-items: center;
-           box-shadow: 0 6px 20px #0008; z-index: 10; }
+           box-shadow: 0 6px 20px #0008; z-index: 10;
+           pointer-events: none; white-space: nowrap; }
   .toast button { background: #223040; color: #cfe0f0; border: 1px solid #3a4a5c;
                   border-radius: 4px; padding: 1px 8px; font: inherit;
-                  cursor: pointer; }
+                  cursor: pointer; pointer-events: auto; }
+  @media (max-width: 1000px) {
+    .toast { left: 50%; bottom: 72px; }
+  }
   .ok { color: #7fd18a; }
   .bad { color: #ff8a8a; }
   .muted { color: #7f8894; }
