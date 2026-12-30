@@ -129,7 +129,8 @@ texgen serve manifests/example.json5        # http://127.0.0.1:8765
 ```
 
 - Gallery of every texture with live thumbnails; 1×–12× preview on a
-  checkerboard, frame strip and playback.
+  checkerboard, 3×3 tiled-preview toggle for checking seams, frame strip and
+  playback.
 - Inspector walks the manifest itself: numbers, colours, enums, booleans and
   JSON for structured values. Colours show the nearest palette entry and how
   far off it is.
@@ -151,7 +152,8 @@ texgen serve manifests/example.json5        # http://127.0.0.1:8765
 - **+ new** creates a texture from a parameterised template; **+ mask** adds a
   paintable mask layer: brush size slider, left-drag paint, right-drag erase,
   clear. Painted pixels are stored as compact base64 `bits`, and masks can be
-  reused as top-level named masks.
+  reused as top-level named masks. An `alpha` op can likewise be drawn directly
+  on the canvas; its strokes are saved as compressed `alpha.rects`.
 - Multi-select ops (⌘/Ctrl-click), copy/paste across textures, duplicate a
   texture, rename it in place, resize polygons and masks, wheel zoom.
 - Rendering happens in the browser; edits are persisted through the server.
@@ -170,22 +172,36 @@ GET /api/render/{name}/{frame}.json    both, base64, with metadata
 
 - Manifest (JSON5) with a pydantic model that also generates the JSON Schema.
 - Ops: `paint` (shape + fill + optional border/trim/content/clip), `bevel`,
-  `bevelTiles`, `gridTiles`, `hexTiles`, `lines`, `grain`, `alpha`, plus filters `blur`, `sharpen`, `tint`,
-  `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `glow`, plus natural finishing ops `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, damage decals `shots`, `impact`, `scratches`, `stains`, `blood`, the seamless `tile` op, and palette cycling `paletteShift`, plus mechanical detail ops `rivets` and `greeble`.
+  `bevelTiles`, `gridTiles`, `hexTiles`, `lines`, `grain`, `alpha`, plus filters
+  `blur`, `soften`, `sharpen`, `tint`, `duotone`, `contrast`, `emboss`, `edges`,
+  `dither`, `vignette`, `shade`, `glow`, plus screen/lighting ops `rays`,
+  `scanlines`, `glitch`, `shadow`, `feather`, `starfield`, `bezel`, `source`,
+  `reference`, plus natural finishing ops `warp`, `relief`, `striate`, `cracks`,
+  `veins`, `erode`, `oxide`, `speckle`, `facet`, damage decals `shots`, `impact`,
+  `scratches`, `stains`, `blood`, the seamless `tile` op, palette ops
+  `paletteShift` and `paletteRamp`, effects `explosion` and `spark`, and
+  mechanical detail ops `rivets` and `greeble`.
 - Shapes: 36 kinds — whole / rect / chamfer / round / polygon / mask plus
   ellipse, ring, regular, star, gear, cross, capsule, arch, diamond, triangle,
   pentagon, hexagon, heptagon, octagon, nonagon, decagon, frame, grid,
   stripes, checker, waveplate, arrow, blob, chevron, tshape, lshape, ushape,
   hshape, semicircle, quarter — with insets.
-- Fills: 66 kinds — flat, sampled profile, brushed, plasma, natural material fills (rock, cobbles, rockFace, planet, masonry, lava, magma, ice, crystal, metal, rust, sand, marble, water, lens, nebula), plus checker,
-  stripes, dots, grid, rings, radial, swirl, noise, scanlines, carbon, hex,
+- Fills: 66 kinds — none, flat, sampled profile, brushed, plasma, natural
+  material fills (rock, cobbles, rockFace, planet, masonry, lava, magma, ice,
+  crystal, metal, rust, sand, marble, water, lens, nebula), plus checker,
+  stripes, streaks, confetti, hazard, lattice, dots, grid, rings, radial,
+  swirl, mottle, blobs, patchdict, quilt, noise, scanlines, carbon, hex,
   bricks, gradient, diamonds, waves, voronoi, circuit, halftone, camo,
-  hologram, damage, moving reactor-indicator `pulseWave`, animated trail-orb `scanner`, plus palette-cycling fills `paletteBands`, `colorPulse`,
-  `mosaicShift`, `hatchFlow`, `dotWave`, `paletteNoise`, plus mech fills `panels`, `vent`, `pipes`, `grate`, `hexPlate`, `concrete`, `steel`, `brushedMetal`.
+  hologram, damage, moving reactor-indicator `pulseWave`, animated trail-orb
+  `scanner`, plus palette-cycling fills `paletteBands`, `colorPulse`,
+  `mosaicShift`, `hatchFlow`, `dotWave`, `paletteNoise`, plus mech fills
+  `panels`, `vent`, `pipes`, `grate`, `hexPlate`, `concrete`, `steel`,
+  `brushedMetal`.
 - Border: drawn by dilating the shape, so it follows any silhouette. Layered
   `trim` bands add multi-colour inner/outer edges.
-- Content: 80 kinds — text, glyphs, wave, bars, chart, keys, fire, static,
-  broken, crest, window, camera, plasma, 47 animations and 20 screens.
+- Content: 81 kinds — text, glyphs, wave, bars, chart, keys, fire, static,
+  broken, crest, window, camera, plasma, animations, screens, guidance/hazard
+  animations and palette-shift primitives.
 - Indexed output with an explicit transparent index; palette quantisation is
   part of rendering, not an export step.
 - Deterministic: same manifest and seed, same bytes.

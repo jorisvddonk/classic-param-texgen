@@ -505,7 +505,7 @@ export const OPS_GALLERY = [
                      plate({ kind: "round", rect: [14, 14, 50, 50], radius: 10 },
                            { kind: "brushedMetal", colour: [84, 90, 100],
                              cells: 12, contrast: 1.4,
-                             light_angle: -124 } })]) },
+                             light_angle: -124 })]) },
   { label: "feather", note: "soften shape boundary · radius 1, width 3",
     manifest: opOne([whole(concreteWall()),
                      plate({ kind: "round", rect: [14, 14, 50, 50], radius: 10 },

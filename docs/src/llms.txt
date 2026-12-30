@@ -84,8 +84,9 @@ Validation: `tools/render_hashes.py manifest.json5 manifest.golden.json`, then
 - fill lens: native optic lens (colours, rings, accent highlight, angle)
 - source: exact palette .idx image; blend: "screen" for light overlays
 - content text: manifest fonts (1bpp bitmap sheets), plate/valign/scale
-- warp, relief, cracks, veins, erode, oxide, speckle, facet, shots, scratches,
+- warp, relief, striate, soften, cracks, veins, erode, oxide, speckle, facet,
   shots, impact, scratches, stains, blood, rivets, greeble, tile
+- explosion, spark: animated sprite effects (fireball/ring, pulse/flash)
 - paletteRamp, paletteShift
 - reference: splice another texture's effective ops into this texture
   (source textures marked `virtual: true` are definition-only and not rendered)
@@ -111,13 +112,14 @@ octagon, frame, grid, stripes, checker, waveplate, arrow, blob, chevron,
 tshape, lshape, ushape, hshape, semicircle, quarter, pentagon, heptagon,
 nonagon, decagon.
 
-Fills include flat, plasma, checker, stripes, streaks, confetti, hazard, lattice, dots, grid, rings, radial,
-swirl, noise, scanlines, carbon, hex, bricks, gradient, diamonds, waves,
-voronoi, circuit, halftone, camo, hologram, rock, cobbles, rockFace, planet, masonry,
-lava, magma, ice, crystal, metal, rust, sand, marble, water, damage,
-paletteBands, colorPulse,
-mosaicShift, hatchFlow, dotWave, paletteNoise, panels, vent, pipes, grate,
-hexPlate, concrete, steel, brushed, profile, pulseWave.
+Fills include none, flat, plasma, checker, stripes, streaks, confetti, hazard,
+lattice, dots, grid, rings, radial, swirl, mottle, blobs, patchdict, quilt,
+noise, scanlines, carbon, hex, bricks, gradient, diamonds, waves, voronoi,
+circuit, halftone, camo, hologram, rock, cobbles, rockFace, planet, masonry,
+lava, magma, ice, crystal, metal, rust, sand, marble, water, damage, lens,
+nebula, paletteBands, colorPulse, pulseWave, scanner, mosaicShift, hatchFlow,
+dotWave, paletteNoise, panels, vent, pipes, grate, hexPlate, concrete, steel,
+brushedMetal, brushed, profile.
 
 ## Transparency and masks
 

@@ -356,7 +356,11 @@ Alpha can also come from a named mask — a named paint op's footprint, a
 ```
 
 Pixels where the mask weight is above `0.5` become transparent (or the outside
-when `mask_invert: true`); `rects` and `mask` are combined as a union.
+when `mask_invert: true`); `rects` and `mask` are combined as a union. Multiple
+`alpha` ops are unioned too, so adding a new one never discards earlier alpha
+masks. In the editor, select an alpha op and click **draw alpha** (or press `B`)
+to paint the transparent pixels directly; strokes are saved as compressed
+`alpha.rects` runs.
 
 ## `blur`
 

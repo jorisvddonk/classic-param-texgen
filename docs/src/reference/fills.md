@@ -97,7 +97,7 @@ colour is drawn from `colours`.
 natural fills, alternating bands for the pattern fills, and ink/void/edge for
 the mech fills.
 
-## All 65 fills, live
+## All 66 fills, live
 
 <div class="texgen-gallery" data-gallery="fills"></div>
 

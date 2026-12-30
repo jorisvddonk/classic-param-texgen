@@ -11,7 +11,8 @@
   import { remapAfterDelete, remapAfterInsert, remapAfterMove } from "./opVisibility";
   import { parseManifest, tableFromBytes, renderAll, renderTexture,
          sha256, shapeMask, encodeMaskBits } from "./engine/index";
-  import { stamp as stampMask, line as lineMask } from "./mask";
+  import { stamp as stampMask, line as lineMask,
+           maskToRects, rectsToMask } from "./mask";
   import { setValue as editSet, insertValue as editInsert,
            deleteValue as editDelete, moveValue as editMove,
            insertKey as editInsertKey, deleteKey as editDeleteKey,
@@ -64,6 +65,7 @@
   let newOpKind = "paint";
   let multi = [];             // selected op indices
   let overlayMode = "show";   // show | border | hide (persisted)
+  let tiled = false;          // repeat the texture 3x3 to preview tiling
   let sidebarWidth = 220;     // gallery width in px (persisted)
   let resizingSidebar = false;
   let clipboardOps = [];
@@ -136,6 +138,7 @@
     if (Number.isFinite(savedWidth) && savedWidth >= 140 && savedWidth <= 640) {
       sidebarWidth = savedWidth;
     }
+    tiled = localStorage.getItem("texgen.tiled") === "1";
     try {
       await loadAll(false);
       if (initialHash.startsWith("mask:")) {
@@ -522,12 +525,29 @@
       }
       return paintBits;
     }
+    if (isAlpha) {
+      if (!paintBits) {
+        paintBits = rectsToMask(activeBody?.rects ?? [],
+                                paintWidth, paintHeight);
+      }
+      return paintBits;
+    }
     const shape = maskShape();
     if (!shape) return null;
     if (!paintBits) {
       paintBits = shapeMask(paintWidth, paintHeight, { ...shape, inset: 0 }, manifest);
     }
     return paintBits;
+  }
+
+  function setAlphaRects(rects) {
+    if (!isAlpha || selectedOp === null) return;
+    const path = [...opsPath, selectedOp, activeKind];
+    if (activeBody && Object.prototype.hasOwnProperty.call(activeBody, "rects")) {
+      setValue([...path, "rects"], rects);
+    } else {
+      commit({ insertKeys: [[path, "rects", rects]] });
+    }
   }
 
   function drawPaintLayer() {
@@ -548,7 +568,7 @@
   }
 
   function paintPoint(event) {
-    if (!selectedMask && !maskShape()) return;
+    if (!selectedMask && !maskShape() && !isAlpha) return;
     const bits = ensurePaintBits();
     if (!bits) return;
     const box = document.querySelector(".canvas").getBoundingClientRect();
@@ -567,7 +587,7 @@
   }
 
   function beginPaint(event) {
-    if (!paintMode || (!selectedMask && !maskShape())) return;
+    if (!paintMode || (!selectedMask && !maskShape() && !isAlpha)) return;
     if (event.button !== undefined && event.button !== 0 && event.button !== 2)
       return;
     event.preventDefault();
@@ -614,6 +634,10 @@
       drawPaintLayer();
       return;
     }
+    if (isAlpha) {
+      setAlphaRects(maskToRects(bits, paintWidth, paintHeight));
+      return;
+    }
     const shape = maskShape();
     if (!shapePath || !shape) return;
     const deletes = [];
@@ -644,10 +668,16 @@
     event.stopPropagation();
     const box = event.currentTarget.getBoundingClientRect();
     const w = selectedRendered.width, h = selectedRendered.height;
-    const x = Math.min(w - 1, Math.max(0,
-      Math.floor((event.clientX - box.left) / box.width * w)));
-    const y = Math.min(h - 1, Math.max(0,
-      Math.floor((event.clientY - box.top) / box.height * h)));
+    const reps = Math.max(1, tileReps || 1);
+    const localW = box.width / reps, localH = box.height / reps;
+    let px = (event.clientX - box.left) / localW * w;
+    let py = (event.clientY - box.top) / localH * h;
+    if (reps > 1) {
+      px = ((px % w) + w) % w;
+      py = ((py % h) + h) % h;
+    }
+    const x = Math.min(w - 1, Math.max(0, Math.floor(px)));
+    const y = Math.min(h - 1, Math.max(0, Math.floor(py)));
     const data = selectedRendered.frames[Math.min(frame,
       selectedRendered.frames.length - 1)];
     const index = data[y * w + x];
@@ -782,6 +812,11 @@
     localStorage.setItem("texgen.overlay", mode);
   }
 
+  function setTiled(value) {
+    tiled = !!value;
+    localStorage.setItem("texgen.tiled", tiled ? "1" : "0");
+  }
+
   function beginSidebarResize(event) {
     if (event.button !== undefined && event.button !== 0) return;
     event.preventDefault();
@@ -827,7 +862,9 @@
     paintBits = null;
     if (paintMode) {
       viewMask = null;
-      showToast("painting mask — left-drag paints, right-drag erases");
+      showToast(isAlpha
+        ? "drawing alpha mask — left-drag makes pixels transparent, right-drag restores"
+        : "painting mask — left-drag paints, right-drag erases");
     }
   }
 
@@ -846,6 +883,12 @@
       paintBits = null;
       ensurePaintBits();
       drawPaintLayer();
+      return;
+    }
+    if (isAlpha) {
+      paintBits = new Uint8Array(meta.width * meta.height);
+      drawPaintLayer();
+      setAlphaRects([]);
       return;
     }
     const shape = maskShape();
@@ -1539,7 +1582,7 @@
       showToast("colour pick cancelled");
       return;
     }
-    if (event.key.toLowerCase() === "b" && !typing && isMask) {
+    if (event.key.toLowerCase() === "b" && !typing && (isMask || isAlpha)) {
       event.preventDefault();
       togglePaint();
       return;
@@ -1639,6 +1682,20 @@
                         fill: { kind: "flat", colour: [64, 64, 64] } } };
     }
     if (kind === "bevel") return { bevel: { strength: 0.06 } };
+    if (kind === "bevelTiles") return { bevelTiles: { period: 32, offset_a: 16,
+                                                       offset_b: 15, base: 54,
+                                                       strength: 1 } };
+    if (kind === "gridTiles") return { gridTiles: { period_x: 64, period_y: 32,
+                                                     offset_x: 34, offset_y: 19,
+                                                     groove_x: 3, groove_y: 4,
+                                                     strength: 1 } };
+    if (kind === "hexTiles") return { hexTiles: { period_x: 24, period_y: 16,
+                                                   offset_x: 0, offset_y: 0,
+                                                   groove: 0.6, inner: 1.8,
+                                                   outer: 2.9, strength: 1,
+                                                   highlight: 1, shadow: 1 } };
+    if (kind === "alpha") return { alpha: { index: textureValue?.alpha_index ?? 255,
+                                            rects: [] } };
     if (kind === "lines") return { lines: { shade: -22 } };
     if (kind === "grain") return { grain: { amount: 0.01 } };
     if (kind === "blur") return { blur: { radius: 1, passes: 1 } };
@@ -1654,12 +1711,40 @@
     if (kind === "dither") return { dither: { levels: 4 } };
     if (kind === "vignette") return { vignette: { amount: 0.55,
                                                  colour: [0, 0, 0] } };
+    if (kind === "shade") return { shade: { amount: 0.55, falloff: 0.62,
+                                            power: 1.4, colour: [0, 0, 0],
+                                            edge: "top" } };
     if (kind === "glow") return { glow: { radius: 2, amount: 0.5,
                                           colour: [120, 180, 255] } };
     if (kind === "warp") return { warp: { amount: 4, scale: 10, seed: 1 } };
     if (kind === "relief") return { relief: { strength: 1.0, angle: 45 } };
     if (kind === "striate") return { striate: { amount: 10, period: 8, angle: 0,
                                                   scale: 0.4, contrast: 1.0, seed: 1 } };
+    if (kind === "rays") return { rays: { count: 16, length: 110, start: 0,
+                                          width: 1, colour: [244, 44, 24],
+                                          glow: [178, 22, 12], glow_radius: 3.5,
+                                          glow_amount: 0.6, branch: 0.5,
+                                          jitter: 0.22, falloff: 0.3, seed: 1 } };
+    if (kind === "scanlines") return { scanlines: { period: 2, offset: 0,
+                                                     amount: 0.14,
+                                                     colour: [0, 0, 0] } };
+    if (kind === "glitch") return { glitch: { bands: [{ y: 20, height: 4,
+                                                        shift: 4 }],
+                                              radius: 0,
+                                              highlight: [100, 20, 14],
+                                              highlight_amount: 0.35 } };
+    if (kind === "shadow") return { shadow: { shape: { kind: "rect",
+                                                       rect: [10, 10, 54, 54] },
+                                              distance: 7, amount: 0.42,
+                                              colour: [0, 0, 0] } };
+    if (kind === "feather") return { feather: { shape: { kind: "rect",
+                                                         rect: [10, 10, 54, 54] },
+                                                radius: 1, width: 3,
+                                                amount: 0.65 } };
+    if (kind === "starfield") return { starfield: { count: 120, seed: 1 } };
+    if (kind === "bezel") return { bezel: { strength: 0.14, edge: 2,
+                                            highlight: 0.16, highlight2: 0.07,
+                                            shadow: 0.08 } };
     if (kind === "source") return { source: { file: "example-source/lq_metal/reference_slat.idx",
                                                width: 64, height: 64 } };
     if (kind === "cracks") return { cracks: { amount: 0.8, colour: [4, 4, 4],
@@ -1682,6 +1767,13 @@
     if (kind === "stains") return { stains: { count: 4, size: 12,
                                               colour: [80, 10, 12], amount: 0.6,
                                               seed: 1 } };
+    if (kind === "blood") return { blood: { count: 1, size: 7,
+                                            colour: [160, 8, 0],
+                                            bright: [200, 8, 0],
+                                            dark: [92, 0, 0],
+                                            edge: [86, 32, 26], spread: 2.4,
+                                            splat: 0.8, droplets: 0.8,
+                                            angle: 0, wrap: true, seed: 1 } };
     if (kind === "tile") return { tile: { blend: 8 } };
     if (kind === "rivets") return { rivets: { spacing: 12, size: 2,
                                                colour: [150, 150, 145],
@@ -1714,7 +1806,14 @@
       insertOp(opsPath, index, op);
     }
     selectedOp = index;
-    showToast(`${newOpKind} added`, true);
+    if (newOpKind === "alpha") {
+      viewMask = null;
+      paintMode = true;
+      paintBits = null;
+      showToast("alpha op added — draw the transparent pixels on the canvas", true);
+    } else {
+      showToast(`${newOpKind} added`, true);
+    }
   }
 
   function duplicateOp() {
@@ -1962,11 +2061,15 @@
         ? { points: polygonPoints } : activeShape)
     : null;
   $: isMask = activeBody?.shape?.kind === "mask";
+  $: isAlpha = activeKind === "alpha" && !!activeBody;
+  // mask editing stays single-tile so paint strokes map 1:1 to mask bits
+  $: tileReps = tiled && !selectedMask && !viewMask
+    && !(paintMode && (isMask || isAlpha)) ? 3 : 1;
   $: paintKey = `${selected}:${frame}:${selectedOp}`;
   $: if (paintKey) { paintBits = null; previewPoints = null; } // different op/mask
   $: if (selectedMask) { paintBits = null; }
-  $: if (!isMask && !selectedMask) { paintMode = false; }
-  $: if ((isMask || selectedMask) && paintMode) {
+  $: if (!isMask && !isAlpha && !selectedMask) { paintMode = false; }
+  $: if ((isMask || isAlpha || selectedMask) && paintMode) {
     paintBits = null;
     ensurePaintBits();
   }
@@ -2058,9 +2161,16 @@
     const box = document.querySelector(".canvas").getBoundingClientRect();
     const width = meta?.width ?? 64;
     const height = meta?.height ?? 64;
+    const reps = Math.max(1, tileReps || 1);
+    let x = (event.clientX - box.left) / (box.width / reps) * width;
+    let y = (event.clientY - box.top) / (box.height / reps) * height;
+    if (reps > 1) {
+      x = ((x % width) + width) % width;
+      y = ((y % height) + height) % height;
+    }
     return [
-      Math.max(0, Math.min(width, (event.clientX - box.left) / box.width * width)),
-      Math.max(0, Math.min(height, (event.clientY - box.top) / box.height * height)),
+      Math.max(0, Math.min(width, x)),
+      Math.max(0, Math.min(height, y)),
     ];
   }
 
@@ -2334,6 +2444,13 @@
       <button class="icon" onclick={() => onWheel({ deltaY: 1 })}
               title="zoom out">−</button>
       <span class="muted">{stageWidth}×{stageHeight}</span>
+      <span class="seg tileview" title="repeat the rendered texture 3×3 to check tiling">
+        <span class="muted">tile</span>
+        <button class:on={tileReps > 1}
+                disabled={!!selectedMask || !!viewMask}
+                onclick={() => setTiled(!tiled)}
+                title="toggle a 3×3 tiled preview">3×3</button>
+      </span>
       {#if !selectedMask && meta?.alphaIndex != null}
         <span class="badge">alpha {meta.alphaIndex}</span>
       {/if}
@@ -2359,10 +2476,11 @@
           </select>
         </label>
       {/if}
-      {#if isMask && !selectedMask}
+      {#if (isMask || isAlpha) && !selectedMask}
         <button class="icon" class:active={paintMode}
                 onclick={() => { viewMask = null; paintMode = !paintMode; paintBits = null; }}
-                title="paint the mask">paint</button>
+                title={isAlpha ? "draw the alpha mask" : "paint the mask"}>
+          {isAlpha ? "draw alpha" : "paint"}</button>
         {#if paintMode}
           <label class="brush">brush
             <input type="range" min="1" max="12" bind:value={brush} />
@@ -2458,15 +2576,17 @@
           mask: {selectedMask} · {selectedMaskInfo.width}×{selectedMaskInfo.height}
         </div>
       {:else if selected && rendered[selected]}
-        <div class="canvas" class:painting={paintMode && isMask}
+        <div class="canvas" class:painting={paintMode && (isMask || isAlpha)}
              class:viewingmask={!!viewMask}
-             style={`width:${meta.width * zoom}px;height:${meta.height * zoom}px`}>
+             class:tiled={tileReps > 1}
+             style={`width:${meta.width * zoom * tileReps}px;height:${meta.height * zoom * tileReps}px`}>
           {#if viewMask && viewMaskBitmap}
             <MaskCanvas bitmap={viewMaskBitmap} width={meta.width}
                         height={meta.height} {zoom} />
           {:else}
-            <TextureCanvas rendered={rendered[selected]} {table} {frame} {zoom} />
-            {#if paintMode && isMask}
+            <TextureCanvas rendered={rendered[selected]} {table} {frame}
+                           {zoom} reps={tileReps} />
+            {#if paintMode && (isMask || isAlpha)}
               <canvas bind:this={paintCanvas} class="paintlayer"
                       style={`width:${meta.width * zoom}px;height:${meta.height * zoom}px`}
                       onpointerdown={beginPaint}
@@ -2474,34 +2594,39 @@
             {/if}
             {#if activeBox || shapeRect}
               {@const rect = previewRect ?? shapeRect ?? activeBox}
-              <svg class={`overlay mode-${overlayMode}`}
-                   viewBox={`0 0 ${meta.width} ${meta.height}`}
-                   preserveAspectRatio="none">
-                <rect class="shape" class:static={!shapeRect}
-                      x={rect[0]} y={rect[1]}
-                      width={rect[2] - rect[0]} height={rect[3] - rect[1]}
-                      onpointerdown={(e) => startDrag(e, "move")} />
-                {#if polygonPoints?.length}
-                  <polygon class="polyoutline"
-                           points={polygonPoints.map(p => `${p[0]},${p[1]}`).join(" ")} />
-                {/if}
-                {#each ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as handle}
-                  {@const hx = handle.includes("w") ? rect[0] : handle.includes("e") ? rect[2] : (rect[0] + rect[2]) / 2}
-                  {@const hy = handle.includes("n") ? rect[1] : handle.includes("s") ? rect[3] : (rect[1] + rect[3]) / 2}
-                  <rect class="handle" x={hx - 1.2} y={hy - 1.2} width="2.4" height="2.4"
-                        onpointerdown={(e) => startDrag(e, "resize", handle)} />
+              {#each Array(tileReps) as _, ty}
+                {#each Array(tileReps) as _, tx}
+                  <svg class={`overlay mode-${overlayMode}`}
+                       style={`inset:auto;left:${tx * meta.width * zoom}px;top:${ty * meta.height * zoom}px;width:${meta.width * zoom}px;height:${meta.height * zoom}px`}
+                       viewBox={`0 0 ${meta.width} ${meta.height}`}
+                       preserveAspectRatio="none">
+                    <rect class="shape" class:static={!shapeRect}
+                          x={rect[0]} y={rect[1]}
+                          width={rect[2] - rect[0]} height={rect[3] - rect[1]}
+                          onpointerdown={(e) => startDrag(e, "move")} />
+                    {#if polygonPoints?.length}
+                      <polygon class="polyoutline"
+                               points={polygonPoints.map(p => `${p[0]},${p[1]}`).join(" ")} />
+                    {/if}
+                    {#each ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as handle}
+                      {@const hx = handle.includes("w") ? rect[0] : handle.includes("e") ? rect[2] : (rect[0] + rect[2]) / 2}
+                      {@const hy = handle.includes("n") ? rect[1] : handle.includes("s") ? rect[3] : (rect[1] + rect[3]) / 2}
+                      <rect class="handle" x={hx - 1.2} y={hy - 1.2} width="2.4" height="2.4"
+                            onpointerdown={(e) => startDrag(e, "resize", handle)} />
+                    {/each}
+                    {#if polygonPoints?.length}
+                      {#each polygonPoints as point, index}
+                        <circle class="vertex"
+                                class:active={drag?.mode === "point" && drag.index === index}
+                                cx={point[0]} cy={point[1]} r="1.25"
+                                onpointerdown={(e) => startPointDrag(e, index)}>
+                          <title>point {index}: {point[0]}, {point[1]} — drag to reshape</title>
+                        </circle>
+                      {/each}
+                    {/if}
+                  </svg>
                 {/each}
-                {#if polygonPoints?.length}
-                  {#each polygonPoints as point, index}
-                    <circle class="vertex"
-                            class:active={drag?.mode === "point" && drag.index === index}
-                            cx={point[0]} cy={point[1]} r="1.25"
-                            onpointerdown={(e) => startPointDrag(e, index)}>
-                      <title>point {index}: {point[0]}, {point[1]} — drag to reshape</title>
-                    </circle>
-                  {/each}
-                {/if}
-              </svg>
+              {/each}
             {/if}
             {#if pickColour}
               <div class="picklayer"
@@ -2514,6 +2639,8 @@
           <div class="painthint">mask view: {viewMask} · black / white</div>
         {:else if pickColour}
           <div class="painthint">click a pixel · esc cancels</div>
+        {:else if paintMode && isAlpha}
+          <div class="painthint">left-drag marks transparent · right-drag restores · brush {brush}</div>
         {:else if paintMode && isMask}
           <div class="painthint">left-drag paints · right-drag erases · brush {brush}</div>
         {/if}
@@ -2900,6 +3027,27 @@
             <p class="muted hintline">
               left-drag draws · right-drag (or alt-drag) erases · one undo per
               stroke
+            </p>
+          </section>
+        {/if}
+
+        {#if isAlpha}
+          <section class="masktools">
+            <div class="maskhead">alpha mask</div>
+            <div class="maskrow">
+              <button class:on={paintMode} onclick={togglePaint}>
+                {paintMode ? "stop drawing" : "draw alpha"}
+              </button>
+              <button onclick={clearMask}>clear</button>
+            </div>
+            <label class="brushrow">brush
+              <input type="range" min="1" max="12" bind:value={brush} />
+              <span class="muted">{brush}</span>
+            </label>
+            <p class="muted hintline">
+              left-drag makes pixels transparent · right-drag (or alt-drag)
+              restores them · {activeBody?.rects?.length ?? 0} rect(s) in
+              <code>alpha.rects</code>
             </p>
           </section>
         {/if}

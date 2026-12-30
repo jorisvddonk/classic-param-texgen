@@ -153,6 +153,18 @@ def test_alpha_index_is_forced_and_excluded():
     assert all(value != 255 for value in frame[16 * 8:16 * 9])
 
 
+def test_multiple_alpha_ops_are_unioned():
+    m = manifest([
+        solid([120, 140, 160]),
+        {"alpha": {"index": 255, "rects": [[0, 0, 2, 2]]}},
+        {"alpha": {"index": 255, "rects": [[14, 14, 16, 16]]}},
+    ], alpha=255)
+    frame = render(m, table())["t"].frames[0]
+    assert frame[0] == 255
+    assert frame[15 * 16 + 15] == 255
+    assert frame[8 * 16 + 8] != 255
+
+
 def _text_chunks(png: bytes) -> dict[str, str]:
     out = {}
     pos = 8

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import borders, content, effects, fills, masks as mask_ops, shapes, trims, tweens
 from .field import Field, dilate, seed_of
-from .model import (AlphaOp, BevelOp, BevelTilesOp, GridTilesOp, HexTilesOp, BlurOp, ContrastOp, DitherOp,
+from .model import (Alpha, AlphaOp, BevelOp, BevelTilesOp, GridTilesOp, HexTilesOp, BlurOp, ContrastOp, DitherOp,
                     DuotoneOp, EdgesOp, EmbossOp, GlowOp, GrainOp, LinesOp,
                     Manifest, PaintOp, SharpenOp, Shape, Texture, TintOp,
                     VignetteOp, ShadeOp, WarpOp, ReliefOp, StriateOp,
@@ -190,8 +190,7 @@ def render_texture(texture: Texture, table: ColourTable,
         field = Field(width, height)
         current_masks: dict[str, list[float]] = {}
         last_paint_mask: bytearray | None = None
-        alpha_spec = None
-        alpha_mask: list[float] | None = None
+        alpha_specs: list[tuple[Alpha, list[float] | None]] = []
         palette_specs = []
         ramp_specs = []
         ops = _expand_references(_effective_ops(tex, frame), tex, manifest,
@@ -428,19 +427,21 @@ def render_texture(texture: Texture, table: ColourTable,
             elif isinstance(op, PaletteRampOp):
                 ramp_specs.append(op.paletteRamp)
             elif isinstance(op, AlphaOp):
-                alpha_spec = op.alpha
+                alpha_mask = None
                 if op.alpha.mask is not None:
                     alpha_mask = _resolve_named_mask(
                         op.alpha.mask, current_masks, manifest, width, height,
                         last_paint_mask)
-                else:
-                    alpha_mask = None
+                alpha_specs.append((op.alpha, alpha_mask))
         has_fx_alpha = any(field.alpha)
         exclude = texture.alpha_index
         alpha_key = texture.alpha_index
-        if alpha_spec is not None:
-            exclude = alpha_spec.index
-            alpha_key = alpha_spec.index
+        if alpha_specs:
+            # the last alpha op still selects the quantisation key; every
+            # alpha op's rects/mask are unioned rather than replacing earlier
+            # alpha layers
+            exclude = alpha_specs[-1][0].index
+            alpha_key = alpha_specs[-1][0].index
         elif has_fx_alpha and exclude is None:
             exclude = 255
             alpha_key = 255
@@ -449,8 +450,8 @@ def render_texture(texture: Texture, table: ColourTable,
         indices = bytearray(quantise(field, table, exclude))
         for spec in palette_specs:
             effects.palette_shift(indices, spec, frame, width, height)
-        if alpha_spec is not None:
-            effects.alpha(indices, alpha_spec, width, alpha_mask)
+        for spec, alpha_mask in alpha_specs:
+            effects.alpha(indices, spec, width, alpha_mask)
         if has_fx_alpha:
             key = 255 if alpha_key is None else alpha_key
             for index, flag in enumerate(field.alpha):

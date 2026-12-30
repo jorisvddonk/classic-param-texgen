@@ -167,10 +167,9 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
   const field = new Field(width, height);
   const currentMasks = new Map<string, Float32Array>();
   let lastPaintMask: Uint8Array | null = null;
-  let alphaRects: Rect[] | null = null;
   let alphaIndex: number | null = texture.alpha_index ?? null;
-  let alphaMask: Float32Array | null = null;
-  let alphaMaskInvert = false;
+  const alphaSpecs: Array<{ rects: Rect[]; index: number;
+                             mask: Float32Array | null; invert: boolean }> = [];
   const paletteSpecs: any[] = [];
   const rampSpecs: any[] = [];
 
@@ -454,15 +453,14 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
       sparkEffect(field, op.spark, frame,
                   Math.max(1, texture.frames ?? 1), seed);
     } else if ("alpha" in op) {
-      alphaRects = op.alpha.rects ?? [];
-      alphaIndex = op.alpha.index ?? 255;
-      alphaMaskInvert = !!op.alpha.mask_invert;
-      if (op.alpha.mask) {
-        alphaMask = resolveNamedMask(op.alpha.mask, currentMasks, manifest,
-                                     width, height, lastPaintMask);
-      } else {
-        alphaMask = null;
-      }
+      const spec = op.alpha;
+      alphaIndex = spec.index ?? 255;
+      const mask = spec.mask
+        ? resolveNamedMask(spec.mask, currentMasks, manifest,
+                           width, height, lastPaintMask)
+        : null;
+      alphaSpecs.push({ rects: spec.rects ?? [], index: spec.index ?? 255,
+                        mask, invert: !!spec.mask_invert });
     }
   }
 
@@ -482,13 +480,14 @@ function textFrame(texture: Texture, table: ColourTable, manifest: Manifest,
   for (const spec of paletteSpecs) {
     paletteShiftIndices(indices, spec, frame, width, height);
   }
-  if (alphaRects) paintAlpha(indices, alphaRects, alphaIndex ?? 255, width);
-  if (alphaMask) {
-    const key = alphaIndex ?? 255;
-    for (let i = 0; i < indices.length; i++) {
-      let on = alphaMask[i] > 0.5;
-      if (alphaMaskInvert) on = !on;
-      if (on) indices[i] = key;
+  for (const spec of alphaSpecs) {
+    paintAlpha(indices, spec.rects, spec.index, width);
+    if (spec.mask) {
+      for (let i = 0; i < indices.length; i++) {
+        let on = spec.mask[i] > 0.5;
+        if (spec.invert) on = !on;
+        if (on) indices[i] = spec.index;
+      }
     }
   }
   if (hasFxAlpha) {

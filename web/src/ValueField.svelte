@@ -93,29 +93,47 @@
   function optionsFor(path, value) {
     if (typeof value !== "string") return null;
     const text = path.join(".");
-    if (path[path.length - 1] === "style") {
+    const last = path[path.length - 1];
+    if (last === "style") {
+      if (text.includes("spark")) return alpha(["pulse", "flash"]);
       if (text.includes("trim")) return TRIM_STYLES;
       if (text.includes("border")) return BORDER_STYLES;
       return STYLES;
     }
-    if (path[path.length - 1] === "reference") return alpha(textureNames);
-    if (path[path.length - 1] === "mask" && maskNames.length)
+    if (last === "reference") return alpha(textureNames);
+    if (last === "mask" && maskNames.length)
       return alpha(maskNames.includes(value) ? maskNames : [value, ...maskNames]);
-    if (path[path.length - 1] === "ref" && namedMaskNames.length)
+    if (last === "ref" && namedMaskNames.length)
       return alpha(namedMaskNames.includes(value)
         ? namedMaskNames : [value, ...namedMaskNames]);
-    if (path[path.length - 1] === "direction") return DIRECTIONS;
-    if (path[path.length - 1] === "mode") return alpha(["cycle", "pingpong"]);
+    if (last === "direction") return DIRECTIONS;
+    if (last === "mode") {
+      if (text.includes("paletteShift"))
+        return alpha(["cycle", "pingpong", "reflect"]);
+      if (text.includes("fill")) return alpha(["rgb", "palette"]);
+      return alpha(["cycle", "pingpong", "reflect"]);
+    }
+    if (last === "motion") return alpha(["wrap", "bounce", "mirror"]);
+    if (last === "scan") return alpha(["linear", "quadrant"]);
+    if (last === "sequence") return alpha(["hash", "r2"]);
+    if (last === "edge") return alpha(["top", "bottom"]);
+    if (last === "blend") return alpha(["replace", "screen"]);
+    if (last === "valign") return alpha(["center", "top"]);
+    if (last === "publish") return alpha(["keyed", "opaque"]);
+    if (last === "sample") return alpha(["live", "first"]);
+    if (last === "side") return alpha(["in", "out"]);
+    if (last === "ease") return alpha(["linear", "sine", "quad", "cubic", "step"]);
     if (text.includes(".content.kind") || /\.kind$/.test(text) && text.includes("content"))
       return CONTENT;
     if (text.includes(".shape.") || /shape\.kind$/.test(text)) {
-      if (path[path.length - 1] === "kind") return SHAPES;
+      if (last === "kind") return SHAPES;
     }
-    if (path[path.length - 1] === "kind") {
+    if (last === "kind") {
       if (text.includes("fill")) return FILLS;
       if (text.includes("shape")) return SHAPES;
       if (text.includes("content")) return CONTENT;
       if (text.includes("border")) return STYLES;
+      if (text.includes("explosion")) return alpha(["fireball", "ring"]);
     }
     return null;
   }
@@ -167,6 +185,35 @@
     freq_x: [0, 8, 0.05, false],
     freq_y: [0, 8, 0.05, false],
     phase: [-6.28, 6.28, 0.05, false],
+    period: [1, 128, 1, true],
+    period_x: [1, 128, 1, true],
+    period_y: [1, 128, 1, true],
+    offset_a: [0, 64, 1, true],
+    offset_b: [0, 64, 1, true],
+    groove: [0, 8, 0.1, false],
+    groove_x: [0, 16, 1, true],
+    groove_y: [0, 16, 1, true],
+    base: [0, 255, 1, false],
+    inner: [0, 8, 0.05, false],
+    outer: [0, 12, 0.05, false],
+    count: [0, 1000, 1, true],
+    trail: [0, 128, 0.5, false],
+    tile: [0, 256, 1, true],
+    echo_step: [0, 64, 0.5, false],
+    distance: [0, 64, 1, true],
+    feather: [0, 16, 1, true],
+    edge: [0, 16, 1, true],
+    glow_radius: [0, 32, 0.1, false],
+    glow_amount: [0, 1, 0.01, false],
+    branch: [0, 1, 0.01, false],
+    jitter: [0, 2, 0.01, false],
+    spread: [0, 8, 0.05, false],
+    splat: [0, 1, 0.01, false],
+    droplets: [0, 1, 0.01, false],
+    dim_share: [0, 1, 0.01, false],
+    mid_share: [0, 1, 0.01, false],
+    warm_share: [0, 1, 0.01, false],
+    flare_share: [0, 1, 0.01, false],
 
     sides: [3, 24, 1, true],
     teeth: [3, 32, 1, true],
@@ -184,7 +231,25 @@
     seed: [0, 99999, 1, true],
   };
 
-  function rangeFor(name, value) {
+  function rangeFor(name, value, path = []) {
+    const text = path.join(".");
+    if (name === "width") {
+      if (/\.shape\.|source|feather|rays/.test(text))
+        return { min: 0, max: 256, step: 1, integer: true };
+      return { min: 0, max: 8, step: 1, integer: true };
+    }
+    if (name === "falloff") {
+      if (text.includes("glow"))
+        return { min: 0, max: 255, step: 1, integer: false };
+      return { min: 0, max: 1, step: 0.01, integer: false };
+    }
+    if (name === "radius") {
+      if (/spark|explosion/.test(text))
+        return { min: 0, max: 2, step: 0.01, integer: false };
+      if (text.includes("glitch"))
+        return { min: 0, max: 64, step: 1, integer: false };
+      return { min: 0, max: 24, step: 1, integer: true };
+    }
     const preset = RANGES[name];
     if (preset) {
       return { min: preset[0], max: preset[1], step: preset[2],
@@ -281,7 +346,7 @@
   </div>
 
 {:else if type === "number"}
-  {@const range = rangeFor(label, value)}
+  {@const range = rangeFor(label, value, childPath)}
   <div class="number-row">
     <NumberField label={shown} value={value} min={range.min} max={range.max}
                  step={range.step} integer={range.integer}

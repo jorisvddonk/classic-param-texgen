@@ -94,12 +94,13 @@ Every op is a single-key object. Common keys:
 | `lines` | one-pixel guides, using `texture.guides` |
 | `grain` | deterministic per-pixel noise |
 | `alpha` | force a palette index transparent in rectangles |
-| `blur`, `sharpen`, `tint`, `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `shade`, `glow` | whole-canvas filters |
+| `blur`, `soften`, `sharpen`, `tint`, `duotone`, `contrast`, `emboss`, `edges`, `dither`, `vignette`, `shade`, `glow` | whole-canvas filters |
 | `rays`, `scanlines` | radial glowing veins and CRT scanline darkening |
 | `glitch`, `shadow`, `feather` | CRT tear bands, ambient shadow outside a shape, soft shape edges |
 | `starfield`, `bezel` | star scatter with flares and panel bezel lighting |
 | `source` | palette-indexed `.idx` image layer; `blend: "screen"` overlays light art (e.g. wordmarks) |
-| `warp`, `relief`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, `shots`, `impact`, `scratches`, `stains`, `blood`, `rivets`, `greeble`, `tile` | material/relief effects |
+| `warp`, `relief`, `striate`, `cracks`, `veins`, `erode`, `oxide`, `speckle`, `facet`, `shots`, `impact`, `scratches`, `stains`, `blood`, `rivets`, `greeble`, `tile` | material/relief effects |
+| `explosion`, `spark` | animated sprite effects (`fireball`/`ring`, `pulse`/`flash`) |
 | `paletteRamp`, `paletteShift` | quantise luminance onto palette ranges / animate indices |
 | `reference` | splice another texture's effective ops here for compositional reuse; mark the source `virtual: true` if it is definition-only |
 
@@ -125,14 +126,16 @@ Shapes: `whole`, `rect`, `chamfer`, `round`, `ellipse`, `ring`, `polygon`,
 `hshape`, `semicircle`, `quarter`, `pentagon`, `heptagon`, `nonagon`,
 `decagon`.
 
-Fills: `flat`, `plasma`, `checker`, `stripes`, `streaks`, `confetti`, `hazard`, `lattice`, `dots`, `grid`, `rings`,
-`radial`, `swirl`, `noise`, `scanlines`, `carbon`, `hex`, `bricks`,
+Fills: `none`, `flat`, `plasma`, `checker`, `stripes`, `streaks`, `confetti`, `hazard`,
+`lattice`, `dots`, `grid`, `rings`, `radial`, `swirl`, `mottle`, `blobs`,
+`patchdict`, `quilt`, `noise`, `scanlines`, `carbon`, `hex`, `bricks`,
 `gradient`, `diamonds`, `waves`, `voronoi`, `circuit`, `halftone`, `camo`,
-`hologram`, `rock`, `cobbles`, `rockFace`, `planet`, `masonry`, `lava`, `magma`, `ice`,
-`crystal`, `metal`, `rust`, `sand`, `marble`, `water`, `damage`,
-`paletteBands`, `colorPulse`, `pulseWave`, `scanner`,
-`mosaicShift`, `hatchFlow`, `dotWave`, `paletteNoise`, `panels`, `vent`,
-`pipes`, `grate`, `hexPlate`, `concrete`, `steel`, `brushed`, `profile`.
+`hologram`, `rock`, `cobbles`, `rockFace`, `planet`, `masonry`, `lava`,
+`magma`, `ice`, `crystal`, `metal`, `rust`, `sand`, `marble`, `water`,
+`damage`, `lens`, `nebula`, `paletteBands`, `colorPulse`, `pulseWave`,
+`scanner`, `mosaicShift`, `hatchFlow`, `dotWave`, `paletteNoise`, `panels`,
+`vent`, `pipes`, `grate`, `hexPlate`, `concrete`, `steel`, `brushedMetal`,
+`brushed`, `profile`.
 
 ## Transparency and masks
 
