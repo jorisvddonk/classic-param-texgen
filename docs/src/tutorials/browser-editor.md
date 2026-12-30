@@ -234,6 +234,13 @@ The new layer is local to the frame if the frame was shared, so it does not
 touch other frames. From there it behaves like any mask: paint it, use it as a
 `clip`, or add `in`/`out` [trims](../reference/trims.md) to outline the shape.
 
+Press **alpha from colour** for the same flow with transparency: click a pixel
+and the editor inserts an `alpha` op covering every pixel of that palette
+index, setting `alpha_index` if the texture did not have one yet. Escape
+cancels. You can also select any `alpha` op and click **draw alpha** (or press
+`B`) to paint transparent runs directly with the brush; right-drag restores
+them.
+
 ## 16. Stack coloured edges on one shape
 
 Select any `paint` op and press **+ edge trim** in its inspector. Each trim is a

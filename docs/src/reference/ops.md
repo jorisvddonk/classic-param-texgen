@@ -259,6 +259,18 @@ The optional mask controls use the same weights as [`glow`](#glow), so
 `infill: 0, outfill: 1` applies the bevel only outside a named window/shape
 mask while leaving masked areas flat.
 
+### Another example: embossed diamond plate
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "whole" },
+               fill: { kind: "steel", colour: [72, 84, 96],
+                       colour2: [132, 146, 160], cells: 7 } } },
+    { bevelTiles: { period: 16, offset_a: 8, offset_b: 7,
+                    base: 64, strength: 1.35 } },
+  ] }
+```
+
 ## `gridTiles`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="gridTiles"></div>
@@ -282,6 +294,18 @@ the pattern wraps seamlessly when the periods divide the canvas size.
 | `groove_x` | `3` | right-side groove thickness |
 | `groove_y` | `4` | bottom groove thickness |
 | `strength` | `1` | overlay alpha scale |
+
+### Another example: square steel slabs
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "whole" },
+               fill: { kind: "steel", colour: [46, 54, 62],
+                       colour2: [130, 140, 150], cells: 7 } } },
+    { gridTiles: { period_x: 32, period_y: 32, offset_x: 8, offset_y: 12,
+                   groove_x: 2, groove_y: 3, strength: 1.3 } },
+  ] }
+```
 
 ## `hexTiles`
 
@@ -311,6 +335,16 @@ every 24 px across and 16 px down.
 | `strength` | `1` | overall overlay alpha scale |
 | `highlight` | `1` | scale for the top-left white highlight bands |
 | `shadow` | `1` | scale for the bottom-right black shadow bands |
+
+### Another example: tight hex lattice
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [56, 64, 72] } } },
+    { hexTiles: { period_x: 16, period_y: 12, offset_x: 4, offset_y: 2,
+                  groove: 0.5, inner: 1.4, outer: 2.2, strength: 1.25 } },
+  ] }
+```
 
 ## `lines`
 
@@ -360,7 +394,21 @@ when `mask_invert: true`); `rects` and `mask` are combined as a union. Multiple
 `alpha` ops are unioned too, so adding a new one never discards earlier alpha
 masks. In the editor, select an alpha op and click **draw alpha** (or press `B`)
 to paint the transparent pixels directly; strokes are saved as compressed
-`alpha.rects` runs.
+`alpha.rects` runs. **alpha from colour** picks a pixel and auto-adds an
+`alpha` op covering every pixel of that palette index.
+
+### Another example: cut-out corners
+
+```json5
+{ alpha_index: 255,
+  ops: [
+    { paint: { shape: { kind: "rect", rect: [8, 8, 56, 56] },
+               fill: { kind: "gradient", colour: [40, 90, 140],
+                       colour2: [230, 170, 80], angle: 45 } } },
+    { alpha: { index: 255, rects: [[8, 8, 18, 18], [46, 8, 56, 18],
+                                   [8, 46, 18, 56], [46, 46, 56, 56]] } },
+  ] }
+```
 
 ## `blur`
 
@@ -401,6 +449,16 @@ the wide averaging of a box blur.
 | --- | --- | --- |
 | `amount` | 0.5 | 0..1 blend toward the neighbour average |
 | `passes` | 1 | number of softening passes |
+
+### Another example: doubled softness
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "whole" },
+               fill: { kind: "checker", cells: 8 } } },
+    { soften: { amount: 0.85, passes: 3 } },
+  ] }
+```
 
 ## `sharpen`
 
@@ -551,6 +609,18 @@ ramp, and `edge` picks the top or bottom.
 | `colour` | `[0,0,0]` | colour blended toward |
 | `edge` | `"top"` | `"top"` or `"bottom"` |
 
+### Another example: bottom title band
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "whole" },
+               fill: { kind: "gradient", colour: [40, 88, 132],
+                       colour2: [235, 190, 110], angle: 90 } } },
+    { shade: { amount: 0.85, falloff: 0.45, power: 2.0,
+               colour: [4, 6, 12], edge: "bottom" } },
+  ] }
+```
+
 ## `glow`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="glow"></div>
@@ -636,6 +706,18 @@ Think raking light across stone strata, corrugated panels or brushed metal.
 | `scale` | 0.4 | wobble that bends the bands (0 = straight) |
 | `contrast` | 1.0 | band shape: >1 thin bright streaks, <1 broad soft waves |
 | `seed` | 0 | wobble seed |
+
+### Another example: raking steel streaks
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "whole" },
+               fill: { kind: "steel", colour: [76, 84, 94],
+                       colour2: [146, 156, 168], cells: 7 } } },
+    { striate: { amount: 18, period: 6, angle: 20, scale: 0.35,
+                 contrast: 1.8, seed: 7 } },
+  ] }
+```
 
 ## `source`
 
@@ -725,6 +807,18 @@ the convergence point.
 | `origin` | canvas centre | `[x,y]` origin point |
 | `seed` | 0 | layout seed |
 
+### Another example: branching amber veins
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "whole" }, fill: { kind: "flat", colour: [10, 12, 16] } } },
+    { rays: { count: 24, length: 40, width: 0.9,
+              colour: [255, 170, 40], glow: [255, 80, 20],
+              glow_radius: 5, glow_amount: 0.4, branch: 0.75,
+              jitter: 0.5, seed: 9 } },
+  ] }
+```
+
 ## `rays` trait notes
 
 `rays` only adds light; use it after rock/metal and before the lens housing.
@@ -746,6 +840,18 @@ finished screen. It is an effect, not a fill, so it preserves the art beneath.
 | `offset` | 0 | row phase offset |
 | `amount` | 0.14 | darkening strength (0..1) |
 | `colour` | `[0,0,0]` | colour blended toward |
+
+### Another example: CRT terminal
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "rect", rect: [8, 8, 56, 56] },
+               fill: { kind: "flat", colour: [10, 14, 18] },
+               content: { kind: "terminal", ink: [90, 240, 180],
+                          lines: ["> LINK", "READY"] } } },
+    { scanlines: { period: 3, offset: 1, amount: 0.35, colour: [0, 8, 12] } },
+  ] }
+```
 
 ## `glitch`
 
@@ -771,6 +877,21 @@ housing while the frame stays put. The top row of each band gets a tinted
 | `highlight` | `[100,20,14]` | tint added to each band's top row |
 | `highlight_amount` | 0.35 | tint strength (0..1) |
 
+### Another example: circular localized tear
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "whole" },
+               fill: { kind: "checker", cells: 6,
+                       colour: [44, 86, 140], colour2: [214, 178, 96] } } },
+    { glitch: { bands: [{ y: 12, height: 5, shift: 6 },
+                        { y: 32, height: 4, shift: -7 },
+                        { y: 48, height: 6, shift: 5 }],
+                origin: [32, 32], radius: 22,
+                highlight: [130, 28, 18], highlight_amount: 0.55 } },
+  ] }
+```
+
 ## `shadow`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="shadow"></div>
@@ -792,6 +913,20 @@ edge.
 | `amount` | 0.42 | darkening at the shape edge (0..1) |
 | `colour` | `[0,0,0]` | shadow colour blended toward |
 
+### Another example: deep drop shadow
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "whole" },
+               fill: { kind: "plasma", colour: [210, 190, 150],
+                       colour2: [245, 235, 210] } } },
+    { shadow: { shape: { kind: "round", rect: [18, 18, 46, 46], radius: 8 },
+                distance: 12, amount: 0.7, colour: [10, 8, 24] } },
+    { paint: { shape: { kind: "round", rect: [18, 18, 46, 46], radius: 8 },
+               fill: { kind: "flat", colour: [74, 128, 176] } } },
+  ] }
+```
+
 ## `feather`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="feather"></div>
@@ -812,6 +947,20 @@ shape so plate, outline and background mix into a soft edge.
 | `radius` | 1 | box blur radius in pixels |
 | `width` | 3 | band thickness each side of the edge |
 | `amount` | 0.65 | blend strength at the edge (0..1) |
+
+### Another example: wide soft edge
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "whole" },
+               fill: { kind: "checker", cells: 4,
+                       colour: [30, 60, 100], colour2: [180, 210, 230] } } },
+    { paint: { shape: { kind: "round", rect: [12, 12, 52, 52], radius: 12 },
+               fill: { kind: "flat", colour: [230, 190, 90] } } },
+    { feather: { shape: { kind: "round", rect: [12, 12, 52, 52], radius: 12 },
+                 radius: 2, width: 5, amount: 0.95 } },
+  ] }
+```
 
 ## `starfield`
 
@@ -838,6 +987,19 @@ with the `nebula` fill for a space backdrop.
 | `flare_share` | 0.20 | chance of each flare arm around a bright star |
 | `seed` | 0 | layout seed |
 
+### Another example: stars over a nebula
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "whole" },
+               fill: { kind: "nebula", colour: [4, 4, 12],
+                       colour2: [40, 20, 70], colour3: [120, 70, 150],
+                       cells: 4, seed: 5 } } },
+    { starfield: { count: 220, seed: 23, dim_share: 0.55,
+                   mid_share: 0.3, warm_share: 0.45, flare_share: 0.35 } },
+  ] }
+```
+
 ## `bezel`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="bezel"></div>
@@ -858,6 +1020,19 @@ and right. Apply it over a plate or stone screen to give the frame depth.
 | `highlight` | 0.16 | brightness boost on the outer top/left edge |
 | `highlight2` | 0.07 | boost on the second edge band |
 | `shadow` | 0.08 | darkening on the bottom/right edge |
+
+### Another example: heavy protective bezel
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "whole" },
+               fill: { kind: "concrete", colour: [86, 92, 100],
+                       colour2: [132, 140, 148], colour3: [54, 58, 64],
+                       cells: 10, contrast: 0.45 } } },
+    { bezel: { strength: 0.5, edge: 3, highlight: 0.4,
+               highlight2: 0.2, shadow: 0.3 } },
+  ] }
+```
 
 ## `cracks`
 
@@ -1149,6 +1324,19 @@ lets splatters cross tile edges cleanly.
 | `wrap` | `true` | wrap stamps across tile edges |
 | `seed` | `0` | deterministic layout seed |
 
+### Another example: multiple splatters
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "whole" },
+               fill: { kind: "concrete", colour: [158, 156, 148],
+                       colour2: [194, 192, 184], colour3: [126, 124, 118],
+                       cells: 10, contrast: 0.45 } } },
+    { blood: { count: 3, size: 7, spread: 2.8, splat: 0.9,
+               droplets: 0.95, angle: 35, seed: 13 } },
+  ] }
+```
+
 ## `rivets`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="rivets"></div>
@@ -1252,6 +1440,19 @@ Optional `rects` restrict the shift to regions. This is true palette cycling:
 arrange a palette segment as a colour loop and the texture animates without
 repainting any pixels.
 
+### Another example: pingpong cycle
+
+```json5
+{ frames: 8,
+  ops: [
+    { paint: { shape: { kind: "whole" },
+               fill: { kind: "plasma", colour: [30, 50, 80],
+                       colour2: [210, 160, 70] } } },
+    { paletteShift: { start: 0, length: 256, step: 1, speed: 1,
+                      direction: 1, mode: "pingpong" } },
+  ] }
+```
+
 ## `paletteRamp`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="paletteRamp"></div>
@@ -1269,6 +1470,17 @@ than a handful of flat colours. `reverse` flips the direction.
 This is how the rock batch gets 16–32 real palette tones per surface without
 ordered dithering; pair it with `paletteShift` over the same range for animated
 lava.
+
+### Another example: reversed ramp
+
+```json5
+{ ops: [
+    { paint: { shape: { kind: "whole" },
+               fill: { kind: "plasma", colour: [18, 24, 40],
+                       colour2: [235, 225, 190] } } },
+    { paletteRamp: { start: 32, length: 32, normalize: true, reverse: true } },
+  ] }
+```
 
 ## `explosion`
 
@@ -1312,6 +1524,16 @@ deterministic and both engines render identical bytes.
 | `fade` | `0.30` | late-ring fade amount |
 | `curve` | `1.30` | ring growth exponent |
 
+### Another example: expanding ring
+
+```json5
+{ frames: 7, alpha_index: 255,
+  ops: [
+    { explosion: { kind: "ring", radius: 0.72, thickness: 0.34,
+                   fade: 0.35, debris: 10, seed: 4 } },
+  ] }
+```
+
 ## `spark`
 
 <div class="texgen-gallery" data-gallery="ops" data-op="spark"></div>
@@ -1344,6 +1566,16 @@ and uses the texture's `alpha_index`.
 | `core` | `0.072` | hot-core radius as a fraction of `min(width, height)` |
 | `style` | `"pulse"` | `"pulse"` (sparkle swell) or `"flash"` (muzzle fade) |
 | `seed` | `0` | added to the texture seed |
+
+### Another example: muzzle flash
+
+```json5
+{ frames: 4, alpha_index: 255,
+  ops: [
+    { spark: { rays: 14, radius: 0.46, core: 0.08,
+               style: "flash", seed: 5 } },
+  ] }
+```
 
 ## Ordering recipes
 

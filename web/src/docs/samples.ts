@@ -193,4 +193,106 @@ export const SAMPLES: Record<string, Sample[]> = {
                   dirt: [58, 52, 44], scorch: 0.85, core: 0.98, splat: 0.6,
                   pits: 0.65, cracks: 0.75, chipped: 0.85, spread: 2.0, seed: 18 } }]),
   ],
+  ops: [
+    damageSample("bevelTiles", [sBg, sPlate(sChamfer, {
+      kind: "steel", colour: [72, 84, 96], colour2: [132, 146, 160],
+      colour3: [36, 42, 48], cells: 7 }),
+      { bevelTiles: { period: 16, offset_a: 8, offset_b: 7,
+                      base: 64, strength: 1.35 } }]),
+    damageSample("gridTiles", [sBg, sPlate(sChamfer, {
+      kind: "steel", colour: [46, 54, 62], colour2: [130, 140, 150],
+      colour3: [24, 28, 34], cells: 7 }),
+      { gridTiles: { period_x: 32, period_y: 32, offset_x: 8, offset_y: 12,
+                     groove_x: 2, groove_y: 3, strength: 1.3 } }]),
+    damageSample("hexTiles", [sBg, sPlate(sChamfer, {
+      kind: "flat", colour: [56, 64, 72] }),
+      { hexTiles: { period_x: 16, period_y: 12, offset_x: 4, offset_y: 2,
+                    groove: 0.5, inner: 1.4, outer: 2.2, strength: 1.25 } }]),
+    sample("shade", [sPlate({ kind: "whole" }, {
+      kind: "gradient", colour: [40, 88, 132], colour2: [235, 190, 110],
+      angle: 90 }),
+      { shade: { amount: 0.85, falloff: 0.45, power: 2.0,
+                 colour: [4, 6, 12], edge: "bottom" } }]),
+    sample("rays", [sPlate({ kind: "whole" },
+      { kind: "flat", colour: [10, 12, 16] }),
+      { rays: { count: 24, length: 40, width: 0.9,
+                colour: [255, 170, 40], glow: [255, 80, 20],
+                glow_radius: 5, glow_amount: 0.4, branch: 0.75,
+                jitter: 0.5, seed: 9 } }]),
+    sample("scanlines", [sBg, sPlate({ kind: "rect", rect: [8, 8, 56, 56] },
+      { kind: "flat", colour: [10, 14, 18] },
+      { content: { kind: "terminal", ink: [90, 240, 180],
+                   lines: ["> LINK", "READY"] } }),
+      { scanlines: { period: 3, offset: 1, amount: 0.35, colour: [0, 8, 12] } }]),
+    sample("glitch", [sBg, sPlate(sChamfer, {
+      kind: "checker", cells: 6, colour: [44, 86, 140],
+      colour2: [214, 178, 96] }),
+      { glitch: { bands: [{ y: 12, height: 5, shift: 6 },
+                          { y: 32, height: 4, shift: -7 },
+                          { y: 48, height: 6, shift: 5 }],
+                  origin: [32, 32], radius: 22,
+                  highlight: [130, 28, 18], highlight_amount: 0.55 } }]),
+    sample("shadow", [sPlate({ kind: "whole" }, {
+      kind: "plasma", colour: [210, 190, 150], colour2: [245, 235, 210] }),
+      { shadow: { shape: { kind: "round", rect: [18, 18, 46, 46], radius: 8 },
+                  distance: 12, amount: 0.7, colour: [10, 8, 24] } },
+      sPlate({ kind: "round", rect: [18, 18, 46, 46], radius: 8 },
+             { kind: "flat", colour: [74, 128, 176] })]),
+    damageSample("feather", [sBg, sPlate(sChamfer, {
+      kind: "checker", cells: 4, colour: [30, 60, 100],
+      colour2: [180, 210, 230] }),
+      sPlate({ kind: "round", rect: [12, 12, 52, 52], radius: 12 },
+             { kind: "flat", colour: [230, 190, 90] }),
+      { feather: { shape: { kind: "round", rect: [12, 12, 52, 52], radius: 12 },
+                   radius: 2, width: 5, amount: 0.95 } }]),
+    sample("starfield", [sPlate({ kind: "whole" }, {
+      kind: "nebula", colour: [4, 4, 12], colour2: [40, 20, 70],
+      colour3: [120, 70, 150], cells: 4, seed: 5 }),
+      { starfield: { count: 220, seed: 23, dim_share: 0.55,
+                     mid_share: 0.3, warm_share: 0.45, flare_share: 0.35 } }]),
+    sample("bezel", [sPlate({ kind: "whole" }, {
+      kind: "concrete", colour: [86, 92, 100], colour2: [132, 140, 148],
+      colour3: [54, 58, 64], cells: 10, contrast: 0.45 }),
+      { bezel: { strength: 0.5, edge: 3, highlight: 0.4,
+                 highlight2: 0.2, shadow: 0.3 } }]),
+    damageSample("blood", [sBg, sPlate(sChamfer, {
+      kind: "concrete", colour: [158, 156, 148], colour2: [194, 192, 184],
+      colour3: [126, 124, 118], cells: 10, contrast: 0.45 }),
+      { blood: { count: 3, size: 7, spread: 2.8, splat: 0.9,
+                 droplets: 0.95, angle: 35, seed: 13 } }]),
+    sample("lens and nebula", [sPlate({ kind: "whole" }, {
+      kind: "nebula", colour: [4, 4, 12], colour2: [42, 20, 68],
+      colour3: [128, 64, 148], cells: 4, warp: 0.55, seed: 7 }),
+      sPlate({ kind: "ellipse", rect: [12, 12, 52, 52] }, {
+        kind: "lens", colour: [255, 244, 214], colour2: [255, 74, 38],
+        colour3: [36, 4, 10], accent: [255, 214, 176], cells: 5,
+        contrast: 1.0, angle: -39 })]),
+    sample("scanner", [sPlate({ kind: "whole" }, {
+      kind: "scanner", colour: [24, 140, 36], colour2: [180, 255, 190],
+      colour3: [0, 0, 0], motion: "wrap", cells: 14, aspect: 1,
+      trail: 22, levels: [0.1, 0.28, 0.46, 0.64, 0.82, 0.0] })], 6),
+    sample("alpha corners", [
+      sPlate({ kind: "rect", rect: [8, 8, 56, 56] },
+             { kind: "gradient", colour: [40, 90, 140],
+               colour2: [230, 170, 80], angle: 45 }),
+      { alpha: { index: 255, rects: [[8, 8, 18, 18], [46, 8, 56, 18],
+                                     [8, 46, 18, 56], [46, 46, 56, 56]] } },
+    ]),
+    { label: "explosion ring", manifest: {
+      canvas: { width: 64, height: 64 },
+      palette: { file: "misc-palette.256", bits: 6 },
+      textures: { demo: { frames: 7, alpha_index: 255, ops: [
+        { explosion: { kind: "ring", radius: 0.72, thickness: 0.34,
+                       fade: 0.35, debris: 10, seed: 4 } },
+      ] } },
+    } },
+    { label: "spark flash", manifest: {
+      canvas: { width: 64, height: 64 },
+      palette: { file: "misc-palette.256", bits: 6 },
+      textures: { demo: { frames: 4, alpha_index: 255, ops: [
+        { spark: { rays: 14, radius: 0.46, core: 0.08,
+                   style: "flash", seed: 5 } },
+      ] } },
+    } },
+  ],
 };

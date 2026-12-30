@@ -64,6 +64,35 @@
 </script>
 </div>
 
+## Examples for newer ops
+
+Use the **samples…** menu in this lab to load examples for the newer ops and
+fills: `bevelTiles`, `gridTiles`, `hexTiles`, `shade`, `rays`, `scanlines`,
+`glitch`, `shadow`, `feather`, `starfield`, `bezel`, `blood`, `lens`,
+`nebula`, `scanner`, `alpha`, `explosion` and `spark`.
+
+<div class="texgen-playground" data-samples="ops" data-texture="demo">
+<script type="text/plain" class="texgen-source">
+{
+  canvas: { width: 64, height: 64 },
+  palette: { file: "misc-palette.256", bits: 6 },
+  textures: {
+    demo: {
+      frames: 1,
+      ops: [
+        { paint: { shape: { kind: "whole" },
+                   fill: { kind: "steel", colour: [72, 84, 96],
+                           colour2: [132, 146, 160], colour3: [36, 42, 48],
+                           cells: 7 } } },
+        { bevelTiles: { period: 16, offset_a: 8, offset_b: 7,
+                        base: 64, strength: 1.35 } },
+      ],
+    },
+  },
+}
+</script>
+</div>
+
 ## Galleries
 
 Every tile below is rendered on demand by the TypeScript engine. Nothing is a

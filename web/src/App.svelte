@@ -80,6 +80,7 @@
   let painting = false;
   let strokeErase = false;    // right-button/alt stroke is an erase stroke
   let pickColour = false;     // click a pixel to build a mask from its colour
+  let pickAlphaColour = false; // click a pixel to key its colour out as alpha
   let lastPaint = null;
   let query = "";
   $: visibleTextures = textures.filter(t =>
@@ -656,10 +657,77 @@
   function togglePickColour() {
     pickColour = !pickColour;
     if (pickColour) {
+      pickAlphaColour = false;
       paintMode = false;
       paintBits = null;
       showToast("click a pixel to build a mask from its colour");
     }
+  }
+
+  function togglePickAlphaColour() {
+    pickAlphaColour = !pickAlphaColour;
+    if (pickAlphaColour) {
+      pickColour = false;
+      viewMask = null;
+      paintMode = false;
+      paintBits = null;
+      showToast("click a pixel to make every pixel of its colour transparent");
+    }
+  }
+
+  function pickAlphaPixel(event) {
+    if (!pickAlphaColour || !selected || !selectedRendered || !table) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const box = event.currentTarget.getBoundingClientRect();
+    const w = selectedRendered.width, h = selectedRendered.height;
+    const reps = Math.max(1, tileReps || 1);
+    const localW = box.width / reps, localH = box.height / reps;
+    let px = (event.clientX - box.left) / localW * w;
+    let py = (event.clientY - box.top) / localH * h;
+    if (reps > 1) {
+      px = ((px % w) + w) % w;
+      py = ((py % h) + h) % h;
+    }
+    const x = Math.min(w - 1, Math.max(0, Math.floor(px)));
+    const y = Math.min(h - 1, Math.max(0, Math.floor(py)));
+    const data = selectedRendered.frames[Math.min(frame,
+      selectedRendered.frames.length - 1)];
+    const index = data[y * w + x];
+    const bits = new Uint8Array(w * h);
+    let count = 0;
+    for (let i = 0; i < data.length; i++) {
+      if (data[i] === index) {
+        bits[i] = 1;
+        count++;
+      }
+    }
+    const key = textureValue?.alpha_index ?? 255;
+    const op = {
+      alpha: {
+        index: key,
+        rects: maskToRects(bits, w, h),
+      },
+    };
+    const at = activeOps.length;
+    remapHiddenForCurrent(set => remapAfterInsert(set, at));
+    const extraInserts = [];
+    const extraUpdates = [];
+    if (textureValue && textureValue.alpha_index == null) {
+      if (Object.prototype.hasOwnProperty.call(textureValue, "alpha_index")) {
+        extraUpdates.push([[...rootPath, "alpha_index"], key]);
+      } else {
+        extraInserts.push([rootPath, "alpha_index", key]);
+      }
+    }
+    if (!structuralLocal(ops => { ops.push(op); return ops; },
+                         extraInserts, extraUpdates)) {
+      commit({ inserts: [[opsPath, at, op]],
+               insertKeys: extraInserts, updates: extraUpdates });
+    }
+    selectedOp = at;
+    pickAlphaColour = false;
+    showToast(`alpha from palette ${index} · ${count} px`, true);
   }
 
   function pickPixel(event) {
@@ -873,6 +941,7 @@
     if (viewMask) {
       paintMode = false;
       pickColour = false;
+      pickAlphaColour = false;
       paintBits = null;
     }
   }
@@ -1131,10 +1200,11 @@
   }
 
   /** Apply a structural change by giving the shared frame a full local list. */
-  function structuralLocal(mutate) {
+  function structuralLocal(mutate, extraInserts = [], extraUpdates = []) {
     if (frameLocal || !textureValue) return false;
     const next = mutate(JSON.parse(JSON.stringify(activeOps)));
-    commit({ insertKeys: frameOpsInserts(next), deleteKeys: patchDeletePaths() });
+    commit({ insertKeys: [...frameOpsInserts(next), ...extraInserts],
+             updates: extraUpdates, deleteKeys: patchDeletePaths() });
     return true;
   }
 
@@ -1267,6 +1337,7 @@
     viewMask = null;
     paintMode = false;
     pickColour = false;
+    pickAlphaColour = false;
     paintBits = null;
     frame = 0;
     stop();
@@ -1577,8 +1648,9 @@
       redo();
       return;
     }
-    if (event.key === "Escape" && pickColour) {
+    if (event.key === "Escape" && (pickColour || pickAlphaColour)) {
       pickColour = false;
+      pickAlphaColour = false;
       showToast("colour pick cancelled");
       return;
     }
@@ -2664,10 +2736,12 @@
                 {/each}
               {/each}
             {/if}
-            {#if pickColour}
+            {#if pickColour || pickAlphaColour}
               <div class="picklayer"
-                   title="click a pixel to make a mask from its colour"
-                   onpointerdown={pickPixel}></div>
+                   title={pickAlphaColour
+                     ? "click a pixel to make its colour transparent"
+                     : "click a pixel to make a mask from its colour"}
+                   onpointerdown={pickAlphaColour ? pickAlphaPixel : pickPixel}></div>
             {/if}
           {/if}
         </div>
@@ -2675,6 +2749,8 @@
           <div class="painthint">mask view: {viewMask} · black / white</div>
         {:else if pickColour}
           <div class="painthint">click a pixel · esc cancels</div>
+        {:else if pickAlphaColour}
+          <div class="painthint">click a pixel to key its colour out · esc cancels</div>
         {:else if paintMode && isAlpha}
           <div class="painthint">left-drag marks transparent · right-drag restores · brush {brush}</div>
         {:else if paintMode && isMask}
@@ -3036,6 +3112,10 @@
           <button class:on={pickColour} onclick={togglePickColour}
                   title="click a pixel to turn every pixel of its colour into a mask layer">
             mask from colour
+          </button>
+          <button class:on={pickAlphaColour} onclick={togglePickAlphaColour}
+                  title="click a pixel to make every pixel of its colour transparent in an alpha op">
+            alpha from colour
           </button>
           <button onclick={() => duplicateOp()}>duplicate</button>
           <button onclick={copyOps} disabled={!activeOps.length}>copy</button>

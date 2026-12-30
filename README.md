@@ -153,7 +153,9 @@ texgen serve manifests/example.json5        # http://127.0.0.1:8765
   paintable mask layer: brush size slider, left-drag paint, right-drag erase,
   clear. Painted pixels are stored as compact base64 `bits`, and masks can be
   reused as top-level named masks. An `alpha` op can likewise be drawn directly
-  on the canvas; its strokes are saved as compressed `alpha.rects`.
+  on the canvas; its strokes are saved as compressed `alpha.rects`. **alpha from
+  colour** picks a pixel and turns every pixel of that colour transparent in a
+  new `alpha` op.
 - Multi-select ops (⌘/Ctrl-click), copy/paste across textures, duplicate a
   texture, rename it in place, resize polygons and masks, wheel zoom.
 - Rendering happens in the browser; edits are persisted through the server.
