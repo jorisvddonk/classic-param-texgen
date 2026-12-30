@@ -941,14 +941,21 @@
     const pending = { ...manifest.textures };
     const wanted = importName.trim();
     const inserts = [];
+    const updates = [];
     const names = [];
+    const replaced = [];
     for (const [rawName, rawValue] of entries) {
       const value = JSON.parse(JSON.stringify(rawValue));
       delete value.name;
       let name = (wanted && entries.length === 1 ? wanted : String(rawName || "imported"))
         .replace(/[^\w.-]+/g, "_");
       if (!name) name = "imported";
-      if (taken.has(name)) {
+      // An explicit single-texture name override replaces the existing texture
+      // of that name instead of inventing a _2 suffix.
+      const override = Boolean(wanted && entries.length === 1);
+      const replacing = override
+        && Object.prototype.hasOwnProperty.call(manifest.textures, name);
+      if (!replacing && taken.has(name)) {
         const base = name;
         let n = 2;
         while (taken.has(`${base}_${n}`)) n++;
@@ -964,14 +971,21 @@
         importError = `${name}: ${e.message ?? e}`;
         return;
       }
-      inserts.push([["textures"], name, value]);
+      if (replacing) {
+        updates.push([["textures", name], value]);
+        replaced.push(name);
+      } else {
+        inserts.push([["textures"], name, value]);
+      }
       names.push(name);
     }
-    commit({ insertKeys: inserts });
+    commit({ insertKeys: inserts, updates });
     select(names[0]);
     importText = "";
     importName = "";
-    showToast(`imported ${names.join(", ")}`, true);
+    showToast(replaced.length
+      ? `replaced ${replaced.join(", ")}`
+      : `imported ${names.join(", ")}`, true);
   }
 
   function deleteTexture() {
@@ -2583,7 +2597,7 @@
         <textarea bind:value={importText} spellcheck="false"
                   placeholder={'{\n  "ops": [ … ]\n}'}></textarea>
         <input class="importname" type="text" bind:value={importName}
-               placeholder="name override (optional)" spellcheck="false" />
+               placeholder="name override (replaces existing texture)" spellcheck="false" />
         <div class="importactions">
           <button onclick={importTexture} disabled={!importText.trim()}>import</button>
           <button onclick={() => { importText = ""; importName = ""; importError = ""; }}>
