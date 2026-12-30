@@ -1927,7 +1927,8 @@
     if (kind === "shots") return { shots: { count: 6, size: 5,
                                             colour: [6, 4, 3],
                                             rim: [220, 210, 190], seed: 1 } };
-    if (kind === "impact") return { impact: { count: 3, size: 8, seed: 1 } };
+    if (kind === "impact") return { impact: { count: 1, size: 8,
+                                               seed: Math.floor(Math.random() * 100000) } };
     if (kind === "scratches") return { scratches: { count: 12, length: 16,
                                                     colour: [220, 220, 210], seed: 1 } };
     if (kind === "stains") return { stains: { count: 4, size: 12,
