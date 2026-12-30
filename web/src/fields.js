@@ -21,15 +21,18 @@ export function css(rgb) {
   return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
 }
 
-export const SHAPES = [
+const alpha = list => [...list].sort((a, b) =>
+  a.toLowerCase().localeCompare(b.toLowerCase()));
+
+export const SHAPES = alpha([
   "whole", "rect", "chamfer", "round", "polygon", "mask",
   "ellipse", "ring", "regular", "star", "gear", "cross", "capsule", "arch",
   "diamond", "triangle", "hexagon", "octagon", "frame", "grid", "stripes",
   "checker", "waveplate", "arrow", "blob", "chevron", "tshape", "lshape",
   "ushape", "hshape", "semicircle", "quarter", "pentagon", "heptagon",
   "nonagon", "decagon",
-];
-export const FILLS = [
+]);
+export const FILLS = alpha([
   "flat", "profile", "brushed", "plasma", "none",
   "checker", "stripes", "streaks", "confetti", "hazard", "lattice", "dots",
   "grid", "rings", "radial", "swirl", "mottle", "blobs", "patchdict", "quilt",
@@ -40,8 +43,8 @@ export const FILLS = [
   "dotWave", "paletteNoise", "panels", "vent", "pipes", "grate", "hexPlate",
   "concrete", "steel", "brushedMetal", "pulseWave", "cobbles", "masonry",
   "rockFace", "planet",
-];
-export const CONTENT = [
+]);
+export const CONTENT = alpha([
   "none", "text", "glyphs", "wave", "bars", "chart", "keys", "fire",
   "static", "broken", "crest", "window", "camera", "plasma",
   "rain", "warp", "orbit", "pulse", "heartbeat", "equalizer", "matrix",
@@ -56,15 +59,24 @@ export const CONTENT = [
   "pulseGrid", "threshold", "bulletLights", "landingStrip", "ticker",
   "paletteBars", "paletteChase", "colorRings", "shiftGrid", "hueSpiral",
   "paletteWipe",
-];
-export const STYLES = ["raised", "inset", "none"];
-export const BORDER_STYLES = ["raised", "inset", "none", "bevel", "groove",
+]);
+export const STYLES = alpha(["raised", "inset", "none"]);
+export const BORDER_STYLES = alpha(["raised", "inset", "none", "bevel", "groove",
   "ridge", "outline", "double", "dashed", "dotted", "glow", "gradient",
-  "notch"];
-export const TRIM_STYLES = ["raised", "inset", "none", "bevel", "groove",
+  "notch"]);
+export const TRIM_STYLES = alpha(["raised", "inset", "none", "bevel", "groove",
   "ridge", "outline", "double", "dashed", "dotted", "glow", "gradient",
-  "pulse"];
-export const DIRECTIONS = ["right", "left", "up", "down"];
+  "pulse"]);
+export const DIRECTIONS = alpha(["right", "left", "up", "down"]);
+
+export const OPS = alpha([
+  "paint", "bevel", "lines", "grain", "alpha", "blur", "soften", "sharpen",
+  "tint", "duotone", "contrast", "emboss", "edges", "dither", "vignette",
+  "glow", "warp", "relief", "striate", "source", "reference", "cracks",
+  "veins", "erode", "oxide", "speckle", "facet", "shots", "impact",
+  "scratches", "stains", "tile", "paletteShift", "paletteRamp", "rivets",
+  "greeble", "explosion", "spark",
+]);
 
 // Human labels for manifest keys. The raw key stays in the tooltip so the
 // mapping to documentation is obvious.

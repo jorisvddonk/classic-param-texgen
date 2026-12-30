@@ -4,7 +4,7 @@
   export let value = [];
   export let onchange;
 
-  const STYLES = ["none", "raised", "inset"];
+  const STYLES = ["inset", "none", "raised"];
 
   function hex(rgb) {
     return "#" + (rgb ?? [0, 0, 0])

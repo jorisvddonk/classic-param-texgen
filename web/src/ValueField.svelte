@@ -85,6 +85,11 @@
 
   $: options = optionsFor(childPath, value);
 
+  function alpha(list) {
+    return [...list].sort((a, b) =>
+      String(a).toLowerCase().localeCompare(String(b).toLowerCase()));
+  }
+
   function optionsFor(path, value) {
     if (typeof value !== "string") return null;
     const text = path.join(".");
@@ -93,14 +98,14 @@
       if (text.includes("border")) return BORDER_STYLES;
       return STYLES;
     }
-    if (path[path.length - 1] === "reference") return textureNames;
+    if (path[path.length - 1] === "reference") return alpha(textureNames);
     if (path[path.length - 1] === "mask" && maskNames.length)
-      return maskNames.includes(value) ? maskNames : [value, ...maskNames];
+      return alpha(maskNames.includes(value) ? maskNames : [value, ...maskNames]);
     if (path[path.length - 1] === "ref" && namedMaskNames.length)
-      return namedMaskNames.includes(value)
-        ? namedMaskNames : [value, ...namedMaskNames];
+      return alpha(namedMaskNames.includes(value)
+        ? namedMaskNames : [value, ...namedMaskNames]);
     if (path[path.length - 1] === "direction") return DIRECTIONS;
-    if (path[path.length - 1] === "mode") return ["cycle", "pingpong"];
+    if (path[path.length - 1] === "mode") return alpha(["cycle", "pingpong"]);
     if (text.includes(".content.kind") || /\.kind$/.test(text) && text.includes("content"))
       return CONTENT;
     if (text.includes(".shape.") || /shape\.kind$/.test(text)) {

@@ -7,7 +7,7 @@
   import MaskCanvas from "./MaskCanvas.svelte";
   import Thumb from "./Thumb.svelte";
   import TweenEditor from "./TweenEditor.svelte";
-  import { css, nearest } from "./fields.js";
+  import { OPS, css, nearest } from "./fields.js";
   import { parseManifest, tableFromBytes, renderAll, renderTexture,
          sha256, shapeMask, encodeMaskBits } from "./engine/index";
   import { stamp as stampMask, line as lineMask } from "./mask";
@@ -1626,6 +1626,7 @@
     if (kind === "lines") return { lines: { shade: -22 } };
     if (kind === "grain") return { grain: { amount: 0.01 } };
     if (kind === "blur") return { blur: { radius: 1, passes: 1 } };
+    if (kind === "soften") return { soften: { amount: 0.5, passes: 1 } };
     if (kind === "sharpen") return { sharpen: { amount: 0.6 } };
     if (kind === "tint") return { tint: { colour: [40, 80, 140], amount: 0.35 } };
     if (kind === "duotone") return { duotone: { colour: [10, 20, 50],
@@ -1641,6 +1642,10 @@
                                           colour: [120, 180, 255] } };
     if (kind === "warp") return { warp: { amount: 4, scale: 10, seed: 1 } };
     if (kind === "relief") return { relief: { strength: 1.0, angle: 45 } };
+    if (kind === "striate") return { striate: { amount: 10, period: 8, angle: 0,
+                                                  scale: 0.4, contrast: 1.0, seed: 1 } };
+    if (kind === "source") return { source: { file: "example-source/lq_metal/reference_slat.idx",
+                                               width: 64, height: 64 } };
     if (kind === "cracks") return { cracks: { amount: 0.8, colour: [4, 4, 4],
                                               cells: 8, seed: 1 } };
     if (kind === "veins") return { veins: { amount: 0.8, colour: [240, 220, 140],
@@ -1655,6 +1660,7 @@
     if (kind === "shots") return { shots: { count: 6, size: 5,
                                             colour: [6, 4, 3],
                                             rim: [220, 210, 190], seed: 1 } };
+    if (kind === "impact") return { impact: { count: 3, size: 8, seed: 1 } };
     if (kind === "scratches") return { scratches: { count: 12, length: 16,
                                                     colour: [220, 220, 210], seed: 1 } };
     if (kind === "stains") return { stains: { count: 4, size: 12,
@@ -1675,6 +1681,8 @@
                                                           step: 1, speed: 1,
                                                           direction: 1,
                                                           mode: "cycle" } };
+    if (kind === "paletteRamp") return { paletteRamp: { start: 0, length: 16,
+                                                        normalize: true } };
     if (kind === "reference") {
       const names = Object.keys(manifest?.textures ?? {})
         .filter(name => name !== selected);
@@ -2838,39 +2846,10 @@
         </div>
         <div class="opactions">
           <select bind:value={newOpKind}>
-            <option value="paint">paint</option>
-            <option value="bevel">bevel</option>
-            <option value="lines">lines</option>
-            <option value="grain">grain</option>
-            <option value="blur">blur</option>
-            <option value="sharpen">sharpen</option>
-            <option value="tint">tint</option>
-            <option value="duotone">duotone</option>
-            <option value="contrast">contrast</option>
-            <option value="emboss">emboss</option>
-            <option value="edges">edges</option>
-            <option value="dither">dither</option>
-            <option value="vignette">vignette</option>
-            <option value="glow">glow</option>
-            <option value="warp">warp</option>
-            <option value="relief">relief</option>
-            <option value="cracks">cracks</option>
-            <option value="veins">veins</option>
-            <option value="erode">erode</option>
-            <option value="oxide">oxide</option>
-            <option value="speckle">speckle</option>
-            <option value="facet">facet</option>
-            <option value="shots">shots</option>
-            <option value="scratches">scratches</option>
-            <option value="stains">stains</option>
-            <option value="tile">tile</option>
-            <option value="reference">reference</option>
-            <option value="paletteShift">palette shift</option>
-            <option value="rivets">rivets</option>
-            <option value="greeble">greeble</option>
-            <option value="explosion">explosion</option>
-            <option value="spark">spark</option>
-            <option value="alpha">alpha</option>
+            {#each OPS as kind}
+              <option value={kind}>{kind === "paletteShift" ? "palette shift"
+                : kind === "paletteRamp" ? "palette ramp" : kind}</option>
+            {/each}
           </select>
           <button onclick={() => addOp()}>+ op</button>
           <button onclick={addMaskOp} title="add a paintable mask layer">+ mask</button>
