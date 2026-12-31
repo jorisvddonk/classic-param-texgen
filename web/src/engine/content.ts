@@ -405,15 +405,6 @@ export function paintContent(field: Field, content: Content, box: Rect,
       field.disc((x0 + x1) / 2, (y0 + y1) / 2, 1.6, hot);
       return;
     }
-    case "crest": {
-      field.rect(x0, y0, x1, y1, [10, 11, 12]);
-      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-      const r = Math.min(w, h) * 0.36;
-      field.disc(cx, cy, r + 2, [150, 152, 140]);
-      field.disc(cx, cy, r, [26, 28, 30]);
-      textCentre(field, Math.trunc(cx), Math.trunc(cy) - 7, "--", ink, 2, box);
-      return;
-    }
     case "window": {
       field.rect(x0, y0, x1, y1, [8, 10, 18]);
       const cx = (x0 + x1) / 2;

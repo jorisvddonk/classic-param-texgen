@@ -723,18 +723,21 @@ Think raking light across stone strata, corrugated panels or brushed metal.
 
 <div class="texgen-gallery" data-gallery="ops" data-op="source"></div>
 
-Draws an exact palette-index bitmap from a bundled source `.idx` file into
-the canvas. The indices go through the manifest palette like painted pixels,
-so use a matching palette (for example `example-palette.256`) for a faithful copy.
-`offset_x` / `offset_y` place it and `wrap: true` tiles it.
+Draws an exact palette-index bitmap from a source `.idx` file into the canvas.
+The indices go through the manifest palette like painted pixels, so use a
+palette the bitmap was rendered against for a faithful copy. `offset_x` /
+`offset_y` place it and `wrap: true` tiles it.
+
+The repository ships one self-made demo bitmap at
+`manifests/source-demo/screen-panel.idx` (rendered from `example.json5`).
 
 ```json5
-{ source: { file: "example-source/lq_metal/reference_slat.idx", width: 64, height: 64 } }
+{ source: { file: "source-demo/screen-panel.idx", width: 64, height: 64 } }
 ```
 
 | field | default | effect |
 | --- | --- | --- |
-| `file` | required | bundled `example-source/...idx` path |
+| `file` | required | manifest-relative `...idx` path (resolved under `manifests/` by the CLI; bundled in the browser engine) |
 | `width` | required | source width in pixels |
 | `height` | required | source height in pixels |
 | `offset_x` | 0 | horizontal destination offset |
@@ -1468,7 +1471,7 @@ ramp and the brightest to the other, so a whole texture uses the ramp rather
 than a handful of flat colours. `reverse` flips the direction.
 
 ```json5
-{ paletteRamp: { start: 48, length: 32 } }  // the rock grey ramp
+{ paletteRamp: { start: 48, length: 32 } }  // the grey ramp
 ```
 
 This is how the rock batch gets 16–32 real palette tones per surface without

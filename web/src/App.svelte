@@ -1911,7 +1911,7 @@
     if (kind === "bezel") return { bezel: { strength: 0.14, edge: 2,
                                             highlight: 0.16, highlight2: 0.07,
                                             shadow: 0.08 } };
-    if (kind === "source") return { source: { file: "example-source/lq_metal/reference_slat.idx",
+    if (kind === "source") return { source: { file: "source-demo/screen-panel.idx",
                                                width: 64, height: 64 } };
     if (kind === "cracks") return { cracks: { amount: 0.8, colour: [4, 4, 4],
                                               cells: 8, seed: 1 } };

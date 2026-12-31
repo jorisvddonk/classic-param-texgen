@@ -4,10 +4,10 @@
 # ///
 """Compare a manifest's output with golden frames from another renderer.
 
-    uv run tools/compare_golden.py manifests/misc-slots.json5 /tmp/golden
+    uv run tools/compare_golden.py manifests/misc-slots.json5 /tmp/other-golden
 
-Used while porting upstream project's painter: it exports both the manifest
-and the frames it currently produces, then this checks the port byte-for-byte.
+Compares a manifest's frames against golden frames exported by another
+renderer, checking the port byte-for-byte.
 """
 
 from __future__ import annotations

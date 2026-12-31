@@ -13,90 +13,90 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "7da94bb80cbe4490e0304ebc096018bf0a98a060aa6cf886650c2e10586989df"
+    "68115467a92fda9772f08c4d3482e60c2fcf0220bd08e310eec3d5090f7c4f3b"
    ],
-   "sha256": "7da94bb80cbe4490e0304ebc096018bf0a98a060aa6cf886650c2e10586989df"
+   "sha256": "68115467a92fda9772f08c4d3482e60c2fcf0220bd08e310eec3d5090f7c4f3b"
   },
   "jungle_02": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "16b24bd39456bed3b222c14351496f8772f66946d02d5c286a207ae65eba57c7"
+    "3964451c507c7f3c3bfd55315242c870ec30559df97a404802cb3d3e86fa8239"
    ],
-   "sha256": "16b24bd39456bed3b222c14351496f8772f66946d02d5c286a207ae65eba57c7"
+   "sha256": "3964451c507c7f3c3bfd55315242c870ec30559df97a404802cb3d3e86fa8239"
   },
   "jungle_03": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "feaf6912298974d67bbf9dcdb0876c1654fe34fad3d20aca833f06ea9b2838eb"
+    "7e6e90abebfd7f76032c7f8fe79e9b1ba815d53b0b1a08cd0a29701fc8bc8b85"
    ],
-   "sha256": "feaf6912298974d67bbf9dcdb0876c1654fe34fad3d20aca833f06ea9b2838eb"
+   "sha256": "7e6e90abebfd7f76032c7f8fe79e9b1ba815d53b0b1a08cd0a29701fc8bc8b85"
   },
   "jungle_04": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "4b391f7c8ccf66b3e1cbd812e2b2502e4469bc0c4f24e2e9010e2a5415b5beba"
+    "0231980c4a30dde89cce2b427df77789f2bcda813e0c7e868b43001bb320a314"
    ],
-   "sha256": "4b391f7c8ccf66b3e1cbd812e2b2502e4469bc0c4f24e2e9010e2a5415b5beba"
+   "sha256": "0231980c4a30dde89cce2b427df77789f2bcda813e0c7e868b43001bb320a314"
   },
   "jungle_05": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "b4aad2e39f27a47a425c75a7bb06cfda3797978981484a9ceabc5eb0cf52bd74"
+    "0e9d0d0bb3d6479fcc2590352b3c65bcffdedba645748765154e96a7c0e9a7a0"
    ],
-   "sha256": "b4aad2e39f27a47a425c75a7bb06cfda3797978981484a9ceabc5eb0cf52bd74"
+   "sha256": "0e9d0d0bb3d6479fcc2590352b3c65bcffdedba645748765154e96a7c0e9a7a0"
   },
   "jungle_06": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "935a203396f68d3b3311ce0e4eb7e9eb2cdf06d961d52a7f9d6d32450fa14e22"
+    "9dfee06b17271adebbc9422e843b6310d204d1ae22b5089c9d942ce09a885a8a"
    ],
-   "sha256": "935a203396f68d3b3311ce0e4eb7e9eb2cdf06d961d52a7f9d6d32450fa14e22"
+   "sha256": "9dfee06b17271adebbc9422e843b6310d204d1ae22b5089c9d942ce09a885a8a"
   },
   "jungle_07": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "9672d1aa4f89d4a363b15d1811529ffe9e01b5e26508bd10dbc340cb8dd0fb76"
+    "83a0c2473b2e64834ec961cc8714cbf53da47ac676a918c24df7a53b72b1fea0"
    ],
-   "sha256": "9672d1aa4f89d4a363b15d1811529ffe9e01b5e26508bd10dbc340cb8dd0fb76"
+   "sha256": "83a0c2473b2e64834ec961cc8714cbf53da47ac676a918c24df7a53b72b1fea0"
   },
   "jungle_08": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "662fd56c732afbe6405f7fa0b14c89a2ae12a7e9997b4fc736c89b550cc9e0d4"
+    "9b604e04fd2d9159d21123d4cf95413775929ee4ae2d4147a2158fb92d12ec29"
    ],
-   "sha256": "662fd56c732afbe6405f7fa0b14c89a2ae12a7e9997b4fc736c89b550cc9e0d4"
+   "sha256": "9b604e04fd2d9159d21123d4cf95413775929ee4ae2d4147a2158fb92d12ec29"
   },
   "jungle_09": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "691edb1215b6d3928241a0ec6df8337877241bb81c2f491cd2a71bed2056b83a"
+    "e16acbceb970dcd754d36e872edf4b95728a4792ca9f84a4707fc3539767c380"
    ],
-   "sha256": "691edb1215b6d3928241a0ec6df8337877241bb81c2f491cd2a71bed2056b83a"
+   "sha256": "e16acbceb970dcd754d36e872edf4b95728a4792ca9f84a4707fc3539767c380"
   },
   "jungle_10": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "ade16e7f3d7b074fcf61d0cc21efc97ae51944c46bb522422dd426fe859bf080"
+    "666045c16a5f953adb598f5a3dcd0c988885f93a5384e888bdc8fa4ed75f105c"
    ],
-   "sha256": "ade16e7f3d7b074fcf61d0cc21efc97ae51944c46bb522422dd426fe859bf080"
+   "sha256": "666045c16a5f953adb598f5a3dcd0c988885f93a5384e888bdc8fa4ed75f105c"
   }
  }
 }

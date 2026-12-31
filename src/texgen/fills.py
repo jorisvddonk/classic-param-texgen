@@ -1193,7 +1193,7 @@ def paint(field: Field, mask: bytearray, fill: Fill, box: Rect, seed: int,
                 if grain > 0.78:
                     colour = mix(colour, fill.colour3, 0.35)
             elif fill.kind == "brushedMetal":
-                # classic brushed metal brushed-metal reference-style brushed metal: anisotropic fBm
+                # Brushed metal: anisotropic fBm
                 # streaks stretched along the brush direction, a column tone
                 # bias, broad cloudy bands and a subtle row dither.
                 angle = math.radians(fill.angle)

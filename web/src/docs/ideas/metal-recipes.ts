@@ -1,13 +1,11 @@
-// procedural metal surface recipes: every card recreates one inspected retail metal texture
-// using the generated metal groupa palette from its palette.spec.json.
+// Metal and jungle surface recipes rendered with the shared misc palette.
 
 import { METAL_PALETTE_RGB } from "./metal-palette";
 
 const d2Colour = (index: number) => [...METAL_PALETTE_RGB[index]];
 
-// classic metal-only rock textures jungle_01/325/326/327/329/332/338/340/341/354
-const D2_JUNGLE_RECIPES: any[][] = [
-  // classic jungle_01
+// Jungle rock recipes
+const JUNGLE_RECIPES: any[][] = [
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2294,angle:125,stretch:2.8,cells:7,octaves:2,roughness:0.5,contrast:1.55,dither:0.025,colours:[{colour:d2Colour(236),weight:33}, {colour:d2Colour(235),weight:18}, {colour:d2Colour(45),weight:11}, {colour:d2Colour(178),weight:11}, {colour:d2Colour(182),weight:9}, {colour:d2Colour(174),weight:7}, {colour:d2Colour(160),weight:5}, {colour:d2Colour(167),weight:5}, {colour:d2Colour(253),weight:3}, d2Colour(53), d2Colour(252), d2Colour(168), d2Colour(150), d2Colour(143), d2Colour(147)]}}},
     {striate:{amount:4,period:12,angle:125,scale:1.4,contrast:1.1,seed:2295}},
@@ -16,7 +14,6 @@ const D2_JUNGLE_RECIPES: any[][] = [
     {grain:{amount:0.012,seed:2298}},
     {tile:{blend:8}},
   ],
-  // classic jungle_02
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2325,angle:20,stretch:1.3,cells:5,octaves:2,roughness:0.55,contrast:2.1,dither:0.035,colours:[{colour:d2Colour(173),weight:32}, {colour:d2Colour(81),weight:26}, {colour:d2Colour(62),weight:15}, {colour:d2Colour(65),weight:5}, {colour:d2Colour(59),weight:4}, {colour:d2Colour(60),weight:3}, {colour:d2Colour(168),weight:2}, {colour:d2Colour(253),weight:2}, {colour:d2Colour(66),weight:2}, {colour:d2Colour(82),weight:2}, d2Colour(137), d2Colour(174)]}}},
     {erode:{amount:0.1,scale:3,seed:2326}},
@@ -24,14 +21,12 @@ const D2_JUNGLE_RECIPES: any[][] = [
     {grain:{amount:0.02,seed:2328}},
     {tile:{blend:8}},
   ],
-  // classic jungle_03
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2326,angle:0,stretch:1.9,cells:5,octaves:3,roughness:0.65,contrast:1.5,dither:0.14,colours:[{colour:d2Colour(173),weight:160}, {colour:d2Colour(167),weight:112}, {colour:d2Colour(175),weight:75}, {colour:d2Colour(59),weight:43}, {colour:d2Colour(0),weight:14}, {colour:d2Colour(161),weight:5}, d2Colour(53), d2Colour(179)]}}},
     {striate:{amount:3.5,period:4,angle:0,scale:0.9,contrast:1.2,seed:2327}},
     {grain:{amount:0.02,seed:2328}},
     {tile:{blend:8}},
   ],
-  // classic jungle_04
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2327,angle:50,stretch:2.6,cells:4,octaves:3,roughness:0.65,contrast:2.0,dither:0.12,colours:[{colour:d2Colour(173),weight:30}, {colour:d2Colour(65),weight:22}, {colour:d2Colour(62),weight:19}, {colour:d2Colour(82),weight:13}, {colour:d2Colour(66),weight:13}, {colour:d2Colour(59),weight:11}, {colour:d2Colour(0),weight:9}, {colour:d2Colour(168),weight:8}, {colour:d2Colour(81),weight:6}, {colour:d2Colour(174),weight:5}, {colour:d2Colour(64),weight:4}, {colour:d2Colour(60),weight:2}, {colour:d2Colour(80),weight:2}, d2Colour(178), d2Colour(79), d2Colour(253)]}}},
     {striate:{amount:6,period:6,angle:50,scale:1.2,contrast:1.4,seed:2328}},
@@ -40,7 +35,6 @@ const D2_JUNGLE_RECIPES: any[][] = [
     {grain:{amount:0.02,seed:2331}},
     {tile:{blend:8}},
   ],
-  // classic jungle_05
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2329,angle:50,stretch:3.2,cells:7,octaves:2,roughness:0.5,contrast:1.8,dither:0.025,colours:[{colour:d2Colour(82),weight:32}, {colour:d2Colour(80),weight:26}, {colour:d2Colour(79),weight:13}, {colour:d2Colour(178),weight:10}, {colour:d2Colour(145),weight:8}, {colour:d2Colour(236),weight:6}, {colour:d2Colour(253),weight:6}, {colour:d2Colour(64),weight:4}, {colour:d2Colour(143),weight:3}, {colour:d2Colour(173),weight:3}, {colour:d2Colour(174),weight:3}, d2Colour(66)]}}},
     {striate:{amount:6,period:14,angle:50,scale:1.4,contrast:1.15,seed:2330}},
@@ -48,7 +42,6 @@ const D2_JUNGLE_RECIPES: any[][] = [
     {grain:{amount:0.015,seed:2332}},
     {tile:{blend:8}},
   ],
-  // classic jungle_06
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2332,angle:55,stretch:3.0,cells:7,octaves:2,roughness:0.52,contrast:1.75,dither:0.035,colours:[{colour:d2Colour(236),weight:18}, {colour:d2Colour(182),weight:17}, {colour:d2Colour(181),weight:16}, {colour:d2Colour(235),weight:14}, {colour:d2Colour(179),weight:14}, {colour:d2Colour(150),weight:10}, {colour:d2Colour(177),weight:9}, {colour:d2Colour(176),weight:7}, {colour:d2Colour(175),weight:6}, {colour:d2Colour(252),weight:5}, {colour:d2Colour(45),weight:4}, {colour:d2Colour(147),weight:3}, {colour:d2Colour(36),weight:3}, {colour:d2Colour(149),weight:3}, {colour:d2Colour(46),weight:3}, {colour:d2Colour(159),weight:2}]}}},
     {striate:{amount:5,period:12,angle:55,scale:1.4,contrast:1.15,seed:2333}},
@@ -57,7 +50,6 @@ const D2_JUNGLE_RECIPES: any[][] = [
     {grain:{amount:0.012,seed:2336}},
     {tile:{blend:8}},
   ],
-  // classic jungle_07
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2338,angle:20,stretch:1.4,cells:6,octaves:2,roughness:0.55,contrast:2.1,dither:0.04,colours:[{colour:d2Colour(81),weight:30}, {colour:d2Colour(82),weight:20}, {colour:d2Colour(26),weight:13}, {colour:d2Colour(188),weight:10}, {colour:d2Colour(25),weight:7}, {colour:d2Colour(253),weight:6}, {colour:d2Colour(140),weight:4}, {colour:d2Colour(154),weight:3}, {colour:d2Colour(180),weight:2}, d2Colour(181), d2Colour(27), d2Colour(237)]}}},
     {veins:{amount:0.25,colour:d2Colour(26),cells:6,seed:2339}},
@@ -67,7 +59,6 @@ const D2_JUNGLE_RECIPES: any[][] = [
     {grain:{amount:0.015,seed:2343}},
     {tile:{blend:8}},
   ],
-  // classic jungle_08
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"cobbles",seed:2340,cells:9,seam:0.055,jitter:0.95,warp:2.6,contrast:0.55,colours:[{colour:d2Colour(63),weight:36}, {colour:d2Colour(64),weight:30}, {colour:d2Colour(66),weight:20}, {colour:d2Colour(60),weight:6}, {colour:d2Colour(82),weight:2}, d2Colour(67)],colour3:d2Colour(188)}}},
     {warp:{amount:3,scale:4,seed:2341}},
@@ -76,7 +67,6 @@ const D2_JUNGLE_RECIPES: any[][] = [
     {grain:{amount:0.015,seed:2344}},
     {tile:{blend:8}},
   ],
-  // classic jungle_09
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2341,angle:60,stretch:2.8,cells:5,octaves:3,roughness:0.55,contrast:1.6,dither:0.05,colours:[{colour:d2Colour(182),weight:34}, {colour:d2Colour(150),weight:27}, {colour:d2Colour(181),weight:12}, {colour:d2Colour(236),weight:12}, {colour:d2Colour(149),weight:9}, {colour:d2Colour(252),weight:8}, {colour:d2Colour(151),weight:5}, {colour:d2Colour(179),weight:3}, {colour:d2Colour(148),weight:2}, {colour:d2Colour(180),weight:2}, d2Colour(253), d2Colour(80), d2Colour(147)]}}},
     {striate:{amount:4,period:9,angle:60,scale:1.1,contrast:1.1,seed:2342}},
@@ -85,7 +75,6 @@ const D2_JUNGLE_RECIPES: any[][] = [
     {grain:{amount:0.012,seed:2345}},
     {tile:{blend:8}},
   ],
-  // classic jungle_10
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2354,angle:15,stretch:1.2,cells:4,octaves:3,roughness:0.55,contrast:1.7,dither:0.05,colours:[{colour:d2Colour(235),weight:74}, {colour:d2Colour(178),weight:43}, {colour:d2Colour(45),weight:26}, {colour:d2Colour(174),weight:15}, {colour:d2Colour(160),weight:8}, {colour:d2Colour(236),weight:6}, {colour:d2Colour(167),weight:5}, {colour:d2Colour(208),weight:2}, d2Colour(244), d2Colour(53)]}}},
     {speckle:{amount:0.008,scale:2,light:d2Colour(244),dark:d2Colour(45),seed:2355}},
@@ -95,9 +84,8 @@ const D2_JUNGLE_RECIPES: any[][] = [
   ],
 ];
 
-// classic metal bright metal panels panel_01/012/015/016/021/030/065/076/081/087
-const D2_PANEL_RECIPES: any[][] = [
-  // classic panel_01
+// Bright metal panel recipes
+const PANEL_RECIPES: any[][] = [
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2011,angle:0,stretch:8.0,cells:11,octaves:2,roughness:0.5,contrast:1.5,dither:0.02,colours:[{colour:d2Colour(10),weight:36}, {colour:d2Colour(13),weight:24}, {colour:d2Colour(7),weight:12}, {colour:d2Colour(144),weight:10}, {colour:d2Colour(19),weight:5}]}}},
     {paint:{shape:{kind:"rect",rect:[15, 1, 53, 2]},fill:{kind:"flat",colour:d2Colour(7)}}},
@@ -134,7 +122,6 @@ const D2_PANEL_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2101}},
     {tile:{blend:8}},
   ],
-  // classic panel_02
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2012,angle:0,stretch:8.0,cells:12,octaves:2,roughness:0.5,contrast:1.5,dither:0.02,colours:[{colour:d2Colour(10),weight:37}, {colour:d2Colour(13),weight:34}, {colour:d2Colour(7),weight:28}, {colour:d2Colour(144),weight:17}, {colour:d2Colour(19),weight:5}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 14, 64, 15]},fill:{kind:"flat",colour:d2Colour(7)}}},
@@ -150,7 +137,6 @@ const D2_PANEL_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2102}},
     {tile:{blend:8}},
   ],
-  // classic panel_03
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2015,angle:0,stretch:8.0,cells:11,octaves:2,roughness:0.5,contrast:1.5,dither:0.02,colours:[{colour:d2Colour(10),weight:36}, {colour:d2Colour(7),weight:25}, {colour:d2Colour(144),weight:18}, {colour:d2Colour(13),weight:14}, {colour:d2Colour(18),weight:12}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 16, 17, 31]},fill:{kind:"flat",colour:d2Colour(19)}}},
@@ -171,13 +157,11 @@ const D2_PANEL_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2105}},
     {tile:{blend:8}},
   ],
-  // classic panel_04
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2016,angle:0,stretch:4.6,cells:13,octaves:2,roughness:0.5,contrast:1.2,dither:0.04,colours:[{colour:d2Colour(10),weight:55}, {colour:d2Colour(7),weight:35}, {colour:d2Colour(144),weight:26}, {colour:d2Colour(13),weight:20}, d2Colour(6)]}}},
     {grain:{amount:0.008,seed:2106}},
     {tile:{blend:8}},
   ],
-  // classic panel_05
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2017,angle:0,stretch:8.0,cells:11,octaves:2,roughness:0.5,contrast:1.5,dither:0.02,colours:[{colour:d2Colour(10),weight:38}, {colour:d2Colour(7),weight:22}, {colour:d2Colour(144),weight:17}, {colour:d2Colour(13),weight:16}, {colour:d2Colour(18),weight:10}]}}},
     {paint:{shape:{kind:"rect",rect:[12, 5, 30, 16]},fill:{kind:"flat",colour:d2Colour(19)},border:{width:1,style:"bevel",colour:d2Colour(22),highlight:d2Colour(20),shadow:d2Colour(22)}}},
@@ -194,7 +178,6 @@ const D2_PANEL_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2107}},
     {tile:{blend:8}},
   ],
-  // classic panel_06
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2018,angle:0,stretch:8.0,cells:12,octaves:2,roughness:0.5,contrast:1.5,dither:0.02,colours:[{colour:d2Colour(10),weight:37}, {colour:d2Colour(13),weight:22}, {colour:d2Colour(7),weight:19}, {colour:d2Colour(144),weight:14}, {colour:d2Colour(20),weight:12}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 1, 64, 2]},fill:{kind:"flat",colour:d2Colour(7)}}},
@@ -205,7 +188,6 @@ const D2_PANEL_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2108}},
     {tile:{blend:8}},
   ],
-  // classic panel_07
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2019,angle:0,stretch:8.0,cells:11,octaves:2,roughness:0.5,contrast:1.5,dither:0.02,colours:[{colour:d2Colour(10),weight:32}, {colour:d2Colour(7),weight:23}, {colour:d2Colour(144),weight:16}, {colour:d2Colour(13),weight:13}, {colour:d2Colour(19),weight:12}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 0, 18, 12]},fill:{kind:"flat",colour:d2Colour(19)}}},
@@ -235,7 +217,6 @@ const D2_PANEL_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2109}},
     {tile:{blend:8}},
   ],
-  // classic panel_08
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2020,angle:0,stretch:8.0,cells:12,octaves:2,roughness:0.5,contrast:1.5,dither:0.02,colours:[{colour:d2Colour(10),weight:34}, {colour:d2Colour(7),weight:21}, {colour:d2Colour(18),weight:20}, {colour:d2Colour(144),weight:14}, {colour:d2Colour(13),weight:12}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 16, 64, 17]},fill:{kind:"flat",colour:d2Colour(7)}}},
@@ -252,7 +233,6 @@ const D2_PANEL_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2110}},
     {tile:{blend:8}},
   ],
-  // classic panel_09
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2021,angle:0,stretch:8.0,cells:12,octaves:2,roughness:0.5,contrast:1.5,dither:0.02,colours:[{colour:d2Colour(10),weight:38}, {colour:d2Colour(13),weight:33}, {colour:d2Colour(7),weight:27}, {colour:d2Colour(144),weight:17}, {colour:d2Colour(19),weight:5}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 6, 64, 8]},fill:{kind:"flat",colour:d2Colour(19)}}},
@@ -266,7 +246,6 @@ const D2_PANEL_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2111}},
     {tile:{blend:8}},
   ],
-  // classic panel_10
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2022,angle:0,stretch:8.0,cells:12,octaves:2,roughness:0.5,contrast:1.5,dither:0.02,colours:[{colour:d2Colour(10),weight:37}, {colour:d2Colour(13),weight:29}, {colour:d2Colour(7),weight:29}, {colour:d2Colour(144),weight:17}, {colour:d2Colour(19),weight:5}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 7, 64, 9]},fill:{kind:"flat",colour:d2Colour(19)}}},
@@ -287,9 +266,8 @@ const D2_PANEL_RECIPES: any[][] = [
   ],
 ];
 
-// classic metal tech bulkhead panels bulkhead_01/031/033/035/042/050/059/077/096/097
-const D2_BULKHEAD_RECIPES: any[][] = [
-  // classic bulkhead_01
+// Tech bulkhead recipes
+const BULKHEAD_RECIPES: any[][] = [
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2014,angle:0,stretch:8.0,cells:9,octaves:2,roughness:0.5,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(10),weight:38}, {colour:d2Colour(7),weight:21}, {colour:d2Colour(13),weight:16}, {colour:d2Colour(144),weight:15}, {colour:d2Colour(18),weight:4}]}}},
     {paint:{shape:{kind:"rect",rect:[8, 4, 40, 18]},fill:{kind:"flat",colour:d2Colour(19)},border:{width:1,style:"bevel",colour:d2Colour(22),highlight:d2Colour(7),shadow:d2Colour(22)}}},
@@ -303,7 +281,6 @@ const D2_BULKHEAD_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2104}},
     {tile:{blend:8}},
   ],
-  // classic bulkhead_02
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2031,angle:0,stretch:8.0,cells:9,octaves:2,roughness:0.5,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(10),weight:38}, {colour:d2Colour(7),weight:18}, {colour:d2Colour(13),weight:18}, {colour:d2Colour(144),weight:14}, {colour:d2Colour(18),weight:8}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 22, 64, 24]},fill:{kind:"flat",colour:d2Colour(18)}}},
@@ -328,7 +305,6 @@ const D2_BULKHEAD_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2121}},
     {tile:{blend:8}},
   ],
-  // classic bulkhead_03
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2033,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.5,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(13),weight:30}, {colour:d2Colour(19),weight:14}, {colour:d2Colour(22),weight:7}, {colour:d2Colour(183),weight:5}, {colour:d2Colour(25),weight:4}, {colour:d2Colour(10),weight:4}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 0, 64, 9]},fill:{kind:"mottle",seed:2044,angle:90,stretch:2.0,cells:2,octaves:2,roughness:0.55,contrast:1.6,dither:0.02,colours:[{colour:d2Colour(116),weight:10}, {colour:d2Colour(213),weight:8}, {colour:d2Colour(227),weight:7}, {colour:d2Colour(129),weight:4}, {colour:d2Colour(217),weight:4}, {colour:d2Colour(250),weight:2}, d2Colour(115)]}}},
@@ -362,7 +338,6 @@ const D2_BULKHEAD_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2123}},
     {tile:{blend:8}},
   ],
-  // classic bulkhead_04
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2035,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.5,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(13),weight:30}, {colour:d2Colour(19),weight:14}, {colour:d2Colour(22),weight:7}, {colour:d2Colour(183),weight:5}, {colour:d2Colour(25),weight:4}, {colour:d2Colour(10),weight:4}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 0, 64, 9]},fill:{kind:"mottle",seed:2046,angle:90,stretch:2.0,cells:2,octaves:2,roughness:0.55,contrast:1.6,dither:0.02,colours:[{colour:d2Colour(116),weight:10}, {colour:d2Colour(213),weight:8}, {colour:d2Colour(227),weight:7}, {colour:d2Colour(129),weight:4}, {colour:d2Colour(217),weight:4}, {colour:d2Colour(250),weight:2}, d2Colour(115)]}}},
@@ -405,7 +380,6 @@ const D2_BULKHEAD_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2125}},
     {tile:{blend:8}},
   ],
-  // classic bulkhead_05
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2042,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.5,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(10),weight:42}, {colour:d2Colour(7),weight:28}, {colour:d2Colour(144),weight:16}, {colour:d2Colour(13),weight:10}, d2Colour(6)]}}},
     {paint:{shape:{kind:"rect",rect:[0, 11, 64, 21]},fill:{kind:"mottle",seed:20421,angle:0,stretch:7.0,cells:10,octaves:2,roughness:0.5,contrast:1.4,dither:0.02,colours:[{colour:d2Colour(19),weight:34}, {colour:d2Colour(183),weight:26}, {colour:d2Colour(18),weight:16}, {colour:d2Colour(22),weight:8}, {colour:d2Colour(25),weight:5}, {colour:d2Colour(154),weight:3}]}}},
@@ -471,7 +445,6 @@ const D2_BULKHEAD_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2132}},
     {tile:{blend:8}},
   ],
-  // classic bulkhead_06
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2050,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.5,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(10),weight:38}, {colour:d2Colour(7),weight:27}, {colour:d2Colour(144),weight:20}, {colour:d2Colour(13),weight:14}, d2Colour(6)]}}},
     {paint:{shape:{kind:"rect",rect:[0, 24, 64, 39]},fill:{kind:"mottle",seed:20501,angle:0,stretch:7.0,cells:10,octaves:2,roughness:0.5,contrast:1.4,dither:0.02,colours:[{colour:d2Colour(18),weight:38}, {colour:d2Colour(19),weight:32}, {colour:d2Colour(183),weight:12}, {colour:d2Colour(20),weight:10}, {colour:d2Colour(13),weight:8}, {colour:d2Colour(24),weight:4}]}}},
@@ -485,7 +458,6 @@ const D2_BULKHEAD_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2140}},
     {tile:{blend:8}},
   ],
-  // classic bulkhead_07
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2059,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.5,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(10),weight:36}, {colour:d2Colour(7),weight:20}, {colour:d2Colour(13),weight:14}, {colour:d2Colour(144),weight:14}, {colour:d2Colour(18),weight:4}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 16, 64, 17]},fill:{kind:"flat",colour:d2Colour(250)}}},
@@ -507,7 +479,6 @@ const D2_BULKHEAD_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2149}},
     {tile:{blend:8}},
   ],
-  // classic bulkhead_08
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2077,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.5,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(18),weight:36}, {colour:d2Colour(10),weight:25}, {colour:d2Colour(19),weight:16}, {colour:d2Colour(7),weight:11}, {colour:d2Colour(13),weight:9}, {colour:d2Colour(144),weight:7}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 22, 64, 24]},fill:{kind:"flat",colour:d2Colour(7)}}},
@@ -527,7 +498,6 @@ const D2_BULKHEAD_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2167}},
     {tile:{blend:8}},
   ],
-  // classic bulkhead_09
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2096,angle:0,stretch:2.5,cells:4,octaves:3,roughness:0.55,contrast:2.0,dither:0.05,colours:[{colour:d2Colour(10),weight:10}, {colour:d2Colour(18),weight:9}, {colour:d2Colour(24),weight:7}, {colour:d2Colour(13),weight:6}, {colour:d2Colour(37),weight:5}, {colour:d2Colour(19),weight:5}, {colour:d2Colour(153),weight:4}, {colour:d2Colour(22),weight:4}, {colour:d2Colour(34),weight:4}, {colour:d2Colour(68),weight:4}]}}},
     {paint:{shape:{kind:"rect",rect:[2, 0, 10, 64]},fill:{kind:"flat",colour:d2Colour(10)}}},
@@ -574,7 +544,6 @@ const D2_BULKHEAD_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2186}},
     {tile:{blend:8}},
   ],
-  // classic bulkhead_10
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2097,angle:15,stretch:1.4,cells:5,octaves:3,roughness:0.52,contrast:1.25,dither:0.008,colours:[{colour:d2Colour(22),weight:62}, {colour:d2Colour(24),weight:8}, {colour:d2Colour(20),weight:6}, {colour:d2Colour(153),weight:5}, {colour:d2Colour(28),weight:5}, {colour:d2Colour(18),weight:4}, {colour:d2Colour(23),weight:3}, {colour:d2Colour(29),weight:3}]}}},
     {paint:{shape:{kind:"rect",rect:[9, 5, 26, 15]},fill:{kind:"stripes",colour:d2Colour(74),colour2:d2Colour(22),cells:6,angle:45}}},
@@ -611,9 +580,8 @@ const D2_BULKHEAD_RECIPES: any[][] = [
   ],
 ];
 
-// classic metal concrete-like slabs concrete_01/040/041/053/068/070/071/074/151/152
-const D2_CONCRETE_RECIPES: any[][] = [
-  // classic concrete_01
+// Concrete slab recipes
+const CONCRETE_RECIPES: any[][] = [
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2039,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.52,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(10),weight:40}, {colour:d2Colour(7),weight:28}, {colour:d2Colour(144),weight:20}, {colour:d2Colour(13),weight:8}, d2Colour(6)]}}},
     {paint:{shape:{kind:"rect",rect:[0, 11, 64, 21]},fill:{kind:"mottle",seed:2040,angle:0,stretch:7.0,cells:10,octaves:2,roughness:0.52,contrast:1.4,dither:0.02,colours:[{colour:d2Colour(19),weight:35}, {colour:d2Colour(183),weight:24}, {colour:d2Colour(18),weight:20}, {colour:d2Colour(22),weight:10}, {colour:d2Colour(13),weight:8}, {colour:d2Colour(25),weight:4}]}}},
@@ -634,7 +602,6 @@ const D2_CONCRETE_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2129}},
     {tile:{blend:8}},
   ],
-  // classic concrete_02
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2040,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.52,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(10),weight:40}, {colour:d2Colour(7),weight:28}, {colour:d2Colour(144),weight:20}, {colour:d2Colour(13),weight:8}, d2Colour(6)]}}},
     {paint:{shape:{kind:"rect",rect:[0, 11, 64, 21]},fill:{kind:"mottle",seed:2041,angle:0,stretch:7.0,cells:10,octaves:2,roughness:0.52,contrast:1.4,dither:0.02,colours:[{colour:d2Colour(19),weight:35}, {colour:d2Colour(183),weight:24}, {colour:d2Colour(18),weight:20}, {colour:d2Colour(22),weight:10}, {colour:d2Colour(13),weight:8}, {colour:d2Colour(25),weight:4}]}}},
@@ -660,7 +627,6 @@ const D2_CONCRETE_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2130}},
     {tile:{blend:8}},
   ],
-  // classic concrete_03
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2041,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.52,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(10),weight:40}, {colour:d2Colour(7),weight:24}, {colour:d2Colour(144),weight:24}, {colour:d2Colour(13),weight:10}, d2Colour(6)]}}},
     {paint:{shape:{kind:"rect",rect:[0, 11, 64, 21]},fill:{kind:"mottle",seed:2042,angle:0,stretch:7.0,cells:10,octaves:2,roughness:0.52,contrast:1.4,dither:0.02,colours:[{colour:d2Colour(183),weight:28}, {colour:d2Colour(18),weight:24}, {colour:d2Colour(19),weight:16}, {colour:d2Colour(154),weight:8}, {colour:d2Colour(26),weight:8}, {colour:d2Colour(13),weight:8}]}}},
@@ -684,7 +650,6 @@ const D2_CONCRETE_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2131}},
     {tile:{blend:8}},
   ],
-  // classic concrete_04
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2053,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.52,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(10),weight:38}, {colour:d2Colour(7),weight:26}, {colour:d2Colour(144),weight:20}, {colour:d2Colour(13),weight:14}, d2Colour(6)]}}},
     {paint:{shape:{kind:"rect",rect:[0, 13, 64, 22]},fill:{kind:"mottle",seed:20531,angle:0,stretch:7.0,cells:10,octaves:2,roughness:0.52,contrast:1.4,dither:0.02,colours:[{colour:d2Colour(183),weight:30}, {colour:d2Colour(18),weight:24}, {colour:d2Colour(19),weight:18}, {colour:d2Colour(22),weight:10}, {colour:d2Colour(20),weight:8}, {colour:d2Colour(24),weight:6}]}}},
@@ -704,7 +669,6 @@ const D2_CONCRETE_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2143}},
     {tile:{blend:8}},
   ],
-  // classic concrete_05
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2068,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.52,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(19),weight:32}, {colour:d2Colour(10),weight:26}, {colour:d2Colour(7),weight:19}, {colour:d2Colour(20),weight:15}, {colour:d2Colour(13),weight:12}, {colour:d2Colour(18),weight:10}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 0, 21, 44]},fill:{kind:"mottle",seed:20681,angle:0,stretch:7.0,cells:10,octaves:2,roughness:0.52,contrast:1.4,dither:0.02,colours:[{colour:d2Colour(19),weight:40}, {colour:d2Colour(20),weight:20}, {colour:d2Colour(183),weight:12}, {colour:d2Colour(18),weight:10}, {colour:d2Colour(24),weight:6}, {colour:d2Colour(10),weight:5}]}}},
@@ -733,7 +697,6 @@ const D2_CONCRETE_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2158}},
     {tile:{blend:8}},
   ],
-  // classic concrete_06
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2070,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.52,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(18),weight:45}, {colour:d2Colour(183),weight:22}, {colour:d2Colour(19),weight:16}, {colour:d2Colour(22),weight:6}, {colour:d2Colour(154),weight:4}, {colour:d2Colour(24),weight:3}]}}},
     {paint:{shape:{kind:"rect",rect:[24, 0, 29, 30]},fill:{kind:"flat",colour:d2Colour(7)}}},
@@ -764,7 +727,6 @@ const D2_CONCRETE_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2160}},
     {tile:{blend:8}},
   ],
-  // classic concrete_07
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2071,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.52,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(10),weight:32}, {colour:d2Colour(7),weight:18}, {colour:d2Colour(144),weight:14}, {colour:d2Colour(19),weight:13}, {colour:d2Colour(13),weight:12}, {colour:d2Colour(18),weight:10}]}}},
     {paint:{shape:{kind:"rect",rect:[14, 0, 24, 37]},fill:{kind:"mottle",seed:20711,angle:0,stretch:7.0,cells:9,octaves:2,roughness:0.52,contrast:1.4,dither:0.02,colours:[{colour:d2Colour(19),weight:36}, {colour:d2Colour(183),weight:20}, {colour:d2Colour(18),weight:16}, {colour:d2Colour(22),weight:8}, {colour:d2Colour(13),weight:7}, {colour:d2Colour(154),weight:4}]}}},
@@ -784,7 +746,6 @@ const D2_CONCRETE_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2161}},
     {tile:{blend:8}},
   ],
-  // classic concrete_08
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2074,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.52,contrast:1.45,dither:0.02,colours:[{colour:d2Colour(10),weight:28}, {colour:d2Colour(7),weight:18}, {colour:d2Colour(144),weight:15}, {colour:d2Colour(18),weight:15}, {colour:d2Colour(19),weight:12}, {colour:d2Colour(13),weight:8}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 10, 47, 52]},fill:{kind:"mottle",seed:20741,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.52,contrast:1.4,dither:0.02,colours:[{colour:d2Colour(18),weight:42}, {colour:d2Colour(10),weight:20}, {colour:d2Colour(183),weight:14}, {colour:d2Colour(19),weight:8}, {colour:d2Colour(22),weight:5}, {colour:d2Colour(26),weight:3}]}}},
@@ -809,7 +770,6 @@ const D2_CONCRETE_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2164}},
     {tile:{blend:8}},
   ],
-  // classic concrete_09
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2151,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.52,contrast:1.5,dither:0.02,colours:[{colour:d2Colour(24),weight:32}, {colour:d2Colour(22),weight:26}, {colour:d2Colour(13),weight:18}, {colour:d2Colour(19),weight:16}, {colour:d2Colour(21),weight:12}, {colour:d2Colour(20),weight:8}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 4, 64, 8]},fill:{kind:"flat",colour:d2Colour(154)}}},
@@ -824,7 +784,6 @@ const D2_CONCRETE_RECIPES: any[][] = [
     {grain:{amount:0.008,seed:2241}},
     {tile:{blend:8}},
   ],
-  // classic concrete_10
   [
     {paint:{shape:{kind:"whole"},fill:{kind:"mottle",seed:2152,angle:0,stretch:8.0,cells:10,octaves:2,roughness:0.52,contrast:1.5,dither:0.02,colours:[{colour:d2Colour(22),weight:30}, {colour:d2Colour(24),weight:26}, {colour:d2Colour(13),weight:18}, {colour:d2Colour(20),weight:14}, {colour:d2Colour(19),weight:12}, {colour:d2Colour(21),weight:8}]}}},
     {paint:{shape:{kind:"rect",rect:[0, 4, 64, 8]},fill:{kind:"flat",colour:d2Colour(154)}}},
@@ -851,17 +810,17 @@ const D2_CONCRETE_RECIPES: any[][] = [
 ];
 
 export function metalJungle(_id: number, n: number): any[] {
-  return D2_JUNGLE_RECIPES[n] ?? D2_JUNGLE_RECIPES[0];
+  return JUNGLE_RECIPES[n] ?? JUNGLE_RECIPES[0];
 }
 
 export function metalBrightPanel(_id: number, n: number): any[] {
-  return D2_PANEL_RECIPES[n] ?? D2_PANEL_RECIPES[0];
+  return PANEL_RECIPES[n] ?? PANEL_RECIPES[0];
 }
 
 export function metalTechBulkhead(_id: number, n: number): any[] {
-  return D2_BULKHEAD_RECIPES[n] ?? D2_BULKHEAD_RECIPES[0];
+  return BULKHEAD_RECIPES[n] ?? BULKHEAD_RECIPES[0];
 }
 
 export function metalBrightConcrete(_id: number, n: number): any[] {
-  return D2_CONCRETE_RECIPES[n] ?? D2_CONCRETE_RECIPES[0];
+  return CONCRETE_RECIPES[n] ?? CONCRETE_RECIPES[0];
 }

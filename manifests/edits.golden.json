@@ -9,8 +9,8 @@
   },
   "manifests/misc-slots.json5": {
    "edits": 5,
-   "length": 5103787,
-   "sha256": "1b0edac82a5c7ae53b9d47a1478a7b6733c55a9beb3abf2cd0e741b07a3dda89"
+   "length": 5103752,
+   "sha256": "eabb209558a51bdcb90dbf205f0713bf46280a3c71b60be9818740eac08abbaf"
   }
  }
 }

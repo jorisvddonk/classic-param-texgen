@@ -8,7 +8,7 @@
 import type { Border, Fill, Manifest, MaskDef, RGB, Rect, Shape, Transparent, Trim, WeightedColour } from "./types";
 
 export type Tri = [number, number, number];
-import { LQ_SOURCES } from "./demoSources";
+import { DEMO_SOURCES } from "./demoSource";
 
 // ---------------------------------------------------------------- numeric ----
 
@@ -1987,7 +1987,7 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
         rgb = mix(colour, colour2, f);
         if (grain > 0.78) rgb = mix(rgb, fill.colour3 ?? [0, 0, 0], 0.35);
       } else if (kind === "brushedMetal") {
-        // classic brushed metal brushed-metal reference-style brushed metal: anisotropic fBm streaks
+        // Brushed metal: anisotropic fBm streaks
         // stretched along the brush direction, a column tone bias, broad
         // cloudy bands and a subtle row dither.
         const angle = ((fill.angle ?? 0) * Math.PI) / 180;
@@ -3112,7 +3112,7 @@ export function sourceEffect(field: Field, spec: any, table: any): void {
   const key = String(spec.file);
   let raw = sourceCache.get(key);
   if (!raw) {
-    const encoded = LQ_SOURCES[key];
+    const encoded = DEMO_SOURCES[key];
     if (!encoded) throw new Error(`source not found: ${key}`);
     const bin = atob(encoded);
     raw = new Uint8Array(bin.length);

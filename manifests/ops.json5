@@ -718,7 +718,7 @@
         },
         {
           "source": {
-            "file": "example-source/lq_metal/reference_slat.idx",
+            "file": "source-demo/screen-panel.idx",
             "width": 64,
             "height": 64,
             "blend": "screen"

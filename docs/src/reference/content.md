@@ -127,10 +127,6 @@ Full-box deterministic noise, reseeded by the frame index.
 A dead screen with ghost glyphs, three jagged cracks, a spark cluster and a
 hot core. `ink` colours the ghosts.
 
-### `crest`
-
-A round badge with a metal ring and the letters "--" in `ink`.
-
 ### `window`
 
 A coolant window: a vertical gradient with a band moving with `t`.
@@ -194,7 +190,6 @@ background first; it replaces the whole box.
 | instrument | `wave`, `bars`, `chart` |
 | console | `keys` + `glyphs` |
 | damaged terminal | `broken`, `static`, `fire` |
-| logo | `crest` |
 | non-screen machinery | `window` |
 | surveillance | `camera` |
 | a full-screen plasma | `plasma` |

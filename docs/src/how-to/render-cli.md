@@ -36,7 +36,7 @@ a preview.
 ## Render one texture
 
 ```sh
-texgen render manifests/misc-slots.json5 --out out --texture slot_60
+texgen render manifests/misc-slots.json5 --out out --texture slot_62
 ```
 
 `--texture` may be repeated.

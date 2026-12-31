@@ -3,7 +3,7 @@
 // Everything is rendered by the real TypeScript engine in the browser:
 //  - .texgen-playground  editable JSON5 + side-by-side preview
 //  - .texgen-gallery     built-in galleries (shapes, fills, borders, ...)
-//  - .texgen-examples    2130-idea vault browser
+//  - .texgen-examples    2070-idea vault browser
 //
 // Bundled to docs/src/playground.js by web/tools/build_docs_playground.mjs.
 

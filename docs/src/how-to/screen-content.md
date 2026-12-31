@@ -40,7 +40,6 @@ measured plate shows through.
 | `fire` | red screen with flames | — |
 | `static` | full-frame noise | — |
 | `broken` | dark screen, cracks, sparks | `ink` |
-| `crest` | round badge with "--" | `ink` |
 | `window` | coolant gradient with a moving band | — |
 | `camera` | a drone turning on the spot | — |
 | 47 animations | rain, warp, orbit, pulse, heartbeat, equalizer, matrix, tunnel, ripple, sparkle, comet, bounce, spin, marquee, glitch, vortex, wavebars, waterfall, radar, fireflies, chevronWipe, groundLights, dangerStrobe, exitArrow, runway, beacon, chaseLights, warningTriangles, ladderLights, hazardTape, scanGate, laneMarkers, siren, lockOn, trafficLights, edgeChase, pulseGrid, threshold, bulletLights, landingStrip, ticker, paletteBars, paletteChase, colorRings, shiftGrid, hueSpiral, paletteWipe | `ink`, `ink2`, `speed`, `rows` |

@@ -1424,7 +1424,7 @@ def palette_ramp(field: Field, spec, table) -> None:
     """Replace each pixel with a palette entry chosen by its luminance.
 
     The palette segment is sampled directly, so the texture uses the real
-    rock ramp instead of relying on dithering to fake extra tones.
+    palette ramp instead of relying on dithering to fake extra tones.
     """
     start = max(0, min(255, spec.start))
     length = max(1, min(256 - start, spec.length))

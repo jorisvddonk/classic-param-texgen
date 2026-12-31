@@ -13,27 +13,27 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "7e4d8dd0d8ec374f880d95206e3c0c15201eaa059337ae7ab5b3f61f05f7f20a"
+    "43341af0b4b667cf603cba073b17e6facbd0fff63d1f8c60a3fc515699b668f1"
    ],
-   "sha256": "7e4d8dd0d8ec374f880d95206e3c0c15201eaa059337ae7ab5b3f61f05f7f20a"
+   "sha256": "43341af0b4b667cf603cba073b17e6facbd0fff63d1f8c60a3fc515699b668f1"
   },
   "brushed_copper": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "3bd65df21636c799a0a65de3e63c3259bf6b421954f499928efa084b47e40eba"
+    "201410d0394b7a640157958e52ebd47f0c821e49036b205898f1d4994523f840"
    ],
-   "sha256": "3bd65df21636c799a0a65de3e63c3259bf6b421954f499928efa084b47e40eba"
+   "sha256": "201410d0394b7a640157958e52ebd47f0c821e49036b205898f1d4994523f840"
   },
   "brushed_diagonal": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "c3212fa1e0e7860e735d428466ca5836f5e7d1ca0f51bc6d140c715282845ea7"
+    "22045ac9e83b133de003aabb5b83c3cbff6b4ddee7610838651980eaf6346264"
    ],
-   "sha256": "c3212fa1e0e7860e735d428466ca5836f5e7d1ca0f51bc6d140c715282845ea7"
+   "sha256": "22045ac9e83b133de003aabb5b83c3cbff6b4ddee7610838651980eaf6346264"
   }
  }
 }

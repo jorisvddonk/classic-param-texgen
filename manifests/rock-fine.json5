@@ -1,5 +1,4 @@
-// The ten Fine Rock ideas, individually modelled on the classic rock flat-rock
-// textures fine_01/002/004/022/042/074/113/162/215/239.
+// Ten fine flat-rock surface studies (procedural recipes).
 {
   "version": 1,
   "name": "rock-fine",

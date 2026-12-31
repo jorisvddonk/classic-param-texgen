@@ -1,5 +1,4 @@
-// procedural Misc Bright Panel recipes, individually modelled on the retail D2
-// textures panel_01/panel_02/panel_03/panel_04/panel_05/panel_06/panel_07/panel_08/panel_09/panel_10 using the generated metal groupa palette.
+// Ten bright metal-panel surface studies (procedural recipes) using the misc palette.
 {
   "version": 1,
   "name": "metal-panels",
@@ -14,7 +13,7 @@
   "textures": {
     "panel_01": {
       "frames": 1,
-      "seed": "Misc Bright Panel-Grey Maze Panel Wall-1910",
+      "seed": "Bright Panel-Grey Maze Panel Wall-1910",
       "ops": [
         {
           "paint": {
@@ -761,7 +760,7 @@
     },
     "panel_02": {
       "frames": 1,
-      "seed": "Misc Bright Panel-Seamed Brushed Panel Wall-1911",
+      "seed": "Bright Panel-Seamed Brushed Panel Wall-1911",
       "ops": [
         {
           "paint": {
@@ -1048,7 +1047,7 @@
     },
     "panel_03": {
       "frames": 1,
-      "seed": "Misc Bright Panel-Recessed U-Panel Wall-1912",
+      "seed": "Bright Panel-Recessed U-Panel Wall-1912",
       "ops": [
         {
           "paint": {
@@ -1440,7 +1439,7 @@
     },
     "panel_04": {
       "frames": 1,
-      "seed": "Misc Bright Panel-Fine Brushed Bright Wall-1913",
+      "seed": "Bright Panel-Fine Brushed Bright Wall-1913",
       "ops": [
         {
           "paint": {
@@ -1514,7 +1513,7 @@
     },
     "panel_05": {
       "frames": 1,
-      "seed": "Misc Bright Panel-Slotted Block Panel Wall-1914",
+      "seed": "Bright Panel-Slotted Block Panel Wall-1914",
       "ops": [
         {
           "paint": {
@@ -2012,7 +2011,7 @@
     },
     "panel_06": {
       "frames": 1,
-      "seed": "Misc Bright Panel-Banded Grey Panel Wall-1915",
+      "seed": "Bright Panel-Banded Grey Panel Wall-1915",
       "ops": [
         {
           "paint": {
@@ -2194,7 +2193,7 @@
     },
     "panel_07": {
       "frames": 1,
-      "seed": "Misc Bright Panel-Interlocking Panel Wall-1916",
+      "seed": "Bright Panel-Interlocking Panel Wall-1916",
       "ops": [
         {
           "paint": {
@@ -2813,7 +2812,7 @@
     },
     "panel_08": {
       "frames": 1,
-      "seed": "Misc Bright Panel-Double Band Panel Wall-1917",
+      "seed": "Bright Panel-Double Band Panel Wall-1917",
       "ops": [
         {
           "paint": {
@@ -3121,7 +3120,7 @@
     },
     "panel_09": {
       "frames": 1,
-      "seed": "Misc Bright Panel-Grooved Bright Panel Wall-1918",
+      "seed": "Bright Panel-Grooved Bright Panel Wall-1918",
       "ops": [
         {
           "paint": {
@@ -3366,7 +3365,7 @@
     },
     "panel_10": {
       "frames": 1,
-      "seed": "Misc Bright Panel-Stepped Seam Panel Wall-1919",
+      "seed": "Bright Panel-Stepped Seam Panel Wall-1919",
       "ops": [
         {
           "paint": {

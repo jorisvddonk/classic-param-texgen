@@ -11,7 +11,7 @@ at /book/ (for example http://127.0.0.1:8770/book/).
 
 - AI/LLM guide: /book/ai.html
 - Full docs: /book/
-- Examples gallery (2130 manifests): /book/examples.html
+- Examples gallery (2070 manifests): /book/examples.html
 - JSON Schema: /api/schema
 - Source models: src/texgen/model.py
 - TypeScript types: web/src/engine/types.ts

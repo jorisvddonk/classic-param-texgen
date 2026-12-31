@@ -2,7 +2,7 @@
   version: 1,
   name: "references",
   canvas: { width: 64, height: 64 },
-  palette: { file: "example-palette.256", bits: 8 },
+  palette: { file: "example-palette.256", bits: 6 },
   textures: {
     base_steel: {
       virtual: true,

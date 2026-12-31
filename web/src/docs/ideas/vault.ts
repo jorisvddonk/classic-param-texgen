@@ -6,9 +6,6 @@ import { buildRockIdeas } from "./rock";
 import { buildCompositeIdeas } from "./composite";
 import { buildEffectIdeas } from "./effects";
 import { buildPulseWaveIdeas } from "./pulsewave";
-import { buildLQIdeas, buildLQMetalIdeas, buildLQTechIdeas,
-         buildLQImprovedConcIdeas, buildLQImprovedMetalIdeas,
-         buildLQImprovedTechIdeas } from "./lq";
 import {
   THEMES, MATERIALS, NATURAL_THEMES, MECH_THEMES, SURFACE_THEMES,
   ROCK_THEMES, COMPOSITE_THEMES, EFFECT_THEMES, PULSEWAVE_THEMES,
@@ -21,11 +18,7 @@ function buildIdeas() {
           ...buildMaterialIdeas(500), ...buildNaturalIdeas(1500),
           ...buildMechIdeas(1600), ...buildSurfaceIdeas(1700),
           ...buildRockIdeas(1720), ...buildCompositeIdeas(1910),
-          ...buildLQIdeas(2010), ...buildLQMetalIdeas(2020),
-          ...buildLQTechIdeas(2030), ...buildLQImprovedConcIdeas(2040),
-          ...buildLQImprovedMetalIdeas(2050),
           ...buildEffectIdeas(2060),
-          ...buildLQImprovedTechIdeas(2100),
           ...buildPulseWaveIdeas(2110)];
 }
 
@@ -61,8 +54,6 @@ const sceneScore = (idea: any): number => {
 
 const unique = (names: string[]) =>
   [...new Set(names)].filter(name => IDEAS.some(idea => idea.theme === name));
-const lqNames = [...new Set(IDEAS.filter(idea => idea.theme.startsWith("Example "))
-  .map(idea => idea.theme))];
 const effectNames = unique(EFFECT_THEMES.map((theme: any) => theme.name));
 const textureNames = unique([
   ...MATERIALS.map((theme: any) => theme.name),
@@ -71,7 +62,6 @@ const textureNames = unique([
   ...SURFACE_THEMES.map((theme: any) => theme.name),
   ...ROCK_THEMES.map((theme: any) => theme.name),
   ...COMPOSITE_THEMES.map((theme: any) => theme.name),
-  ...lqNames,
 ]);
 const abstractNames = unique(THEMES.map((theme: any) => theme.name));
 const pulseNames = unique(PULSEWAVE_THEMES.map((theme: any) => theme.name));

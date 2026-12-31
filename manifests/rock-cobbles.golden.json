@@ -13,90 +13,90 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "da192e58f3834bc551baacec4ddf375cdeb667032852681b1aef1548a79d0f75"
+    "814e3ac0f87ff6d6a922563d34b8cef824e8aed0c6e84fc85cd3781f3e284351"
    ],
-   "sha256": "da192e58f3834bc551baacec4ddf375cdeb667032852681b1aef1548a79d0f75"
+   "sha256": "814e3ac0f87ff6d6a922563d34b8cef824e8aed0c6e84fc85cd3781f3e284351"
   },
   "cobble_02": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "7a618893f4bce86465e70365e6e69f1efde464307b40d9336d3a7652060ab20d"
+    "3fcbec18d7c00878c6d2d5a510eb6f5d155e4ee729d484b3dc3d3676c889bc6d"
    ],
-   "sha256": "7a618893f4bce86465e70365e6e69f1efde464307b40d9336d3a7652060ab20d"
+   "sha256": "3fcbec18d7c00878c6d2d5a510eb6f5d155e4ee729d484b3dc3d3676c889bc6d"
   },
   "cobble_03": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "8ca66fbb4b93c613304f6854ee799a06dfd4b68c7178283f3ac1a254f090dcdd"
+    "2c2943cae5222a5ff29278899b4341a489380c3e704698b0c716104bf049a6d1"
    ],
-   "sha256": "8ca66fbb4b93c613304f6854ee799a06dfd4b68c7178283f3ac1a254f090dcdd"
+   "sha256": "2c2943cae5222a5ff29278899b4341a489380c3e704698b0c716104bf049a6d1"
   },
   "cobble_04": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "245adc58e9827f2c021da6dd77183ca77e706a86fa099b466bb0dbb159241da2"
+    "b206d7116ff3d71155bc8bbf425969e4a9d55c2431eee497c33e8f2d0784d2de"
    ],
-   "sha256": "245adc58e9827f2c021da6dd77183ca77e706a86fa099b466bb0dbb159241da2"
+   "sha256": "b206d7116ff3d71155bc8bbf425969e4a9d55c2431eee497c33e8f2d0784d2de"
   },
   "cobble_05": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "28184ad34b304d15a14d6746a75b9e2e6a68928d72f8be7b1435ae0dc2611a10"
+    "7674df90e5d97a195fb836cea850af604b32bc2feffaf7d0b472f16c6c749f5b"
    ],
-   "sha256": "28184ad34b304d15a14d6746a75b9e2e6a68928d72f8be7b1435ae0dc2611a10"
+   "sha256": "7674df90e5d97a195fb836cea850af604b32bc2feffaf7d0b472f16c6c749f5b"
   },
   "cobble_06": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "2f7e1ec5242d7e14971a36b583ed982470a1cb858a0cc64a37cbd5eea7ac9391"
+    "6e8a3ab4e09b65a5354c15cb4036da50a77c70d5e05aae99675dd0d773b980fc"
    ],
-   "sha256": "2f7e1ec5242d7e14971a36b583ed982470a1cb858a0cc64a37cbd5eea7ac9391"
+   "sha256": "6e8a3ab4e09b65a5354c15cb4036da50a77c70d5e05aae99675dd0d773b980fc"
   },
   "cobble_07": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "9a4bc5dab8595631d2bb68e99457815d7531efa3ffb3386fa181ab1a211dc82f"
+    "b102cbf47b10d80b9a545631d374d771ed65fa9a6141e6bae5846f5dca3dc633"
    ],
-   "sha256": "9a4bc5dab8595631d2bb68e99457815d7531efa3ffb3386fa181ab1a211dc82f"
+   "sha256": "b102cbf47b10d80b9a545631d374d771ed65fa9a6141e6bae5846f5dca3dc633"
   },
   "cobble_08": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "c3838c00916206743c390ac464565b5b9c50a58b87386da2815151fab49c4fa1"
+    "b0d405b64b38b55228a4d1730a1ea55e32a8c102f0513463df3401d014ff094f"
    ],
-   "sha256": "c3838c00916206743c390ac464565b5b9c50a58b87386da2815151fab49c4fa1"
+   "sha256": "b0d405b64b38b55228a4d1730a1ea55e32a8c102f0513463df3401d014ff094f"
   },
   "cobble_09": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "1643ab134f97512cdd1597fced4be1a57790a137306329bb9ee048acf6fb105e"
+    "7f6a709597cfac4b7e0a114e9797a8f386b21fd7e61a5aa5ceb8b91db953214a"
    ],
-   "sha256": "1643ab134f97512cdd1597fced4be1a57790a137306329bb9ee048acf6fb105e"
+   "sha256": "7f6a709597cfac4b7e0a114e9797a8f386b21fd7e61a5aa5ceb8b91db953214a"
   },
   "cobble_10": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "7d2dc612866cbeef5eefed9bd52c2b018bce5bae42a9cc0bc0758fc92ef67d01"
+    "44308410facd05d8107104475b1e94bc51ca2b9cec72cd5e415a159999c09e4e"
    ],
-   "sha256": "7d2dc612866cbeef5eefed9bd52c2b018bce5bae42a9cc0bc0758fc92ef67d01"
+   "sha256": "44308410facd05d8107104475b1e94bc51ca2b9cec72cd5e415a159999c09e4e"
   }
  }
 }

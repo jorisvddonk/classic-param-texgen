@@ -18,7 +18,7 @@ generators. The canonical plain-text version is <a href="/llms.txt">
    index transparent.
 4. The same manifest renders byte-for-byte in Python and TypeScript. If you
    change it, validate against the golden hashes.
-5. Prefer copying an existing manifest from `manifests/` or the 2130 examples
+5. Prefer copying an existing manifest from `manifests/` or the 2070 examples
    and changing fields, rather than inventing a new schema from scratch.
 
 Canonical files:
@@ -32,7 +32,7 @@ Canonical files:
 | manifest models | `src/texgen/model.py` |
 | TypeScript types | `web/src/engine/types.ts` |
 | reference | [Manifest](reference/manifest.md), [Ops](reference/ops.md) |
-| worked examples | `manifests/*.json5`, [2130 ideas](examples.md) |
+| worked examples | `manifests/*.json5`, [2070 ideas](examples.md) |
 | validation | [Validate parity](how-to/validate.md) |
 
 ## Minimal manifest

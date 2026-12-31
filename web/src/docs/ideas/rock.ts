@@ -1,4 +1,4 @@
-// rock/metal mechanical surface recipe builders.
+// Rock and metal surface recipe builders.
 
 import { mulberry32 } from "./random";
 import { ROCK_THEMES, ROCK_RAMPS } from "./themes";
@@ -23,7 +23,7 @@ function d1Int(random: () => number, lo: number, hi: number) {
 }
 
 function d1Fine(id: number, n: number) {
-  if (n === 0 || n === 1) { // classic fine_01 / fine_02: streaked fine flat rock twins
+  if (n === 0 || n === 1) { // streaked fine flat rock twins
     const weights: [number, number][] = n === 0
       ? [[69, 1], [68, 2], [67, 7], [66, 15], [65, 25], [64, 29],
          [63, 26], [62, 17], [60, 10], [59, 4], [58, 1], [57, 1]]
@@ -38,7 +38,7 @@ function d1Fine(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 2) {         // classic fine_03: charcoal rock with cherry flecks
+  if (n === 2) {         // variant: charcoal rock with cherry flecks
     return [
       rockPaint({ kind: "mottle", seed: 3762056464,
                 colours: rockWeighted([[5, 4], [16, 10], [18, 1], [73, 20], [68, 1]]),
@@ -52,7 +52,7 @@ function d1Fine(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 3) {         // classic fine_04: blue / dark slate camo patches
+  if (n === 3) {         // variant: blue / dark slate camo patches
     return [
       rockPaint({ kind: "mottle", seed: 996780711,
                 colours: rockWeighted([[228, 6], [16, 5], [18, 2], [217, 7], [216, 1]]),
@@ -62,7 +62,7 @@ function d1Fine(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 4) {         // classic fine_05: vertical bright-band gradient
+  if (n === 4) {         // variant: vertical bright-band gradient
     return [
       rockPaint({ kind: "profile", stops: [
         [0.0, rockColour(65)], [0.12, rockColour(63)], [0.19, rockColour(61)],
@@ -75,7 +75,7 @@ function d1Fine(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 5) {         // classic fine_06: rust / olive mottled rock face
+  if (n === 5) {         // variant: rust / olive mottled rock face
     return [
       rockPaint({ kind: "rockFace", seed: 1074, cells: 7, scale: 1,
                 seam: 0, warp: 0.5, contrast: 1.35, roughness: 0.55,
@@ -91,7 +91,7 @@ function d1Fine(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 6) {         // classic fine_07: wavy slate marble
+  if (n === 6) {         // variant: wavy slate marble
     return [
       rockPaint({ kind: "marble", seed: 1719772101,
                 colour: rockColour(67), colour2: rockColour(64),
@@ -101,7 +101,7 @@ function d1Fine(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 7) {         // classic fine_08: pale squiggly cell/maze rock
+  if (n === 7) {         // variant: pale squiggly cell/maze rock
     return [
       rockPaint({ kind: "cobbles", seed: 1162, cells: 8, seam: 0.10,
                 jitter: 0.9, warp: 3.0, contrast: 0.08,
@@ -113,7 +113,7 @@ function d1Fine(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 8) {         // classic fine_09: moss green speckled mottle
+  if (n === 8) {         // variant: moss green speckled mottle
     return [
       rockPaint({ kind: "mottle", seed: 2376382633,
                 colours: rockWeighted([[1, 1], [2, 2], [33, 1], [150, 1],
@@ -127,7 +127,7 @@ function d1Fine(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  // classic fine_10: dark olive/brown scoria chunk rock face
+  // variant: dark olive/brown scoria chunk rock face
   return [
     rockPaint({ kind: "rockFace", seed: 1239, cells: 8, scale: 1,
               seam: 0.09, warp: 0.9, contrast: 2.2, roughness: 0.55,
@@ -145,7 +145,7 @@ function d1Fine(id: number, n: number) {
 }
 
 function d1Cobble(id: number, n: number) {
-  if (n === 0) {         // classic cobble_01: rounded grey cobbles
+  if (n === 0) {         // variant: rounded grey cobbles
     return [
       rockPaint({ kind: "cobbles", seed: 1301, cells: 11, seam: 0.16,
                 jitter: 0.85, warp: 0.42, contrast: 1.6,
@@ -155,7 +155,7 @@ function d1Cobble(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 1) {         // classic cobble_02: pale mined rock face with rust flecks
+  if (n === 1) {         // variant: pale mined rock face with rust flecks
     return [
       rockPaint({ kind: "rockFace", seed: 641, cells: 14, scale: 1,
                 seam: 0.085, warp: 0.65, contrast: 0.95,
@@ -170,7 +170,7 @@ function d1Cobble(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 2) {         // classic cobble_03: soft worn grey-green cobbles
+  if (n === 2) {         // variant: soft worn grey-green cobbles
     return [
       rockPaint({ kind: "cobbles", seed: 701, cells: 15, seam: 0.11,
                 jitter: 0.8, warp: 0.85, contrast: 0.72,
@@ -182,7 +182,7 @@ function d1Cobble(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 3) {         // classic cobble_04: red palette twin of cobble_01
+  if (n === 3) {         // red palette twin of variant 0
     return [
       rockPaint({ kind: "cobbles", seed: 1301, cells: 11, seam: 0.16,
                 jitter: 0.85, warp: 0.42, contrast: 1.28,
@@ -193,7 +193,7 @@ function d1Cobble(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 4) {         // classic cobble_05: red rock with grey marble inclusions
+  if (n === 4) {         // variant: red rock with grey marble inclusions
     return [
       rockPaint({ kind: "rockFace", seed: 8300, cells: 10, scale: 1,
                 seam: 0.085, warp: 0.65, contrast: 1.0,
@@ -210,7 +210,7 @@ function d1Cobble(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 5) {         // classic cobble_06: dark olive/brown brickwork
+  if (n === 5) {         // variant: dark olive/brown brickwork
     return [
       rockPaint({ kind: "masonry", seed: 971, cells: 16, scale: 1,
                 roughness: 0.08, joint: 1,
@@ -233,7 +233,7 @@ function d1Cobble(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 6) {         // classic cobble_07: irregular dark slate flagstones
+  if (n === 6) {         // variant: irregular dark slate flagstones
     return [
       rockPaint({ kind: "masonry", seed: 1001, cells: 17, scale: 1,
                 roughness: 0.9, joint: 2,
@@ -255,7 +255,7 @@ function d1Cobble(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 7) {         // classic cobble_08: angular grey cobble blocks
+  if (n === 7) {         // variant: angular grey cobble blocks
     return [
       rockPaint({ kind: "cobbles", seed: 1171, cells: 11, seam: 0.14,
                 jitter: 0.9, warp: 0.05, contrast: 1.15,
@@ -267,7 +267,7 @@ function d1Cobble(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 8) {         // classic cobble_09: muted maroon cobbles
+  if (n === 8) {         // variant: muted maroon cobbles
     return [
       rockPaint({ kind: "cobbles", seed: 1491, cells: 10, seam: 0.16,
                 jitter: 0.9, warp: 0.55, contrast: 0.75,
@@ -278,7 +278,7 @@ function d1Cobble(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  // classic cobble_10: moss green cobbles
+  // variant: moss green cobbles
   return [
     rockPaint({ kind: "cobbles", seed: 2621, cells: 10, seam: 0.14,
               jitter: 0.85, warp: 0.55, contrast: 0.45,
@@ -306,7 +306,7 @@ function d1Crater(pal: number[][], random: () => number, id: number, n: number) 
 }
 
 function d1Strata(id: number, n: number) {
-  if (n === 0) {         // classic strata_01: dark grey horizontal bedded gradient
+  if (n === 0) {         // variant: dark grey horizontal bedded gradient
     return [
       rockPaint({ kind: "profile", stops: [
         [0.0, rockColour(18)], [0.06, rockColour(69)], [0.12, rockColour(68)],
@@ -321,7 +321,7 @@ function d1Strata(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 1) {         // classic strata_02: dark grey vertically fluted shale
+  if (n === 1) {         // variant: dark grey vertically fluted shale
     return [
       rockPaint({ kind: "mottle", seed: 1060, angle: 0, stretch: 2.0,
                 cells: 4, octaves: 2, roughness: 0.6, contrast: 1.3,
@@ -335,7 +335,7 @@ function d1Strata(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 2) {         // classic strata_03: cracked grey slab rock with rust flecks
+  if (n === 2) {         // variant: cracked grey slab rock with rust flecks
     return [
       rockPaint({ kind: "mottle", seed: 1065, angle: 22, stretch: 1.5,
                 cells: 3, octaves: 3, roughness: 0.55, contrast: 2.1,
@@ -351,7 +351,7 @@ function d1Strata(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 3) {         // classic strata_04: rust / blue-grey camo strata patches
+  if (n === 3) {         // variant: rust / blue-grey camo strata patches
     return [
       rockPaint({ kind: "rockFace", seed: 1134, cells: 8, scale: 1,
                 seam: 0, warp: 0.8, contrast: 1.15, roughness: 0.55,
@@ -371,7 +371,7 @@ function d1Strata(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 4) {         // classic strata_05: dark olive vertical wispy strata
+  if (n === 4) {         // variant: dark olive vertical wispy strata
     return [
       rockPaint({ kind: "mottle", seed: 1139, angle: 0, stretch: 2.4,
                 cells: 3, octaves: 2, roughness: 0.6, contrast: 1.4,
@@ -385,7 +385,7 @@ function d1Strata(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 5) {         // classic strata_06: olive vertically fissured strata
+  if (n === 5) {         // variant: olive vertically fissured strata
     return [
       rockPaint({ kind: "mottle", seed: 1155, angle: 5, stretch: 2.6,
                 cells: 5, octaves: 3, roughness: 0.65, contrast: 2.0,
@@ -401,7 +401,7 @@ function d1Strata(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 6) {         // classic strata_07: pale fibrous striated strata
+  if (n === 6) {         // variant: pale fibrous striated strata
     return [
       rockPaint({ kind: "mottle", seed: 1156, angle: 0, stretch: 3.2,
                 cells: 5, octaves: 3, roughness: 0.65, contrast: 1.7,
@@ -422,7 +422,7 @@ function d1Strata(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 7) {         // classic strata_08: blue slate with green mineral seams
+  if (n === 7) {         // variant: blue slate with green mineral seams
     return [
       rockPaint({ kind: "rockFace", seed: 1207, cells: 5, scale: 1,
                 seam: 0, warp: 0.9, contrast: 0.35, roughness: 0.55,
@@ -440,7 +440,7 @@ function d1Strata(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  if (n === 8) {         // classic strata_09: smooth dark slate with faint diagonal seam
+  if (n === 8) {         // variant: smooth dark slate with faint diagonal seam
     return [
       rockPaint({ kind: "mottle", seed: 1223, angle: 55, stretch: 1.4,
                 cells: 6, octaves: 2, roughness: 0.55, contrast: 1.4,
@@ -456,7 +456,7 @@ function d1Strata(id: number, n: number) {
       { tile: { blend: 8 } },
     ];
   }
-  // classic strata_10: yellow-olive ragged horizontal layered strata
+  // variant: yellow-olive ragged horizontal layered strata
   return [
     rockPaint({ kind: "flat", colour: rockColour(177) }),
     rockPaint({ kind: "flat", colour: rockColour(178) },
@@ -684,7 +684,7 @@ function d1TechBulkhead(pal: number[][], random: () => number, id: number, n: nu
           colour3: dark, cells: 4 + (n % 3), contrast: 0.9 }),
     { grain: { amount: 0.015 + random() * 0.01, seed: id } },
   ];
-  // Horizontal tech ribs like a classic corridor wall. Bands divide 64 for tiling.
+  // Horizontal tech ribs like a corridor wall. Bands divide 64 for tiling.
   const band = [8, 16, 16, 8, 16, 8, 16, 8, 16, 8][n];
   for (let y = 0; y < 64; y += band) {
     const h = Math.min(band - 1, 64 - y);
@@ -984,7 +984,7 @@ function d1Ops(theme: any, pal: any, random: () => number, id: number, n: number
     default: ops = d1Fine(id, n); break;
   }
   // The palette itself supplies the tonal depth: map the generated field
-  // onto the real rock ramp instead of dithering RGB.
+  // onto the real palette ramp instead of dithering RGB.
   const firstFill = ops[0]?.paint?.fill;
   if (theme.recipe === "crystal" && firstFill) {
     firstFill.mode = "palette";
@@ -1027,7 +1027,7 @@ export function buildRockIdeas(startId: number): any[] {
       const anyTheme = theme as any;
       const legacy = theme.name === "Jungle Rock";
       const opsId = legacy ? 1810 + n : id;
-      const random = mulberry32(0xD1D1D1rock ^ (opsId * 2246822519));
+      const random = mulberry32(0x5EED1234 ^ (opsId * 2246822519));
       const pal = anyTheme.palettes
         ? anyTheme.palettes[n % anyTheme.palettes.length] : null;
       const name = anyTheme.names
@@ -1049,7 +1049,7 @@ export function buildRockIdeas(startId: number): any[] {
               duration: frames, ease: "sine", pingpong: true },
           ]
         : [];
-      const manifestTheme = legacy ? "Jungle Rock Slabs" : theme.name;
+      const manifestTheme = legacy ? "Jungle Rock" : theme.name;
       const manifestSeed = legacy ? `${manifestTheme}-${name}-${opsId}` : `${theme.name}-${name}-${id}`;
       const manifest = {
         canvas: { width: 64, height: 64 },
@@ -1065,38 +1065,23 @@ export function buildRockIdeas(startId: number): any[] {
         : anyTheme.recipe === "jungleRock" ? "jungle"
         : ["lavaRock", "lavaFlow", "magmaPulse"].includes(anyTheme.recipe) ? "lava"
         : "metal";
-      const era = anyTheme.paletteFile ? "Metal" : "Rock";
-      const cobbleOgs = ["cobble_01", "cobble_02", "cobble_03", "cobble_04", "cobble_05",
-                         "cobble_06", "cobble_07", "cobble_08", "cobble_09", "cobble_10"];
-      const fineOgs = ["fine_01", "fine_02", "fine_03", "fine_04", "fine_05",
-                       "fine_06", "fine_07", "fine_08", "fine_09", "fine_10"];
-      const strataOgs = ["strata_01", "strata_02", "strata_03", "strata_04", "strata_05",
-                         "strata_06", "strata_07", "strata_08", "strata_09", "strata_10"];
-      const metalJungleOgs = ["jungle_01", "jungle_02", "jungle_03", "jungle_04", "jungle_05",
-                           "jungle_06", "jungle_07", "jungle_08", "jungle_09", "jungle_10"];
-      const d2PanelOgs = ["panel_01", "panel_02", "panel_03", "panel_04", "panel_05",
-                          "panel_06", "panel_07", "panel_08", "panel_09", "panel_10"];
-      const d2BulkheadOgs = ["bulkhead_01", "bulkhead_02", "bulkhead_03", "bulkhead_04", "bulkhead_05",
-                             "bulkhead_06", "bulkhead_07", "bulkhead_08", "bulkhead_09", "bulkhead_10"];
-      const d2ConcreteOgs = ["concrete_01", "concrete_02", "concrete_03", "concrete_04", "concrete_05",
-                             "concrete_06", "concrete_07", "concrete_08", "concrete_09", "concrete_10"];
       const description = anyTheme.recipe === "cobble"
-        ? `rock · cobble rock · classic ${cobbleOgs[n]}`
+        ? `rock · cobble ${String(n + 1).padStart(2, "0")}`
         : anyTheme.recipe === "fine"
-          ? `rock · fine rock · classic ${fineOgs[n]}`
+          ? `rock · fine ${String(n + 1).padStart(2, "0")}`
           : anyTheme.recipe === "strata"
-            ? `rock · strata rock · classic ${strataOgs[n]}`
+            ? `rock · strata ${String(n + 1).padStart(2, "0")}`
             : anyTheme.recipe === "metalJungle"
-              ? `rock · metal jungle · classic ${metalJungleOgs[n]}`
+              ? `rock · jungle ${String(n + 1).padStart(2, "0")}`
               : anyTheme.recipe === "metalBrightPanel"
-                ? `metal · metal panel · classic ${d2PanelOgs[n]}`
+                ? `metal · panel ${String(n + 1).padStart(2, "0")}`
                 : anyTheme.recipe === "metalTechBulkhead"
-                  ? `metal · metal bulkhead · classic ${d2BulkheadOgs[n]}`
+                  ? `metal · bulkhead ${String(n + 1).padStart(2, "0")}`
                   : anyTheme.recipe === "metalBrightConcrete"
-                    ? `metal · metal concrete · classic ${d2ConcreteOgs[n]}`
+                    ? `metal · concrete ${String(n + 1).padStart(2, "0")}`
                     : anyTheme.recipe === "impact"
-                      ? `wall · impact rock · ${["shot pocks", "soot scorch", "chipped spall", "blast crater", "dark bulkhead", "pitted rock", "rust blast", "steel pocks", "brick spall", "floor scatter"][n]}`
-                      : `${family} · ${anyTheme.recipe} ${era} surface${frames > 1 ? ` · ${frames}f` : ""}`;
+                      ? `wall · impact · ${["shot pocks", "soot scorch", "chipped spall", "blast crater", "dark bulkhead", "pitted rock", "rust blast", "steel pocks", "brick spall", "floor scatter"][n]}`
+                      : `${family} · ${anyTheme.recipe} surface${frames > 1 ? ` · ${frames}f` : ""}`;
       ideas.push({ id, name, theme: theme.name, description,
         manifest, source: JSON.stringify(manifest, null, 2) });
     }

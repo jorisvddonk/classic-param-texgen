@@ -13,18 +13,18 @@
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "0d3fae1eee1f7f05be5804f46b66d1b3662a3cedc8bf000cf4b5472653da1c45"
+    "b54fbd8a49a5da873df3b23248506a98c6add3d3d157239dc8db03641412643f"
    ],
-   "sha256": "0d3fae1eee1f7f05be5804f46b66d1b3662a3cedc8bf000cf4b5472653da1c45"
+   "sha256": "b54fbd8a49a5da873df3b23248506a98c6add3d3d157239dc8db03641412643f"
   },
   "nested_variant": {
    "width": 64,
    "height": 64,
    "alpha_index": null,
    "frames": [
-    "f189aaeb23065fcc1c3467aa65127d144d380141bf6a0ca234249dda2e29e0ae"
+    "738452281a2719ea39933ae590a99d6be6696131a9d9ed8cc4fe36c00e210601"
    ],
-   "sha256": "f189aaeb23065fcc1c3467aa65127d144d380141bf6a0ca234249dda2e29e0ae"
+   "sha256": "738452281a2719ea39933ae590a99d6be6696131a9d9ed8cc4fe36c00e210601"
   }
  }
 }

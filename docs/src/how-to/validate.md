@@ -62,12 +62,12 @@ npm run validate:plasmaterms  # plasma sine term/frequency variants
 npm run validate:paletteanim  # palette shift + primitive animations
 npm run validate:tweens       # generic numeric tween paths
 npm run validate:mech         # mech plating, vents, concrete and steel
-npm run validate:rock           # rock rock/metal textures on the generated palette
-npm run validate:jungle           # legacy metal jungle rock on the generated metal default palette
-npm run validate:rockjungle     # ten classic metal rock ideas on the generated metal groupa palette
-npm run validate:metalpanels      # ten classic metal bright-panel ideas
-npm run validate:metalbulkheads   # ten classic metal tech-bulkhead ideas
-npm run validate:metalconcrete   # ten classic metal concrete-slab ideas
+npm run validate:rock              # rock/metal textures on the grey palette
+npm run validate:jungle            # jungle rock on the slate palette
+npm run validate:rockjungle        # ten jungle-rock ideas on the misc palette
+npm run validate:metalpanels       # ten bright-panel ideas
+npm run validate:metalbulkheads    # ten tech-bulkhead ideas
+npm run validate:metalconcrete     # ten concrete-slab ideas
 npm run validate:planet       # planet worlds: ocean/land/cloud/ice + no-ice/cloud variants
 ```
 
@@ -85,7 +85,7 @@ PASS 64 textures, 228 frames in 314 ms (1.38 ms/frame)
   "version": 1,
   "counts": { "textures": 64, "frames": 228 },
   "textures": {
-    "slot_60": {
+    "slot_62": {
       "frames": ["<sha256>", "..."],
       "sha256": "<sha256 of all frames concatenated>"
     }

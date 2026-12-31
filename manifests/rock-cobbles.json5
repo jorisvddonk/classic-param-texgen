@@ -1,6 +1,4 @@
-// The ten Cobble Rock ideas, individually modelled on the classic rock rock
-// textures cobble_01/064/070/080/083/097/100/117/149/262.
-// Sister fixture: manifests/rock-fine.json5 (Fine Rock, classic fine_01..fine_10).
+// Ten cobbled-rock surface studies (procedural recipes).
 {
   "version": 1,
   "name": "rock-cobbles",

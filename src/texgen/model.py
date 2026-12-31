@@ -323,7 +323,7 @@ class Trim(BaseModel):
 class Content(BaseModel):
     kind: Literal[
         "none", "text", "glyphs", "wave", "bars", "chart", "keys",
-        "fire", "static", "broken", "crest", "window", "camera", "plasma",
+        "fire", "static", "broken", "window", "camera", "plasma",
         # animations
         "rain", "warp", "orbit", "pulse", "heartbeat", "equalizer", "matrix",
         "tunnel", "ripple", "sparkle", "comet", "bounce", "spin", "marquee",

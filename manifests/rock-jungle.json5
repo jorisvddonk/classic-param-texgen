@@ -1,5 +1,4 @@
-// procedural Jungle Rock Slabs recipes, individually modelled on the retail D2
-// textures jungle_01/jungle_02/jungle_03/jungle_04/jungle_05/jungle_06/jungle_07/jungle_08/jungle_09/jungle_10 using the generated metal groupa palette.
+// Ten jungle-rock surface studies (procedural recipes) using the misc palette.
 {
   "version": 1,
   "name": "rock-jungle",
@@ -14,7 +13,7 @@
   "textures": {
     "jungle_01": {
       "frames": 1,
-      "seed": "Jungle Rock Slabs-Teal Bedded Vein Wall-1810",
+      "seed": "Jungle Rock-Teal Bedded Vein Wall-1810",
       "ops": [
         {
           "paint": {
@@ -187,7 +186,7 @@
     },
     "jungle_02": {
       "frames": 1,
-      "seed": "Jungle Rock Slabs-Leaf Camo Rock Wall-1811",
+      "seed": "Jungle Rock-Leaf Camo Rock Wall-1811",
       "ops": [
         {
           "paint": {
@@ -338,7 +337,7 @@
     },
     "jungle_03": {
       "frames": 1,
-      "seed": "Jungle Rock Slabs-Deep Moss Grain Wall-1812",
+      "seed": "Jungle Rock-Deep Moss Grain Wall-1812",
       "ops": [
         {
           "paint": {
@@ -443,7 +442,7 @@
     },
     "jungle_04": {
       "frames": 1,
-      "seed": "Jungle Rock Slabs-Bright Fern Fibre Wall-1813",
+      "seed": "Jungle Rock-Bright Fern Fibre Wall-1813",
       "ops": [
         {
           "paint": {
@@ -633,7 +632,7 @@
     },
     "jungle_05": {
       "frames": 1,
-      "seed": "Jungle Rock Slabs-Grey-Green Slant Wall-1814",
+      "seed": "Jungle Rock-Grey-Green Slant Wall-1814",
       "ops": [
         {
           "paint": {
@@ -780,7 +779,7 @@
     },
     "jungle_06": {
       "frames": 1,
-      "seed": "Jungle Rock Slabs-Blue-Teal Vein Wall-1815",
+      "seed": "Jungle Rock-Blue-Teal Vein Wall-1815",
       "ops": [
         {
           "paint": {
@@ -979,7 +978,7 @@
     },
     "jungle_07": {
       "frames": 1,
-      "seed": "Jungle Rock Slabs-Moss and Loam Cells Floor-1816",
+      "seed": "Jungle Rock-Moss and Loam Cells Floor-1816",
       "ops": [
         {
           "paint": {
@@ -1149,7 +1148,7 @@
     },
     "jungle_08": {
       "frames": 1,
-      "seed": "Jungle Rock Slabs-Dark Rootwork Strata Floor-1817",
+      "seed": "Jungle Rock-Dark Rootwork Strata Floor-1817",
       "ops": [
         {
           "paint": {
@@ -1265,7 +1264,7 @@
     },
     "jungle_09": {
       "frames": 1,
-      "seed": "Jungle Rock Slabs-Mist Teal Rock Wall-1818",
+      "seed": "Jungle Rock-Mist Teal Rock Wall-1818",
       "ops": [
         {
           "paint": {
@@ -1431,7 +1430,7 @@
     },
     "jungle_10": {
       "frames": 1,
-      "seed": "Jungle Rock Slabs-Deep Jungle Blotch Floor-1819",
+      "seed": "Jungle Rock-Deep Jungle Blotch Floor-1819",
       "ops": [
         {
           "paint": {

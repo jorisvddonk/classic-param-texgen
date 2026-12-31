@@ -1,4 +1,4 @@
-// rock palette RGB entries (8-bit display values) used by the rock idea recipes.
+// Grey palette RGB entries (8-bit display values) used by the rock/metal recipes.
 
 export const ROCK_PALETTE_RGB: Record<number, number[]> = {
   0: [0, 0, 0],

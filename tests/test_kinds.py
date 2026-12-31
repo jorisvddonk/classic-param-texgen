@@ -34,13 +34,6 @@ def load(name: str, path) -> Manifest:
     ("mech.json5", 9),
     ("mech-slots.json5", 44),
     ("jungle-mech.json5", 6),
-    ("example-conc.json5", 10),
-    ("example-metal.json5", 10),
-    ("example-tech.json5", 10),
-    ("example-improved-conc.json5", 10),
-    ("example-improved-metal.json5", 10),
-    ("example-improved-tech.json5", 10),
-    ("example-block.json5", 1),
     ("brushedmetal.json5", 3),
     ("references.json5", 2),
     ("fx.json5", 5),
@@ -103,37 +96,6 @@ def test_animated_tile_has_no_side_shift():
         assert min(scores)[1:] == (0, 0), "tile wrap shifted between frames"
 
 
-def test_reference_lit2b_tiles_seamlessly():
-    """A structured tile must wrap without erasing its border grooves.
-
-    ``reference_lit2b`` has a 1px half-groove on every edge, so the opposite
-    edges already match to within a fraction of a palette step.  The tile
-    quality gate must leave it alone; blending it would smear the grid.
-    """
-    from pathlib import Path
-
-    import numpy as np
-
-    root = Path(__file__).resolve().parent.parent
-    manifest = load("example-metal.json5", root / "manifests" / "example-metal.json5")
-    table = load_palette(manifest.palette, root / "manifests")
-    rendered = render(manifest, table)["reference_lit2b"]
-
-    indices = np.frombuffer(rendered.frames[0], dtype=np.uint8)
-    rgb = np.array([table.to_rgb(int(i)) for i in indices], dtype=float)
-    rgb = rgb.reshape(rendered.height, rendered.width, 3)
-
-    wrap = max(np.abs(rgb[:, 0] - rgb[:, -1]).mean(),
-               np.abs(rgb[0, :] - rgb[-1, :]).mean())
-    interior = [np.abs(rgb[:, i] - rgb[:, i - 1]).mean()
-                for i in range(1, rendered.width)]
-    interior += [np.abs(rgb[i, :] - rgb[i - 1, :]).mean()
-                 for i in range(1, rendered.height)]
-    median = float(np.median(interior))
-    assert wrap <= median * 1.5 + 1.0, (
-        f"wrap seam {wrap:.2f} vs interior median {median:.2f}")
-
-
 def test_tile_gate_leaves_seamless_field_untouched():
     """The gate must be a no-op when the edges already match."""
     from texgen.effects import tile
@@ -170,93 +132,3 @@ def test_tile_gate_blends_strong_seam():
     assert wrap_after < wrap_before
 
 
-def test_hazard_stripes_tile_seamlessly():
-    """Diagonal hazard bands must keep their phase across the wrap."""
-    from pathlib import Path
-
-    import numpy as np
-
-    root = Path(__file__).resolve().parent.parent
-    manifest = load("example-tech.json5", root / "manifests" / "example-tech.json5")
-    table = load_palette(manifest.palette, root / "manifests")
-    rendered = render(manifest, table)
-    for name in ("lqtex03", "lqtex04"):
-        texture = rendered[name]
-        indices = np.frombuffer(texture.frames[0], dtype=np.uint8)
-        rgb = np.array([table.to_rgb(int(i)) for i in indices], dtype=float)
-        rgb = rgb.reshape(texture.height, texture.width, 3)
-        wrap = max(np.abs(rgb[:, 0] - rgb[:, -1]).mean(),
-                   np.abs(rgb[0, :] - rgb[-1, :]).mean())
-        interior = [np.abs(rgb[:, i] - rgb[:, i - 1]).mean()
-                    for i in range(1, texture.width)]
-        interior += [np.abs(rgb[i, :] - rgb[i - 1, :]).mean()
-                     for i in range(1, texture.height)]
-        median = float(np.median(interior))
-        assert wrap <= median * 1.5 + 1.0, (
-            f"{name}: wrap seam {wrap:.2f} vs interior median {median:.2f}")
-
-
-def test_lattice_patterns_tile_seamlessly():
-    """Normalised lattice fills keep their diamond lines across the wrap."""
-    from pathlib import Path
-
-    import numpy as np
-
-    root = Path(__file__).resolve().parent.parent
-    for manifest_name, texture_name in (("example-metal.json5", "blk_a"),
-                                        ("example-conc.json5", "lq_floor_a")):
-        manifest = load(manifest_name, root / "manifests" / manifest_name)
-        table = load_palette(manifest.palette, root / "manifests")
-        texture = render(manifest, table)[texture_name]
-        indices = np.frombuffer(texture.frames[0], dtype=np.uint8)
-        rgb = np.array([table.to_rgb(int(i)) for i in indices], dtype=float)
-        rgb = rgb.reshape(texture.height, texture.width, 3)
-        wrap = max(np.abs(rgb[:, 0] - rgb[:, -1]).mean(),
-                   np.abs(rgb[0, :] - rgb[-1, :]).mean())
-        interior = [np.abs(rgb[:, i] - rgb[:, i - 1]).mean()
-                    for i in range(1, texture.width)]
-        interior += [np.abs(rgb[i, :] - rgb[i - 1, :]).mean()
-                     for i in range(1, texture.height)]
-        median = float(np.median(interior))
-        assert wrap <= median * 1.5 + 1.0, (
-            f"{texture_name}: wrap seam {wrap:.2f} vs interior median {median:.2f}")
-
-
-def test_concrete_panels_have_tiling_edge_grooves():
-    """Bright/dark panels need half-grooves at the edges so the 2x2 grid
-    continues across the wrap instead of only marking the tile centre."""
-    from pathlib import Path
-
-    import numpy as np
-
-    root = Path(__file__).resolve().parent.parent
-    for manifest_name, texture_name in (("example-conc.json5", "lq_conc_a"),
-                                        ("example-conc.json5", "lq_conc_d"),
-                                        ("example-conc.json5", "lq_conc_e")):
-        manifest = load(manifest_name, root / "manifests" / manifest_name)
-        table = load_palette(manifest.palette, root / "manifests")
-        texture = render(manifest, table)[texture_name]
-        indices = np.frombuffer(texture.frames[0], dtype=np.uint8)
-        rgb = np.array([table.to_rgb(int(i)) for i in indices], dtype=float)
-        luminance = rgb.reshape(texture.height, texture.width, 3).mean(axis=2)
-        interior = luminance[2:-2, 2:-2].mean()
-        assert luminance[:, 0].mean() < interior * 0.7, texture_name
-        assert luminance[:, -1].mean() < interior * 0.7, texture_name
-
-
-def test_trim_panel_keeps_edge_trim_and_32px_period():
-    """The quality gate must not erase the trim band at the texture edge."""
-    from pathlib import Path
-
-    import numpy as np
-
-    root = Path(__file__).resolve().parent.parent
-    manifest = load("example-metal.json5", root / "manifests" / "example-metal.json5")
-    table = load_palette(manifest.palette, root / "manifests")
-    texture = render(manifest, table)["blk_b"]
-    indices = np.frombuffer(texture.frames[0], dtype=np.uint8)
-    rgb = np.array([table.to_rgb(int(i)) for i in indices], dtype=float)
-    rows = rgb.reshape(texture.height, texture.width, 3).mean(axis=(1, 2))
-    assert rows[0] < rows[1] - 20, "top groove/trim was smeared"
-    assert rows[32] < rows[33] - 20, "interior groove/trim was smeared"
-    assert abs(rows[1] - rows[33]) < 8, "trim period drifted from 32px"

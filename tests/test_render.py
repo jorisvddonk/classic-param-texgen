@@ -197,7 +197,7 @@ def test_png_embeds_generator_and_texture_source():
 
 def test_content_kinds_render():
     kinds = ["text", "glyphs", "wave", "bars", "chart", "keys", "fire",
-             "static", "broken", "crest", "window", "camera"]
+             "static", "broken", "window", "camera"]
     for kind in kinds:
         content = {"kind": kind, "ink": [200, 200, 200], "lines": ["AB", "CD"]}
         m = manifest([

@@ -362,15 +362,6 @@ def paint(field: Field, content: Content, box: Rect, frame: int, frames: int,
         field.disc((x0 + x1) / 2, (y0 + y1) / 2, 1.6, hot)
         return
 
-    if kind == "crest":
-        field.rect(x0, y0, x1, y1, (10, 11, 12))
-        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-        r = min(w, h) * 0.36
-        field.disc(cx, cy, r + 2, (150, 152, 140))
-        field.disc(cx, cy, r, (26, 28, 30))
-        text_centre(field, int(cx), int(cy) - 7, "--", ink, 2, clip=box)
-        return
-
     if kind == "plasma":
         from ..fills import plasma_colour
 

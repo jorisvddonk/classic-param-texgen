@@ -46,7 +46,7 @@ export const FILLS = alpha([
 ]);
 export const CONTENT = alpha([
   "none", "text", "glyphs", "wave", "bars", "chart", "keys", "fire",
-  "static", "broken", "crest", "window", "camera", "plasma",
+  "static", "broken", "window", "camera", "plasma",
   "rain", "warp", "orbit", "pulse", "heartbeat", "equalizer", "matrix",
   "tunnel", "ripple", "sparkle", "comet", "bounce", "spin", "marquee",
   "glitch", "vortex", "wavebars", "waterfall", "radar", "fireflies",

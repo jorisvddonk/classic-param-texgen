@@ -104,7 +104,7 @@ const FILL_GALLERY = [
     manifest: one([bg, plate(chamfer(), {
       kind: "brushed", colour: [70, 132, 168], brushed: 0.12,
     })]) },
-  { label: "brushedMetal", note: "classic brushed-metal reference-style streaks · angle: 0",
+  { label: "brushedMetal", note: "brushed streaks · angle: 0",
     manifest: one([bg, plate(chamfer(), {
       kind: "brushedMetal", colour: [178, 178, 178], cells: 8,
       angle: 0, contrast: 1.6,
@@ -335,8 +335,6 @@ const CONTENT_GALLERY = (() => {
       manifest: screen({ kind: "static" }, 6) },
     { label: "broken", note: "glitch + arcs", animated: true,
       manifest: screen({ kind: "broken", ink: [160, 220, 255] }, 8) },
-    { label: "crest", note: "roundel + text",
-      manifest: screen({ kind: "crest", ink: [120, 230, 160] }) },
     { label: "window", note: "glass reflection", animated: true,
       manifest: screen({ kind: "window" }, 8) },
     { label: "camera", note: "spinning hull", animated: true,
@@ -399,7 +397,7 @@ const plasmaPlate = (colour = [30, 52, 78], colour2 = [210, 170, 120]) =>
   ({ kind: "plasma", colour, colour2, scale: 1.4, speed: 0.8 });
 const whole = (fill: any) => plate({ kind: "whole" }, fill);
 
-// Ops gallery manifests use the natural metal misc palette (with its grey ramps)
+// Ops gallery manifests use the misc palette (with its grey ramps)
 // so material and lighting examples read like real surfaces. Palette-specific
 // ops keep explicit palettes where that makes their effect clearer.
 const opOne = (ops: any[], frames = 1, extra: any = {}) => {
@@ -495,11 +493,11 @@ export const OPS_GALLERY = [
     manifest: opOne([whole(concreteWall()),
       { striate: { amount: 24, period: 10, angle: 45, scale: 0.5,
                    contrast: 2.6, seed: 0 } }]) },
-  { label: "source", note: "exact indices · lq_metal/reference_slat.idx",
+  { label: "source", note: "exact indices · source-demo/screen-panel.idx",
     manifest: { canvas: { width: 64, height: 64 },
-      palette: { file: "example-palette.256", bits: 8 },
+      palette: { file: "example-palette.256", bits: 6 },
       textures: { demo: { frames: 1, ops: [
-        { source: { file: "example-source/lq_metal/reference_slat.idx",
+        { source: { file: "source-demo/screen-panel.idx",
                     width: 64, height: 64 } },
       ] } } } },
   { label: "rays", note: "radial red veins · count 12, glow",

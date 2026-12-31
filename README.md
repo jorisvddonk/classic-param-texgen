@@ -8,7 +8,7 @@ Parameterised generation of classic, palette-indexed game textures.
 > syntax-highlighted JSON, maximize buttons and galleries that render with the
 > real TypeScript engine in your browser. Run `npm --prefix web run
 > docs:playground`, then `mdbook serve docs`, and open the **Texture lab** or
-> the **2130 ideas** vault. Edit JSON, scrub frames, hover pixels, click a card.
+> the **2070 ideas** vault. Edit JSON, scrub frames, hover pixels, click a card.
 
 A manifest (JSON5) describes a palette and a set of textures as ordered ops —
 shapes + fills, borders, layered edge trims, generated screen content, and
@@ -65,15 +65,15 @@ npm run validate:trims               # 10 new trim styles
 npm run validate:ops                 # 10 filter ops
 npm run validate:fx                  # explosion fireball/ring and spark effects
 npm run validate:maskbits            # mask ellipses/circles/bits and reusable masks
-npm run validate:pulsewave           # pulse01–pulse04 reactor-direction pulseWave traces
+npm run validate:pulsewave           # pulse01–pulse04 directional pulseWave traces
 npm run validate:cobbles             # packed cobble-rock fill parity
-npm run validate:rockcobbles           # ten classic rock cobble/brick ideas (cobbles/rockFace/masonry)
-npm run validate:rockfine              # ten classic rock flat-rock ideas (mottle/marble/profile/rockFace)
-npm run validate:rockstrata            # ten classic rock layered strata ideas (profile/mottle/rockFace/stripes+warp)
-npm run validate:rockjungle            # ten classic metal new-rock ideas (mottle/rockFace/stripes/warp)
-npm run validate:metalpanels             # ten classic metal bright-panel ideas (brushed mottle + panel masks)
-npm run validate:metalbulkheads          # ten classic metal tech-bulkhead ideas (hazards/pipes/ports/circuits)
-npm run validate:metalconcrete          # ten classic metal concrete-slab ideas (mottle masks + damage)
+npm run validate:rockcobbles        # ten cobbled-rock ideas (cobbles/rockFace/masonry)
+npm run validate:rockfine           # ten flat-rock ideas (mottle/marble/profile/rockFace)
+npm run validate:rockstrata         # ten layered-strata ideas (profile/mottle/rockFace/stripes+warp)
+npm run validate:rockjungle         # ten jungle-rock ideas (mottle/rockFace/stripes/warp)
+npm run validate:metalpanels        # ten bright-panel ideas (brushed mottle + panel masks)
+npm run validate:metalbulkheads     # ten tech-bulkhead ideas (hazards/pipes/ports/circuits)
+npm run validate:metalconcrete      # ten concrete-slab ideas (mottle masks + damage)
 npm run validate:impact              # wall-damage impact effect + shots/scorch/spall/blast samples
 npm run validate:planet              # planet worlds: ocean/land/cloud/ice + no-ice/cloud variants
 npm run docs:check                  # every docs chapter has a live visual
@@ -203,8 +203,8 @@ GET /api/render/{name}/{frame}.json    both, base64, with metadata
   `brushedMetal`.
 - Border: drawn by dilating the shape, so it follows any silhouette. Layered
   `trim` bands add multi-colour inner/outer edges.
-- Content: 81 kinds — text, glyphs, wave, bars, chart, keys, fire, static,
-  broken, crest, window, camera, plasma, animations, screens, guidance/hazard
+- Content: 80 kinds — text, glyphs, wave, bars, chart, keys, fire, static,
+  broken, window, camera, plasma, animations, screens, guidance/hazard
   animations and palette-shift primitives.
 - Indexed output with an explicit transparent index; palette quantisation is
   part of rendering, not an export step.
@@ -243,3 +243,10 @@ GET /api/render/{name}/{frame}.json    both, base64, with metadata
   },
 }
 ```
+
+## License
+
+MIT No Attribution (MIT-0) — see [`LICENSE`](LICENSE). This repository
+contains no third-party assets (see [`ATTRIBUTION.MD`](ATTRIBUTION.MD)).
+A separate multi-licensed example set lives in
+`classic-param-texgen-examples`.

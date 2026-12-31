@@ -55017,7 +55017,7 @@
               ]
             },
             "content": {
-              "kind": "crest",
+              "kind": "glyphs",
               "ink": [
                 230,
                 230,
@@ -65628,9 +65628,9 @@
         }
       ]
     },
-    "slot_14b": {
+    "slot_15": {
       "frames": 3,
-      "seed": "slot_14b",
+      "seed": "slot_15",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -71268,9 +71268,9 @@
         }
       ]
     },
-    "slot_14d": {
+    "slot_16": {
       "frames": 3,
-      "seed": "slot_14d",
+      "seed": "slot_16",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -80985,9 +80985,9 @@
         }
       ]
     },
-    "slot_17b": {
+    "slot_18": {
       "frames": 3,
-      "seed": "slot_17b",
+      "seed": "slot_18",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -84720,9 +84720,9 @@
         }
       ]
     },
-    "slot_17d": {
+    "slot_19": {
       "frames": 3,
-      "seed": "slot_17d",
+      "seed": "slot_19",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -93780,9 +93780,9 @@
         }
       ]
     },
-    "slot_20b": {
+    "slot_21": {
       "frames": 3,
-      "seed": "slot_20b",
+      "seed": "slot_21",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -98700,9 +98700,9 @@
         }
       ]
     },
-    "slot_20d": {
+    "slot_22": {
       "frames": 6,
-      "seed": "slot_20d",
+      "seed": "slot_22",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -108307,9 +108307,9 @@
         }
       ]
     },
-    "slot_23b": {
+    "slot_24": {
       "frames": 3,
-      "seed": "slot_23b",
+      "seed": "slot_24",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -112096,9 +112096,9 @@
         }
       ]
     },
-    "slot_23d": {
+    "slot_25": {
       "frames": 4,
-      "seed": "slot_23d",
+      "seed": "slot_25",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -119639,9 +119639,9 @@
         }
       ]
     },
-    "slot_26b": {
+    "slot_27": {
       "frames": 3,
-      "seed": "slot_26b",
+      "seed": "slot_27",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -123428,9 +123428,9 @@
         }
       ]
     },
-    "slot_26d": {
+    "slot_28": {
       "frames": 4,
-      "seed": "slot_26d",
+      "seed": "slot_28",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -131896,9 +131896,9 @@
         }
       ]
     },
-    "slot_30b": {
+    "slot_31": {
       "frames": 3,
-      "seed": "slot_30b",
+      "seed": "slot_31",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -134154,9 +134154,9 @@
         }
       ]
     },
-    "slot_30d": {
+    "slot_32": {
       "frames": 5,
-      "seed": "slot_30d",
+      "seed": "slot_32",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -140918,9 +140918,9 @@
         }
       ]
     },
-    "slot_33b": {
+    "slot_34": {
       "frames": 3,
-      "seed": "slot_33b",
+      "seed": "slot_34",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -144852,9 +144852,9 @@
         }
       ]
     },
-    "slot_33d": {
+    "slot_35": {
       "frames": 6,
-      "seed": "slot_33d",
+      "seed": "slot_35",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -212377,9 +212377,9 @@
         }
       ]
     },
-    "slot_57b": {
+    "slot_58": {
       "frames": 3,
-      "seed": "slot_57b",
+      "seed": "slot_58",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -215428,9 +215428,9 @@
         }
       ]
     },
-    "slot_57d": {
+    "slot_59": {
       "frames": 6,
-      "seed": "slot_57d",
+      "seed": "slot_59",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -222288,9 +222288,9 @@
         }
       ]
     },
-    "slot_60b": {
+    "slot_61": {
       "frames": 3,
-      "seed": "slot_60b",
+      "seed": "slot_61",
       "width": 64,
       "height": 64,
       "alpha_index": 255,
@@ -226643,9 +226643,9 @@
         }
       ]
     },
-    "slot_60d": {
+    "slot_62": {
       "frames": 6,
-      "seed": "slot_60d",
+      "seed": "slot_62",
       "width": 64,
       "height": 64,
       "alpha_index": 255,

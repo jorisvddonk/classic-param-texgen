@@ -1,5 +1,4 @@
-// procedural Misc Tech Bulkhead recipes, individually modelled on the retail D2
-// textures bulkhead_01/bulkhead_02/bulkhead_03/bulkhead_04/bulkhead_05/bulkhead_06/bulkhead_07/bulkhead_08/bulkhead_09/bulkhead_10 using the generated metal groupa palette.
+// Ten tech-bulkhead surface studies (procedural recipes) using the misc palette.
 {
   "version": 1,
   "name": "metal-bulkheads",
@@ -14,7 +13,7 @@
   "textures": {
     "bulkhead_01": {
       "frames": 1,
-      "seed": "Misc Tech Bulkhead-Hazard Stripe Bulkhead-1920",
+      "seed": "Tech Bulkhead-Hazard Stripe Bulkhead-1920",
       "ops": [
         {
           "paint": {
@@ -311,7 +310,7 @@
     },
     "bulkhead_02": {
       "frames": 1,
-      "seed": "Misc Tech Bulkhead-Roller Slot Bulkhead-1921",
+      "seed": "Tech Bulkhead-Roller Slot Bulkhead-1921",
       "ops": [
         {
           "paint": {
@@ -806,7 +805,7 @@
     },
     "bulkhead_03": {
       "frames": 1,
-      "seed": "Misc Tech Bulkhead-Orange Rail Bulkhead-1922",
+      "seed": "Tech Bulkhead-Orange Rail Bulkhead-1922",
       "ops": [
         {
           "paint": {
@@ -1886,7 +1885,7 @@
     },
     "bulkhead_04": {
       "frames": 1,
-      "seed": "Misc Tech Bulkhead-Indicator Rail Bulkhead-1923",
+      "seed": "Tech Bulkhead-Indicator Rail Bulkhead-1923",
       "ops": [
         {
           "paint": {
@@ -3155,7 +3154,7 @@
     },
     "bulkhead_05": {
       "frames": 1,
-      "seed": "Misc Tech Bulkhead-Bolted Diagonal Bulkhead-1924",
+      "seed": "Tech Bulkhead-Bolted Diagonal Bulkhead-1924",
       "ops": [
         {
           "paint": {
@@ -4737,7 +4736,7 @@
     },
     "bulkhead_06": {
       "frames": 1,
-      "seed": "Misc Tech Bulkhead-Round Port Bulkhead-1925",
+      "seed": "Tech Bulkhead-Round Port Bulkhead-1925",
       "ops": [
         {
           "paint": {
@@ -5248,7 +5247,7 @@
     },
     "bulkhead_07": {
       "frames": 1,
-      "seed": "Misc Tech Bulkhead-Twin Orange Pipe Bulkhead-1926",
+      "seed": "Tech Bulkhead-Twin Orange Pipe Bulkhead-1926",
       "ops": [
         {
           "paint": {
@@ -5661,7 +5660,7 @@
     },
     "bulkhead_08": {
       "frames": 1,
-      "seed": "Misc Tech Bulkhead-Hazard Hatch Bulkhead-1927",
+      "seed": "Tech Bulkhead-Hazard Hatch Bulkhead-1927",
       "ops": [
         {
           "paint": {
@@ -6119,7 +6118,7 @@
     },
     "bulkhead_09": {
       "frames": 1,
-      "seed": "Misc Tech Bulkhead-Pipe Bundle Bulkhead-1928",
+      "seed": "Tech Bulkhead-Pipe Bundle Bulkhead-1928",
       "ops": [
         {
           "paint": {
@@ -7111,7 +7110,7 @@
     },
     "bulkhead_10": {
       "frames": 1,
-      "seed": "Misc Tech Bulkhead-Circuit Control Bulkhead-1929",
+      "seed": "Tech Bulkhead-Circuit Control Bulkhead-1929",
       "ops": [
         {
           "paint": {

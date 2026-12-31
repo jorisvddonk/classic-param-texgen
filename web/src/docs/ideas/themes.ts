@@ -71,7 +71,7 @@ export const THEMES: Theme[] = [
     nouns: ["Temple", "Mask", "Idol", "Path"],
     palette: [[6, 14, 8], [60, 130, 50], [180, 200, 110], [20, 30, 16]],
     shapes: ["blob", "diamond", "arch"], fills: ["noise", "camo", "bricks"],
-    contents: ["map", "menu", "crest", "countdown"], effect: "grain" },
+    contents: ["map", "menu", "countdown"], effect: "grain" },
   { name: "Arctic", adjectives: ["Ice", "Frost", "Polar", "Glacier", "Snow"],
     nouns: ["Field", "Shard", "Wind", "Light"],
     palette: [[6, 12, 24], [120, 200, 255], [240, 250, 255], [20, 40, 60]],
@@ -96,7 +96,7 @@ export const THEMES: Theme[] = [
     nouns: ["Sigil", "Circle", "Mark", "Chant"],
     palette: [[10, 4, 4], [180, 30, 30], [240, 210, 160], [30, 10, 10]],
     shapes: ["star", "ring", "diamond"], fills: ["radial", "swirl", "noise"],
-    contents: ["crest", "menu", "countdown", "sparkle"], effect: "grain" },
+    contents: ["menu", "countdown", "sparkle"], effect: "grain" },
   { name: "Orbital Factory", adjectives: ["Foundry", "Dock", "Steel", "Cargo", "Zero"],
     nouns: ["Bay", "Arm", "Crate", "Line"],
     palette: [[8, 10, 14], [150, 160, 170], [240, 170, 60], [30, 36, 44]],
@@ -307,7 +307,7 @@ export const SURFACE_THEMES = [
 ];
 
 export const ROCK_THEMES = [
-  // Six structurally different rock archetypes drawn from the -- rock catalogue.
+  // Six structurally different rock archetypes.
   { name: "Fine Rock", recipe: "fine",
     adjectives: ["Grey", "Blue", "Charcoal", "Patch", "Bright",
                  "Rust", "Slate", "Maze", "Moss", "Scoria"],
@@ -574,7 +574,7 @@ export const ROCK_THEMES = [
       [[20, 6, 2], [200, 50, 4], [255, 170, 50]],
     ] },
   // Preserved original animated jungle-rock recipe, kept as its own category
-  // after the metal examples were redone against classic metal textures.
+  // after the misc-palette examples were redone.
   { name: "Jungle Rock", recipe: "jungleRock",
     adjectives: ["Jungle", "Mossy", "Overgrown", "Feral", "Verdant"],
     nouns: ["Rock", "Wall"], frames: 12, paletteFile: "slate-palette.256",

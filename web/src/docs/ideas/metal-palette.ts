@@ -1,4 +1,4 @@
-// metal groupa palette RGB entries (8-bit display values) used by the metal idea recipes.
+// Misc palette RGB entries (8-bit display values) used by the metal/jungle recipes.
 
 export const METAL_PALETTE_RGB: Record<number, number[]> = {
   0: [0, 0, 0],

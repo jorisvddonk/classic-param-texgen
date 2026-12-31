@@ -1,6 +1,4 @@
-// The ten Strata Rock ideas, individually modelled on the classic rock layered/
-// stratified rock textures strata_01/060/065/134/139/155/156/207/223/265.
-// Sister fixtures: manifests/rock-fine.json5 and manifests/rock-cobbles.json5.
+// Ten layered strata-rock surface studies (procedural recipes).
 {
   "version": 1,
   "name": "rock-strata",

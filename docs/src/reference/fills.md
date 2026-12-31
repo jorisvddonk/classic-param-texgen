@@ -272,7 +272,7 @@ coordinates, and `lava`, `magma` and `water` animate with `speed`.
 | `ice` | faceted Voronoi ice with bright/dark edges | `cells`, `seed` |
 | `crystal` | prismatic Voronoi cells with banded facets | `cells`, `seed` |
 | `metal` | brushed metal: vertical streak plus fBm grain | `cells`, `octaves`, `roughness` |
-| `brushedMetal` | classic brushed metal `brushed-metal reference`-style brushed metal: vertical streaks, cloudy bands and fine dither, tinted around `colour`; `angle` rotates the brush direction | `cells`, `angle`, `contrast`, offsets |
+| `brushedMetal` | brushed metal: vertical streaks, cloudy bands and fine dither, tinted around `colour`; `angle` rotates the brush direction | `cells`, `angle`, `contrast`, offsets |
 | `rust` | streaked rust with flaking patches | `cells`, `octaves`, `roughness` |
 | `sand` | fine sand with wind ripples | `cells`, `octaves`, `roughness` |
 | `marble` | warped marble veins with dark seams | `cells`, `octaves`, `roughness` |
@@ -291,7 +291,7 @@ controls shading, and `colour3` is the dark mortar/seam colour. The stone
 palette is drawn per stone from the weighted `colours` list (falling back to
 `colour` and `colour2`); when `colours2` is set, a coarse fBm region chosen by
 `split` replaces it with that secondary stone palette. `roughness`, offsets and
-`seed` vary the layout. See `manifests/cobbles.json5` and the ten procedural
+`seed` vary the layout. See `manifests/cobbles.json5` and the ten
 recipes in `manifests/rock-cobbles.json5`.
 
 ```json5
@@ -356,8 +356,8 @@ without touching the mortar.
   colours: [[36, 32, 0], [57, 53, 20]], colour3: [69, 73, 77] }
 ```
 
-`brushedMetal` targets the look of a classic 64×64 brushed-metal tile like
-classic brushed metal's `brushed-metal reference`: strong parallel streaks, broad cloudy bands and a fine
+`brushedMetal` targets the look of a classic 64×64 brushed-metal tile:
+strong parallel streaks, broad cloudy bands and a fine
 alternating-grain dither. `angle: 0` runs the streaks vertically (the original
 orientation), `angle: 90` horizontally. `colour` is the mid-tone metal tint —
 shading swings brighter and darker around it, so a single colour gives brass,
@@ -378,7 +378,7 @@ the [palette shift op](ops.md#palette-shift) and look best with several frames.
 | --- | --- | --- |
 | `paletteBands` | diagonal three-colour bands that scroll | `cells`, `speed` |
 | `colorPulse` | whole surface pulses `colour` ↔ `colour2` | `speed`, `phase` |
-| `pulseWave` | travelling directional reactor-indicator crest: dark `colour` trace with a moving `colour2` hot pulse; `scan: "quadrant"` does the 4-way pulse03 strobe | `angle`, `waves`, `speed`, `peak`, `scan`, `levels`, `phase` |
+| `pulseWave` | travelling directional indicator crest: dark `colour` trace with a moving `colour2` hot pulse; `scan: "quadrant"` does the 4-way pulse03 strobe | `angle`, `waves`, `speed`, `peak`, `scan`, `levels`, `phase` |
 | `scanner` | animated glowing orb with a blocky trailing echo on `colour3`; `wrap` travels right and wraps, `bounce` reflects back and forth with the tail flipping behind it, `mirror` repeats a periodic sprite mirrored inward from both box edges | `motion`, `cells`, `aspect`, `trail`, `tile`, `levels`, `speed`, offsets |
 | `mosaicShift` | three-colour mosaic of noise-chosen cells, scrolling diagonally | `cells`, `speed` |
 | `hatchFlow` | diagonal three-colour hatch that flows | `cells`, `speed` |
@@ -413,8 +413,8 @@ intensity), giving a crisp repeated after-image trail instead of the blocky
   } }
 ```
 
-`pulseWave` is the animated control-panel trace from the classic reactor
-direction indicators (`pulse01`–`pulse04`; see `manifests/pulsewave.json5` for all
+`pulseWave` is an animated control-panel trace modelled on a directional
+indicator (`pulse01`–`pulse04`; see `manifests/pulsewave.json5` for all
 four variants): paint it on the trace shape mask and
 the crest travels along `angle` (`0` = right, `180` = left, `270` = up);
 `scan: "quadrant"` runs the four-quadrant strobe. `colour` is the dark trace
@@ -493,106 +493,3 @@ and CLI use.
 </script>
 </div>
 
-## Style oracle and Pareto frontier
-
-`tools/style_oracle.py` measures how close a texture is to a reference in
-*style* rather than in pixels:
-
-- **Patch distance** - every 3x3, 5x5 and 7x7 luminance patch is normalised to
-  zero mean and unit norm (brightness and contrast drop out), and the two-sided
-  nearest-neighbour distance between the candidate's patch distribution and the
-  reference's is measured. The reference set is augmented with all rotations and
-  one reflection, so the score is orientation invariant.
-- **Palette coverage** - the 16-level colour histogram intersection, which
-  penalises collapsing onto a subset of the palette.
-- **Per-colour shape** - mean and max connected-component size for the five
-  dominant colours, which catches "one giant blob plus speckle" fields.
-
-Each scale is normalised against a random-palette field, so `0` is
-reference-like and `1` is random-like. Validation on the LibreQuake
-`reference block` reference: the classic scores `0`, a rotated copy `0.12`, shuffled
-pixels `0.76`.
-
-### Frontier
-
-Measured on `reference block` (64x64). Lower is better.
-
-| model | patch | hist | shape | total | look |
-| --- | --- | --- | --- | --- | --- |
-| classic | 0 | 100% | 0 | 0 | 0 |
-| parametric composite | 0.812 | 95.3% | 1.902 | 2.762 | 0.227 |
-| patch dictionary (jittered, k=256) | 0.684 | 97.0% | 0.056 | 0.771 | 0.307 |
-| seam patchdict (top-k 4) | 0.566 | 95.0% | 0.087 | 0.704 | 0.130 |
-| seam patchdict (top-k 2, greedy 0.02) | 0.526 | 96.2% | 0.077 | 0.640 | 0.252 |
-| quilt (1681 tiles, overlap 4, merge cap 5, top-k 2) | 0.564 | 96.6% | 0.071 | 0.669 | - |
-| annealed arrangement | 0.568 | 95.0% | 0.068 | 0.687 | 0.111 |
-
-The three metrics disagree by construction: the parametric composite has the
-best look distance among parametric manifests but the worst shape term, the
-seam dictionary is best on patch distance, and the annealed arrangement is best
-on look and shape but is a per-pixel field rather than a manifest.
-
-### What the frontier says
-
-No parameterized manifest reaches the reference. Matching global statistics
-(histogram, spectrum, pair rates, transition matrix) still scores 0.7-0.8 on
-the patch metric: global statistics do not determine the local patch
-vocabulary.
-
-Families that carry patches (dictionaries, seam matching) reach 0.5-0.6. The
-closest arrangement found (look 0.111) is only reachable by coordinated
-pixel-level moves and cannot be expressed as a fill.
-
-The residual is the reference's phase structure: the oracle is matched exactly
-only by a field assembled from the reference's own patches. Carrying patch data
-in the manifest closes the gap - that is what `patchdict` and `quilt` do with
-palette indices - but it is the same trade-off as the `source` op, and it has
-been ruled out for this project.
-
-Within parameterized manifests the conclusion is that exact style capture is
-unattainable. The best parameterized model is the seam dictionary (0.526
-patch-only, 0.130 look); the best coverage-compliant alternative is the quilt
-(0.564 patch, 96.6% coverage). The transferable deliverable is the oracle and
-its benchmark: they turn "does it look like the reference" into a reproducible,
-orientation-invariant score.
-
-## Darkness oracle
-
-The style oracle constrains the local patch vocabulary but not the *grande
-features*: a missing groove, a divider on the wrong row or an invented band can
-leave it almost unchanged. `tools/darkness_oracle.py` targets those directly by
-comparing darkness structure at coarse scales:
-
-- **Block statistics** at 2, 4, 8, 16 and 32 px - mean luminance, 10th
-  percentile (thin dark lines survive pooling) and the fraction of pixels below
-  the reference's dark threshold.
-- **Column/row marginals** of the same statistics, with +/-1 px alignment
-  tolerance, plus a whole-image alignment search, so a line one pixel off is not
-  scored as a missing line.
-- Coarse scales carry more weight than fine ones (32 px counts 2.5x a 4 px
-  block), because that is where grande features live.
-
-Every channel is normalised by the distance a shuffled copy of the reference
-scores on that channel: `0` is an exact structural match, `1` is
-structureless. Procedural candidates are rendered with several seeds and their
-profiles are averaged before comparison, so seed noise does not mask systematic
-structure error.
-
-`tools/darkness_bench.py` runs the oracle over the Example Metal set, rendering each
-texture with five seeds against the LibreQuake original, and fails when a
-texture regresses past its recorded budget:
-
-| texture | darkness | texture | darkness |
-| --- | --- | --- | --- |
-| reference block | 0.45 | reference_slat | 1.22 |
-| reference_rect | 0.76 | reference_lit2b | 1.25 |
-| reference_flat | 0.81 | blu_a | 1.49 |
-| reference_sqr | 1.11 | blk_a | 1.84 |
-| reference_sqrd | 2.16 | blk_b | 4.87 |
-
-Scores above `1` flag textures whose large-scale darkness structure is still
-further from the original than random noise - currently `blk_b`
-(missing the row-13 band and half the original's dark mass), `reference_sqrd`,
-`blk_a` and `blu_a`. The benchmark runs in the test suite, and
-the per-channel breakdown (`--details`) points at which scale or profile is
-responsible, which is what a targeted fix should target.

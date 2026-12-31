@@ -1,5 +1,4 @@
-// procedural Misc Bright Concrete recipes, individually modelled on the retail D2
-// textures concrete_01/concrete_02/concrete_03/concrete_04/concrete_05/concrete_06/concrete_07/concrete_08/concrete_09/concrete_10 using the generated metal groupa palette.
+// Ten concrete-slab surface studies (procedural recipes) using the misc palette.
 {
   "version": 1,
   "name": "metal-concrete",
@@ -14,7 +13,7 @@
   "textures": {
     "concrete_01": {
       "frames": 1,
-      "seed": "Misc Bright Concrete-Diagonal Slab Concrete Wall-1940",
+      "seed": "Bright Concrete-Diagonal Slab Concrete Wall-1940",
       "ops": [
         {
           "paint": {
@@ -651,7 +650,7 @@
     },
     "concrete_02": {
       "frames": 1,
-      "seed": "Misc Bright Concrete-Stained Diagonal Slab Floor-1941",
+      "seed": "Bright Concrete-Stained Diagonal Slab Floor-1941",
       "ops": [
         {
           "paint": {
@@ -1354,7 +1353,7 @@
     },
     "concrete_03": {
       "frames": 1,
-      "seed": "Misc Bright Concrete-Weathered Seam Concrete Wall-1942",
+      "seed": "Bright Concrete-Weathered Seam Concrete Wall-1942",
       "ops": [
         {
           "paint": {
@@ -2033,7 +2032,7 @@
     },
     "concrete_04": {
       "frames": 1,
-      "seed": "Misc Bright Concrete-Pitted Round Port Concrete Floor-1943",
+      "seed": "Bright Concrete-Pitted Round Port Concrete Floor-1943",
       "ops": [
         {
           "paint": {
@@ -2693,7 +2692,7 @@
     },
     "concrete_05": {
       "frames": 1,
-      "seed": "Misc Bright Concrete-Block Course Concrete Wall-1944",
+      "seed": "Bright Concrete-Block Course Concrete Wall-1944",
       "ops": [
         {
           "paint": {
@@ -3579,7 +3578,7 @@
     },
     "concrete_06": {
       "frames": 1,
-      "seed": "Misc Bright Concrete-Zigzag Seam Concrete Wall-1945",
+      "seed": "Bright Concrete-Zigzag Seam Concrete Wall-1945",
       "ops": [
         {
           "paint": {
@@ -4213,7 +4212,7 @@
     },
     "concrete_07": {
       "frames": 1,
-      "seed": "Misc Bright Concrete-Banded Column Concrete Wall-1946",
+      "seed": "Bright Concrete-Banded Column Concrete Wall-1946",
       "ops": [
         {
           "paint": {
@@ -4742,7 +4741,7 @@
     },
     "concrete_08": {
       "frames": 1,
-      "seed": "Misc Bright Concrete-Notched Slab Concrete Floor-1947",
+      "seed": "Bright Concrete-Notched Slab Concrete Floor-1947",
       "ops": [
         {
           "paint": {
@@ -5332,7 +5331,7 @@
     },
     "concrete_09": {
       "frames": 1,
-      "seed": "Misc Bright Concrete-Fine Streaked Concrete Wall-1948",
+      "seed": "Bright Concrete-Fine Streaked Concrete Wall-1948",
       "ops": [
         {
           "paint": {
@@ -5667,7 +5666,7 @@
     },
     "concrete_10": {
       "frames": 1,
-      "seed": "Misc Bright Concrete-Spalled Concrete Floor-1949",
+      "seed": "Bright Concrete-Spalled Concrete Floor-1949",
       "ops": [
         {
           "paint": {
