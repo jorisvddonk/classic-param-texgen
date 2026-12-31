@@ -2,6 +2,8 @@
 
 Parameterised generation of classic, palette-indexed game textures.
 
+Live docs: <https://jorisvddonk.github.io/classic-param-texgen/>
+
 ![The texture editor: gallery, live canvas and inspector](docs/src/images/editor-overview.png)
 
 > **Live docs:** the mdBook in `docs/` ships interactive playgrounds,
@@ -249,4 +251,4 @@ GET /api/render/{name}/{frame}.json    both, base64, with metadata
 MIT No Attribution (MIT-0) — see [`LICENSE`](LICENSE). This repository
 contains no third-party assets (see [`ATTRIBUTION.MD`](ATTRIBUTION.MD)).
 A separate multi-licensed example set lives in
-`classic-param-texgen-examples`.
+[`classic-param-texgen-examples`](https://github.com/jorisvddonk/classic-param-texgen-examples).
