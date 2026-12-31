@@ -1713,8 +1713,8 @@ export function paintFill(field: Field, mask: Uint8Array, fill: Fill,
               : fbm(seed + 71, bx, by, Math.max(2, cell * 3.2), 2, 0.5);
             if (region > (fill.split ?? 0.5)) active = entries2;
           }
-          const h = hash01(seed + 313, bcx, bcy);
-          const stone = active[Math.floor(h * active.length) % active.length];
+          const sh = hash01(seed + 313, bcx, bcy);
+          const stone = active[Math.floor(sh * active.length) % active.length];
           const h2 = hash01(seed + 317, bcx, bcy);
           const tone = 0.85 + 0.34 * h2;
           let light = wrap
