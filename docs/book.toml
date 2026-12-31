@@ -13,7 +13,7 @@ create-missing = false
 default-theme = "navy"
 preferred-dark-theme = "navy"
 no-section-label = true
-site-url = "/book/"
+site-url = "/classic-param-texgen/"
 
 [output.html.search]
 enable = true
