@@ -1,0 +1,40 @@
+{
+  "name": "classic-param-texgen",
+  "version": "0.1.0",
+  "description": "Parameterised generation of classic, palette-indexed game textures",
+  "license": "MIT-0",
+  "type": "module",
+  "bin": {
+    "classic-param-texgen": "dist/cli.js",
+    "texgen": "dist/cli.js"
+  },
+  "files": [
+    "dist/",
+    "web/dist/",
+    "docs/src/",
+    "LICENSE",
+    "ATTRIBUTION.MD",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jorisvddonk/classic-param-texgen.git"
+  },
+  "homepage": "https://jorisvddonk.github.io/classic-param-texgen/",
+  "bugs": {
+    "url": "https://github.com/jorisvddonk/classic-param-texgen/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build:cli": "node tools/build-cli.mjs",
+    "prepack": "npm run build:cli && npm --prefix web run build"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

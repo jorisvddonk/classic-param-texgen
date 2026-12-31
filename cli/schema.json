@@ -1,0 +1,5805 @@
+{
+  "$defs": {
+    "Alpha": {
+      "properties": {
+        "index": {
+          "default": 255,
+          "title": "Index",
+          "type": "integer"
+        },
+        "rects": {
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Rects",
+          "type": "array"
+        },
+        "mask": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mask"
+        },
+        "mask_invert": {
+          "default": false,
+          "title": "Mask Invert",
+          "type": "boolean"
+        }
+      },
+      "title": "Alpha",
+      "type": "object"
+    },
+    "AlphaOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "alpha": {
+          "$ref": "#/$defs/Alpha"
+        }
+      },
+      "required": [
+        "alpha"
+      ],
+      "title": "AlphaOp",
+      "type": "object"
+    },
+    "Bevel": {
+      "properties": {
+        "strength": {
+          "default": 0.06,
+          "title": "Strength",
+          "type": "number"
+        },
+        "clamp": {
+          "default": 10.0,
+          "title": "Clamp",
+          "type": "number"
+        },
+        "gap": {
+          "default": 110.0,
+          "title": "Gap",
+          "type": "number"
+        }
+      },
+      "title": "Bevel",
+      "type": "object"
+    },
+    "BevelOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "bevel": {
+          "$ref": "#/$defs/Bevel"
+        }
+      },
+      "required": [
+        "bevel"
+      ],
+      "title": "BevelOp",
+      "type": "object"
+    },
+    "BevelTiles": {
+      "description": "Seamless diamond-tile bevel overlay (two diagonal groove profiles).",
+      "properties": {
+        "period": {
+          "default": 32,
+          "title": "Period",
+          "type": "integer"
+        },
+        "offset_a": {
+          "default": 16,
+          "title": "Offset A",
+          "type": "integer"
+        },
+        "offset_b": {
+          "default": 15,
+          "title": "Offset B",
+          "type": "integer"
+        },
+        "base": {
+          "default": 54.0,
+          "title": "Base",
+          "type": "number"
+        },
+        "strength": {
+          "default": 1.0,
+          "title": "Strength",
+          "type": "number"
+        },
+        "mask": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mask"
+        },
+        "infill": {
+          "default": 1.0,
+          "title": "Infill",
+          "type": "number"
+        },
+        "outfill": {
+          "default": 0.0,
+          "title": "Outfill",
+          "type": "number"
+        },
+        "grow": {
+          "default": 0,
+          "title": "Grow",
+          "type": "integer"
+        },
+        "feather": {
+          "default": 0,
+          "title": "Feather",
+          "type": "integer"
+        }
+      },
+      "title": "BevelTiles",
+      "type": "object"
+    },
+    "BevelTilesOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "bevelTiles": {
+          "$ref": "#/$defs/BevelTiles"
+        }
+      },
+      "required": [
+        "bevelTiles"
+      ],
+      "title": "BevelTilesOp",
+      "type": "object"
+    },
+    "Bezel": {
+      "description": "Panel bezel lighting: diagonal falloff plus bright top-left edges.",
+      "properties": {
+        "strength": {
+          "default": 0.14,
+          "title": "Strength",
+          "type": "number"
+        },
+        "edge": {
+          "default": 2,
+          "title": "Edge",
+          "type": "integer"
+        },
+        "highlight": {
+          "default": 0.16,
+          "title": "Highlight",
+          "type": "number"
+        },
+        "highlight2": {
+          "default": 0.07,
+          "title": "Highlight2",
+          "type": "number"
+        },
+        "shadow": {
+          "default": 0.08,
+          "title": "Shadow",
+          "type": "number"
+        }
+      },
+      "title": "Bezel",
+      "type": "object"
+    },
+    "BezelOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "bezel": {
+          "$ref": "#/$defs/Bezel"
+        }
+      },
+      "required": [
+        "bezel"
+      ],
+      "title": "BezelOp",
+      "type": "object"
+    },
+    "Blood": {
+      "description": "Blood splatter: irregular splashes, radial streaks and droplets.",
+      "properties": {
+        "count": {
+          "default": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "size": {
+          "default": 7.0,
+          "title": "Size",
+          "type": "number"
+        },
+        "colour": {
+          "default": [
+            160,
+            8,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "bright": {
+          "default": [
+            200,
+            8,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Bright",
+          "type": "array"
+        },
+        "dark": {
+          "default": [
+            92,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Dark",
+          "type": "array"
+        },
+        "edge": {
+          "default": [
+            86,
+            32,
+            26
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Edge",
+          "type": "array"
+        },
+        "spread": {
+          "default": 2.4,
+          "title": "Spread",
+          "type": "number"
+        },
+        "splat": {
+          "default": 0.8,
+          "title": "Splat",
+          "type": "number"
+        },
+        "droplets": {
+          "default": 0.8,
+          "title": "Droplets",
+          "type": "number"
+        },
+        "angle": {
+          "default": 0.0,
+          "title": "Angle",
+          "type": "number"
+        },
+        "wrap": {
+          "default": true,
+          "title": "Wrap",
+          "type": "boolean"
+        },
+        "origin": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Origin"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Blood",
+      "type": "object"
+    },
+    "BloodOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "blood": {
+          "$ref": "#/$defs/Blood"
+        }
+      },
+      "required": [
+        "blood"
+      ],
+      "title": "BloodOp",
+      "type": "object"
+    },
+    "Blur": {
+      "properties": {
+        "radius": {
+          "default": 1,
+          "title": "Radius",
+          "type": "integer"
+        },
+        "passes": {
+          "default": 1,
+          "title": "Passes",
+          "type": "integer"
+        },
+        "mask": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mask"
+        },
+        "infill": {
+          "default": 1.0,
+          "title": "Infill",
+          "type": "number"
+        },
+        "outfill": {
+          "default": 0.0,
+          "title": "Outfill",
+          "type": "number"
+        },
+        "grow": {
+          "default": 0,
+          "title": "Grow",
+          "type": "integer"
+        },
+        "feather": {
+          "default": 0,
+          "title": "Feather",
+          "type": "integer"
+        }
+      },
+      "title": "Blur",
+      "type": "object"
+    },
+    "BlurOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "blur": {
+          "$ref": "#/$defs/Blur"
+        }
+      },
+      "required": [
+        "blur"
+      ],
+      "title": "BlurOp",
+      "type": "object"
+    },
+    "Border": {
+      "properties": {
+        "width": {
+          "default": 2,
+          "title": "Width",
+          "type": "integer"
+        },
+        "style": {
+          "default": "raised",
+          "enum": [
+            "raised",
+            "inset",
+            "none",
+            "bevel",
+            "groove",
+            "ridge",
+            "outline",
+            "double",
+            "dashed",
+            "dotted",
+            "glow",
+            "gradient",
+            "notch"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "colour": {
+          "default": [
+            26,
+            26,
+            24
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "highlight": {
+          "default": [
+            92,
+            92,
+            84
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Highlight",
+          "type": "array"
+        },
+        "shadow": {
+          "default": [
+            6,
+            6,
+            6
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Shadow",
+          "type": "array"
+        },
+        "clip": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clip"
+        }
+      },
+      "title": "Border",
+      "type": "object"
+    },
+    "Canvas": {
+      "properties": {
+        "width": {
+          "default": 64,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "default": 64,
+          "title": "Height",
+          "type": "integer"
+        }
+      },
+      "title": "Canvas",
+      "type": "object"
+    },
+    "Content": {
+      "properties": {
+        "kind": {
+          "default": "none",
+          "enum": [
+            "none",
+            "text",
+            "glyphs",
+            "wave",
+            "bars",
+            "chart",
+            "keys",
+            "fire",
+            "static",
+            "broken",
+            "window",
+            "camera",
+            "plasma",
+            "rain",
+            "warp",
+            "orbit",
+            "pulse",
+            "heartbeat",
+            "equalizer",
+            "matrix",
+            "tunnel",
+            "ripple",
+            "sparkle",
+            "comet",
+            "bounce",
+            "spin",
+            "marquee",
+            "glitch",
+            "vortex",
+            "wavebars",
+            "waterfall",
+            "radar",
+            "fireflies",
+            "terminal",
+            "dashboard",
+            "map",
+            "menu",
+            "login",
+            "barcode",
+            "gauge",
+            "score",
+            "compass",
+            "scope",
+            "telemetry",
+            "mail",
+            "chat",
+            "sheet",
+            "media",
+            "settings",
+            "status",
+            "countdown",
+            "progress",
+            "keypad",
+            "chevronWipe",
+            "groundLights",
+            "dangerStrobe",
+            "exitArrow",
+            "runway",
+            "beacon",
+            "chaseLights",
+            "warningTriangles",
+            "ladderLights",
+            "hazardTape",
+            "scanGate",
+            "laneMarkers",
+            "siren",
+            "lockOn",
+            "trafficLights",
+            "edgeChase",
+            "pulseGrid",
+            "threshold",
+            "bulletLights",
+            "landingStrip",
+            "ticker",
+            "paletteBars",
+            "paletteChase",
+            "colorRings",
+            "shiftGrid",
+            "hueSpiral",
+            "paletteWipe"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "ink": {
+          "default": [
+            200,
+            200,
+            200
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Ink",
+          "type": "array"
+        },
+        "ink2": {
+          "default": [
+            40,
+            190,
+            70
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Ink2",
+          "type": "array"
+        },
+        "lines": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "font": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Font"
+        },
+        "plate": {
+          "default": true,
+          "title": "Plate",
+          "type": "boolean"
+        },
+        "valign": {
+          "default": "center",
+          "enum": [
+            "center",
+            "top"
+          ],
+          "title": "Valign",
+          "type": "string"
+        },
+        "text_scale": {
+          "default": 1,
+          "title": "Text Scale",
+          "type": "integer"
+        },
+        "text_gap": {
+          "default": 2,
+          "title": "Text Gap",
+          "type": "integer"
+        },
+        "shadow": {
+          "default": true,
+          "title": "Shadow",
+          "type": "boolean"
+        },
+        "speed": {
+          "default": 1.0,
+          "title": "Speed",
+          "type": "number"
+        },
+        "scale": {
+          "default": 1.0,
+          "title": "Scale",
+          "type": "number"
+        },
+        "rows": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rows"
+        },
+        "decay": {
+          "default": false,
+          "title": "Decay",
+          "type": "boolean"
+        },
+        "darken": {
+          "default": 0.7,
+          "title": "Darken",
+          "type": "number"
+        },
+        "terms": {
+          "default": 15,
+          "title": "Terms",
+          "type": "integer"
+        },
+        "freq_x": {
+          "default": 1.0,
+          "title": "Freq X",
+          "type": "number"
+        },
+        "freq_y": {
+          "default": 1.3,
+          "title": "Freq Y",
+          "type": "number"
+        },
+        "phase": {
+          "default": 0.0,
+          "title": "Phase",
+          "type": "number"
+        }
+      },
+      "title": "Content",
+      "type": "object"
+    },
+    "Contrast": {
+      "properties": {
+        "amount": {
+          "default": 0.3,
+          "title": "Amount",
+          "type": "number"
+        }
+      },
+      "title": "Contrast",
+      "type": "object"
+    },
+    "ContrastOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "contrast": {
+          "$ref": "#/$defs/Contrast"
+        }
+      },
+      "required": [
+        "contrast"
+      ],
+      "title": "ContrastOp",
+      "type": "object"
+    },
+    "Cracks": {
+      "properties": {
+        "amount": {
+          "default": 0.8,
+          "title": "Amount",
+          "type": "number"
+        },
+        "colour": {
+          "default": [
+            4,
+            4,
+            4
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "cells": {
+          "default": 8,
+          "title": "Cells",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Cracks",
+      "type": "object"
+    },
+    "CracksOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "cracks": {
+          "$ref": "#/$defs/Cracks"
+        }
+      },
+      "required": [
+        "cracks"
+      ],
+      "title": "CracksOp",
+      "type": "object"
+    },
+    "Dither": {
+      "properties": {
+        "levels": {
+          "default": 4,
+          "title": "Levels",
+          "type": "integer"
+        }
+      },
+      "title": "Dither",
+      "type": "object"
+    },
+    "DitherOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "dither": {
+          "$ref": "#/$defs/Dither"
+        }
+      },
+      "required": [
+        "dither"
+      ],
+      "title": "DitherOp",
+      "type": "object"
+    },
+    "Duotone": {
+      "properties": {
+        "colour": {
+          "default": [
+            10,
+            20,
+            50
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "colour2": {
+          "default": [
+            220,
+            200,
+            120
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour2",
+          "type": "array"
+        }
+      },
+      "title": "Duotone",
+      "type": "object"
+    },
+    "DuotoneOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "duotone": {
+          "$ref": "#/$defs/Duotone"
+        }
+      },
+      "required": [
+        "duotone"
+      ],
+      "title": "DuotoneOp",
+      "type": "object"
+    },
+    "Edges": {
+      "properties": {
+        "threshold": {
+          "default": 28.0,
+          "title": "Threshold",
+          "type": "number"
+        },
+        "colour": {
+          "default": [
+            220,
+            240,
+            255
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        }
+      },
+      "title": "Edges",
+      "type": "object"
+    },
+    "EdgesOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "edges": {
+          "$ref": "#/$defs/Edges"
+        }
+      },
+      "required": [
+        "edges"
+      ],
+      "title": "EdgesOp",
+      "type": "object"
+    },
+    "Emboss": {
+      "properties": {
+        "strength": {
+          "default": 0.8,
+          "title": "Strength",
+          "type": "number"
+        }
+      },
+      "title": "Emboss",
+      "type": "object"
+    },
+    "EmbossOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "emboss": {
+          "$ref": "#/$defs/Emboss"
+        }
+      },
+      "required": [
+        "emboss"
+      ],
+      "title": "EmbossOp",
+      "type": "object"
+    },
+    "Erode": {
+      "properties": {
+        "amount": {
+          "default": 0.35,
+          "title": "Amount",
+          "type": "number"
+        },
+        "scale": {
+          "default": 7.0,
+          "title": "Scale",
+          "type": "number"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Erode",
+      "type": "object"
+    },
+    "ErodeOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "erode": {
+          "$ref": "#/$defs/Erode"
+        }
+      },
+      "required": [
+        "erode"
+      ],
+      "title": "ErodeOp",
+      "type": "object"
+    },
+    "Explosion": {
+      "description": "Animated sprite explosion / expanding shockwave ring.\n\nWrites RGB pixels and a transparent-pixel mask into the canvas; set the\ntexture's ``alpha_index`` to key the empty pixels. ``colours`` is the\npalette ramp ordered from outer/coolest to inner/hottest.",
+      "properties": {
+        "kind": {
+          "default": "fireball",
+          "enum": [
+            "fireball",
+            "ring"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "colours": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Colours",
+          "type": "array"
+        },
+        "radius": {
+          "default": 0.5,
+          "title": "Radius",
+          "type": "number"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "particles": {
+          "default": 36,
+          "title": "Particles",
+          "type": "integer"
+        },
+        "debris": {
+          "default": 24,
+          "title": "Debris",
+          "type": "integer"
+        },
+        "cooling": {
+          "default": 1.0,
+          "title": "Cooling",
+          "type": "number"
+        },
+        "scale": {
+          "default": 1.0,
+          "title": "Scale",
+          "type": "number"
+        },
+        "thickness": {
+          "default": 0.3,
+          "title": "Thickness",
+          "type": "number"
+        },
+        "fade": {
+          "default": 0.3,
+          "title": "Fade",
+          "type": "number"
+        },
+        "curve": {
+          "default": 1.3,
+          "title": "Curve",
+          "type": "number"
+        }
+      },
+      "title": "Explosion",
+      "type": "object"
+    },
+    "ExplosionOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "explosion": {
+          "$ref": "#/$defs/Explosion"
+        }
+      },
+      "required": [
+        "explosion"
+      ],
+      "title": "ExplosionOp",
+      "type": "object"
+    },
+    "Facet": {
+      "properties": {
+        "cells": {
+          "default": 9,
+          "title": "Cells",
+          "type": "integer"
+        },
+        "strength": {
+          "default": 0.6,
+          "title": "Strength",
+          "type": "number"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Facet",
+      "type": "object"
+    },
+    "FacetOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "facet": {
+          "$ref": "#/$defs/Facet"
+        }
+      },
+      "required": [
+        "facet"
+      ],
+      "title": "FacetOp",
+      "type": "object"
+    },
+    "Feather": {
+      "description": "Soften a shape's boundary: blend a band around its edge with a box blur.",
+      "properties": {
+        "shape": {
+          "$ref": "#/$defs/Shape"
+        },
+        "radius": {
+          "default": 1,
+          "title": "Radius",
+          "type": "integer"
+        },
+        "width": {
+          "default": 3,
+          "title": "Width",
+          "type": "integer"
+        },
+        "amount": {
+          "default": 0.65,
+          "title": "Amount",
+          "type": "number"
+        }
+      },
+      "title": "Feather",
+      "type": "object"
+    },
+    "FeatherOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "feather": {
+          "$ref": "#/$defs/Feather"
+        }
+      },
+      "required": [
+        "feather"
+      ],
+      "title": "FeatherOp",
+      "type": "object"
+    },
+    "Fill": {
+      "properties": {
+        "kind": {
+          "default": "flat",
+          "enum": [
+            "flat",
+            "profile",
+            "brushed",
+            "plasma",
+            "none",
+            "checker",
+            "stripes",
+            "streaks",
+            "confetti",
+            "hazard",
+            "lattice",
+            "dots",
+            "grid",
+            "rings",
+            "radial",
+            "swirl",
+            "mottle",
+            "blobs",
+            "patchdict",
+            "quilt",
+            "noise",
+            "scanlines",
+            "carbon",
+            "hex",
+            "bricks",
+            "gradient",
+            "diamonds",
+            "waves",
+            "voronoi",
+            "circuit",
+            "halftone",
+            "camo",
+            "hologram",
+            "rock",
+            "lava",
+            "magma",
+            "ice",
+            "crystal",
+            "metal",
+            "rust",
+            "sand",
+            "marble",
+            "water",
+            "damage",
+            "paletteBands",
+            "colorPulse",
+            "mosaicShift",
+            "hatchFlow",
+            "dotWave",
+            "paletteNoise",
+            "panels",
+            "vent",
+            "pipes",
+            "grate",
+            "hexPlate",
+            "concrete",
+            "steel",
+            "brushedMetal",
+            "pulseWave",
+            "scanner",
+            "cobbles",
+            "masonry",
+            "rockFace",
+            "planet",
+            "lens",
+            "nebula"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "colour": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "colour2": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour2",
+          "type": "array"
+        },
+        "colour3": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour3",
+          "type": "array"
+        },
+        "stops": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Stops",
+          "type": "array"
+        },
+        "brushed": {
+          "default": 0.0,
+          "title": "Brushed",
+          "type": "number"
+        },
+        "scale": {
+          "default": 1.0,
+          "title": "Scale",
+          "type": "number"
+        },
+        "speed": {
+          "default": 1.0,
+          "title": "Speed",
+          "type": "number"
+        },
+        "cells": {
+          "default": 8,
+          "title": "Cells",
+          "type": "integer"
+        },
+        "angle": {
+          "default": 0.0,
+          "title": "Angle",
+          "type": "number"
+        },
+        "contrast": {
+          "default": 1.6,
+          "title": "Contrast",
+          "type": "number"
+        },
+        "octaves": {
+          "default": 3,
+          "title": "Octaves",
+          "type": "integer"
+        },
+        "roughness": {
+          "default": 0.5,
+          "title": "Roughness",
+          "type": "number"
+        },
+        "warp": {
+          "default": 0.35,
+          "title": "Warp",
+          "type": "number"
+        },
+        "terms": {
+          "default": 15,
+          "title": "Terms",
+          "type": "integer"
+        },
+        "freq_x": {
+          "default": 1.0,
+          "title": "Freq X",
+          "type": "number"
+        },
+        "freq_y": {
+          "default": 1.3,
+          "title": "Freq Y",
+          "type": "number"
+        },
+        "phase": {
+          "default": 0.0,
+          "title": "Phase",
+          "type": "number"
+        },
+        "offset_x": {
+          "default": 0,
+          "title": "Offset X",
+          "type": "integer"
+        },
+        "offset_y": {
+          "default": 0,
+          "title": "Offset Y",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "pulse": {
+          "default": 0.0,
+          "title": "Pulse",
+          "type": "number"
+        },
+        "mode": {
+          "default": "rgb",
+          "enum": [
+            "rgb",
+            "palette"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "palette": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PaletteRamp"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "palette2": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PaletteRamp"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "split": {
+          "default": 0.5,
+          "title": "Split",
+          "type": "number"
+        },
+        "duty": {
+          "default": 0.5,
+          "title": "Duty",
+          "type": "number"
+        },
+        "waves": {
+          "default": 1.0,
+          "title": "Waves",
+          "type": "number"
+        },
+        "peak": {
+          "default": 0.85,
+          "title": "Peak",
+          "type": "number"
+        },
+        "scan": {
+          "default": "linear",
+          "enum": [
+            "linear",
+            "quadrant"
+          ],
+          "title": "Scan",
+          "type": "string"
+        },
+        "levels": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Levels",
+          "type": "array"
+        },
+        "motion": {
+          "default": "wrap",
+          "enum": [
+            "wrap",
+            "bounce",
+            "mirror"
+          ],
+          "title": "Motion",
+          "type": "string"
+        },
+        "trail": {
+          "default": 0.0,
+          "title": "Trail",
+          "type": "number"
+        },
+        "tile": {
+          "default": 0,
+          "title": "Tile",
+          "type": "integer"
+        },
+        "core": {
+          "default": 0.35,
+          "title": "Core",
+          "type": "number"
+        },
+        "falloff": {
+          "default": 0.68,
+          "title": "Falloff",
+          "type": "number"
+        },
+        "power": {
+          "default": 1.4,
+          "title": "Power",
+          "type": "number"
+        },
+        "echo_step": {
+          "default": 0.0,
+          "title": "Echo Step",
+          "type": "number"
+        },
+        "echo_levels": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Echo Levels",
+          "type": "array"
+        },
+        "jitter": {
+          "default": 0.9,
+          "title": "Jitter",
+          "type": "number"
+        },
+        "seam": {
+          "default": 0.18,
+          "title": "Seam",
+          "type": "number"
+        },
+        "wrap": {
+          "default": false,
+          "title": "Wrap",
+          "type": "boolean"
+        },
+        "joint": {
+          "default": 1,
+          "title": "Joint",
+          "type": "integer"
+        },
+        "aspect": {
+          "default": 1.0,
+          "title": "Aspect",
+          "type": "number"
+        },
+        "crack": {
+          "default": 0.0,
+          "title": "Crack",
+          "type": "number"
+        },
+        "accent": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Accent",
+          "type": "array"
+        },
+        "facet": {
+          "default": 0.0,
+          "title": "Facet",
+          "type": "number"
+        },
+        "colours": {
+          "items": {
+            "anyOf": [
+              {
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "$ref": "#/$defs/WeightedColour"
+              }
+            ]
+          },
+          "title": "Colours",
+          "type": "array"
+        },
+        "colours2": {
+          "items": {
+            "anyOf": [
+              {
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "$ref": "#/$defs/WeightedColour"
+              }
+            ]
+          },
+          "title": "Colours2",
+          "type": "array"
+        },
+        "lump": {
+          "default": 0.0,
+          "title": "Lump",
+          "type": "number"
+        },
+        "lump_cells": {
+          "default": 8,
+          "title": "Lump Cells",
+          "type": "integer"
+        },
+        "lump2": {
+          "default": 0.0,
+          "title": "Lump2",
+          "type": "number"
+        },
+        "lump2_cells": {
+          "default": 6,
+          "title": "Lump2 Cells",
+          "type": "integer"
+        },
+        "lump_jitter": {
+          "default": 0.0,
+          "title": "Lump Jitter",
+          "type": "number"
+        },
+        "lump_warp": {
+          "default": 2.0,
+          "title": "Lump Warp",
+          "type": "number"
+        },
+        "lump2_warp": {
+          "default": 2.0,
+          "title": "Lump2 Warp",
+          "type": "number"
+        },
+        "markov": {
+          "default": 0.0,
+          "title": "Markov",
+          "type": "number"
+        },
+        "transition": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Transition",
+          "type": "array"
+        },
+        "transition_colours": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Transition Colours",
+          "type": "array"
+        },
+        "sequence": {
+          "default": "hash",
+          "enum": [
+            "hash",
+            "r2"
+          ],
+          "title": "Sequence",
+          "type": "string"
+        },
+        "supersample": {
+          "default": 1,
+          "title": "Supersample",
+          "type": "integer"
+        },
+        "dither": {
+          "default": 0.0,
+          "title": "Dither",
+          "type": "number"
+        },
+        "stretch": {
+          "default": 1.0,
+          "title": "Stretch",
+          "type": "number"
+        },
+        "families": {
+          "default": 0,
+          "title": "Families",
+          "type": "integer"
+        },
+        "blend": {
+          "default": 0.0,
+          "title": "Blend",
+          "type": "number"
+        },
+        "cloud": {
+          "default": 0.0,
+          "title": "Cloud",
+          "type": "number"
+        },
+        "ice": {
+          "default": true,
+          "title": "Ice",
+          "type": "boolean"
+        },
+        "patches": {
+          "items": {
+            "items": {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "title": "Patches",
+          "type": "array"
+        },
+        "patch_indices": {
+          "items": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "title": "Patch Indices",
+          "type": "array"
+        },
+        "patch_weights": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Patch Weights",
+          "type": "array"
+        },
+        "patch_size": {
+          "default": 8,
+          "title": "Patch Size",
+          "type": "integer"
+        },
+        "patch_overlap": {
+          "default": 0,
+          "title": "Patch Overlap",
+          "type": "integer"
+        },
+        "patch_topk": {
+          "default": 4,
+          "title": "Patch Topk",
+          "type": "integer"
+        },
+        "patch_greedy": {
+          "default": 0.0,
+          "title": "Patch Greedy",
+          "type": "number"
+        },
+        "patch_quota": {
+          "default": 0.0,
+          "title": "Patch Quota",
+          "type": "number"
+        },
+        "patch_merge": {
+          "default": 0,
+          "title": "Patch Merge",
+          "type": "integer"
+        },
+        "coverage": {
+          "default": false,
+          "title": "Coverage",
+          "type": "boolean"
+        },
+        "light_angle": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Light Angle"
+        },
+        "light_ambient": {
+          "default": 0.34,
+          "title": "Light Ambient",
+          "type": "number"
+        },
+        "light_strength": {
+          "default": 0.74,
+          "title": "Light Strength",
+          "type": "number"
+        },
+        "rock_relief": {
+          "default": 0.0,
+          "title": "Rock Relief",
+          "type": "number"
+        },
+        "rock_crack": {
+          "default": 0.035,
+          "title": "Rock Crack",
+          "type": "number"
+        },
+        "rock_crack_amount": {
+          "default": 0.85,
+          "title": "Rock Crack Amount",
+          "type": "number"
+        },
+        "rock_crack_scale": {
+          "default": 2.2,
+          "title": "Rock Crack Scale",
+          "type": "number"
+        }
+      },
+      "title": "Fill",
+      "type": "object"
+    },
+    "FontDef": {
+      "description": "Bitmap font sheet for custom ``content.text`` rendering.\n\nGlyphs are laid out left-to-right in one row of columns (``widths`` gives\neach glyph's width); ``bits`` is base64 bit-packed 1bpp pixels, row-major,\nleast-significant bit first.  Codes start at ``first_char``.",
+      "properties": {
+        "height": {
+          "default": 7,
+          "title": "Height",
+          "type": "integer"
+        },
+        "first_char": {
+          "default": 32,
+          "title": "First Char",
+          "type": "integer"
+        },
+        "widths": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Widths",
+          "type": "array"
+        },
+        "bits": {
+          "default": "",
+          "title": "Bits",
+          "type": "string"
+        },
+        "spacing": {
+          "default": 1,
+          "title": "Spacing",
+          "type": "integer"
+        }
+      },
+      "title": "FontDef",
+      "type": "object"
+    },
+    "Glitch": {
+      "description": "CRT/tape glitch: shift horizontal bands and tint their top edges.",
+      "properties": {
+        "bands": {
+          "items": {
+            "$ref": "#/$defs/GlitchBand"
+          },
+          "title": "Bands",
+          "type": "array"
+        },
+        "origin": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Origin"
+        },
+        "radius": {
+          "default": 0.0,
+          "title": "Radius",
+          "type": "number"
+        },
+        "highlight": {
+          "default": [
+            100,
+            20,
+            14
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Highlight",
+          "type": "array"
+        },
+        "highlight_amount": {
+          "default": 0.35,
+          "title": "Highlight Amount",
+          "type": "number"
+        }
+      },
+      "title": "Glitch",
+      "type": "object"
+    },
+    "GlitchBand": {
+      "description": "One horizontal tear band: rows y..y+height shifted by `shift` pixels.",
+      "properties": {
+        "y": {
+          "default": 0,
+          "title": "Y",
+          "type": "integer"
+        },
+        "height": {
+          "default": 2,
+          "title": "Height",
+          "type": "integer"
+        },
+        "shift": {
+          "default": 3,
+          "title": "Shift",
+          "type": "integer"
+        }
+      },
+      "title": "GlitchBand",
+      "type": "object"
+    },
+    "GlitchOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "glitch": {
+          "$ref": "#/$defs/Glitch"
+        }
+      },
+      "required": [
+        "glitch"
+      ],
+      "title": "GlitchOp",
+      "type": "object"
+    },
+    "Glow": {
+      "properties": {
+        "radius": {
+          "default": 2,
+          "title": "Radius",
+          "type": "integer"
+        },
+        "amount": {
+          "default": 0.5,
+          "title": "Amount",
+          "type": "number"
+        },
+        "colour": {
+          "default": [
+            120,
+            180,
+            255
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "mask": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mask"
+        },
+        "infill": {
+          "default": 1.0,
+          "title": "Infill",
+          "type": "number"
+        },
+        "outfill": {
+          "default": 0.0,
+          "title": "Outfill",
+          "type": "number"
+        },
+        "grow": {
+          "default": 0,
+          "title": "Grow",
+          "type": "integer"
+        },
+        "feather": {
+          "default": 0,
+          "title": "Feather",
+          "type": "integer"
+        },
+        "threshold": {
+          "default": 110.0,
+          "title": "Threshold",
+          "type": "number"
+        },
+        "falloff": {
+          "default": 145.0,
+          "title": "Falloff",
+          "type": "number"
+        }
+      },
+      "title": "Glow",
+      "type": "object"
+    },
+    "GlowOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "glow": {
+          "$ref": "#/$defs/Glow"
+        }
+      },
+      "required": [
+        "glow"
+      ],
+      "title": "GlowOp",
+      "type": "object"
+    },
+    "Grain": {
+      "properties": {
+        "amount": {
+          "default": 0.0,
+          "title": "Amount",
+          "type": "number"
+        },
+        "clean_above": {
+          "default": 232.0,
+          "title": "Clean Above",
+          "type": "number"
+        }
+      },
+      "title": "Grain",
+      "type": "object"
+    },
+    "GrainOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "grain": {
+          "$ref": "#/$defs/Grain"
+        }
+      },
+      "required": [
+        "grain"
+      ],
+      "title": "GrainOp",
+      "type": "object"
+    },
+    "Greeble": {
+      "properties": {
+        "count": {
+          "default": 18,
+          "title": "Count",
+          "type": "integer"
+        },
+        "size": {
+          "default": 5,
+          "title": "Size",
+          "type": "integer"
+        },
+        "colour": {
+          "default": [
+            90,
+            90,
+            88
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "highlight": {
+          "default": [
+            190,
+            190,
+            180
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Highlight",
+          "type": "array"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Greeble",
+      "type": "object"
+    },
+    "GreebleOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "greeble": {
+          "$ref": "#/$defs/Greeble"
+        }
+      },
+      "required": [
+        "greeble"
+      ],
+      "title": "GreebleOp",
+      "type": "object"
+    },
+    "GridTiles": {
+      "description": "Seamless rectangular slab overlay with mitred highlights and grooves.",
+      "properties": {
+        "period_x": {
+          "default": 64,
+          "title": "Period X",
+          "type": "integer"
+        },
+        "period_y": {
+          "default": 32,
+          "title": "Period Y",
+          "type": "integer"
+        },
+        "offset_x": {
+          "default": 34,
+          "title": "Offset X",
+          "type": "integer"
+        },
+        "offset_y": {
+          "default": 19,
+          "title": "Offset Y",
+          "type": "integer"
+        },
+        "groove_x": {
+          "default": 3,
+          "title": "Groove X",
+          "type": "integer"
+        },
+        "groove_y": {
+          "default": 4,
+          "title": "Groove Y",
+          "type": "integer"
+        },
+        "strength": {
+          "default": 1.0,
+          "title": "Strength",
+          "type": "number"
+        }
+      },
+      "title": "GridTiles",
+      "type": "object"
+    },
+    "GridTilesOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "gridTiles": {
+          "$ref": "#/$defs/GridTiles"
+        }
+      },
+      "required": [
+        "gridTiles"
+      ],
+      "title": "GridTilesOp",
+      "type": "object"
+    },
+    "HexTiles": {
+      "description": "Seamless beveled hexagon + diamond lattice overlay.",
+      "properties": {
+        "period_x": {
+          "default": 24,
+          "title": "Period X",
+          "type": "integer"
+        },
+        "period_y": {
+          "default": 16,
+          "title": "Period Y",
+          "type": "integer"
+        },
+        "offset_x": {
+          "default": 0.0,
+          "title": "Offset X",
+          "type": "number"
+        },
+        "offset_y": {
+          "default": 0.0,
+          "title": "Offset Y",
+          "type": "number"
+        },
+        "groove": {
+          "default": 0.6,
+          "title": "Groove",
+          "type": "number"
+        },
+        "inner": {
+          "default": 1.8,
+          "title": "Inner",
+          "type": "number"
+        },
+        "outer": {
+          "default": 2.9,
+          "title": "Outer",
+          "type": "number"
+        },
+        "strength": {
+          "default": 1.0,
+          "title": "Strength",
+          "type": "number"
+        },
+        "highlight": {
+          "default": 1.0,
+          "title": "Highlight",
+          "type": "number"
+        },
+        "shadow": {
+          "default": 1.0,
+          "title": "Shadow",
+          "type": "number"
+        }
+      },
+      "title": "HexTiles",
+      "type": "object"
+    },
+    "HexTilesOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "hexTiles": {
+          "$ref": "#/$defs/HexTiles"
+        }
+      },
+      "required": [
+        "hexTiles"
+      ],
+      "title": "HexTilesOp",
+      "type": "object"
+    },
+    "Impact": {
+      "description": "Wall damage: scorch/grime halo, crater core, chipped rim, splatter/pits.",
+      "properties": {
+        "count": {
+          "default": 3,
+          "title": "Count",
+          "type": "integer"
+        },
+        "size": {
+          "default": 8.0,
+          "title": "Size",
+          "type": "number"
+        },
+        "colour": {
+          "default": [
+            10,
+            8,
+            7
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "rim": {
+          "default": [
+            205,
+            195,
+            175
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Rim",
+          "type": "array"
+        },
+        "dirt": {
+          "default": [
+            42,
+            34,
+            28
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Dirt",
+          "type": "array"
+        },
+        "scorch": {
+          "default": 0.55,
+          "title": "Scorch",
+          "type": "number"
+        },
+        "core": {
+          "default": 0.85,
+          "title": "Core",
+          "type": "number"
+        },
+        "splat": {
+          "default": 0.5,
+          "title": "Splat",
+          "type": "number"
+        },
+        "pits": {
+          "default": 0.35,
+          "title": "Pits",
+          "type": "number"
+        },
+        "cracks": {
+          "default": 0.3,
+          "title": "Cracks",
+          "type": "number"
+        },
+        "chipped": {
+          "default": 0.55,
+          "title": "Chipped",
+          "type": "number"
+        },
+        "spread": {
+          "default": 2.2,
+          "title": "Spread",
+          "type": "number"
+        },
+        "angle": {
+          "default": 0.0,
+          "title": "Angle",
+          "type": "number"
+        },
+        "wrap": {
+          "default": true,
+          "title": "Wrap",
+          "type": "boolean"
+        },
+        "origin": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Origin"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Impact",
+      "type": "object"
+    },
+    "ImpactOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "impact": {
+          "$ref": "#/$defs/Impact"
+        }
+      },
+      "required": [
+        "impact"
+      ],
+      "title": "ImpactOp",
+      "type": "object"
+    },
+    "Lines": {
+      "properties": {
+        "width": {
+          "default": 1,
+          "title": "Width",
+          "type": "integer"
+        },
+        "shade": {
+          "default": -22.0,
+          "title": "Shade",
+          "type": "number"
+        },
+        "shade_dark": {
+          "default": -14.0,
+          "title": "Shade Dark",
+          "type": "number"
+        }
+      },
+      "title": "Lines",
+      "type": "object"
+    },
+    "LinesOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "lines": {
+          "$ref": "#/$defs/Lines"
+        }
+      },
+      "required": [
+        "lines"
+      ],
+      "title": "LinesOp",
+      "type": "object"
+    },
+    "MaskDef": {
+      "description": "A reusable named mask (\"virtual mask\") defined at the top level.\n\nReference it from a mask shape (`shape: {kind: \"mask\", ref: \"name\"}`) or\nuse the name directly in `paint.mask` / `glow.mask`. Geometry entries\nunion together, exactly like a mask shape.",
+      "properties": {
+        "width": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        },
+        "rects": {
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Rects",
+          "type": "array"
+        },
+        "ellipses": {
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Ellipses",
+          "type": "array"
+        },
+        "circles": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Circles",
+          "type": "array"
+        },
+        "bits": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bits"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
+        "inset": {
+          "default": 0,
+          "title": "Inset",
+          "type": "integer"
+        }
+      },
+      "title": "MaskDef",
+      "type": "object"
+    },
+    "Oxide": {
+      "properties": {
+        "amount": {
+          "default": 0.5,
+          "title": "Amount",
+          "type": "number"
+        },
+        "colour": {
+          "default": [
+            150,
+            70,
+            30
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "scale": {
+          "default": 8.0,
+          "title": "Scale",
+          "type": "number"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Oxide",
+      "type": "object"
+    },
+    "OxideOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "oxide": {
+          "$ref": "#/$defs/Oxide"
+        }
+      },
+      "required": [
+        "oxide"
+      ],
+      "title": "OxideOp",
+      "type": "object"
+    },
+    "Paint": {
+      "properties": {
+        "shape": {
+          "$ref": "#/$defs/Shape"
+        },
+        "fill": {
+          "$ref": "#/$defs/Fill"
+        },
+        "border": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Border"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "trim": {
+          "items": {
+            "$ref": "#/$defs/Trim"
+          },
+          "title": "Trim",
+          "type": "array"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Content"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "clip": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Shape"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "transparent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Transparent"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "mask": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mask"
+        },
+        "mask_invert": {
+          "default": false,
+          "title": "Mask Invert",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "shape"
+      ],
+      "title": "Paint",
+      "type": "object"
+    },
+    "PaintOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "paint": {
+          "$ref": "#/$defs/Paint"
+        }
+      },
+      "required": [
+        "paint"
+      ],
+      "title": "PaintOp",
+      "type": "object"
+    },
+    "Palette": {
+      "properties": {
+        "file": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File"
+        },
+        "bits": {
+          "default": 6,
+          "title": "Bits",
+          "type": "integer"
+        },
+        "colours": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Colours",
+          "type": "array"
+        }
+      },
+      "title": "Palette",
+      "type": "object"
+    },
+    "PaletteRamp": {
+      "description": "Map the field's luminance onto a contiguous palette segment.",
+      "properties": {
+        "start": {
+          "default": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "length": {
+          "default": 16,
+          "title": "Length",
+          "type": "integer"
+        },
+        "normalize": {
+          "default": true,
+          "title": "Normalize",
+          "type": "boolean"
+        },
+        "reverse": {
+          "default": false,
+          "title": "Reverse",
+          "type": "boolean"
+        }
+      },
+      "title": "PaletteRamp",
+      "type": "object"
+    },
+    "PaletteRampOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "paletteRamp": {
+          "$ref": "#/$defs/PaletteRamp"
+        }
+      },
+      "required": [
+        "paletteRamp"
+      ],
+      "title": "PaletteRampOp",
+      "type": "object"
+    },
+    "PaletteShift": {
+      "properties": {
+        "start": {
+          "default": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "length": {
+          "default": 256,
+          "title": "Length",
+          "type": "integer"
+        },
+        "step": {
+          "default": 1,
+          "title": "Step",
+          "type": "integer"
+        },
+        "speed": {
+          "default": 1.0,
+          "title": "Speed",
+          "type": "number"
+        },
+        "direction": {
+          "default": 1,
+          "title": "Direction",
+          "type": "integer"
+        },
+        "mode": {
+          "default": "cycle",
+          "enum": [
+            "cycle",
+            "pingpong",
+            "reflect"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "rects": {
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Rects",
+          "type": "array"
+        }
+      },
+      "title": "PaletteShift",
+      "type": "object"
+    },
+    "PaletteShiftOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "paletteShift": {
+          "$ref": "#/$defs/PaletteShift"
+        }
+      },
+      "required": [
+        "paletteShift"
+      ],
+      "title": "PaletteShiftOp",
+      "type": "object"
+    },
+    "Rays": {
+      "description": "Straight radial energy veins with a soft glow and optional branches.",
+      "properties": {
+        "count": {
+          "default": 16,
+          "title": "Count",
+          "type": "integer"
+        },
+        "length": {
+          "default": 110.0,
+          "title": "Length",
+          "type": "number"
+        },
+        "start": {
+          "default": 0.0,
+          "title": "Start",
+          "type": "number"
+        },
+        "width": {
+          "default": 1.0,
+          "title": "Width",
+          "type": "number"
+        },
+        "colour": {
+          "default": [
+            244,
+            44,
+            24
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "glow": {
+          "default": [
+            178,
+            22,
+            12
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Glow",
+          "type": "array"
+        },
+        "glow_radius": {
+          "default": 3.5,
+          "title": "Glow Radius",
+          "type": "number"
+        },
+        "glow_amount": {
+          "default": 0.6,
+          "title": "Glow Amount",
+          "type": "number"
+        },
+        "branch": {
+          "default": 0.5,
+          "title": "Branch",
+          "type": "number"
+        },
+        "jitter": {
+          "default": 0.22,
+          "title": "Jitter",
+          "type": "number"
+        },
+        "falloff": {
+          "default": 0.3,
+          "title": "Falloff",
+          "type": "number"
+        },
+        "origin": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Origin"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Rays",
+      "type": "object"
+    },
+    "RaysOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "rays": {
+          "$ref": "#/$defs/Rays"
+        }
+      },
+      "required": [
+        "rays"
+      ],
+      "title": "RaysOp",
+      "type": "object"
+    },
+    "ReferenceOp": {
+      "description": "Splice another texture's effective op definitions at this position.",
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "reference": {
+          "title": "Reference",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference"
+      ],
+      "title": "ReferenceOp",
+      "type": "object"
+    },
+    "Relief": {
+      "properties": {
+        "strength": {
+          "default": 1.0,
+          "title": "Strength",
+          "type": "number"
+        },
+        "angle": {
+          "default": 45.0,
+          "title": "Angle",
+          "type": "number"
+        }
+      },
+      "title": "Relief",
+      "type": "object"
+    },
+    "ReliefOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "relief": {
+          "$ref": "#/$defs/Relief"
+        }
+      },
+      "required": [
+        "relief"
+      ],
+      "title": "ReliefOp",
+      "type": "object"
+    },
+    "Rivets": {
+      "properties": {
+        "spacing": {
+          "default": 12,
+          "title": "Spacing",
+          "type": "integer"
+        },
+        "size": {
+          "default": 2,
+          "title": "Size",
+          "type": "integer"
+        },
+        "colour": {
+          "default": [
+            150,
+            150,
+            145
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "shadow": {
+          "default": [
+            20,
+            20,
+            22
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Shadow",
+          "type": "array"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Rivets",
+      "type": "object"
+    },
+    "RivetsOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "rivets": {
+          "$ref": "#/$defs/Rivets"
+        }
+      },
+      "required": [
+        "rivets"
+      ],
+      "title": "RivetsOp",
+      "type": "object"
+    },
+    "Scanlines": {
+      "description": "Darken periodic CRT scanline rows over the existing screen.",
+      "properties": {
+        "period": {
+          "default": 2,
+          "title": "Period",
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "title": "Offset",
+          "type": "integer"
+        },
+        "amount": {
+          "default": 0.14,
+          "title": "Amount",
+          "type": "number"
+        },
+        "colour": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        }
+      },
+      "title": "Scanlines",
+      "type": "object"
+    },
+    "ScanlinesOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "scanlines": {
+          "$ref": "#/$defs/Scanlines"
+        }
+      },
+      "required": [
+        "scanlines"
+      ],
+      "title": "ScanlinesOp",
+      "type": "object"
+    },
+    "Scratches": {
+      "properties": {
+        "count": {
+          "default": 12,
+          "title": "Count",
+          "type": "integer"
+        },
+        "length": {
+          "default": 16,
+          "title": "Length",
+          "type": "integer"
+        },
+        "colour": {
+          "default": [
+            220,
+            220,
+            210
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Scratches",
+      "type": "object"
+    },
+    "ScratchesOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "scratches": {
+          "$ref": "#/$defs/Scratches"
+        }
+      },
+      "required": [
+        "scratches"
+      ],
+      "title": "ScratchesOp",
+      "type": "object"
+    },
+    "Shade": {
+      "description": "Directional top/bottom fade toward a colour, over a fraction of height.",
+      "properties": {
+        "amount": {
+          "default": 0.55,
+          "title": "Amount",
+          "type": "number"
+        },
+        "falloff": {
+          "default": 0.62,
+          "title": "Falloff",
+          "type": "number"
+        },
+        "power": {
+          "default": 1.4,
+          "title": "Power",
+          "type": "number"
+        },
+        "colour": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "edge": {
+          "default": "top",
+          "enum": [
+            "top",
+            "bottom"
+          ],
+          "title": "Edge",
+          "type": "string"
+        }
+      },
+      "title": "Shade",
+      "type": "object"
+    },
+    "ShadeOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "shade": {
+          "$ref": "#/$defs/Shade"
+        }
+      },
+      "required": [
+        "shade"
+      ],
+      "title": "ShadeOp",
+      "type": "object"
+    },
+    "Shadow": {
+      "description": "Ambient shadow cast outside a shape, fading over `distance` pixels.",
+      "properties": {
+        "shape": {
+          "$ref": "#/$defs/Shape"
+        },
+        "distance": {
+          "default": 7,
+          "title": "Distance",
+          "type": "integer"
+        },
+        "amount": {
+          "default": 0.42,
+          "title": "Amount",
+          "type": "number"
+        },
+        "colour": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        }
+      },
+      "title": "Shadow",
+      "type": "object"
+    },
+    "ShadowOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "shadow": {
+          "$ref": "#/$defs/Shadow"
+        }
+      },
+      "required": [
+        "shadow"
+      ],
+      "title": "ShadowOp",
+      "type": "object"
+    },
+    "Shape": {
+      "description": "A pixel mask. Coordinates are in texture pixels.",
+      "properties": {
+        "kind": {
+          "default": "whole",
+          "enum": [
+            "whole",
+            "rect",
+            "chamfer",
+            "round",
+            "polygon",
+            "mask",
+            "ellipse",
+            "ring",
+            "regular",
+            "star",
+            "gear",
+            "cross",
+            "capsule",
+            "arch",
+            "diamond",
+            "triangle",
+            "hexagon",
+            "octagon",
+            "frame",
+            "grid",
+            "stripes",
+            "checker",
+            "waveplate",
+            "arrow",
+            "blob",
+            "chevron",
+            "tshape",
+            "lshape",
+            "ushape",
+            "hshape",
+            "semicircle",
+            "quarter",
+            "pentagon",
+            "heptagon",
+            "nonagon",
+            "decagon"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "rect": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rect"
+        },
+        "corner": {
+          "default": 0,
+          "title": "Corner",
+          "type": "integer"
+        },
+        "radius": {
+          "default": 0,
+          "title": "Radius",
+          "type": "integer"
+        },
+        "points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Points",
+          "type": "array"
+        },
+        "rects": {
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Rects",
+          "type": "array"
+        },
+        "ellipses": {
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Ellipses",
+          "type": "array"
+        },
+        "circles": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Circles",
+          "type": "array"
+        },
+        "bits": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bits"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        },
+        "inset": {
+          "default": 0,
+          "title": "Inset",
+          "type": "integer"
+        },
+        "sides": {
+          "default": 0,
+          "title": "Sides",
+          "type": "integer"
+        },
+        "teeth": {
+          "default": 0,
+          "title": "Teeth",
+          "type": "integer"
+        },
+        "depth": {
+          "default": 45,
+          "title": "Depth",
+          "type": "integer"
+        },
+        "thickness": {
+          "default": 40,
+          "title": "Thickness",
+          "type": "integer"
+        },
+        "spacing": {
+          "default": 8,
+          "title": "Spacing",
+          "type": "integer"
+        },
+        "waves": {
+          "default": 3,
+          "title": "Waves",
+          "type": "integer"
+        },
+        "amplitude": {
+          "default": 3,
+          "title": "Amplitude",
+          "type": "integer"
+        },
+        "angle": {
+          "default": 0.0,
+          "title": "Angle",
+          "type": "number"
+        },
+        "power": {
+          "default": 2.0,
+          "title": "Power",
+          "type": "number"
+        },
+        "direction": {
+          "default": "right",
+          "enum": [
+            "up",
+            "down",
+            "left",
+            "right"
+          ],
+          "title": "Direction",
+          "type": "string"
+        }
+      },
+      "title": "Shape",
+      "type": "object"
+    },
+    "Sharpen": {
+      "properties": {
+        "amount": {
+          "default": 0.6,
+          "title": "Amount",
+          "type": "number"
+        }
+      },
+      "title": "Sharpen",
+      "type": "object"
+    },
+    "SharpenOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "sharpen": {
+          "$ref": "#/$defs/Sharpen"
+        }
+      },
+      "required": [
+        "sharpen"
+      ],
+      "title": "SharpenOp",
+      "type": "object"
+    },
+    "Shots": {
+      "properties": {
+        "count": {
+          "default": 6,
+          "title": "Count",
+          "type": "integer"
+        },
+        "size": {
+          "default": 5,
+          "title": "Size",
+          "type": "integer"
+        },
+        "colour": {
+          "default": [
+            6,
+            4,
+            3
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "rim": {
+          "default": [
+            220,
+            210,
+            190
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Rim",
+          "type": "array"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Shots",
+      "type": "object"
+    },
+    "ShotsOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "shots": {
+          "$ref": "#/$defs/Shots"
+        }
+      },
+      "required": [
+        "shots"
+      ],
+      "title": "ShotsOp",
+      "type": "object"
+    },
+    "Soften": {
+      "description": "Blend each pixel with its 4-neighbours (subtle softness).",
+      "properties": {
+        "amount": {
+          "default": 0.5,
+          "title": "Amount",
+          "type": "number"
+        },
+        "passes": {
+          "default": 1,
+          "title": "Passes",
+          "type": "integer"
+        }
+      },
+      "title": "Soften",
+      "type": "object"
+    },
+    "SoftenOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "soften": {
+          "$ref": "#/$defs/Soften"
+        }
+      },
+      "required": [
+        "soften"
+      ],
+      "title": "SoftenOp",
+      "type": "object"
+    },
+    "Source": {
+      "description": "Exact palette-index bitmap from a bundled source file.",
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        },
+        "offset_x": {
+          "default": 0,
+          "title": "Offset X",
+          "type": "integer"
+        },
+        "offset_y": {
+          "default": 0,
+          "title": "Offset Y",
+          "type": "integer"
+        },
+        "wrap": {
+          "default": false,
+          "title": "Wrap",
+          "type": "boolean"
+        },
+        "blend": {
+          "default": "replace",
+          "enum": [
+            "replace",
+            "screen"
+          ],
+          "title": "Blend",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "width",
+        "height"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "SourceOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/Source"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "SourceOp",
+      "type": "object"
+    },
+    "Spark": {
+      "description": "Animated starburst muzzle flash / sparkle sprite.\n\nWrites RGB pixels and a transparent-pixel mask into the canvas; set the\ntexture's ``alpha_index`` to key the empty pixels. ``colours`` runs from\nouter/coolest to inner/hottest.",
+      "properties": {
+        "colours": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Colours",
+          "type": "array"
+        },
+        "rays": {
+          "default": 10,
+          "title": "Rays",
+          "type": "integer"
+        },
+        "radius": {
+          "default": 0.4,
+          "title": "Radius",
+          "type": "number"
+        },
+        "core": {
+          "default": 0.072,
+          "title": "Core",
+          "type": "number"
+        },
+        "style": {
+          "default": "pulse",
+          "enum": [
+            "pulse",
+            "flash"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Spark",
+      "type": "object"
+    },
+    "SparkOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "spark": {
+          "$ref": "#/$defs/Spark"
+        }
+      },
+      "required": [
+        "spark"
+      ],
+      "title": "SparkOp",
+      "type": "object"
+    },
+    "Speckle": {
+      "properties": {
+        "amount": {
+          "default": 0.12,
+          "title": "Amount",
+          "type": "number"
+        },
+        "scale": {
+          "default": 3.0,
+          "title": "Scale",
+          "type": "number"
+        },
+        "light": {
+          "default": [
+            220,
+            220,
+            210
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Light",
+          "type": "array"
+        },
+        "dark": {
+          "default": [
+            8,
+            8,
+            8
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Dark",
+          "type": "array"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Speckle",
+      "type": "object"
+    },
+    "SpeckleOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "speckle": {
+          "$ref": "#/$defs/Speckle"
+        }
+      },
+      "required": [
+        "speckle"
+      ],
+      "title": "SpeckleOp",
+      "type": "object"
+    },
+    "Stains": {
+      "properties": {
+        "count": {
+          "default": 4,
+          "title": "Count",
+          "type": "integer"
+        },
+        "size": {
+          "default": 12,
+          "title": "Size",
+          "type": "integer"
+        },
+        "colour": {
+          "default": [
+            80,
+            10,
+            12
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "amount": {
+          "default": 0.6,
+          "title": "Amount",
+          "type": "number"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Stains",
+      "type": "object"
+    },
+    "StainsOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "stains": {
+          "$ref": "#/$defs/Stains"
+        }
+      },
+      "required": [
+        "stains"
+      ],
+      "title": "StainsOp",
+      "type": "object"
+    },
+    "Starfield": {
+      "description": "Scatter deterministic stars over the existing canvas (with flares).",
+      "properties": {
+        "count": {
+          "default": 400,
+          "title": "Count",
+          "type": "integer"
+        },
+        "dim": {
+          "default": [
+            78,
+            88,
+            110
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Dim",
+          "type": "array"
+        },
+        "mid": {
+          "default": [
+            165,
+            180,
+            215
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Mid",
+          "type": "array"
+        },
+        "bright": {
+          "default": [
+            255,
+            255,
+            255
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Bright",
+          "type": "array"
+        },
+        "warm": {
+          "default": [
+            255,
+            225,
+            185
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Warm",
+          "type": "array"
+        },
+        "dim_share": {
+          "default": 0.72,
+          "title": "Dim Share",
+          "type": "number"
+        },
+        "mid_share": {
+          "default": 0.25,
+          "title": "Mid Share",
+          "type": "number"
+        },
+        "warm_share": {
+          "default": 0.3,
+          "title": "Warm Share",
+          "type": "number"
+        },
+        "flare_share": {
+          "default": 0.2,
+          "title": "Flare Share",
+          "type": "number"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Starfield",
+      "type": "object"
+    },
+    "StarfieldOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "starfield": {
+          "$ref": "#/$defs/Starfield"
+        }
+      },
+      "required": [
+        "starfield"
+      ],
+      "title": "StarfieldOp",
+      "type": "object"
+    },
+    "Striate": {
+      "description": "Additive directional streaks over the existing surface.",
+      "properties": {
+        "amount": {
+          "default": 10.0,
+          "title": "Amount",
+          "type": "number"
+        },
+        "period": {
+          "default": 8,
+          "title": "Period",
+          "type": "integer"
+        },
+        "angle": {
+          "default": 0.0,
+          "title": "Angle",
+          "type": "number"
+        },
+        "scale": {
+          "default": 0.4,
+          "title": "Scale",
+          "type": "number"
+        },
+        "contrast": {
+          "default": 1.0,
+          "title": "Contrast",
+          "type": "number"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Striate",
+      "type": "object"
+    },
+    "StriateOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "striate": {
+          "$ref": "#/$defs/Striate"
+        }
+      },
+      "required": [
+        "striate"
+      ],
+      "title": "StriateOp",
+      "type": "object"
+    },
+    "Texture": {
+      "description": "One named texture: frames sharing the same op list and seed.",
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "virtual": {
+          "default": false,
+          "title": "Virtual",
+          "type": "boolean"
+        },
+        "frames": {
+          "default": 1,
+          "title": "Frames",
+          "type": "integer"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        },
+        "alpha_index": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Alpha Index"
+        },
+        "guides": {
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Guides",
+          "type": "array"
+        },
+        "ops": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/PaintOp"
+              },
+              {
+                "$ref": "#/$defs/BevelOp"
+              },
+              {
+                "$ref": "#/$defs/BevelTilesOp"
+              },
+              {
+                "$ref": "#/$defs/GridTilesOp"
+              },
+              {
+                "$ref": "#/$defs/HexTilesOp"
+              },
+              {
+                "$ref": "#/$defs/LinesOp"
+              },
+              {
+                "$ref": "#/$defs/GrainOp"
+              },
+              {
+                "$ref": "#/$defs/AlphaOp"
+              },
+              {
+                "$ref": "#/$defs/BlurOp"
+              },
+              {
+                "$ref": "#/$defs/SharpenOp"
+              },
+              {
+                "$ref": "#/$defs/TintOp"
+              },
+              {
+                "$ref": "#/$defs/DuotoneOp"
+              },
+              {
+                "$ref": "#/$defs/ContrastOp"
+              },
+              {
+                "$ref": "#/$defs/EmbossOp"
+              },
+              {
+                "$ref": "#/$defs/EdgesOp"
+              },
+              {
+                "$ref": "#/$defs/DitherOp"
+              },
+              {
+                "$ref": "#/$defs/VignetteOp"
+              },
+              {
+                "$ref": "#/$defs/ShadeOp"
+              },
+              {
+                "$ref": "#/$defs/GlowOp"
+              },
+              {
+                "$ref": "#/$defs/WarpOp"
+              },
+              {
+                "$ref": "#/$defs/ReliefOp"
+              },
+              {
+                "$ref": "#/$defs/StriateOp"
+              },
+              {
+                "$ref": "#/$defs/RaysOp"
+              },
+              {
+                "$ref": "#/$defs/ScanlinesOp"
+              },
+              {
+                "$ref": "#/$defs/GlitchOp"
+              },
+              {
+                "$ref": "#/$defs/ShadowOp"
+              },
+              {
+                "$ref": "#/$defs/FeatherOp"
+              },
+              {
+                "$ref": "#/$defs/StarfieldOp"
+              },
+              {
+                "$ref": "#/$defs/BezelOp"
+              },
+              {
+                "$ref": "#/$defs/SoftenOp"
+              },
+              {
+                "$ref": "#/$defs/SourceOp"
+              },
+              {
+                "$ref": "#/$defs/ReferenceOp"
+              },
+              {
+                "$ref": "#/$defs/CracksOp"
+              },
+              {
+                "$ref": "#/$defs/VeinsOp"
+              },
+              {
+                "$ref": "#/$defs/ErodeOp"
+              },
+              {
+                "$ref": "#/$defs/OxideOp"
+              },
+              {
+                "$ref": "#/$defs/SpeckleOp"
+              },
+              {
+                "$ref": "#/$defs/FacetOp"
+              },
+              {
+                "$ref": "#/$defs/ShotsOp"
+              },
+              {
+                "$ref": "#/$defs/ImpactOp"
+              },
+              {
+                "$ref": "#/$defs/ScratchesOp"
+              },
+              {
+                "$ref": "#/$defs/StainsOp"
+              },
+              {
+                "$ref": "#/$defs/BloodOp"
+              },
+              {
+                "$ref": "#/$defs/TileOp"
+              },
+              {
+                "$ref": "#/$defs/PaletteShiftOp"
+              },
+              {
+                "$ref": "#/$defs/PaletteRampOp"
+              },
+              {
+                "$ref": "#/$defs/RivetsOp"
+              },
+              {
+                "$ref": "#/$defs/GreebleOp"
+              },
+              {
+                "$ref": "#/$defs/ExplosionOp"
+              },
+              {
+                "$ref": "#/$defs/SparkOp"
+              }
+            ]
+          },
+          "title": "Ops",
+          "type": "array"
+        },
+        "frame_ops": {
+          "additionalProperties": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PaintOp"
+                },
+                {
+                  "$ref": "#/$defs/BevelOp"
+                },
+                {
+                  "$ref": "#/$defs/BevelTilesOp"
+                },
+                {
+                  "$ref": "#/$defs/GridTilesOp"
+                },
+                {
+                  "$ref": "#/$defs/HexTilesOp"
+                },
+                {
+                  "$ref": "#/$defs/LinesOp"
+                },
+                {
+                  "$ref": "#/$defs/GrainOp"
+                },
+                {
+                  "$ref": "#/$defs/AlphaOp"
+                },
+                {
+                  "$ref": "#/$defs/BlurOp"
+                },
+                {
+                  "$ref": "#/$defs/SharpenOp"
+                },
+                {
+                  "$ref": "#/$defs/TintOp"
+                },
+                {
+                  "$ref": "#/$defs/DuotoneOp"
+                },
+                {
+                  "$ref": "#/$defs/ContrastOp"
+                },
+                {
+                  "$ref": "#/$defs/EmbossOp"
+                },
+                {
+                  "$ref": "#/$defs/EdgesOp"
+                },
+                {
+                  "$ref": "#/$defs/DitherOp"
+                },
+                {
+                  "$ref": "#/$defs/VignetteOp"
+                },
+                {
+                  "$ref": "#/$defs/ShadeOp"
+                },
+                {
+                  "$ref": "#/$defs/GlowOp"
+                },
+                {
+                  "$ref": "#/$defs/WarpOp"
+                },
+                {
+                  "$ref": "#/$defs/ReliefOp"
+                },
+                {
+                  "$ref": "#/$defs/StriateOp"
+                },
+                {
+                  "$ref": "#/$defs/RaysOp"
+                },
+                {
+                  "$ref": "#/$defs/ScanlinesOp"
+                },
+                {
+                  "$ref": "#/$defs/GlitchOp"
+                },
+                {
+                  "$ref": "#/$defs/ShadowOp"
+                },
+                {
+                  "$ref": "#/$defs/FeatherOp"
+                },
+                {
+                  "$ref": "#/$defs/StarfieldOp"
+                },
+                {
+                  "$ref": "#/$defs/BezelOp"
+                },
+                {
+                  "$ref": "#/$defs/SoftenOp"
+                },
+                {
+                  "$ref": "#/$defs/SourceOp"
+                },
+                {
+                  "$ref": "#/$defs/ReferenceOp"
+                },
+                {
+                  "$ref": "#/$defs/CracksOp"
+                },
+                {
+                  "$ref": "#/$defs/VeinsOp"
+                },
+                {
+                  "$ref": "#/$defs/ErodeOp"
+                },
+                {
+                  "$ref": "#/$defs/OxideOp"
+                },
+                {
+                  "$ref": "#/$defs/SpeckleOp"
+                },
+                {
+                  "$ref": "#/$defs/FacetOp"
+                },
+                {
+                  "$ref": "#/$defs/ShotsOp"
+                },
+                {
+                  "$ref": "#/$defs/ImpactOp"
+                },
+                {
+                  "$ref": "#/$defs/ScratchesOp"
+                },
+                {
+                  "$ref": "#/$defs/StainsOp"
+                },
+                {
+                  "$ref": "#/$defs/BloodOp"
+                },
+                {
+                  "$ref": "#/$defs/TileOp"
+                },
+                {
+                  "$ref": "#/$defs/PaletteShiftOp"
+                },
+                {
+                  "$ref": "#/$defs/PaletteRampOp"
+                },
+                {
+                  "$ref": "#/$defs/RivetsOp"
+                },
+                {
+                  "$ref": "#/$defs/GreebleOp"
+                },
+                {
+                  "$ref": "#/$defs/ExplosionOp"
+                },
+                {
+                  "$ref": "#/$defs/SparkOp"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "title": "Frame Ops",
+          "type": "object"
+        },
+        "frame_patches": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PaintOp"
+                },
+                {
+                  "$ref": "#/$defs/BevelOp"
+                },
+                {
+                  "$ref": "#/$defs/BevelTilesOp"
+                },
+                {
+                  "$ref": "#/$defs/GridTilesOp"
+                },
+                {
+                  "$ref": "#/$defs/HexTilesOp"
+                },
+                {
+                  "$ref": "#/$defs/LinesOp"
+                },
+                {
+                  "$ref": "#/$defs/GrainOp"
+                },
+                {
+                  "$ref": "#/$defs/AlphaOp"
+                },
+                {
+                  "$ref": "#/$defs/BlurOp"
+                },
+                {
+                  "$ref": "#/$defs/SharpenOp"
+                },
+                {
+                  "$ref": "#/$defs/TintOp"
+                },
+                {
+                  "$ref": "#/$defs/DuotoneOp"
+                },
+                {
+                  "$ref": "#/$defs/ContrastOp"
+                },
+                {
+                  "$ref": "#/$defs/EmbossOp"
+                },
+                {
+                  "$ref": "#/$defs/EdgesOp"
+                },
+                {
+                  "$ref": "#/$defs/DitherOp"
+                },
+                {
+                  "$ref": "#/$defs/VignetteOp"
+                },
+                {
+                  "$ref": "#/$defs/ShadeOp"
+                },
+                {
+                  "$ref": "#/$defs/GlowOp"
+                },
+                {
+                  "$ref": "#/$defs/WarpOp"
+                },
+                {
+                  "$ref": "#/$defs/ReliefOp"
+                },
+                {
+                  "$ref": "#/$defs/StriateOp"
+                },
+                {
+                  "$ref": "#/$defs/RaysOp"
+                },
+                {
+                  "$ref": "#/$defs/ScanlinesOp"
+                },
+                {
+                  "$ref": "#/$defs/GlitchOp"
+                },
+                {
+                  "$ref": "#/$defs/ShadowOp"
+                },
+                {
+                  "$ref": "#/$defs/FeatherOp"
+                },
+                {
+                  "$ref": "#/$defs/StarfieldOp"
+                },
+                {
+                  "$ref": "#/$defs/BezelOp"
+                },
+                {
+                  "$ref": "#/$defs/SoftenOp"
+                },
+                {
+                  "$ref": "#/$defs/SourceOp"
+                },
+                {
+                  "$ref": "#/$defs/ReferenceOp"
+                },
+                {
+                  "$ref": "#/$defs/CracksOp"
+                },
+                {
+                  "$ref": "#/$defs/VeinsOp"
+                },
+                {
+                  "$ref": "#/$defs/ErodeOp"
+                },
+                {
+                  "$ref": "#/$defs/OxideOp"
+                },
+                {
+                  "$ref": "#/$defs/SpeckleOp"
+                },
+                {
+                  "$ref": "#/$defs/FacetOp"
+                },
+                {
+                  "$ref": "#/$defs/ShotsOp"
+                },
+                {
+                  "$ref": "#/$defs/ImpactOp"
+                },
+                {
+                  "$ref": "#/$defs/ScratchesOp"
+                },
+                {
+                  "$ref": "#/$defs/StainsOp"
+                },
+                {
+                  "$ref": "#/$defs/BloodOp"
+                },
+                {
+                  "$ref": "#/$defs/TileOp"
+                },
+                {
+                  "$ref": "#/$defs/PaletteShiftOp"
+                },
+                {
+                  "$ref": "#/$defs/PaletteRampOp"
+                },
+                {
+                  "$ref": "#/$defs/RivetsOp"
+                },
+                {
+                  "$ref": "#/$defs/GreebleOp"
+                },
+                {
+                  "$ref": "#/$defs/ExplosionOp"
+                },
+                {
+                  "$ref": "#/$defs/SparkOp"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "title": "Frame Patches",
+          "type": "object"
+        },
+        "animate": {
+          "items": {
+            "$ref": "#/$defs/Tween"
+          },
+          "title": "Animate",
+          "type": "array"
+        }
+      },
+      "title": "Texture",
+      "type": "object"
+    },
+    "Tile": {
+      "properties": {
+        "blend": {
+          "default": 8,
+          "title": "Blend",
+          "type": "integer"
+        },
+        "force": {
+          "default": false,
+          "title": "Force",
+          "type": "boolean"
+        }
+      },
+      "title": "Tile",
+      "type": "object"
+    },
+    "TileOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "tile": {
+          "$ref": "#/$defs/Tile"
+        }
+      },
+      "required": [
+        "tile"
+      ],
+      "title": "TileOp",
+      "type": "object"
+    },
+    "Tint": {
+      "properties": {
+        "colour": {
+          "default": [
+            40,
+            80,
+            140
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "amount": {
+          "default": 0.35,
+          "title": "Amount",
+          "type": "number"
+        }
+      },
+      "title": "Tint",
+      "type": "object"
+    },
+    "TintOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "tint": {
+          "$ref": "#/$defs/Tint"
+        }
+      },
+      "required": [
+        "tint"
+      ],
+      "title": "TintOp",
+      "type": "object"
+    },
+    "Transparent": {
+      "description": "Per-op colour key: matching pixels are not composited.\n\nA pixel is transparent when it is within `tolerance` of one of\n`colours`, inside one of the inclusive per-channel `ranges`, or its\nluminance is inside `luma`. Use this on a paint op to punch its dark\nrock/crust pixels through to whatever was painted underneath.\n\nSet `as` to publish the keyed pixels as a named mask. `sample: \"first\"`\nfreezes that mask at its first rendered frame and reuses it for every\nframe; the default `\"live\"` recomputes it per frame.",
+      "properties": {
+        "colours": {
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Colours",
+          "type": "array"
+        },
+        "ranges": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "maxItems": 3,
+                "minItems": 3,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Ranges",
+          "type": "array"
+        },
+        "luma": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Luma"
+        },
+        "tolerance": {
+          "default": 0,
+          "title": "Tolerance",
+          "type": "integer"
+        },
+        "as": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "As"
+        },
+        "sample": {
+          "default": "live",
+          "enum": [
+            "live",
+            "first"
+          ],
+          "title": "Sample",
+          "type": "string"
+        },
+        "publish": {
+          "default": "keyed",
+          "enum": [
+            "keyed",
+            "opaque"
+          ],
+          "title": "Publish",
+          "type": "string"
+        }
+      },
+      "title": "Transparent",
+      "type": "object"
+    },
+    "Trim": {
+      "description": "A coloured band measured inward (`in`) or outward (`out`) from a shape.",
+      "properties": {
+        "side": {
+          "default": "in",
+          "enum": [
+            "in",
+            "out"
+          ],
+          "title": "Side",
+          "type": "string"
+        },
+        "size": {
+          "default": 2,
+          "title": "Size",
+          "type": "integer"
+        },
+        "colour": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "style": {
+          "default": "none",
+          "enum": [
+            "raised",
+            "inset",
+            "none",
+            "bevel",
+            "groove",
+            "ridge",
+            "outline",
+            "double",
+            "dashed",
+            "dotted",
+            "glow",
+            "gradient",
+            "pulse"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "highlight": {
+          "default": [
+            92,
+            92,
+            84
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Highlight",
+          "type": "array"
+        },
+        "shadow": {
+          "default": [
+            6,
+            6,
+            6
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Shadow",
+          "type": "array"
+        }
+      },
+      "title": "Trim",
+      "type": "object"
+    },
+    "Tween": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "from": {
+          "title": "From",
+          "type": "number"
+        },
+        "to": {
+          "title": "To",
+          "type": "number"
+        },
+        "duration": {
+          "default": 0,
+          "title": "Duration",
+          "type": "integer"
+        },
+        "delay": {
+          "default": 0,
+          "title": "Delay",
+          "type": "integer"
+        },
+        "ease": {
+          "default": "sine",
+          "enum": [
+            "linear",
+            "sine",
+            "quad",
+            "cubic",
+            "step"
+          ],
+          "title": "Ease",
+          "type": "string"
+        },
+        "loop": {
+          "default": true,
+          "title": "Loop",
+          "type": "boolean"
+        },
+        "pingpong": {
+          "default": false,
+          "title": "Pingpong",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "from",
+        "to"
+      ],
+      "title": "Tween",
+      "type": "object"
+    },
+    "Veins": {
+      "properties": {
+        "amount": {
+          "default": 0.8,
+          "title": "Amount",
+          "type": "number"
+        },
+        "colour": {
+          "default": [
+            240,
+            220,
+            140
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "cells": {
+          "default": 8,
+          "title": "Cells",
+          "type": "integer"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Veins",
+      "type": "object"
+    },
+    "VeinsOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "veins": {
+          "$ref": "#/$defs/Veins"
+        }
+      },
+      "required": [
+        "veins"
+      ],
+      "title": "VeinsOp",
+      "type": "object"
+    },
+    "Vignette": {
+      "properties": {
+        "amount": {
+          "default": 0.55,
+          "title": "Amount",
+          "type": "number"
+        },
+        "colour": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        }
+      },
+      "title": "Vignette",
+      "type": "object"
+    },
+    "VignetteOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "vignette": {
+          "$ref": "#/$defs/Vignette"
+        }
+      },
+      "required": [
+        "vignette"
+      ],
+      "title": "VignetteOp",
+      "type": "object"
+    },
+    "Warp": {
+      "properties": {
+        "amount": {
+          "default": 4,
+          "title": "Amount",
+          "type": "integer"
+        },
+        "scale": {
+          "default": 10.0,
+          "title": "Scale",
+          "type": "number"
+        },
+        "seed": {
+          "default": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Warp",
+      "type": "object"
+    },
+    "WarpOp": {
+      "properties": {
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "warp": {
+          "$ref": "#/$defs/Warp"
+        }
+      },
+      "required": [
+        "warp"
+      ],
+      "title": "WarpOp",
+      "type": "object"
+    },
+    "WeightedColour": {
+      "description": "One entry of a weighted colour list.\n\nA plain ``[r,g,b]`` entry counts once; this object lets a colour carry an\nexplicit weight instead of being repeated in the list.",
+      "properties": {
+        "colour": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Colour",
+          "type": "array"
+        },
+        "weight": {
+          "default": 1,
+          "title": "Weight",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "colour"
+      ],
+      "title": "WeightedColour",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "version": {
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "name": {
+      "default": "untitled",
+      "title": "Name",
+      "type": "string"
+    },
+    "canvas": {
+      "$ref": "#/$defs/Canvas"
+    },
+    "palette": {
+      "$ref": "#/$defs/Palette"
+    },
+    "masks": {
+      "additionalProperties": {
+        "$ref": "#/$defs/MaskDef"
+      },
+      "title": "Masks",
+      "type": "object"
+    },
+    "fonts": {
+      "additionalProperties": {
+        "$ref": "#/$defs/FontDef"
+      },
+      "title": "Fonts",
+      "type": "object"
+    },
+    "textures": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Texture"
+      },
+      "title": "Textures",
+      "type": "object"
+    }
+  },
+  "required": [
+    "palette"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

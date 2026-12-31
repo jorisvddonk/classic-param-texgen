@@ -8,7 +8,7 @@ import type { Manifest, Rendered } from "./types";
 
 export * from "./types";
 export { ColourTable, seedOf, pyRound, shapeMask, decodeMaskBits,
-         encodeMaskBits } from "./core";
+         encodeMaskBits, registerSource } from "./core";
 export { renderTexture, renderManifest } from "./render";
 
 export function parseManifest(text: string): Manifest {

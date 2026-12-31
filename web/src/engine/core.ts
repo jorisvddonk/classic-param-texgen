@@ -3084,6 +3084,11 @@ export function warpEffect(field: Field, amount = 4, scale = 10, seed = 0): void
 
 const sourceCache = new Map<string, Uint8Array>();
 
+/** Register a source bitmap for the `source` op (used by the Node CLI). */
+export function registerSource(key: string, bytes: Uint8Array): void {
+  sourceCache.set(key, bytes);
+}
+
 export function softenEffect(field: Field, amount = 0.5, passes = 1): void {
   const w = field.width, h = field.height;
   const a = Math.max(0, Math.min(1, amount));

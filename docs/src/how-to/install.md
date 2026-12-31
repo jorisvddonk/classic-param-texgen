@@ -27,6 +27,22 @@ Requirements: Python 3.11+. Optional extras:
 
 If you only use the CLI, the base package is enough (numpy, pydantic, json5).
 
+## Node CLI via npm
+
+The same CLI is also published as the npm package `classic-param-texgen`
+(Node 18+), bundled with the TypeScript engine, web editor and docs:
+
+```sh
+npx classic-param-texgen render manifests/example.json5 --out out --png
+npx classic-param-texgen check manifests/example.json5
+npx classic-param-texgen schema > schema.json
+npx classic-param-texgen serve manifests/example.json5
+npx classic-param-texgen bundle manifests/example.json5 --out dist-web
+```
+
+`texgen` is installed as an alias for the same binary when the package is
+installed globally or as a dependency.
+
 ## Browser engine and editor
 
 The editor is a Svelte app in `web/`.

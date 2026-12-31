@@ -27,6 +27,16 @@ texgen check manifests/example.json5
 texgen schema > schema.json      # feeds the editor UI
 ```
 
+Or with no Python install, via npm (bundles the TypeScript engine, web editor
+and docs; requires Node 18+):
+
+```sh
+npx classic-param-texgen render manifests/example.json5 --out out --png
+npx classic-param-texgen check manifests/example.json5
+npx classic-param-texgen serve manifests/example.json5
+npx classic-param-texgen bundle manifests/example.json5 --out dist-web
+```
+
 Status: the renderer now runs **in the browser** (TypeScript port), the CLI and
 Python library remain the reference implementation, and both are validated
 pixel-for-pixel against each other.
